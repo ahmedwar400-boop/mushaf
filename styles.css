@@ -550,3 +550,5 @@ body[data-theme="night"] .sheet h3 { color: #f0ead9; }
 .qz-ans { color: var(--ok); font-weight: 700; border-bottom: 2px solid var(--ok); padding: 0 6px; }
 .qz-grade { display: flex; gap: 8px; margin-top: 10px; }
 .qz-grade > * { flex: 1; }
+#qz-gap { cursor: pointer; }
+#qz-gap:active { background: var(--okbg); }

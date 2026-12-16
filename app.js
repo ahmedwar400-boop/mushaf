@@ -1571,7 +1571,7 @@
   }
 
   function qzStem(s) {
-    return esc(s).replace(/\u2003\u2003/g, '<span class="qz-gap"></span>');
+    return esc(s).replace(/\u2003\u2003/g, '<span class="qz-gap" id="qz-gap" role="button" tabindex="0" aria-label="أظهر الإجابة"></span>');
   }
 
   function quizPool() {
@@ -1673,7 +1673,7 @@
     if (t.prompt) html += '<div class="qz-prompt">' + esc(t.prompt) + '</div>';
     html += '<div class="qz-stem' + (mushafStem ? ' mushaf' : '') + '" id="qz-stem">' + qzStem(q.q) + '</div>';
     if (q.t === 'blank') {
-      html += '<div id="qz-opts"></div><div id="qz-after"><button class="btn-line" id="qz-reveal">اكشف الإجابة</button></div>';
+      html += '<div id="qz-opts"></div><div id="qz-after"><button class="btn-line" id="qz-reveal">أظهر الإجابة</button></div>';
     } else {
       html += '<div id="qz-opts">';
       q.o.forEach(function (o, i) {
@@ -1689,6 +1689,11 @@
     });
     var rv = $('#qz-reveal');
     if (rv) rv.addEventListener('click', revealBlank);
+    var gp = $('#qz-gap');
+    if (gp) {
+      gp.addEventListener('click', revealBlank);
+      gp.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') revealBlank(); });
+    }
     window.scrollTo(0, 0);
   }
 
@@ -1697,7 +1702,7 @@
     if (!run || run.answered) return;
     var q = run.items[run.i];
     var word = q.o[q.c];
-    var gap = $('#qz-stem .qz-gap');
+    var gap = $('#qz-stem #qz-gap');
     if (gap) gap.outerHTML = '<span class="qz-ans">' + esc(word) + '</span>';
     var sur = state.index.surahs[q.s - 1];
     $('#qz-after').innerHTML = '<div class="qz-ref">سورة ' + esc(sur.name) + ' — آية ' + ar(q.a) + ' — الجزء ' + ar(q.j) + '</div>' +
