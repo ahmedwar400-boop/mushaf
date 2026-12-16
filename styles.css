@@ -494,3 +494,8 @@ body[data-theme="night"] .zcount.on,
 body[data-theme="night"] .day-check.on,
 body[data-theme="night"] .play-btn.on,
 body[data-theme="night"] .rem-toast button { color: #0c1113; }
+
+/* ===== الانتقال لصفحة ===== */
+.page-jump-row { display: flex; gap: 8px; margin: 6px 0 4px; }
+.page-jump-row input { flex: 1; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-family: inherit; font-size: 15px; }
+.page-jump-row .ghost-btn { width: auto; margin: 0; padding: 0 18px; }

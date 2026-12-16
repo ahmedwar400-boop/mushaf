@@ -164,6 +164,19 @@
     });
   }
 
+  function jumpToPage() {
+    var n = parseInt($('#page-num').value, 10);
+    if (!state.index || !(n >= 1 && n <= 604)) {
+      $('#page-hint').textContent = 'اكتب رقم صفحة من 1 إلى 604';
+      return;
+    }
+    var pg = state.index.pages[n - 1];
+    if (!pg) return;
+    var nm = state.index.surahs[pg.s - 1];
+    $('#page-hint').textContent = 'صفحة ' + ar(n) + ' تبدأ عند سورة ' + nm.name + ' — آية ' + ar(pg.a);
+    openSurah(pg.s, pg.a);
+  }
+
   function renderJuz() {
     var box = $('#list-juz');
     box.innerHTML = '';
@@ -1333,6 +1346,7 @@
         $('#list-surah').hidden = tab !== 'surah';
         $('#list-juz').hidden = tab !== 'juz';
         $('#surah-search-wrap').hidden = tab !== 'surah';
+        $('#page-jump').hidden = tab !== 'page';
       });
     });
     $('#surah-search').addEventListener('input', function (e) { renderSurahs(e.target.value); });
@@ -1343,6 +1357,8 @@
       asT = setTimeout(function () { ayahSearch(v); }, 220);
     });
     $('#btn-general-search').addEventListener('click', openGeneralSearch);
+    $('#page-go').addEventListener('click', jumpToPage);
+    $('#page-num').addEventListener('keydown', function (e) { if (e.key === 'Enter') jumpToPage(); });
     $('#az-search').addEventListener('input', function (e) { renderAzkarList(e.target.value.trim()); });
 
     $$('#tabbar .tab').forEach(function (t) {
