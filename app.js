@@ -43,7 +43,8 @@
     { id: 'ayyoub', name: 'محمد أيوب', dir: 'Muhammad_Ayyoub_128kbps' },
     { id: 'shaatree', name: 'أبو بكر الشاطري', dir: 'Abu_Bakr_Ash-Shaatree_128kbps' },
     { id: 'dussary', name: 'ياسر الدوسري', dir: 'Yasser_Ad-Dussary_128kbps' },
-    { id: 'qatami', name: 'ناصر القطامي', dir: 'Nasser_Alqatami_128kbps' }
+    { id: 'qatami', name: 'ناصر القطامي', dir: 'Nasser_Alqatami_128kbps' },
+    { id: 'banna', name: 'محمود علي البنا', dir: 'mahmoud_ali_al_banna_32kbps' }
   ];
 
   var state = {
