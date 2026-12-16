@@ -73,7 +73,7 @@
     quizRun: null,
     quizStats: read('quizStats', { right: 0, wrong: 0 }),
     quizMistakes: read('quizMistakes', []),
-    quizFilter: { type: '', j: 0, s: 0, n: 20 }
+    quizFilter: { type: 'blank', j: 0, s: 0, n: 20 }
   };
 
   function read(k, d) {
