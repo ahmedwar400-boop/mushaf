@@ -404,3 +404,5 @@ body[data-theme="night"] .chip.active { color: #0c1113; }
 }
 .plan-unit { color: var(--muted); font-size: 13px; }
 .plan-range { width: 100%; accent-color: var(--accent); margin: 6px 0; }
+#tabbar .tab { padding: 6px 6px; font-size: 10.5px; flex: 1; }
+#tabbar .tab svg { width: 19px; height: 19px; }

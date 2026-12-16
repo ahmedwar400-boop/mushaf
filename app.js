@@ -79,7 +79,7 @@
   function setView(v) {
     state.view = v;
     document.body.dataset.view = v;
-    ['home', 'read', 'prayer', 'khatma'].forEach(function (name) {
+    ['home', 'read', 'prayer', 'khatma', 'azkar'].forEach(function (name) {
       var el = $('#view-' + name);
       if (el) el.hidden = (name !== v);
     });
@@ -87,7 +87,7 @@
       t.classList.toggle('active', t.dataset.go === v || (v === 'read' && t.dataset.go === 'home'));
     });
     $('#btn-back').hidden = (v !== 'read');
-    $('#topbar-title').textContent = v === 'prayer' ? 'مواقيت الصلاة' : (v === 'khatma' ? 'الورد والأذكار' : 'مصحف المدينة');
+    $('#topbar-title').textContent = v === 'prayer' ? 'مواقيت الصلاة' : (v === 'khatma' ? 'الورد والختمة' : (v === 'azkar' ? 'الأذكار' : 'مصحف المدينة'));
     window.scrollTo(0, 0);
   }
 
@@ -852,6 +852,33 @@
     });
   }
 
+  function openAzkar() {
+    setView('azkar');
+    if (state.azkar) renderAzkarList('');
+    else {
+      $('#az-list').innerHTML = '<div class="about">جارٍ التحميل…</div>';
+      fetch('data/azkar.json').then(function (r) { return r.json(); }).then(function (d) {
+        state.azkar = d; renderAzkarList(''); renderAzkarCats();
+      }).catch(function () { $('#az-list').innerHTML = '<div class="about">محتاج إنترنت أول مرة.</div>'; });
+    }
+  }
+
+  function renderAzkarList(q) {
+    var box = $('#az-list');
+    box.innerHTML = '';
+    if (!state.azkar) return;
+    state.azkar.categories.forEach(function (c, i) {
+      if (q && c.name.indexOf(q) < 0) return;
+      var b = document.createElement('button');
+      b.className = 'row';
+      b.innerHTML = '<span class="name" style="font-weight:500">' + esc(c.name) + '</span>' +
+        '<span class="meta">' + ar(c.items.length) + ' ذكر</span>';
+      b.addEventListener('click', function () { openAzkarCat(i); });
+      box.appendChild(b);
+    });
+    if (!box.children.length) box.innerHTML = '<div class="row" style="justify-content:center;color:var(--muted)">مفيش باب بالاسم ده</div>';
+  }
+
   function openAzkarIndex() {
     var html = '<h3>أبواب حصن المسلم</h3>' +
       '<input id="az-search" type="search" placeholder="ابحث في الأبواب" style="width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:15px">' +
@@ -891,7 +918,7 @@
       var key = i + ':' + j;
       var done = state.azkarCounts.counts[key] || 0;
       html += '<div class="dua-item"><div class="ztext">' + esc(it.text) + '</div>' +
-        '<div class="dref"><span>التكرار: ' + ar(it.count) + '</span>' +
+        '<div class="dref"><span>التكرار: ' + ar(it.count) + (done ? ' · تم ' + ar(done) : '') + '</span>' +
         '<button class="zcount' + (done >= it.count ? ' on' : '') + '" data-key="' + key + '" data-max="' + it.count + '" data-done="' + done + '">' +
         (done >= it.count ? 'تم ✓' : ar(it.count - done)) + '</button></div></div>';
     });
@@ -1045,6 +1072,7 @@
       asT = setTimeout(function () { ayahSearch(v); }, 220);
     });
     $('#btn-general-search').addEventListener('click', openGeneralSearch);
+    $('#az-search').addEventListener('input', function (e) { renderAzkarList(e.target.value.trim()); });
 
     $$('#tabbar .tab').forEach(function (t) {
       t.addEventListener('click', function () {
@@ -1052,6 +1080,7 @@
         if (go === 'home') { setView('home'); }
         else if (go === 'prayer') { openPrayer(); }
         else if (go === 'khatma') { openKhatma(); }
+        else if (go === 'azkar') { openAzkar(); }
         else { openSettings(); }
       });
     });
