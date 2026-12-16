@@ -1,7 +1,7 @@
 /* مصحف المدينة — service worker */
-var VERSION = 'mushaf-v4';
+var VERSION = 'mushaf-v5';
 var SHELL = [
-  './', 'index.html', 'styles.css?v=4', 'app.js?v=4', 'prayer.js?v=4',
+  './', 'index.html', 'styles.css?v=5', 'app.js?v=5', 'prayer.js?v=5',
   'manifest.webmanifest', 'data/index.json', 'data/duas.json', 'data/azkar.json', 'data/hadith.json', 'data/search-ayah.json',
   'fonts/UthmanicHafs.woff2', 'icons/icon-192.png', 'icons/icon-512.png'
 ];
@@ -22,6 +22,17 @@ self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
+  if (url.hostname === 'everyayah.com') {
+    e.respondWith(caches.open(VERSION + '-audio').then(function (c) {
+      return c.match(req).then(function (hit) {
+        return hit || fetch(req).then(function (res) {
+          if (res && res.ok) c.put(req, res.clone());
+          return res;
+        });
+      });
+    }));
+    return;
+  }
   if (url.origin !== location.origin) return;
 
   e.respondWith(

@@ -30,10 +30,17 @@
     slnt: ['حرف لا يُنطق', 'حرف زائد لا يُنطق في الوصل.']
   };
 
+  var RECITERS = [
+    { id: 'husary', name: 'محمود خليل الحصري', dir: 'Husary_128kbps' },
+    { id: 'minshawy', name: 'محمد صديق المنشاوي', dir: 'Minshawy_Murattal_128kbps' },
+    { id: 'basit', name: 'عبد الباسط عبد الصمد', dir: 'Abdul_Basit_Murattal_192kbps' },
+    { id: 'sudais', name: 'عبد الرحمن السديس', dir: 'Abdurrahmaan_As-Sudais_192kbps' }
+  ];
+
   var state = {
     index: null,
     surah: null,
-    settings: Object.assign({ fs: 30, theme: 'cream', tajweed: false, dst: 'auto', method: 'egypt' }, read('settings', {})),
+    settings: Object.assign({ fs: 30, theme: 'cream', tajweed: false, dst: 'auto', method: 'egypt', reciter: 'husary' }, read('settings', {})),
     last: read('last', null),
     loc: read('loc', { lat: 30.4647, lng: 31.1848, name: 'بنها، القليوبية' }),
     view: 'home',
@@ -223,6 +230,11 @@
     num.dataset.a = a.n;
     num.textContent = ar(a.n);
     wrap.appendChild(num);
+    var play = document.createElement('span');
+    play.className = 'play-btn';
+    play.dataset.play = a.n;
+    play.textContent = '▶';
+    wrap.appendChild(play);
     return wrap;
   }
 
@@ -317,6 +329,9 @@
         var k = x.split('|')[0], l = x.split('|')[1];
         return '<button class="swatch sw-' + k + (s.theme === k ? ' sel' : '') + '" data-theme="' + k + '">' + l + '</button>';
       }).join('') + '</div></div>';
+    html += '<div class="setting-block"><h4>القارئ</h4><select id="sel-reciter" style="width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:15px">' +
+      RECITERS.map(function (r) { return '<option value="' + r.id + '"' + (s.reciter === r.id ? ' selected' : '') + '>' + r.name + '</option>'; }).join('') +
+      '</select><div class="hint">الصوت بيتحمّل من الإنترنت وقت التشغيل، والآيات اللي سمعتها بتتخزن للتشغيل بدون نت.</div></div>';
     html += '<div class="setting-block"><h4>التجويد</h4>' +
       '<div class="toggle-row"><span>تلوين أحكام التجويد</span>' +
       '<label class="switch"><input type="checkbox" id="chk-tajweed"' + (s.tajweed ? ' checked' : '') + '><span class="track"></span></label></div>' +
@@ -346,6 +361,11 @@
         applySettings();
         write('settings', state.settings);
       });
+    });
+    $('#sel-reciter').addEventListener('change', function (e) {
+      state.settings.reciter = e.target.value;
+      write('settings', state.settings);
+      if (playing) { var p2 = playing; stopAudio(); playAyah(p2.s, p2.a); }
     });
     $('#chk-tajweed').addEventListener('change', function (e) {
       state.settings.tajweed = e.target.checked;
@@ -619,6 +639,45 @@
 
 
 
+
+  /* ---------- audio ---------- */
+  var audioEl = null, playing = null;
+  function reciterObj() {
+    return RECITERS.filter(function (r) { return r.id === state.settings.reciter; })[0] || RECITERS[0];
+  }
+  function ayahUrl(surahN, ayahN) {
+    var r = reciterObj();
+    var pad = function (n) { return ('00' + n).slice(-3); };
+    return 'https://everyayah.com/data/' + r.dir + '/' + pad(surahN) + pad(ayahN) + '.mp3';
+  }
+  function stopAudio() {
+    if (audioEl) { audioEl.pause(); audioEl.currentTime = 0; }
+    playing = null;
+    $('#player').hidden = true;
+    $$('#mushaf .play-btn.on').forEach(function (b) { b.classList.remove('on'); b.textContent = '▶'; });
+    $$('#mushaf .ayah.playing').forEach(function (a) { a.classList.remove('playing'); });
+  }
+  function playAyah(surahN, ayahN) {
+    if (playing && playing.s === surahN && playing.a === ayahN) { stopAudio(); return; }
+    stopAudio();
+    if (!audioEl) { audioEl = new Audio(); audioEl.preload = 'none'; }
+    audioEl.src = ayahUrl(surahN, ayahN);
+    audioEl.onended = function () { stopAudio(); };
+    audioEl.onerror = function () {
+      $('#player-label').textContent = 'مش قادر أحمّل التلاوة — اتأكد من الإنترنت';
+    };
+    var pr = audioEl.play();
+    if (pr && pr.catch) pr.catch(function () { });
+    playing = { s: surahN, a: ayahN };
+    var r = reciterObj();
+    $('#player-label').textContent = 'تلاوة ' + r.name + ' — سورة ' + (state.surah ? state.surah.name : '') + ' آية ' + ar(ayahN);
+    $('#player').hidden = false;
+    var btn = $('#mushaf .play-btn[data-play="' + ayahN + '"]');
+    if (btn) { btn.classList.add('on'); btn.textContent = '■'; }
+    var ay = document.getElementById('a' + ayahN);
+    if (ay) { ay.classList.add('playing'); }
+  }
+
   /* ---------- search ---------- */
   function normAr(s) {
     s = s.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u08F0-\u08FF\u200c-\u200f]/g, '');
@@ -872,7 +931,10 @@
 
   /* ---------- wiring ---------- */
   function wire() {
+    $('#player-stop').addEventListener('click', stopAudio);
     $('#mushaf').addEventListener('click', function (e) {
+      var pb = e.target.closest('.play-btn');
+      if (pb) { playAyah(state.surah.n, +pb.dataset.play); return; }
       var num = e.target.closest('.ayah-num');
       if (num) { openTafsir(+num.dataset.a); return; }
       var w = e.target.closest('.word');
