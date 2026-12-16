@@ -40,7 +40,7 @@
   var state = {
     index: null,
     surah: null,
-    settings: Object.assign({ fs: 30, theme: 'cream', tajweed: false, dst: 'auto', method: 'egypt', reciter: 'husary' }, read('settings', {})),
+    settings: Object.assign({ fs: 30, theme: 'cream', tajweed: false, dst: 'auto', method: 'egypt', reciter: 'husary', font: 'hafs', layout: 'calm' }, read('settings', {})),
     last: read('last', null),
     loc: read('loc', { lat: 30.4647, lng: 31.1848, name: 'بنها، القليوبية' }),
     view: 'home',
@@ -67,8 +67,25 @@
   }
 
   /* ---------- settings ---------- */
+  var FONTS = {
+    hafs: { name: 'خط المصحف (مجمع الملك فهد)', css: '"QuranHafs"' },
+    amiri: { name: 'أميري قرآن', css: '"AmiriQuran"' },
+    naskh: { name: 'نسخ (Noto Naskh)', css: '"NotoNaskh"' }
+  };
+  var LAYOUTS = {
+    calm: { name: 'مريح', lh: 2.15, ws: '0.04em' },
+    compact: { name: 'مضغوط', lh: 1.85, ws: '0.02em' },
+    wide: { name: 'واسع', lh: 2.6, ws: '0.08em' },
+    page: { name: 'صفحة مصحف', lh: 2.35, ws: '0.14em' }
+  };
+
   function applySettings() {
     var s = state.settings;
+    var f = FONTS[s.font] || FONTS.hafs;
+    var l = LAYOUTS[s.layout] || LAYOUTS.calm;
+    document.documentElement.style.setProperty('--qfont', f.css);
+    document.documentElement.style.setProperty('--lh', l.lh);
+    document.documentElement.style.setProperty('--ws', l.ws);
     document.documentElement.style.setProperty('--fs', s.fs + 'px');
     document.body.dataset.theme = s.theme;
     var m = document.querySelector('meta[name=theme-color]');
@@ -329,6 +346,12 @@
         var k = x.split('|')[0], l = x.split('|')[1];
         return '<button class="swatch sw-' + k + (s.theme === k ? ' sel' : '') + '" data-theme="' + k + '">' + l + '</button>';
       }).join('') + '</div></div>';
+    html += '<div class="setting-block"><h4>نوع الخط</h4><select id="sel-font" style="width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:15px">' +
+      Object.keys(FONTS).map(function (k) { return '<option value="' + k + '"' + (s.font === k ? ' selected' : '') + '>' + FONTS[k].name + '</option>'; }).join('') +
+      '</select><div class="hint" id="font-sample" style="font-family:' + FONTS[s.font].css + ';font-size:22px;line-height:2;text-align:center;margin-top:10px">قُلْ هُوَ ٱللَّهُ أَحَدٌ ۝</div></div>';
+    html += '<div class="setting-block"><h4>نمط الطباعة</h4><div class="chips">' +
+      Object.keys(LAYOUTS).map(function (k) { return '<button class="chip' + (s.layout === k ? ' active' : '') + '" data-layout="' + k + '">' + LAYOUTS[k].name + '</button>'; }).join('') +
+      '</div></div>';
     html += '<div class="setting-block"><h4>القارئ</h4><select id="sel-reciter" style="width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:15px">' +
       RECITERS.map(function (r) { return '<option value="' + r.id + '"' + (s.reciter === r.id ? ' selected' : '') + '>' + r.name + '</option>'; }).join('') +
       '</select><div class="hint">الصوت بيتحمّل من الإنترنت وقت التشغيل، والآيات اللي سمعتها بتتخزن للتشغيل بدون نت.</div></div>';
@@ -360,6 +383,20 @@
         $$('.swatch').forEach(function (x) { x.classList.toggle('sel', x === b); });
         applySettings();
         write('settings', state.settings);
+      });
+    });
+    $('#sel-font').addEventListener('change', function (e) {
+      state.settings.font = e.target.value;
+      write('settings', state.settings);
+      applySettings();
+      $('#font-sample').style.fontFamily = (FONTS[e.target.value] || FONTS.hafs).css;
+    });
+    $$('.chip[data-layout]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.settings.layout = b.dataset.layout;
+        write('settings', state.settings);
+        $$('.chip[data-layout]').forEach(function (x) { x.classList.toggle('active', x === b); });
+        applySettings();
       });
     });
     $('#sel-reciter').addEventListener('change', function (e) {

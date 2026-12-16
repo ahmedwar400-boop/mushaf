@@ -39,6 +39,16 @@ body[data-theme="night"] { --tj-ghunnah: #64c98a; --tj-ikhafa: #c08ae8; --tj-idg
   src: url("fonts/UthmanicHafs.woff2") format("woff2");
   font-display: swap;
 }
+@font-face {
+  font-family: "AmiriQuran";
+  src: url("fonts/AmiriQuran.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "NotoNaskh";
+  src: url("fonts/NotoNaskhArabic.woff2") format("woff2");
+  font-display: swap;
+}
 
 html, body { height: 100%; }
 body {
@@ -131,13 +141,13 @@ body[data-theme="night"] .seg.active { color: #0c1113; }
 #read-surah-meta { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
 
 .mushaf {
-  font-family: "QuranHafs", "Amiri Quran", "Traditional Arabic", serif;
+  font-family: var(--qfont, "QuranHafs"), "Traditional Arabic", serif;
   font-size: var(--fs);
   line-height: var(--lh);
   color: var(--ink);
   text-align: justify;
   text-align-last: center;
-  word-spacing: .04em;
+  word-spacing: var(--ws, .04em);
   padding: 18px 16px 26px;
   background: var(--paper);
   border: 1px solid var(--line);

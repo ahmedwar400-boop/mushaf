@@ -1,9 +1,9 @@
 /* مصحف المدينة — service worker */
-var VERSION = 'mushaf-v9';
+var VERSION = 'mushaf-v10';
 var SHELL = [
-  './', 'index.html', 'styles.css?v=9', 'app.js?v=9', 'prayer.js?v=9',
+  './', 'index.html', 'styles.css?v=10', 'app.js?v=10', 'prayer.js?v=10',
   'manifest.webmanifest', 'data/index.json', 'data/duas.json', 'data/azkar.json', 'data/hadith.json', 'data/search-ayah.json',
-  'fonts/UthmanicHafs.woff2', 'icons/icon-192.png', 'icons/icon-512.png'
+  'fonts/UthmanicHafs.woff2', 'fonts/AmiriQuran.woff2', 'fonts/NotoNaskhArabic.woff2', 'icons/icon-192.png', 'icons/icon-512.png'
 ];
 
 self.addEventListener('install', function (e) {
