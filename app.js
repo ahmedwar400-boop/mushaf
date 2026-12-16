@@ -256,11 +256,6 @@
     num.dataset.a = a.n;
     num.textContent = ar(a.n);
     wrap.appendChild(num);
-    var play = document.createElement('span');
-    play.className = 'play-btn';
-    play.dataset.play = a.n;
-    play.textContent = '▶';
-    wrap.appendChild(play);
     return wrap;
   }
 
@@ -313,6 +308,21 @@
     html += '<button class="btn-primary" data-tafsir="' + a.n + '">التفسير الميسر للآية</button>';
     html += '</div>';
     openSheet(html);
+  }
+
+  function openAyahActions(n) {
+    var a = ayahByNum(n);
+    if (!a) return;
+    var r = reciterObj();
+    var html = '<div class="word-card">' +
+      '<div class="word-big" style="font-size:26px;line-height:2">' + esc(a.t) + '</div>' +
+      '<div class="ref">سورة ' + esc(state.surah.name) + ' · آية ' + ar(a.n) + '</div>' +
+      '<button class="btn-primary" id="act-play">استمع للآية — ' + r.name + '</button>' +
+      '<button class="btn-line" id="act-tafsir">التفسير الميسر</button>' +
+      '</div>';
+    openSheet(html);
+    $('#act-play').addEventListener('click', function () { closeSheet(); setTimeout(function () { playAyah(state.surah.n, n); }, 150); });
+    $('#act-tafsir').addEventListener('click', function () { closeSheet(); setTimeout(function () { openTafsir(n); }, 150); });
   }
 
   function openTafsir(n) {
@@ -748,7 +758,6 @@
     if (audioEl) { audioEl.pause(); audioEl.currentTime = 0; }
     playing = null;
     $('#player').hidden = true;
-    $$('#mushaf .play-btn.on').forEach(function (b) { b.classList.remove('on'); b.textContent = '▶'; });
     $$('#mushaf .ayah.playing').forEach(function (a) { a.classList.remove('playing'); });
   }
   function playAyah(surahN, ayahN) {
@@ -775,8 +784,6 @@
     var r = reciterObj();
     $('#player-label').textContent = 'تلاوة ' + r.name + ' — سورة ' + (state.surah ? state.surah.name : '') + ' آية ' + ar(ayahN);
     $('#player').hidden = false;
-    var btn = $('#mushaf .play-btn[data-play="' + ayahN + '"]');
-    if (btn) { btn.classList.add('on'); btn.textContent = '■'; }
     var ay = document.getElementById('a' + ayahN);
     if (ay) {
       ay.classList.add('playing');
@@ -1098,10 +1105,8 @@
   function wire() {
     $('#player-stop').addEventListener('click', stopAudio);
     $('#mushaf').addEventListener('click', function (e) {
-      var pb = e.target.closest('.play-btn');
-      if (pb) { playAyah(state.surah.n, +pb.dataset.play); return; }
       var num = e.target.closest('.ayah-num');
-      if (num) { openTafsir(+num.dataset.a); return; }
+      if (num) { openAyahActions(+num.dataset.a); return; }
       var w = e.target.closest('.word');
       if (w) openWord(+w.dataset.a, +w.dataset.w);
     });
