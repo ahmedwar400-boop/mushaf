@@ -836,13 +836,43 @@
     var box = $('#azkar-cats');
     if (!box || !state.azkar) return;
     box.innerHTML = '';
-    state.azkar.categories.forEach(function (c, i) {
-      var b = document.createElement('button');
-      b.className = 'chip';
-      b.textContent = c.name.replace('أذكار ', '') + ' (' + ar(c.items.length) + ')';
-      b.addEventListener('click', function () { openAzkarCat(i); });
-      box.appendChild(b);
+    var b = document.createElement('button');
+    b.className = 'chip active';
+    b.textContent = 'كل أبواب حصن المسلم (' + ar(state.azkar.categories.length) + ')';
+    b.addEventListener('click', openAzkarIndex);
+    box.appendChild(b);
+    ['أذكار الصباح والمساء', 'أذكار النوم', 'أذكار الاستيقاظ من النوم', 'الأذكار بعد السلام من الصلاة'].forEach(function (name) {
+      var i = state.azkar.categories.findIndex(function (c) { return c.name === name; });
+      if (i < 0) return;
+      var s = document.createElement('button');
+      s.className = 'chip';
+      s.textContent = name.replace('أذكار ', '').replace('الأذكار بعد السلام من الصلاة', 'بعد الصلاة');
+      s.addEventListener('click', function () { openAzkarCat(i); });
+      box.appendChild(s);
     });
+  }
+
+  function openAzkarIndex() {
+    var html = '<h3>أبواب حصن المسلم</h3>' +
+      '<input id="az-search" type="search" placeholder="ابحث في الأبواب" style="width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:15px">' +
+      '<div id="az-list" style="margin-top:12px"></div>' +
+      '<div class="dua-src">«حصن المسلم من أذكار الكتاب والسنة» — د. سعيد بن علي بن وهف القحطاني.</div>';
+    openSheet(html);
+    function paint(q) {
+      var box = $('#az-list');
+      box.innerHTML = '';
+      state.azkar.categories.forEach(function (c, i) {
+        if (q && c.name.indexOf(q) < 0) return;
+        var b = document.createElement('button');
+        b.className = 'row';
+        b.innerHTML = '<span class="name" style="font-weight:400">' + esc(c.name) + '</span><span class="meta">' + ar(c.items.length) + '</span>';
+        b.addEventListener('click', function () { openAzkarCat(i); });
+        box.appendChild(b);
+      });
+      if (!box.children.length) box.innerHTML = '<div class="about">مفيش باب بالاسم ده.</div>';
+    }
+    paint('');
+    $('#az-search').addEventListener('input', function (e) { paint(e.target.value.trim()); });
   }
 
   function azkarReset() {
