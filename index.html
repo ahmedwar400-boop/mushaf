@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مصحف المدينة</title>
+<meta name="description" content="مصحف المدينة المنورة: نص عثماني، معاني الكلمات، التفسير الميسر، تلوين التجويد، ومواقيت الصلاة.">
+<meta name="theme-color" content="#12312a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="مصحف المدينة">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body data-theme="cream" data-view="home">
+
+<header id="topbar">
+  <button id="btn-back" class="icon-btn" aria-label="رجوع" hidden>
+    <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+  </button>
+  <div id="topbar-title">مصحف المدينة</div>
+  <div class="topbar-actions">
+    <button id="btn-index" class="icon-btn" aria-label="الفهرس">
+      <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <button id="btn-settings" class="icon-btn" aria-label="الإعدادات">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v2.2M12 18.3v2.2M4.7 7.8l1.9 1.1M17.4 15.1l1.9 1.1M4.7 16.2l1.9-1.1M17.4 8.9l1.9-1.1"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="view-home" class="view">
+  <div class="home-hero">
+    <div class="hero-orn">۞</div>
+    <h1>مصحف المدينة</h1>
+    <p>الرسم العثماني · معاني الكلمات · التفسير الميسر</p>
+  </div>
+
+  <button id="resume-card" class="resume-card" hidden>
+    <span class="resume-label">متابعة القراءة</span>
+    <span class="resume-main"><span id="resume-surah"></span> <span id="resume-ayah"></span></span>
+  </button>
+
+  <div class="index-tabs" id="index-tabs">
+    <button class="seg active" data-tab="surah">السور</button>
+    <button class="seg" data-tab="juz">الأجزاء</button>
+  </div>
+
+  <div id="surah-search-wrap" class="search-wrap">
+    <input id="surah-search" type="search" placeholder="ابحث باسم السورة أو رقمها" autocomplete="off">
+  </div>
+
+  <div id="list-surah" class="list"></div>
+  <div id="list-juz" class="list" hidden></div>
+  <div class="home-foot">المصدر: الموسوعة القرآنية quranpedia.net — إصدار 2026-12-16</div>
+</main>
+
+<main id="view-read" class="view" hidden>
+  <div id="read-head" class="read-head">
+    <div id="read-surah-name"></div>
+    <div id="read-surah-meta"></div>
+  </div>
+  <div id="mushaf" class="mushaf" dir="rtl"></div>
+  <div class="read-nav">
+    <button id="btn-prev-surah">السورة السابقة</button>
+    <button id="btn-next-surah">السورة التالية</button>
+  </div>
+</main>
+
+<main id="view-prayer" class="view" hidden>
+  <div class="prayer-clock-card">
+    <div id="clock-time" class="clock-time">--:--</div>
+    <div id="clock-date" class="clock-date"></div>
+    <div id="clock-hijri" class="clock-hijri"></div>
+    <div class="dst-switch">
+      <button class="seg" data-dst="winter">توقيت شتوي</button>
+      <button class="seg" data-dst="summer">توقيت صيفي</button>
+      <button class="seg" data-dst="auto">تلقائي</button>
+    </div>
+  </div>
+
+  <div class="prayer-card">
+    <div class="prayer-head">
+      <div>
+        <div class="prayer-place" id="prayer-place">بانها، المنوفية</div>
+        <div class="prayer-method-label" id="prayer-method-label">الهيئة المصرية العامة للمساحة</div>
+      </div>
+      <button id="btn-locate" class="ghost-btn">موقعي الحالي</button>
+    </div>
+    <div id="next-prayer" class="next-prayer"></div>
+    <ul id="prayer-list" class="prayer-list"></ul>
+  </div>
+
+  <div class="prayer-settings">
+    <label class="field-label" for="sel-method">طريقة الحساب</label>
+    <select id="sel-method"></select>
+    <div class="hint">التوقيت المعروض يتبع اختيار الشتوي/الصيفي فوق، وليس ساعة الجهاز.</div>
+  </div>
+</main>
+
+<nav id="tabbar">
+  <button class="tab active" data-go="home">
+    <svg viewBox="0 0 24 24"><path d="M4 5h7v14H4zM13 5h7v14h-7z"/></svg><span>المصحف</span>
+  </button>
+  <button class="tab" data-go="prayer">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>الصلاة</span>
+  </button>
+  <button class="tab" data-go="settings">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg><span>الإعدادات</span>
+  </button>
+</nav>
+
+<div id="overlay" class="overlay" hidden></div>
+<section id="sheet" class="sheet" hidden aria-modal="true" role="dialog">
+  <div class="sheet-grip"></div>
+  <div id="sheet-body"></div>
+</section>
+
+<script src="prayer.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
