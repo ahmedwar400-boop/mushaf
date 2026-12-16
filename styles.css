@@ -530,3 +530,18 @@ body[data-theme="night"] input[type="number"], body[data-theme="night"] input[ty
 body[data-theme="night"] select, body[data-theme="night"] textarea { color-scheme: dark; }
 #ayah-search, #az-search { width: 100%; padding: 11px 14px; border-radius: 12px; font-size: 15px; }
 #ayah-search::placeholder, #az-search::placeholder { color: var(--muted); }
+
+/* ===== تباين الشيت (خصوصًا الوضع الليلي) ===== */
+.sheet { background: var(--card); }
+.sheet h3 { color: var(--ink); }
+.sheet .about, .sheet .hint { color: var(--muted); }
+.sheet input, .sheet select, .sheet textarea { background: var(--bg); border: 1px solid var(--line); color: var(--ink); }
+.sheet .khatma-card, .sheet .section-card, .sheet .setting-block { background: var(--paper); border-color: var(--line); }
+.sheet .grow { color: var(--ink); }
+.sheet .muted { color: var(--muted); }
+body[data-theme="night"] { --muted: #a9b3ac; }
+body[data-theme="night"] .sheet { background: #182023; border-top-color: #2c373b; box-shadow: 0 -10px 34px rgba(0, 0, 0, .65); }
+body[data-theme="night"] .sheet input, body[data-theme="night"] .sheet select { background: #0e1315; border-color: #33403f; color: #e7e1cf; }
+body[data-theme="night"] .sheet .khatma-card, body[data-theme="night"] .sheet .setting-block, body[data-theme="night"] .sheet .section-card { background: #1f282c; }
+body[data-theme="night"] .sheet .about, body[data-theme="night"] .sheet .hint { color: #a9b3ac; }
+body[data-theme="night"] .sheet h3 { color: #f0ead9; }
