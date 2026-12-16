@@ -1,8 +1,8 @@
 /* مصحف المدينة — service worker */
-var VERSION = 'mushaf-v2';
+var VERSION = 'mushaf-v3';
 var SHELL = [
-  './', 'index.html', 'styles.css?v=2', 'app.js?v=2', 'prayer.js?v=2',
-  'manifest.webmanifest', 'data/index.json', 'data/duas.json', 'data/azkar.json',
+  './', 'index.html', 'styles.css?v=3', 'app.js?v=3', 'prayer.js?v=3',
+  'manifest.webmanifest', 'data/index.json', 'data/duas.json', 'data/azkar.json', 'data/hadith.json',
   'fonts/UthmanicHafs.woff2', 'icons/icon-192.png', 'icons/icon-512.png'
 ];
 

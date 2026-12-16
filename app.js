@@ -42,6 +42,7 @@
     khatma: read('khatma', null),
     duas: null,
     azkar: null,
+    hadith: null,
     azkarCounts: read('azkarCounts', {})
   };
 
@@ -517,6 +518,11 @@
         renderAzkarCats();
       }).catch(function () { });
     }
+    if (!state.hadith) {
+      fetch('data/hadith.json').then(function (r) { return r.json(); }).then(function (d) {
+        state.hadith = d;
+      }).catch(function () { });
+    }
     if (!state.duas) {
       fetch('data/duas.json').then(function (r) { return r.json(); }).then(function (d) {
         state.duas = d;
@@ -684,6 +690,19 @@
     openSheet(html);
   }
 
+  function openHadith() {
+    var d = state.hadith;
+    if (!d) { openSheet('<h3>الأحاديث</h3><p class="about">محتاجة إنترنت أول مرة.</p>'); return; }
+    var html = '<h3>أحاديث نبوية</h3><div class="section-sub">نسخة أولى — ' + ar(d.items.length) +
+      ' حديثًا من الصحيحين، بالنص ورقم الحديث</div>';
+    d.items.forEach(function (it) {
+      html += '<div class="dua-item"><div class="ztext" style="font-size:15.5px">' + esc(it.text) + '</div>' +
+        '<div class="dref"><span>' + esc(it.book) + ' · حديث ' + ar(it.number) + (it.section ? ' · ' + esc(it.section) : '') + '</span></div></div>';
+    });
+    html += '<div class="dua-src">المصدر: بيانات fawazahmed0/hadith-api — نسختا البخاري ومسلم بالعربية، والأرقام أرقام المجموعة نفسها. النص منسوخ كما هو دون تغيير.</div>';
+    openSheet(html);
+  }
+
   function openDuas() {
     var d = state.duas;
     if (!d) {
@@ -743,6 +762,7 @@
     });
     $('#btn-dua-khatm').addEventListener('click', openKhatmDua);
     $('#btn-duas').addEventListener('click', openDuas);
+    $('#btn-hadith').addEventListener('click', openHadith);
     $('#overlay').addEventListener('click', closeSheet);
     $('#btn-settings').addEventListener('click', openSettings);
     $('#btn-index').addEventListener('click', function () {
