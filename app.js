@@ -57,6 +57,8 @@
     prayerTimes: null,
     clockTimer: null,
     khatma: read('khatma', null),
+    khatmas: read('khatmas', []),
+    activeKhatma: read('activeKhatma', null),
     duas: null,
     azkar: null,
     hadith: null,
@@ -293,7 +295,7 @@
       }
       box.appendChild(buildAyah(a));
     });
-    write('last', { s: first._sn, a: first.n });
+    savePos(first._sn, first.n, p);
     renderResume();
     window.scrollTo(0, 0);
   }
@@ -1412,6 +1414,7 @@
       if (r.bottom > top + 40) { best = ayahs[i]; break; }
     }
     var n = +best.dataset.a;
+    if (state.activeKhatma) { savePos(state.surah.n, n); return; }
     if (!state.last || state.last.s !== state.surah.n || state.last.a !== n) {
       state.last = { s: state.surah.n, a: n };
       write('last', state.last);
@@ -1441,6 +1444,7 @@
     $('#btn-mutun').addEventListener('click', function () { openMutun(); });
     $('#btn-ghazawat').addEventListener('click', openGhazawat);
     $('#btn-quiz').addEventListener('click', function () { openQuiz(); });
+    $('#btn-khatmas').addEventListener('click', openKhatmas);
     $$('[data-seal]').forEach(function (el) { el.innerHTML = sealCompact(22); });
     $('#overlay').addEventListener('click', closeSheet);
     $('#btn-settings').addEventListener('click', openSettings);
@@ -1739,6 +1743,137 @@
     if (m2) m2.addEventListener('click', function () { startQuiz(state.quizMistakes.slice()); });
     $('#qz-home').addEventListener('click', function () { renderQuizHome(); });
     window.scrollTo(0, 0);
+  }
+
+  /* ---------- khatmas ---------- */
+  function khatmaTotal(k) { return k.unit === 'page' ? 604 : 30; }
+  function khatmaPerDay(k) { return Math.max(1, Math.ceil(khatmaTotal(k) / Math.max(1, +k.days || 30))); }
+  function khatmaDay(k) {
+    var st = new Date(k.start + 'T00:00:00');
+    var t = new Date();
+    var d = Math.floor((new Date(t.getFullYear(), t.getMonth(), t.getDate()).getTime() - st.getTime()) / 86400000) + 1;
+    return Math.max(1, d);
+  }
+  function khatmaExpected(k) { return Math.min(khatmaTotal(k), khatmaDay(k) * khatmaPerDay(k)); }
+  function khatmaSave() { write('khatmas', state.khatmas); write('activeKhatma', state.activeKhatma); }
+  function khatmaById(id) {
+    return state.khatmas.filter(function (k) { return k.id === id; })[0] || null;
+  }
+  function savePos(s, a, page) {
+    var k = state.activeKhatma ? khatmaById(state.activeKhatma) : null;
+    if (k) {
+      k.pos = { s: s, a: a };
+      if (page) k.page = page;
+      khatmaSave();
+      return;
+    }
+    state.last = { s: s, a: a };
+    write('last', state.last);
+  }
+  function setMode2(m) {
+    state.settings.mode = m;
+    write('settings', state.settings);
+    applyModeUI(m);
+  }
+  function khatmaOpen(k) {
+    state.activeKhatma = k.id;
+    khatmaSave();
+    closeSheet();
+    var total = khatmaTotal(k);
+    var u = Math.min(Math.max(1, k.done + 1), total);
+    if (k.unit === 'page') {
+      setMode2('hpage');
+      openPage(u);
+    } else {
+      setMode2('scroll');
+      var j = state.index.juz[u - 1];
+      openSurah(j.s, j.a);
+    }
+  }
+  function khatmaLeave() {
+    state.activeKhatma = null;
+    khatmaSave();
+    closeSheet();
+    var pos = state.last || { s: 1, a: 1 };
+    if (state.settings.mode === 'scroll') openSurah(pos.s, pos.a);
+    else openPageAt(pos.s, pos.a);
+  }
+  function openKhatmas() {
+    var html = '<h3>ختماتي</h3>';
+    if (!state.khatmas.length) {
+      html += '<p class="about">مفيش ختمة لسه. اعمل واحدة وسمّيها، وحدد الأيام والورد بالجزء أو بالصفحات.</p>';
+    }
+    state.khatmas.forEach(function (k) {
+      var per = khatmaPerDay(k), total = khatmaTotal(k), exp = khatmaExpected(k);
+      var late = k.done < exp;
+      var unit = k.unit === 'page' ? 'صفحة' : 'جزء';
+      html += '<div class="khatma-card"><h3>' + esc(k.name) +
+        (state.activeKhatma === k.id ? ' <span class="kbadge">الحالية</span>' : '') + '</h3>' +
+        '<div class="grow"><b>الورد اليومي:</b> ' + ar(per) + ' ' + unit + ' في اليوم · ' + ar(k.days) + ' يوم</div>' +
+        '<div class="grow"><b>خلصت:</b> ' + ar(k.done) + ' من ' + ar(total) + ' ' + unit +
+        ' · <b>فاضل:</b> ' + ar(Math.max(0, total - k.done)) + '</div>' +
+        '<div class="grow">' + (late ? '<span class="klate">متأخر عن الجدول</span>' : '<span class="kok">ماشي في الجدول</span>') +
+        ' <span class="muted">اليوم ' + ar(khatmaDay(k)) + ' من ' + ar(k.days) + '</span></div>' +
+        '<button class="btn-primary" data-open="' + k.id + '">افتح ورد اليوم</button>' +
+        '<button class="btn-line" data-done="' + k.id + '">خلّصت ورد النهاردة (+' + ar(per) + ')</button>' +
+        '<div class="krow">' +
+        (state.activeKhatma === k.id ? '<button class="btn-line" data-leave="1">خروج من الختمة</button>' : '') +
+        '<button class="btn-line" data-del="' + k.id + '">حذف</button></div></div>';
+    });
+    html += '<div class="setting-block"><h4>ختمة جديدة</h4>' +
+      '<input id="k-name" type="text" class="k-input" placeholder="اسم الختمة" autocomplete="off">' +
+      '<div class="krow"><input id="k-days" type="number" min="1" max="365" value="30" class="k-input" style="max-width:120px">' +
+      '<div class="chips" id="k-unit"><button class="chip active" data-u="juz">بالجزء</button>' +
+      '<button class="chip" data-u="page">بالصفحات</button></div></div>' +
+      '<button class="btn-line" id="k-add">أضف الختمة</button>' +
+      '<div class="hint">كل ختمة بموضعها وبتقدمها لوحدها، والموضع محفوظ منفصل عن مكان قراءتك العادي.</div></div>';
+    openSheet(html);
+    var unit = 'juz';
+    $$('#k-unit .chip').forEach(function (b) {
+      b.addEventListener('click', function () {
+        unit = b.dataset.u;
+        $$('#k-unit .chip').forEach(function (x) { x.classList.toggle('active', x === b); });
+      });
+    });
+    $$('#sheet-body [data-open]').forEach(function (b) {
+      b.addEventListener('click', function () { khatmaOpen(khatmaById(b.dataset.open)); });
+    });
+    $$('#sheet-body [data-done]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var k = khatmaById(b.dataset.done);
+        if (!k) return;
+        k.done = Math.min(khatmaTotal(k), k.done + khatmaPerDay(k));
+        khatmaSave();
+        openKhatmas();
+      });
+    });
+    $$('#sheet-body [data-leave]').forEach(function (b) {
+      b.addEventListener('click', khatmaLeave);
+    });
+    $$('#sheet-body [data-del]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.khatmas = state.khatmas.filter(function (k) { return k.id !== b.dataset.del; });
+        if (state.activeKhatma === b.dataset.del) state.activeKhatma = null;
+        khatmaSave();
+        openKhatmas();
+      });
+    });
+    $('#k-add').addEventListener('click', function () {
+      var name = ($('#k-name').value || '').trim() || ('ختمة ' + ar(state.khatmas.length + 1));
+      var days = Math.max(1, Math.min(365, parseInt($('#k-days').value, 10) || 30));
+      var d = new Date();
+      state.khatmas.push({
+        id: 'k' + Date.now(),
+        name: name,
+        start: d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2),
+        days: days,
+        unit: unit,
+        done: 0,
+        pos: null
+      });
+      khatmaSave();
+      openKhatmas();
+    });
   }
 
   /* ---------- adhkar reminder ---------- */

@@ -509,3 +509,14 @@ body[data-theme="night"] .mode-seg button.active { color: #0c1113; }
 .pg-head { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 10px; }
 .pg-surah { text-align: center; font-size: 15px; font-weight: 700; color: var(--gold); margin: 12px 0 4px; }
 .page-body .ayah { line-height: var(--lh); font-family: var(--qfont); font-size: var(--fs); }
+
+/* ===== ختماتي ===== */
+.kbadge { font-size: 11px; background: var(--accent); color: #fff; border-radius: 999px; padding: 2px 8px; vertical-align: middle; }
+body[data-theme="night"] .kbadge { color: #0c1113; }
+.klate { color: #b3261e; font-weight: 600; }
+body[data-theme="night"] .klate { color: #ff8a7a; }
+.kok { color: var(--accent); font-weight: 600; }
+.krow { display: flex; gap: 8px; margin-top: 8px; }
+.krow > * { flex: 1; }
+.k-input { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-family: inherit; font-size: 15px; margin-bottom: 8px; }
+.khatma-card .btn-primary, .khatma-card .btn-line { margin-top: 8px; }
