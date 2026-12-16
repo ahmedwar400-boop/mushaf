@@ -61,6 +61,7 @@
     azkar: null,
     hadith: null,
     mutun: null,
+    ghazawat: null,
     mutunView: {text: null, bab: null},
     ayahIndex: null,
     moreIndex: null,
@@ -108,7 +109,7 @@
   function setView(v) {
     state.view = v;
     document.body.dataset.view = v;
-    ['home', 'read', 'prayer', 'khatma', 'azkar', 'mutun'].forEach(function (name) {
+    ['home', 'read', 'prayer', 'khatma', 'azkar', 'mutun', 'ghazawat'].forEach(function (name) {
       var el = $('#view-' + name);
       if (el) el.hidden = (name !== v);
     });
@@ -116,7 +117,7 @@
       t.classList.toggle('active', t.dataset.go === v || (v === 'read' && t.dataset.go === 'home'));
     });
     $('#btn-back').hidden = (v !== 'read');
-    $('#topbar-title').textContent = v === 'prayer' ? 'مواقيت الصلاة' : (v === 'khatma' ? 'الورد والختمة' : (v === 'azkar' ? 'الأذكار' : (v === 'mutun' ? 'متون التجويد' : 'مصحف المدينة')));
+    $('#topbar-title').textContent = v === 'prayer' ? 'مواقيت الصلاة' : (v === 'khatma' ? 'الورد والختمة' : (v === 'azkar' ? 'الأذكار' : (v === 'mutun' ? 'متون التجويد' : (v === 'ghazawat' ? 'غزوات الرسول ﷺ' : 'مصحف المدينة'))));
     window.scrollTo(0, 0);
   }
 
@@ -919,6 +920,49 @@
   }
 
 
+
+  /* ---------- ghazawat ---------- */
+  function openGhazawat() {
+    setView('ghazawat');
+    if (state.ghazawat) { renderGhazawat(); return; }
+    $('#ghazawat-body').innerHTML = '<div class="about">جارٍ التحميل…</div>';
+    fetch('data/ghazawat.json').then(function (r) { return r.json(); }).then(function (d) {
+      state.ghazawat = d; renderGhazawat();
+    }).catch(function () { $('#ghazawat-body').innerHTML = '<div class="about">محتاج إنترنت أول مرة.</div>'; });
+  }
+
+  function renderGhazawat() {
+    var d = state.ghazawat, box = $('#ghazawat-body');
+    var html = '<div class="home-hero" style="padding:6px 0 10px"><div class="hero-orn">⚔</div><h1>غزوات الرسول ﷺ</h1>' +
+      '<p>مرتبة زمنيًا — نسخة أولى</p></div>';
+    // timeline
+    html += '<div class="timeline">';
+    d.items.forEach(function (g) {
+      html += '<button class="tl-item" data-g="' + g.id + '"><span class="tl-dot"></span>' +
+        '<span class="tl-year">' + esc(g.hijri) + '</span><span class="tl-name">' + esc(g.name) + '</span></button>';
+    });
+    html += '</div>';
+    d.items.forEach(function (g) {
+      html += '<div class="gcard" id="g-' + g.id + '"><h3>' + esc(g.name) + '</h3>' +
+        '<div class="grow"><b>التاريخ:</b> ' + esc(g.hijri) + ' <span class="muted">(' + esc(g.greg) + ')</span></div>' +
+        '<div class="grow"><b>المكان:</b> ' + esc(g.place) + '</div>' +
+        '<div class="grow"><b>القائد:</b> ' + esc(g.leader) + '</div>' +
+        '<div class="grow"><b>السبب:</b> ' + esc(g.reason) + '</div>' +
+        '<div class="grow"><b>العدد:</b> ' + esc(g.numbers) + '</div>' +
+        '<div class="grow"><b>النتيجة:</b> ' + esc(g.outcome) + '</div>' +
+        (g.quote ? '<div class="gquote">«' + esc(g.quote) + '»</div>' : '') +
+        '<div class="dua-src">' + esc(g.source) + '</div></div>';
+    });
+    html += '<div class="dua-src">' + esc(d.source_note) + '</div>';
+    box.innerHTML = html;
+    $$('#ghazawat-body .tl-item').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var el = document.getElementById('g-' + b.dataset.g);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  }
+
   /* ---------- mutun (tajweed poems) ---------- */
   function openMutun(textId, babIdx) {
     setView('mutun');
@@ -1202,6 +1246,7 @@
     $('#btn-duas').addEventListener('click', openDuas);
     $('#btn-hadith').addEventListener('click', openHadith);
     $('#btn-mutun').addEventListener('click', function () { openMutun(); });
+    $('#btn-ghazawat').addEventListener('click', openGhazawat);
     $('#overlay').addEventListener('click', closeSheet);
     $('#btn-settings').addEventListener('click', openSettings);
     $('#btn-index').addEventListener('click', function () {

@@ -427,3 +427,17 @@ body[data-theme="night"] .chip.active { color: #0c1113; }
 .bayt-no { color: var(--gold); font-size: 11px; font-family: "Segoe UI", sans-serif; min-width: 18px; }
 .bayt-sadr, .bayt-ajuz { flex: 1; text-align: center; }
 .bayt-ajuz { color: var(--ink); }
+
+/* ---------- ghazawat ---------- */
+.timeline { display: flex; flex-direction: column; gap: 2px; margin-bottom: 16px; }
+.tl-item { display: flex; align-items: center; gap: 10px; padding: 8px 6px; background: transparent; border: 0; border-inline-start: 2px solid var(--line); color: var(--ink); font-family: inherit; font-size: 14px; text-align: right; cursor: pointer; }
+.tl-item:active { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.tl-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--gold); flex: none; margin-inline-start: -15px; }
+.tl-year { color: var(--muted); font-size: 12px; min-width: 92px; }
+.tl-name { font-weight: 600; }
+.gcard { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 12px; box-shadow: var(--shadow); }
+.gcard h3 { margin: 0 0 8px; font-size: 17px; }
+.grow { font-size: 14px; line-height: 1.9; margin-bottom: 4px; }
+.grow b { color: var(--accent); }
+.muted { color: var(--muted); font-size: 12.5px; }
+.gquote { margin: 10px 0 6px; padding: 10px 12px; border-inline-start: 3px solid var(--gold); background: color-mix(in srgb, var(--gold) 8%, transparent); font-size: 14px; line-height: 2; }
