@@ -65,7 +65,13 @@
     mutunView: {text: null, bab: null},
     ayahIndex: null,
     moreIndex: null,
-    azkarCounts: read('azkarCounts', {})
+    azkarCounts: read('azkarCounts', {}),
+    quiz: null,
+    quizTypes: null,
+    quizRun: null,
+    quizStats: read('quizStats', { right: 0, wrong: 0 }),
+    quizMistakes: read('quizMistakes', []),
+    quizFilter: { type: '', j: 0, s: 0, n: 20 }
   };
 
   function read(k, d) {
@@ -109,7 +115,7 @@
   function setView(v) {
     state.view = v;
     document.body.dataset.view = v;
-    ['home', 'read', 'prayer', 'khatma', 'azkar', 'mutun', 'ghazawat'].forEach(function (name) {
+    ['home', 'read', 'prayer', 'khatma', 'azkar', 'mutun', 'ghazawat', 'quiz'].forEach(function (name) {
       var el = $('#view-' + name);
       if (el) el.hidden = (name !== v);
     });
@@ -117,7 +123,8 @@
       t.classList.toggle('active', t.dataset.go === v || (v === 'read' && t.dataset.go === 'home'));
     });
     $('#btn-back').hidden = (v !== 'read');
-    $('#topbar-title').textContent = v === 'prayer' ? 'مواقيت الصلاة' : (v === 'khatma' ? 'الورد والختمة' : (v === 'azkar' ? 'الأذكار' : (v === 'mutun' ? 'متون التجويد' : (v === 'ghazawat' ? 'غزوات الرسول ﷺ' : 'مصحف المدينة'))));
+    var TITLES = { prayer: 'مواقيت الصلاة', khatma: 'الورد والختمة', azkar: 'الأذكار', mutun: 'متون التجويد', ghazawat: 'غزوات الرسول ﷺ', quiz: 'اختبار الحفظ' };
+    $('#topbar-title').textContent = TITLES[v] || 'مصحف المدينة';
     window.scrollTo(0, 0);
   }
 
@@ -1247,6 +1254,7 @@
     $('#btn-hadith').addEventListener('click', openHadith);
     $('#btn-mutun').addEventListener('click', function () { openMutun(); });
     $('#btn-ghazawat').addEventListener('click', openGhazawat);
+    $('#btn-quiz').addEventListener('click', function () { openQuiz(); });
     $('#overlay').addEventListener('click', closeSheet);
     $('#btn-settings').addEventListener('click', openSettings);
     $('#btn-index').addEventListener('click', function () {
@@ -1327,6 +1335,194 @@
       var on = x.dataset.dst === state.settings.dst;
       x.classList.toggle('active', on);
     });
+  }
+
+  /* ---------- quiz ---------- */
+  function openQuiz() {
+    setView('quiz');
+    if (state.quiz) { renderQuizHome(); return; }
+    $('#quiz-body').innerHTML = '<div class="about">جارٍ التحميل…</div>';
+    fetch('data/quiz.json').then(function (r) { return r.json(); }).then(function (d) {
+      state.quiz = d;
+      state.quizTypes = {};
+      d.types.forEach(function (t) { state.quizTypes[t.id] = t; });
+      renderQuizHome();
+    }).catch(function () { $('#quiz-body').innerHTML = '<div class="about">محتاج إنترنت أول مرة.</div>'; });
+  }
+
+  function qzStem(s) {
+    return esc(s).replace(/\u2003\u2003/g, '<span class="qz-gap"></span>');
+  }
+
+  function quizPool() {
+    var f = state.quizFilter;
+    return state.quiz.questions.filter(function (q) {
+      if (f.type && q.t !== f.type) return false;
+      if (f.j && q.j !== f.j) return false;
+      if (f.s && q.s !== f.s) return false;
+      return true;
+    });
+  }
+
+  function qzFind(id) {
+    var list = state.quiz.questions, lo = 0, hi = list.length - 1;
+    while (lo <= hi) {
+      var mid = (lo + hi) >> 1;
+      if (list[mid].id === id) return list[mid];
+      if (list[mid].id < id) lo = mid + 1; else hi = mid - 1;
+    }
+    return null;
+  }
+
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function renderQuizHome() {
+    var d = state.quiz, f = state.quizFilter, box = $('#quiz-body');
+    var st = state.quizStats, mis = state.quizMistakes, pool = quizPool();
+    var html = '<div class="home-hero" style="padding:6px 0 6px"><div class="hero-orn">؟</div><h1>اختبار الحفظ</h1>' +
+      '<p>' + ar(d.count) + ' سؤالًا، كلها مولّدة من نص المصحف</p></div>';
+    html += '<div class="qz-stats"><div><b>' + ar(st.right) + '</b><span>إجابات صحيحة</span></div>' +
+      '<div><b>' + ar(st.wrong) + '</b><span>إجابات خاطئة</span></div>' +
+      '<div><b>' + ar(mis.length) + '</b><span>في قائمة الأخطاء</span></div>' +
+      '<div><b>' + ar(pool.length) + '</b><span>في هذا الاختيار</span></div></div>';
+
+    html += '<div class="qz-label">نوع السؤال</div><div class="chips" id="qz-types">' +
+      '<button class="chip' + (f.type ? '' : ' active') + '" data-t="">الكل</button>';
+    d.types.forEach(function (t) {
+      var n = d.questions.filter(function (q) { return q.t === t.id; }).length;
+      html += '<button class="chip' + (f.type === t.id ? ' active' : '') + '" data-t="' + t.id + '">' +
+        esc(t.name) + ' · ' + ar(n) + '</button>';
+    });
+    html += '</div>';
+
+    html += '<div class="qz-label">الجزء والسورة</div><div class="qz-sel"><select id="qz-juz"><option value="0">كل الأجزاء</option>';
+    for (var j = 1; j <= 30; j++) html += '<option value="' + j + '"' + (f.j === j ? ' selected' : '') + '>الجزء ' + ar(j) + '</option>';
+    html += '</select><select id="qz-surah"><option value="0">كل السور</option>';
+    (state.index ? state.index.surahs : []).forEach(function (s) {
+      html += '<option value="' + s.n + '"' + (f.s === s.n ? ' selected' : '') + '>' + esc(s.name) + '</option>';
+    });
+    html += '</select></div>';
+
+    html += '<div class="qz-label">عدد الأسئلة في الجولة</div><div class="chips" id="qz-n">';
+    [10, 20, 30, 50].forEach(function (n) {
+      html += '<button class="chip' + (f.n === n ? ' active' : '') + '" data-n="' + n + '">' + ar(n) + '</button>';
+    });
+    html += '</div>';
+
+    html += '<button class="btn-line qz-start" id="qz-start"' + (pool.length ? '' : ' disabled') + '>ابدأ الاختبار</button>';
+    if (mis.length) html += '<button class="btn-line qz-again" id="qz-mistakes">أعد الأسئلة الخاطئة · ' + ar(mis.length) + '</button>';
+    html += '<div class="dua-src">' + esc(d.source) + '</div>';
+    box.innerHTML = html;
+
+    $$('#qz-types .chip').forEach(function (b) {
+      b.addEventListener('click', function () { state.quizFilter.type = b.dataset.t; renderQuizHome(); });
+    });
+    $$('#qz-n .chip').forEach(function (b) {
+      b.addEventListener('click', function () { state.quizFilter.n = +b.dataset.n; renderQuizHome(); });
+    });
+    $('#qz-juz').addEventListener('change', function (e) { state.quizFilter.j = +e.target.value; renderQuizHome(); });
+    $('#qz-surah').addEventListener('change', function (e) { state.quizFilter.s = +e.target.value; renderQuizHome(); });
+    $('#qz-start').addEventListener('click', function () { startQuiz(); });
+    var mb = $('#qz-mistakes');
+    if (mb) mb.addEventListener('click', function () { startQuiz(state.quizMistakes.slice()); });
+  }
+
+  function startQuiz(ids) {
+    var pool = ids ? ids.map(qzFind).filter(Boolean) : quizPool().slice();
+    if (!pool.length) return;
+    shuffle(pool);
+    if (!ids) pool = pool.slice(0, state.quizFilter.n);
+    state.quizRun = { items: pool, i: 0, right: 0, wrong: 0, answered: false, picked: -1 };
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    var run = state.quizRun, q = run.items[run.i], box = $('#quiz-body');
+    var t = state.quizTypes[q.t] || { name: '' };
+    var mushafStem = (q.t === 'complete' || q.t === 'next' || q.t === 'surah' || q.t === 'similar');
+    var mushafOpt = (q.t === 'complete' || q.t === 'next' || q.t === 'first' || q.t === 'similar');
+    var html = '<div class="qz-top"><span class="qz-chip">' + esc(t.name) + '</span>' +
+      '<span class="qz-prog">سؤال ' + ar(run.i + 1) + ' من ' + ar(run.items.length) + '</span></div>' +
+      '<div class="qz-score"><span>صح ' + ar(run.right) + '</span><span>غلط ' + ar(run.wrong) + '</span></div>';
+    if (t.prompt) html += '<div class="qz-prompt">' + esc(t.prompt) + '</div>';
+    html += '<div class="qz-stem' + (mushafStem ? ' mushaf' : '') + '">' + qzStem(q.q) + '</div>';
+    html += '<div id="qz-opts">';
+    q.o.forEach(function (o, i) {
+      html += '<button class="qz-opt' + (mushafOpt ? ' mushaf' : '') + '" data-i="' + i + '">' + qzStem(o) + '</button>';
+    });
+    html += '</div><div id="qz-after"></div>';
+    box.innerHTML = html;
+    run.answered = false;
+    run.picked = -1;
+    $$('#qz-opts .qz-opt').forEach(function (b) {
+      b.addEventListener('click', function () { answerQuiz(+b.dataset.i); });
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function answerQuiz(pick) {
+    var run = state.quizRun;
+    if (!run || run.answered) return;
+    run.answered = true;
+    var q = run.items[run.i], ok = (pick === q.c);
+    run.picked = pick;
+    if (ok) {
+      run.right++;
+      state.quizStats.right++;
+      var mi = state.quizMistakes.indexOf(q.id);
+      if (mi >= 0) state.quizMistakes.splice(mi, 1);
+    } else {
+      run.wrong++;
+      state.quizStats.wrong++;
+      if (state.quizMistakes.indexOf(q.id) < 0) state.quizMistakes.push(q.id);
+    }
+    write('quizStats', state.quizStats);
+    write('quizMistakes', state.quizMistakes);
+    $$('#qz-opts .qz-opt').forEach(function (b) {
+      var i = +b.dataset.i;
+      b.disabled = true;
+      if (i === q.c) b.classList.add('ok');
+      else if (i === pick) b.classList.add('no');
+    });
+    var sur = state.index.surahs[q.s - 1];
+    var ref = (q.t === 'order' || q.t === 'count') ? ('الجزء ' + ar(q.j)) :
+      ('سورة ' + esc(sur.name) + ' — آية ' + ar(q.a) + ' — الجزء ' + ar(q.j));
+    var after = '<div class="qz-ref">' + (ok ? 'إجابة صحيحة · ' : 'الإجابة الصحيحة بالأخضر · ') + ref + '</div>';
+    if (q.t !== 'order' && q.t !== 'count' && q.a) {
+      after += '<button class="btn-line qz-open" id="qz-open">افتح الآية في المصحف</button>';
+    }
+    after += '<button class="btn-line qz-next" id="qz-next">' + (run.i + 1 < run.items.length ? 'السؤال التالي' : 'النتيجة') + '</button>';
+    $('#qz-after').innerHTML = after;
+    var ob = $('#qz-open');
+    if (ob) ob.addEventListener('click', function () { openSurah(q.s, q.a); });
+    $('#qz-next').addEventListener('click', function () {
+      if (run.i + 1 < run.items.length) { run.i++; renderQuestion(); } else { renderQuizEnd(); }
+    });
+  }
+
+  function renderQuizEnd() {
+    var run = state.quizRun, box = $('#quiz-body');
+    var total = run.items.length, pct = Math.round((run.right / total) * 100);
+    var html = '<div class="home-hero" style="padding:10px 0"><div class="hero-orn">۞</div><h1>' + ar(run.right) + ' من ' + ar(total) + '</h1>' +
+      '<p>نسبة الإجابة الصحيحة ' + ar(pct) + '%</p></div>' +
+      '<div class="qz-stats"><div><b>' + ar(run.right) + '</b><span>صح</span></div>' +
+      '<div><b>' + ar(run.wrong) + '</b><span>غلط</span></div>' +
+      '<div><b>' + ar(state.quizMistakes.length) + '</b><span>قائمة الأخطاء</span></div></div>';
+    html += '<button class="btn-line qz-start" id="qz-again-run">جولة جديدة</button>';
+    if (state.quizMistakes.length) html += '<button class="btn-line qz-again" id="qz-mistakes2">أعد الأسئلة الخاطئة · ' + ar(state.quizMistakes.length) + '</button>';
+    html += '<button class="btn-line" id="qz-home">رجوع للاختبار</button>';
+    box.innerHTML = html;
+    $('#qz-again-run').addEventListener('click', function () { startQuiz(); });
+    var m2 = $('#qz-mistakes2');
+    if (m2) m2.addEventListener('click', function () { startQuiz(state.quizMistakes.slice()); });
+    $('#qz-home').addEventListener('click', function () { renderQuizHome(); });
+    window.scrollTo(0, 0);
   }
 
   /* ---------- boot ---------- */

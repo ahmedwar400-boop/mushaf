@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="مصحف المدينة">
-<link rel="stylesheet" href="styles.css?v=18">
+<link rel="stylesheet" href="styles.css?v=19">
 </head>
 <body data-theme="cream" data-view="home">
 
@@ -85,6 +85,11 @@
     <div class="section-sub">الدعاء المتداول عند الختم، بنصّه المنشور</div>
     <button class="ghost-btn" id="btn-dua-khatm">افتح الدعاء</button>
   </div>
+  <div class="section-card" id="card-quiz">
+    <div class="section-title">اختبار الحفظ</div>
+    <div class="section-sub" id="quiz-sub">اختيار من متعدد من نص المصحف — بالجزء والسورة، مع تصحيح فوري وقائمة أخطاء</div>
+    <button class="ghost-btn" id="btn-quiz">افتح الاختبار</button>
+  </div>
   <div class="section-card" id="card-hadith">
     <div class="section-title">أحاديث نبوية</div>
     <div class="section-sub">نسخة أولى — من صحيح البخاري وصحيح مسلم بنصّها ورقمها</div>
@@ -113,6 +118,10 @@
 
 <main id="view-mutun" class="view" hidden>
   <div id="mutun-body"></div>
+</main>
+
+<main id="view-quiz" class="view" hidden>
+  <div id="quiz-body"></div>
 </main>
 
 <main id="view-azkar" class="view" hidden>
@@ -184,7 +193,7 @@
   <div id="sheet-body"></div>
 </section>
 
-<script src="prayer.js?v=18"></script>
-<script src="app.js?v=18"></script>
+<script src="prayer.js?v=19"></script>
+<script src="app.js?v=19"></script>
 </body>
 </html>

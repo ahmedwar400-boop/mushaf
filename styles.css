@@ -443,3 +443,29 @@ body[data-theme="night"] .chip.active { color: #0c1113; }
 .gquote { margin: 10px 0 6px; padding: 10px 12px; border-inline-start: 3px solid var(--gold); background: color-mix(in srgb, var(--gold) 8%, transparent); font-size: 14px; line-height: 2; }
 .dua-src { word-break: break-word; overflow-wrap: anywhere; }
 .mushaf.poem { overflow-wrap: anywhere; }
+
+/* ===== quiz ===== */
+:root { --ok: #1f6b57; --okbg: rgba(31, 107, 87, .12); --no: #b3261e; --nobg: rgba(179, 38, 30, .12); }
+body[data-theme="night"] { --ok: #6fbf9f; --okbg: rgba(111, 191, 159, .16); --no: #ff8a7a; --nobg: rgba(255, 138, 122, .16); }
+.qz-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 0 14px; }
+.qz-stats > div { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 4px; text-align: center; }
+.qz-stats b { display: block; font-size: 18px; color: var(--accent); }
+.qz-stats span { font-size: 11px; color: var(--muted); }
+.qz-label { font-size: 12.5px; color: var(--muted); margin: 12px 0 6px; }
+.qz-sel { display: flex; gap: 8px; }
+.qz-sel select { flex: 1; padding: 9px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-family: inherit; font-size: 14px; }
+.qz-start, .qz-again { margin-top: 14px; }
+.qz-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.qz-chip { font-size: 12px; color: var(--gold); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; background: var(--card); }
+.qz-prog { font-size: 12.5px; color: var(--muted); }
+.qz-score { display: flex; gap: 14px; font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+.qz-prompt { font-size: 13.5px; color: var(--muted); margin-bottom: 8px; }
+.qz-stem { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 14px; margin-bottom: 14px; font-size: 16.5px; line-height: 1.85; }
+.qz-stem.mushaf { font-family: var(--qfont); font-size: calc(var(--fs) * .66); line-height: 2.05; text-align: center; }
+.qz-gap { display: inline-block; min-width: 3.2em; border-bottom: 2px solid var(--gold); margin: 0 6px; vertical-align: middle; }
+.qz-opt { display: block; width: 100%; text-align: right; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 13px 14px; margin-bottom: 8px; font-family: inherit; font-size: 15.5px; color: var(--ink); line-height: 1.9; transition: background .15s, border-color .15s; }
+.qz-opt.mushaf { font-family: var(--qfont); font-size: calc(var(--fs) * .58); line-height: 2.1; }
+.qz-opt.ok { border-color: var(--ok); background: var(--okbg); font-weight: 600; }
+.qz-opt.no { border-color: var(--no); background: var(--nobg); text-decoration: line-through; }
+.qz-ref { font-size: 12.5px; color: var(--muted); margin: 12px 0 4px; }
+.qz-open { margin-top: 4px; }
