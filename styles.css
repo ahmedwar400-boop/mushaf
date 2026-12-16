@@ -397,3 +397,10 @@ body[data-theme="night"] .chip.active { color: #0c1113; }
   border: 1px solid var(--line); background: transparent; color: var(--accent);
   padding: 6px 12px; border-radius: 999px; font-family: inherit; font-size: 13px; cursor: pointer;
 }
+.plan-controls { display: flex; align-items: center; gap: 8px; margin: 10px 0 6px; }
+.plan-controls input[type=number] {
+  width: 92px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--card); color: var(--ink); font-family: inherit; font-size: 16px; text-align: center;
+}
+.plan-unit { color: var(--muted); font-size: 13px; }
+.plan-range { width: 100%; accent-color: var(--accent); margin: 6px 0; }

@@ -558,13 +558,34 @@
     var p = state.khatma;
     if (!p) {
       box.innerHTML = '<div class="khatma-card"><h3>ابدأ ختمة</h3>' +
-        '<div class="khatma-line">اختار المدة وهو يقسّم لك المصحف (٦٠٤ صفحات) على الأيام.</div>' +
+        '<div class="khatma-line">اختار عدد الأيام اللي تحبها — والمصحف (٦٠٤ صفحات) بيتقسّم عليها.</div>' +
+        '<div class="plan-controls">' +
+        '<input type="number" id="plan-days" min="1" max="365" value="30" inputmode="numeric">' +
+        '<span class="plan-unit">يوم</span></div>' +
+        '<input type="range" id="plan-range" min="1" max="365" value="30" class="plan-range">' +
+        '<div class="khatma-line" id="plan-preview"></div>' +
         '<div class="chips" id="plan-chips">' +
-        [7, 15, 30, 60, 90].map(function (d) { return '<button class="chip" data-days="' + d + '">' + ar(d) + ' يوم</button>'; }).join('') +
-        '</div></div>';
+        [7, 15, 30, 60, 90].map(function (d) { return '<button class="chip" data-days="' + d + '">' + ar(d) + '</button>'; }).join('') +
+        '</div>' +
+        '<button class="btn-primary" id="plan-start" style="margin-top:10px">ابدأ الختمة</button></div>';
+      var num = $('#plan-days'), rng = $('#plan-range');
+      function syncPreview() {
+        var d = Math.max(1, Math.min(365, +num.value || 1));
+        $('#plan-preview').textContent = 'يعني حوالي ' + ar(Math.ceil(604 / d)) + ' صفحة في اليوم';
+      }
+      function setDays(d, from) {
+        d = Math.max(1, Math.min(365, d));
+        if (from !== 'num') num.value = d;
+        if (from !== 'rng') rng.value = d;
+        syncPreview();
+      }
+      num.addEventListener('input', function () { setDays(+num.value || 1, 'num'); });
+      rng.addEventListener('input', function () { setDays(+rng.value, 'rng'); });
       $$('#plan-chips .chip').forEach(function (b) {
-        b.addEventListener('click', function () { startPlan(+b.dataset.days); });
+        b.addEventListener('click', function () { setDays(+b.dataset.days); });
       });
+      $('#plan-start').addEventListener('click', function () { startPlan(Math.max(1, Math.min(365, +num.value || 1))); });
+      syncPreview();
       $('#khatma-days').innerHTML = '';
       return;
     }
@@ -586,6 +607,10 @@
     html += '<div style="display:flex;gap:8px;margin-top:12px">' +
       '<button class="btn-primary" id="btn-open-portion" style="margin:0">افتح ورد اليوم</button>' +
       '<button class="btn-line" id="btn-mark-day" style="margin:0">علّم اليوم ✓</button></div>';
+    html += '<div class="plan-controls" style="margin-top:10px">' +
+      '<span class="plan-unit">عدد الأيام</span>' +
+      '<input type="number" id="plan-days-edit" min="1" max="365" value="' + p.days + '" inputmode="numeric">' +
+      '</div>';
     html += '<button class="btn-line" id="btn-reset-plan">ابدأ ختمة جديدة</button>';
     html += '</div>';
     box.innerHTML = html;
@@ -595,6 +620,12 @@
     });
     $('#btn-mark-day').addEventListener('click', function () {
       p.readPages = Math.min(st.total, st.startPage - 1 + (st.endPage - st.startPage + 1));
+      write('khatma', p);
+      renderKhatma();
+    });
+    $('#plan-days-edit').addEventListener('change', function (e) {
+      var d = Math.max(1, Math.min(365, +e.target.value || 1));
+      p.days = d;
       write('khatma', p);
       renderKhatma();
     });
