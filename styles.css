@@ -528,8 +528,8 @@ input[type="text"], input[type="search"], input[type="number"], input[type="time
 body[data-theme="night"] input[type="text"], body[data-theme="night"] input[type="search"],
 body[data-theme="night"] input[type="number"], body[data-theme="night"] input[type="time"],
 body[data-theme="night"] select, body[data-theme="night"] textarea { color-scheme: dark; }
-#ayah-search, #az-search { width: 100%; padding: 11px 14px; border-radius: 12px; font-size: 15px; }
-#ayah-search::placeholder, #az-search::placeholder { color: var(--muted); }
+#ayah-search, #az-search, #un-search { width: 100%; padding: 11px 14px; border-radius: 12px; font-size: 15px; }
+#ayah-search::placeholder, #az-search::placeholder, #un-search::placeholder { color: var(--muted); }
 
 /* ===== تباين الشيت (خصوصًا الوضع الليلي) ===== */
 .sheet { background: var(--card); }
@@ -717,3 +717,41 @@ body[data-theme="night"] .mj-dot.on text { fill: #0c1113; }
 .mj-nonopp { display: flex; flex-wrap: wrap; gap: 8px; }
 .mj-nonopp-item { font-size: 12px; color: var(--muted); border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 5px 11px; }
 .mj-nonopp-item b { color: var(--ink); font-weight: 600; margin-inline-end: 5px; }
+
+/* ===== الرئيسية: مركز الأقسام ===== */
+.hub-hero { text-align: center; padding: 4px 0 12px; }
+.hub-hero h1 { font-size: 22px; margin: 6px 0 4px; }
+.hub-hero p { font-size: 12.5px; color: var(--muted); margin: 0; }
+.hub-search { display: flex; align-items: center; gap: 10px; width: 100%; padding: 13px 14px; border-radius: 16px;
+  border: 1px solid var(--line); background: var(--card); color: var(--muted); font-family: inherit;
+  font-size: 13.5px; cursor: pointer; box-shadow: var(--shadow); text-align: start; }
+.hub-search svg { width: 18px; height: 18px; fill: none; stroke: var(--gold); stroke-width: 1.7; flex: none; }
+.hub-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 4px; }
+.tile { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 14px;
+  border-radius: 18px; border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+  font-family: inherit; cursor: pointer; text-align: start; box-shadow: var(--shadow); }
+.tile svg { width: 21px; height: 21px; fill: none; stroke: var(--gold); stroke-width: 1.6; margin-bottom: 5px; }
+.tile b { font-size: 15px; }
+.tile span { font-size: 11.5px; color: var(--muted); }
+.tile-main { background: color-mix(in srgb, var(--gold) 11%, var(--paper));
+  border-color: color-mix(in srgb, var(--gold) 36%, var(--line)); }
+.tile-main svg { width: 25px; height: 25px; }
+.tile-main b { font-size: 16.5px; }
+.resume-card[hidden] { display: none; }
+.hub-group { margin-top: 18px; }
+.hub-h { font-size: 12.5px; color: var(--gold); margin: 0 0 8px; font-weight: 600; }
+.hub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hcard { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px;
+  border-radius: 16px; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  font-family: inherit; cursor: pointer; text-align: start; }
+.hcard svg { width: 19px; height: 19px; fill: none; stroke: var(--accent); stroke-width: 1.6; margin-bottom: 6px; }
+.hc-t { font-size: 13.5px; font-weight: 600; line-height: 1.5; }
+.hc-s { font-size: 11px; color: var(--muted); }
+.hcard.soon { opacity: .5; cursor: default; }
+.hcard.soon svg { stroke: var(--muted); }
+
+/* ===== البحث الشامل ===== */
+.un-group { margin-bottom: 16px; }
+.un-h { font-size: 12px; color: var(--gold); margin: 0 0 6px; }
+.un-h span { color: var(--muted); font-size: 11px; }
+.un-row { margin-bottom: 6px; }

@@ -115,10 +115,16 @@
   }
 
   /* ---------- views ---------- */
+  function on(sel, fn) {
+    var el = document.querySelector(sel);
+    if (el) el.addEventListener('click', fn);
+    return el;
+  }
+
   function setView(v) {
     state.view = v;
     document.body.dataset.view = v;
-    ['home', 'read', 'prayer', 'khatma', 'azkar', 'mutun', 'makharij', 'ghazawat', 'quiz'].forEach(function (name) {
+    ['home', 'index', 'search', 'read', 'prayer', 'khatma', 'azkar', 'mutun', 'makharij', 'ghazawat', 'quiz'].forEach(function (name) {
       var el = $('#view-' + name);
       if (el) el.hidden = (name !== v);
     });
@@ -126,7 +132,7 @@
       t.classList.toggle('active', t.dataset.go === v || (v === 'read' && t.dataset.go === 'home'));
     });
     $('#btn-back').hidden = (v !== 'read');
-    var TITLES = { prayer: 'مواقيت الصلاة', khatma: 'الورد والختمة', azkar: 'الأذكار', mutun: 'متون التجويد', makharij: 'مخارج الحروف وصفاتها', ghazawat: 'غزوات الرسول ﷺ', quiz: 'اختبار الحفظ' };
+    var TITLES = { index: 'فهرس المصحف', search: 'بحث', prayer: 'مواقيت الصلاة', khatma: 'الورد والختمة', azkar: 'الأذكار', mutun: 'متون التجويد', makharij: 'مخارج الحروف وصفاتها', ghazawat: 'غزوات الرسول ﷺ', quiz: 'اختبار الحفظ' };
     $('#topbar-title').textContent = TITLES[v] || 'مصحف المدينة';
     window.scrollTo(0, 0);
   }
@@ -1625,21 +1631,35 @@
       if (b.dataset.end === 'dua') openKhatmDua();
       else openKhatma();
     });
-    $('#btn-dua-khatm').addEventListener('click', openKhatmDua);
-    $('#btn-duas').addEventListener('click', openDuas);
-    $('#btn-hadith').addEventListener('click', openHadith);
-    $('#btn-mutun').addEventListener('click', function () { openMutun(); });
-    $('#btn-makharij').addEventListener('click', openMakharij);
-    $('#btn-ghazawat').addEventListener('click', openGhazawat);
-    $('#btn-quiz').addEventListener('click', function () { openQuiz(); });
-    $('#btn-khatmas').addEventListener('click', openKhatmas);
+    on('#btn-dua-khatm', openKhatmDua);
+    on('#btn-duas', openDuas);
+    on('#btn-hadith', openHadith);
+    on('#btn-mutun', function () { openMutun(); });
+    on('#btn-makharij', openMakharij);
+    on('#btn-ghazawat', openGhazawat);
+    on('#btn-quiz', function () { openQuiz(); });
+    on('#btn-khatmas', openKhatmas);
+    on('#btn-go-index', openIndex);
+    on('#btn-go-khatma', openKhatma);
+    on('#btn-go-azkar', openAzkar);
+    on('#btn-go-prayer', openPrayer);
+    on('#btn-go-search', openSearch);
+    $('#un-search').addEventListener('input', function (e) {
+      unState.q = e.target.value;
+      clearTimeout(unState.timer);
+      unState.timer = setTimeout(renderUnified, 260);
+    });
+    $$('#un-filters .chip').forEach(function (b) {
+      b.addEventListener('click', function () {
+        unState.kind = b.dataset.k;
+        $$('#un-filters .chip').forEach(function (x) { x.classList.toggle('active', x === b); });
+        renderUnified();
+      });
+    });
     $$('[data-seal]').forEach(function (el) { el.innerHTML = sealCompact(22); });
     $('#overlay').addEventListener('click', closeSheet);
     $('#btn-settings').addEventListener('click', openSettings);
-    $('#btn-index').addEventListener('click', function () {
-      setView('home');
-      $('#index-tabs').scrollIntoView({ block: 'start' });
-    });
+    $('#btn-index').addEventListener('click', openIndex);
     $('#btn-back').addEventListener('click', function () { setView('home'); });
     $('#resume-card').addEventListener('click', function () {
       if (state.last) openSurah(state.last.s, state.last.a);
@@ -1703,6 +1723,7 @@
       t.addEventListener('click', function () {
         var go = t.dataset.go;
         if (go === 'home') { setView('home'); }
+        else if (go === 'index') { openIndex(); }
         else if (go === 'prayer') { openPrayer(); }
         else if (go === 'khatma') { openKhatma(); }
         else if (go === 'azkar') { openAzkar(); }
@@ -2072,6 +2093,132 @@
     if (m2) m2.addEventListener('click', function () { startQuiz(state.quizMistakes.slice()); });
     $('#qz-home').addEventListener('click', function () { renderQuizHome(); });
     window.scrollTo(0, 0);
+  }
+
+  /* ---------- فهرس المصحف ---------- */
+  function openIndex() {
+    setView('index');
+    if (!state.index) loadIndex();
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- بحث شامل ---------- */
+  var unState = { q: '', kind: 'all' };
+
+  function openSearch() {
+    setView('search');
+    var inp = $('#un-search');
+    if (inp) { inp.value = unState.q || ''; }
+    renderUnified();
+  }
+
+  function unLoad() {
+    var jobs = [];
+    if (!state.hadith) jobs.push(fetch('data/hadith.json').then(function (r) { return r.json(); }).then(function (d) { state.hadith = d; }));
+    if (!state.duas) jobs.push(fetch('data/duas.json').then(function (r) { return r.json(); }).then(function (d) { state.duas = d; }));
+    if (!state.azkar) jobs.push(fetch('data/azkar.json').then(function (r) { return r.json(); }).then(function (d) { state.azkar = d; }));
+    if (!state.ghazawat) jobs.push(fetch('data/ghazawat.json').then(function (r) { return r.json(); }).then(function (d) { state.ghazawat = d; }));
+    jobs.push(loadAyahIndex());
+    return Promise.all(jobs);
+  }
+
+  function renderUnified() {
+    var box = $('#un-results');
+    var q = normAr(unState.q || '');
+    if (q.length < 2) { box.innerHTML = '<div class="about">اكتب حرفين على الأقل — سورة أو آية أو حديث أو ذكر أو دعاء أو غزوة.</div>'; return; }
+    box.innerHTML = '<div class="about">جارٍ البحث…</div>';
+    unLoad().then(function () {
+      var groups = [];
+      var i, n;
+
+      var sur = [];
+      if (state.index) {
+        state.index.surahs.forEach(function (s) {
+          if (normAr(s.name).indexOf(q) >= 0 || String(s.n) === q) sur.push(s);
+        });
+      }
+      if (sur.length) groups.push({ k: 'surah', name: 'سور', items: sur.slice(0, 6) });
+
+      var ay = [];
+      for (i = 0; i < state.ayahIndex.length && ay.length < 8; i++) {
+        if (state.ayahIndex[i].n.indexOf(q) >= 0) ay.push(state.ayahIndex[i]);
+      }
+      if (ay.length) groups.push({ k: 'ayah', name: 'آيات', items: ay });
+
+      var hd = [];
+      (state.hadith ? state.hadith.items : []).forEach(function (it) {
+        if (hd.length < 6 && normAr(it.text).indexOf(q) >= 0) hd.push(it);
+      });
+      if (hd.length) groups.push({ k: 'hadith', name: 'أحاديث', items: hd });
+
+      var az = [];
+      (state.azkar ? state.azkar.categories : []).forEach(function (c, ci) {
+        c.items.forEach(function (it) {
+          if (az.length < 8 && normAr(it.text || '').indexOf(q) >= 0) az.push({ ci: ci, cat: c.name, text: it.text });
+        });
+      });
+      if (az.length) groups.push({ k: 'azkar', name: 'أذكار', items: az });
+
+      var du = [];
+      (state.duas ? state.duas.items : []).forEach(function (it) {
+        if (du.length < 6 && normAr(it.text).indexOf(q) >= 0) du.push(it);
+      });
+      if (du.length) groups.push({ k: 'duas', name: 'أدعية', items: du });
+
+      var gh = [];
+      (state.ghazawat ? state.ghazawat.items : []).forEach(function (it) {
+        var blob = normAr([it.name, it.hijri, it.greg, it.place, it.reason, it.numbers, it.outcome].join(' '));
+        if (blob.indexOf(q) >= 0) gh.push(it);
+      });
+      if (gh.length) groups.push({ k: 'ghazawat', name: 'غزوات', items: gh.slice(0, 4) });
+
+      if (unState.kind !== 'all') groups = groups.filter(function (g) { return g.k === unState.kind; });
+      if (!groups.length) { box.innerHTML = '<div class="about">مفيش نتيجة لـ«' + esc(unState.q) + '».</div>'; return; }
+
+      var html = '';
+      groups.forEach(function (g) {
+        html += '<div class="un-group"><div class="un-h">' + g.name + ' <span>' + ar(g.items.length) + '</span></div>';
+        g.items.forEach(function (it, idx) {
+          if (g.k === 'surah') {
+            html += '<button class="row un-row" data-k="surah" data-s="' + it.n + '">' +
+              '<span class="num">' + ar(it.n) + '</span><span class="name">' + esc(it.name) + '</span>' +
+              '<span class="meta">' + ar(it.ayahs) + ' آية · ص ' + ar(it.page) + '</span></button>';
+          } else if (g.k === 'ayah') {
+            html += '<button class="row un-row" data-k="ayah" data-s="' + it.s + '" data-a="' + it.a + '">' +
+              '<span class="num">' + ar(it.s) + ':' + ar(it.a) + '</span>' +
+              '<span class="name" style="font-weight:400">' + snippet(it.t, q) + '</span></button>';
+          } else if (g.k === 'hadith') {
+            html += '<button class="row un-row" data-k="hadith" data-i="' + idx + '">' +
+              '<span class="name" style="font-weight:400">' + esc(it.text.slice(0, 110)) + '…</span>' +
+              '<span class="meta">' + esc(it.book) + ' · ' + ar(it.number) + '</span></button>';
+          } else if (g.k === 'azkar') {
+            html += '<button class="row un-row" data-k="azkar" data-i="' + it.ci + '">' +
+              '<span class="name" style="font-weight:400">' + esc(it.text.slice(0, 100)) + '…</span>' +
+              '<span class="meta">' + esc(it.cat) + '</span></button>';
+          } else if (g.k === 'duas') {
+            html += '<button class="row un-row" data-k="duas" data-s="' + it.s + '" data-a="' + it.a + '">' +
+              '<span class="name" style="font-weight:400">' + esc(it.text.slice(0, 100)) + '…</span>' +
+              '<span class="meta">' + esc(it.surah) + ' · آية ' + ar(it.a) + '</span></button>';
+          } else {
+            html += '<button class="row un-row" data-k="ghazawat" data-i="' + idx + '">' +
+              '<span class="name" style="font-weight:400">' + esc(it.name) + '</span>' +
+              '<span class="meta">' + esc(it.hijri) + '</span></button>';
+          }
+        });
+        html += '</div>';
+      });
+      box.innerHTML = html;
+      $$('#un-results .un-row').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var k = b.dataset.k;
+          if (k === 'surah') openSurah(+b.dataset.s, 1);
+          else if (k === 'ayah' || k === 'duas') openSurah(+b.dataset.s, +b.dataset.a);
+          else if (k === 'azkar') openAzkarCat(+b.dataset.i);
+          else if (k === 'hadith') { closeSheet(); openHadith(); }
+          else openGhazawat();
+        });
+      });
+    }).catch(function () { box.innerHTML = '<div class="about">محتاج إنترنت أول مرة.</div>'; });
   }
 
   /* ---------- khatmas ---------- */

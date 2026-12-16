@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="مصحف المدينة">
-<link rel="stylesheet" href="styles.css?v=32">
+<link rel="stylesheet" href="styles.css?v=33">
 </head>
 <body data-theme="cream" data-view="home">
 
@@ -31,17 +31,113 @@
 </header>
 
 <main id="view-home" class="view">
-  <div class="home-hero">
+  <div class="hub-hero">
     <div class="hero-orn">۞</div>
     <h1>مصحف المدينة</h1>
-    <p>الرسم العثماني · معاني الكلمات · التفسير الميسر</p>
+    <p id="hub-sub">الرسم العثماني · التفسير الميسر · الأذكار والمواقيت</p>
   </div>
+
+  <button class="hub-search" id="btn-go-search">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.4"/><path d="M16.2 16.2L21 21"/></svg>
+    <span>ابحث في المصحف والأحاديث والأذكار والأدعية</span>
+  </button>
 
   <button id="resume-card" class="resume-card" hidden>
     <span class="resume-label">متابعة القراءة</span>
     <span class="resume-main"><span id="resume-surah"></span> <span id="resume-ayah"></span></span>
   </button>
 
+  <div class="hub-tiles">
+    <button class="tile tile-main" id="btn-go-index">
+      <svg viewBox="0 0 24 24"><path d="M4 5h7v14H4zM13 5h7v14h-7z"/></svg>
+      <b>المصحف</b><span>السور والأجزاء والصفحات</span>
+    </button>
+    <button class="tile" id="btn-go-khatma">
+      <svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>
+      <b>الورد</b><span>ختمتك واليوم</span>
+    </button>
+    <button class="tile" id="btn-go-azkar">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="18" r="2"/><path d="M12 8v2M12 14v2"/></svg>
+      <b>الأذكار</b><span>حصن المسلم</span>
+    </button>
+    <button class="tile" id="btn-go-prayer">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+      <b>الصلاة</b><span>المواقيت</span>
+    </button>
+  </div>
+
+  <section class="hub-group">
+    <h2 class="hub-h">القرآن</h2>
+    <div class="hub-grid">
+      <button class="hcard" id="btn-makharij">
+        <svg viewBox="0 0 24 24"><path d="M4 12c3-4 13-4 16 0-3 4-13 4-16 0z"/><path d="M8 12h8"/></svg>
+        <span class="hc-t">مخارج الحروف</span><span class="hc-s">رسم تفاعلي · 17 مخرجًا</span>
+      </button>
+      <button class="hcard" id="btn-mutun">
+        <svg viewBox="0 0 24 24"><path d="M6 4h12v16H6z"/><path d="M9 8h6M9 12h6"/></svg>
+        <span class="hc-t">متون التجويد</span><span class="hc-s">تحفة الأطفال والجزرية</span>
+      </button>
+      <button class="hcard" id="btn-quiz">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .9-1 1.6v.4"/><circle cx="12" cy="16.8" r=".6"/></svg>
+        <span class="hc-t">اختبار الحفظ</span><span class="hc-s">الكلمة الناقصة</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="hub-group">
+    <h2 class="hub-h">العبادة</h2>
+    <div class="hub-grid">
+      <button class="hcard" id="btn-khatmas">
+        <svg viewBox="0 0 24 24"><path d="M12 4v16M6 8h12M7 16h10"/></svg>
+        <span class="hc-t">ختماتي</span><span class="hc-s">أكتر من ختمة باسمها ووردها</span>
+      </button>
+      <button class="hcard" id="btn-dua-khatm">
+        <svg viewBox="0 0 24 24"><path d="M8 4c-2 4-2 8 0 12M16 4c2 4 2 8 0 12"/><path d="M6 20h12"/></svg>
+        <span class="hc-t">دعاء ختم القرآن</span><span class="hc-s">الدعاء المتداول عند الختم</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="hub-group">
+    <h2 class="hub-h">السيرة</h2>
+    <div class="hub-grid">
+      <button class="hcard" id="btn-hadith">
+        <svg viewBox="0 0 24 24"><path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5"/></svg>
+        <span class="hc-t">أحاديث نبوية</span><span class="hc-s">من الصحيحين بنصّها ورقمها</span>
+      </button>
+      <button class="hcard" id="btn-ghazawat">
+        <svg viewBox="0 0 24 24"><path d="M5 4h9l5 5v11H5z"/><path d="M9 12h6M9 16h4"/></svg>
+        <span class="hc-t">غزوات الرسول ﷺ</span><span class="hc-s">خط زمني بمصادره</span>
+      </button>
+      <div class="hcard soon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/></svg>
+        <span class="hc-t">صحابة وتابعون</span><span class="hc-s">قريبًا</span></div>
+      <div class="hcard soon"><svg viewBox="0 0 24 24"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></svg>
+        <span class="hc-t">أئمة</span><span class="hc-s">قريبًا</span></div>
+    </div>
+  </section>
+
+  <section class="hub-group">
+    <h2 class="hub-h">معرفة إسلامية</h2>
+    <div class="hub-grid">
+      <button class="hcard" id="btn-duas">
+        <svg viewBox="0 0 24 24"><path d="M7 4c-1.5 5-1.5 11 1 16M17 4c1.5 5 1.5 11-1 16"/><path d="M9 20h6"/></svg>
+        <span class="hc-t">أدعية القرآن</span><span class="hc-s" id="duas-sub">الأدعية الواردة في القرآن</span>
+      </button>
+      <div class="hcard soon"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        <span class="hc-t">الثقافة الإسلامية</span><span class="hc-s">قريبًا</span></div>
+      <div class="hcard soon"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>
+        <span class="hc-t">التقويم</span><span class="hc-s">قريبًا</span></div>
+    </div>
+  </section>
+
+  <div class="home-foot">المصدر: الموسوعة القرآنية quranpedia.net — إصدار 2026-12-16</div>
+</main>
+
+<main id="view-index" class="view" hidden>
+  <div class="hub-hero" style="padding-top:2px">
+    <h1 style="font-size:19px">فهرس المصحف</h1>
+    <p>السور والأجزاء والصفحات — واضغط السورة لتفتحها</p>
+  </div>
   <div class="index-tabs" id="index-tabs">
     <button class="seg active" data-tab="surah">السور</button>
     <button class="seg" data-tab="juz">الأجزاء</button>
@@ -69,6 +165,22 @@
   <div id="list-surah" class="list"></div>
   <div id="list-juz" class="list" hidden></div>
   <div class="home-foot">المصدر: الموسوعة القرآنية quranpedia.net — إصدار 2026-12-16</div>
+</main>
+
+<main id="view-search" class="view" hidden>
+  <div class="search-wrap">
+    <input id="un-search" type="search" placeholder="اكتب كلمة: سورة، آية، حديث، ذكر، دعاء، غزوة" autocomplete="off">
+  </div>
+  <div class="chips" id="un-filters">
+    <button class="chip active" data-k="all">الكل</button>
+    <button class="chip" data-k="ayah">آيات</button>
+    <button class="chip" data-k="hadith">أحاديث</button>
+    <button class="chip" data-k="azkar">أذكار</button>
+    <button class="chip" data-k="duas">أدعية</button>
+    <button class="chip" data-k="ghazawat">غزوات</button>
+  </div>
+  <div id="un-results"></div>
+  <div class="home-foot">البحث يتجاهل التشكيل واختلاف الألف والهمزة والتاء المربوطة.</div>
 </main>
 
 <main id="view-read" class="view" hidden>
@@ -105,36 +217,12 @@
     <div class="section-sub">الدعاء المتداول عند الختم، بنصّه المنشور</div>
     <button class="ghost-btn" id="btn-dua-khatm">افتح الدعاء</button>
   </div>
-  <div class="section-card" id="card-quiz">
-    <div class="section-title">اختبار الحفظ</div>
-    <div class="section-sub" id="quiz-sub">الكلمة الناقصة من نص المصحف — فراغ أو أكتر في الآية، تكشفه بنفسك، وبعدها تقيّم نفسك</div>
-    <button class="ghost-btn" id="btn-quiz">افتح الاختبار</button>
-  </div>
-  <div class="section-card" id="card-hadith">
-    <div class="section-title">أحاديث نبوية</div>
-    <div class="section-sub">نسخة أولى — من صحيح البخاري وصحيح مسلم بنصّها ورقمها</div>
-    <button class="ghost-btn" id="btn-hadith">اعرض الأحاديث</button>
-  </div>
-  <div class="section-card" id="card-ghazawat">
-    <div class="section-title seal-row"><span class="seal-badge" data-seal></span><span>غزوات الرسول ﷺ</span></div>
-    <div class="section-sub">خط زمني وكل غزوة بمكانها وسببها ونتيجتها، بمصدر مسمّى</div>
-    <button class="ghost-btn" id="btn-ghazawat">افتح الغزوات</button>
-  </div>
-  <div class="section-card" id="card-makharij">
-    <div class="section-title">مخارج الحروف وصفاتها</div>
-    <div class="section-sub">رسم تفاعلي للفم والحلق: سبعة عشر مخرجًا في خمسة مواضع، وصف كل حرف وأخطاؤه الشائعة</div>
-    <button class="ghost-btn" id="btn-makharij">افتح المخارج</button>
-  </div>
-  <div class="section-card" id="card-mutun">
-    <div class="section-title">متون التجويد</div>
-    <div class="section-sub">تحفة الأطفال والجزرية — النص كاملًا مع فهرس الأبواب</div>
-    <button class="ghost-btn" id="btn-mutun">افتح المتون</button>
-  </div>
-  <div class="section-card" id="card-duas">
-    <div class="section-title">أدعية القرآن</div>
-    <div class="section-sub" id="duas-sub">الأدعية الواردة في القرآن، مجمّعة ومرتّبة</div>
-    <button class="ghost-btn" id="btn-duas">اعرض الأدعية</button>
-  </div>
+  
+  
+  
+  
+  
+  
 </main>
 
 <main id="view-ghazawat" class="view" hidden>
@@ -194,19 +282,19 @@
 
 <nav id="tabbar">
   <button class="tab active" data-go="home">
+    <svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg><span>الرئيسية</span>
+  </button>
+  <button class="tab" data-go="index">
     <svg viewBox="0 0 24 24"><path d="M4 5h7v14H4zM13 5h7v14h-7z"/></svg><span>المصحف</span>
   </button>
   <button class="tab" data-go="khatma">
     <svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 8h6M9 12h6M9 16h4"/></svg><span>الورد</span>
   </button>
   <button class="tab" data-go="azkar">
-    <svg viewBox="0 0 24 24"><path d="M12 4v16M6 8h12M7 16h10"/></svg><span>الأذكار</span>
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="18" r="1.6"/></svg><span>الأذكار</span>
   </button>
   <button class="tab" data-go="prayer">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>الصلاة</span>
-  </button>
-  <button class="tab" data-go="settings">
-    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg><span>الإعدادات</span>
   </button>
 </nav>
 
@@ -223,6 +311,6 @@
 </section>
 
 <script src="prayer.js?v=29"></script>
-<script src="app.js?v=32"></script>
+<script src="app.js?v=33"></script>
 </body>
 </html>
