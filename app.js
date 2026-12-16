@@ -1671,19 +1671,67 @@
       '<span class="qz-prog">سؤال ' + ar(run.i + 1) + ' من ' + ar(run.items.length) + '</span></div>' +
       '<div class="qz-score"><span>صح ' + ar(run.right) + '</span><span>غلط ' + ar(run.wrong) + '</span></div>';
     if (t.prompt) html += '<div class="qz-prompt">' + esc(t.prompt) + '</div>';
-    html += '<div class="qz-stem' + (mushafStem ? ' mushaf' : '') + '">' + qzStem(q.q) + '</div>';
-    html += '<div id="qz-opts">';
-    q.o.forEach(function (o, i) {
-      html += '<button class="qz-opt' + (mushafOpt ? ' mushaf' : '') + '" data-i="' + i + '">' + qzStem(o) + '</button>';
-    });
-    html += '</div><div id="qz-after"></div>';
+    html += '<div class="qz-stem' + (mushafStem ? ' mushaf' : '') + '" id="qz-stem">' + qzStem(q.q) + '</div>';
+    if (q.t === 'blank') {
+      html += '<div id="qz-opts"></div><div id="qz-after"><button class="btn-line" id="qz-reveal">اكشف الإجابة</button></div>';
+    } else {
+      html += '<div id="qz-opts">';
+      q.o.forEach(function (o, i) {
+        html += '<button class="qz-opt' + (mushafOpt ? ' mushaf' : '') + '" data-i="' + i + '">' + qzStem(o) + '</button>';
+      });
+      html += '</div><div id="qz-after"></div>';
+    }
     box.innerHTML = html;
     run.answered = false;
     run.picked = -1;
     $$('#qz-opts .qz-opt').forEach(function (b) {
       b.addEventListener('click', function () { answerQuiz(+b.dataset.i); });
     });
+    var rv = $('#qz-reveal');
+    if (rv) rv.addEventListener('click', revealBlank);
     window.scrollTo(0, 0);
+  }
+
+  function revealBlank() {
+    var run = state.quizRun;
+    if (!run || run.answered) return;
+    var q = run.items[run.i];
+    var word = q.o[q.c];
+    var gap = $('#qz-stem .qz-gap');
+    if (gap) gap.outerHTML = '<span class="qz-ans">' + esc(word) + '</span>';
+    var sur = state.index.surahs[q.s - 1];
+    $('#qz-after').innerHTML = '<div class="qz-ref">سورة ' + esc(sur.name) + ' — آية ' + ar(q.a) + ' — الجزء ' + ar(q.j) + '</div>' +
+      '<div class="qz-grade"><button class="btn-primary" id="qz-right">جبتها</button>' +
+      '<button class="btn-line" id="qz-wrong">غلطتها</button></div>';
+    $('#qz-right').addEventListener('click', function () { gradeBlank(true); });
+    $('#qz-wrong').addEventListener('click', function () { gradeBlank(false); });
+  }
+
+  function gradeBlank(ok) {
+    var run = state.quizRun;
+    if (!run || run.answered) return;
+    var q = run.items[run.i];
+    run.answered = true;
+    if (ok) {
+      run.right++;
+      state.quizStats.right++;
+      var mi = state.quizMistakes.indexOf(q.id);
+      if (mi >= 0) state.quizMistakes.splice(mi, 1);
+    } else {
+      run.wrong++;
+      state.quizStats.wrong++;
+      if (state.quizMistakes.indexOf(q.id) < 0) state.quizMistakes.push(q.id);
+    }
+    write('quizStats', state.quizStats);
+    write('quizMistakes', state.quizMistakes);
+    $('#qz-after').innerHTML = '<button class="btn-line qz-next" id="qz-next">' +
+      (run.i + 1 < run.items.length ? 'السؤال التالي' : 'النتيجة') + '</button>' +
+      (q.a ? '<button class="btn-line" id="qz-open">افتح الآية في المصحف</button>' : '');
+    $('#qz-next').addEventListener('click', function () {
+      if (run.i + 1 < run.items.length) { run.i++; renderQuestion(); } else { renderQuizEnd(); }
+    });
+    var ob = $('#qz-open');
+    if (ob) ob.addEventListener('click', function () { openSurah(q.s, q.a); });
   }
 
   function answerQuiz(pick) {

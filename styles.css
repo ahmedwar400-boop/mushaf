@@ -545,3 +545,8 @@ body[data-theme="night"] .sheet input, body[data-theme="night"] .sheet select { 
 body[data-theme="night"] .sheet .khatma-card, body[data-theme="night"] .sheet .setting-block, body[data-theme="night"] .sheet .section-card { background: #1f282c; }
 body[data-theme="night"] .sheet .about, body[data-theme="night"] .sheet .hint { color: #a9b3ac; }
 body[data-theme="night"] .sheet h3 { color: #f0ead9; }
+
+/* ===== سؤال الكلمة الناقصة ===== */
+.qz-ans { color: var(--ok); font-weight: 700; border-bottom: 2px solid var(--ok); padding: 0 6px; }
+.qz-grade { display: flex; gap: 8px; margin-top: 10px; }
+.qz-grade > * { flex: 1; }
