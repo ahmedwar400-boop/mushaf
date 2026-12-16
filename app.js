@@ -929,6 +929,28 @@
 
 
   /* ---------- ghazawat ---------- */
+  function sealFull() {
+    return '<svg class="seal" viewBox="0 0 120 120" role="img" aria-label="ختم النبي ﷺ">' +
+      '<ellipse cx="60" cy="60" rx="53" ry="57" fill="none" stroke="currentColor" stroke-width="2.5"/>' +
+      '<ellipse cx="60" cy="60" rx="47" ry="51" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 4"/>' +
+      '<ellipse cx="60" cy="60" rx="37" ry="41" fill="none" stroke="currentColor" stroke-width="1.5"/>' +
+      '<text x="60" y="52" text-anchor="middle" font-family="NotoNaskh, serif" font-size="19" fill="currentColor">محمد</text>' +
+      '<text x="60" y="69" text-anchor="middle" font-family="NotoNaskh, serif" font-size="13.5" fill="currentColor">رسول</text>' +
+      '<text x="60" y="88" text-anchor="middle" font-family="NotoNaskh, serif" font-size="19" fill="currentColor">الله</text>' +
+      '</svg>';
+  }
+
+  function sealCompact(size) {
+    var s = size || 16;
+    return '<svg class="seal" viewBox="0 0 120 120" width="' + s + '" height="' + s + '" aria-hidden="true">' +
+      '<ellipse cx="60" cy="60" rx="52" ry="56" fill="none" stroke="currentColor" stroke-width="5"/>' +
+      '<ellipse cx="60" cy="60" rx="40" ry="44" fill="none" stroke="currentColor" stroke-width="3"/>' +
+      '<rect x="40" y="45" width="40" height="6" rx="3" fill="currentColor"/>' +
+      '<rect x="47" y="58" width="26" height="6" rx="3" fill="currentColor"/>' +
+      '<rect x="40" y="71" width="40" height="6" rx="3" fill="currentColor"/>' +
+      '</svg>';
+  }
+
   function openGhazawat() {
     setView('ghazawat');
     if (state.ghazawat) { renderGhazawat(); return; }
@@ -940,12 +962,12 @@
 
   function renderGhazawat() {
     var d = state.ghazawat, box = $('#ghazawat-body');
-    var html = '<div class="home-hero" style="padding:6px 0 10px"><div class="hero-orn">⚔</div><h1>غزوات الرسول ﷺ</h1>' +
+    var html = '<div class="home-hero" style="padding:6px 0 10px"><div class="seal-orn">' + sealFull() + '</div><h1>غزوات الرسول ﷺ</h1>' +
       '<p>مرتبة زمنيًا — نسخة أولى</p></div>';
     // timeline
     html += '<div class="timeline">';
     d.items.forEach(function (g) {
-      html += '<button class="tl-item" data-g="' + g.id + '"><span class="tl-dot"></span>' +
+      html += '<button class="tl-item" data-g="' + g.id + '">' + sealCompact(16) +
         '<span class="tl-year">' + esc(g.hijri) + '</span><span class="tl-name">' + esc(g.name) + '</span></button>';
     });
     html += '</div>';
@@ -1255,6 +1277,7 @@
     $('#btn-mutun').addEventListener('click', function () { openMutun(); });
     $('#btn-ghazawat').addEventListener('click', openGhazawat);
     $('#btn-quiz').addEventListener('click', function () { openQuiz(); });
+    $$('[data-seal]').forEach(function (el) { el.innerHTML = sealCompact(22); });
     $('#overlay').addEventListener('click', closeSheet);
     $('#btn-settings').addEventListener('click', openSettings);
     $('#btn-index').addEventListener('click', function () {
