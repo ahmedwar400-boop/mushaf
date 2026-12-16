@@ -38,7 +38,11 @@
     loc: read('loc', { lat: 30.4647, lng: 31.1848, name: 'بنها، القليوبية' }),
     view: 'home',
     prayerTimes: null,
-    clockTimer: null
+    clockTimer: null,
+    khatma: read('khatma', null),
+    duas: null,
+    azkar: null,
+    azkarCounts: read('azkarCounts', {})
   };
 
   function read(k, d) {
@@ -65,7 +69,7 @@
   function setView(v) {
     state.view = v;
     document.body.dataset.view = v;
-    ['home', 'read', 'prayer'].forEach(function (name) {
+    ['home', 'read', 'prayer', 'khatma'].forEach(function (name) {
       var el = $('#view-' + name);
       if (el) el.hidden = (name !== v);
     });
@@ -73,7 +77,7 @@
       t.classList.toggle('active', t.dataset.go === v || (v === 'read' && t.dataset.go === 'home'));
     });
     $('#btn-back').hidden = (v !== 'read');
-    $('#topbar-title').textContent = v === 'prayer' ? 'مواقيت الصلاة' : 'مصحف المدينة';
+    $('#topbar-title').textContent = v === 'prayer' ? 'مواقيت الصلاة' : (v === 'khatma' ? 'الورد والأذكار' : 'مصحف المدينة');
     window.scrollTo(0, 0);
   }
 
@@ -168,6 +172,12 @@
       box.appendChild(b);
     }
     data.ayahs.forEach(function (a) { box.appendChild(buildAyah(a)); });
+    var end = document.createElement('div');
+    end.className = 'end-card';
+    end.innerHTML = '<div class="end-title">بلغت آخر سورة ' + esc(data.name) + '</div>' +
+      '<button class="ghost-btn" data-end="dua">دعاء ختم القرآن</button> ' +
+      '<button class="ghost-btn" data-end="khatma">جدول الختمة</button>';
+    box.appendChild(end);
     $('#btn-prev-surah').disabled = data.n <= 1;
     $('#btn-next-surah').disabled = data.n >= 114;
   }
@@ -457,6 +467,245 @@
     }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 600000 });
   }
 
+
+  /* ---------- khatma ---------- */
+  function todayKey() {
+    var n = localNow();
+    return n.getUTCFullYear() + '-' + PrayerTimes.pad(n.getUTCMonth() + 1) + '-' + PrayerTimes.pad(n.getUTCDate());
+  }
+  function dayIndex(start) {
+    var a = Date.parse(start + 'T00:00:00Z'), b = Date.parse(todayKey() + 'T00:00:00Z');
+    return Math.max(0, Math.round((b - a) / 86400000));
+  }
+  function distribute(from, to, days) {
+    var out = [], span = to - from + 1;
+    for (var i = 0; i < days; i++) {
+      var s = from + Math.floor(i * span / days);
+      var e = from + Math.floor((i + 1) * span / days) - 1;
+      if (e < s) e = s;
+      out.push([s, e]);
+    }
+    return out;
+  }
+  function planState() {
+    var p = state.khatma;
+    if (!p) return null;
+    var total = state.index.pageCount || 604;
+    var d = dayIndex(p.start);
+    var daysLeft = Math.max(1, p.days - d);
+    var remaining = Math.max(0, total - p.readPages);
+    var todayPages = Math.min(remaining, Math.ceil(remaining / daysLeft));
+    return {
+      dayIdx: d, daysLeft: daysLeft, remaining: remaining, total: total,
+      startPage: Math.min(total, p.readPages + 1),
+      endPage: Math.min(total, p.readPages + Math.max(1, todayPages))
+    };
+  }
+  function pageRef(page) {
+    var pg = (state.index.pages || [])[page - 1];
+    if (!pg) return null;
+    var s = state.index.surahs.filter(function (x) { return x.n === pg.s; })[0];
+    return { s: pg.s, a: pg.a, name: s ? s.name : '' };
+  }
+
+  function openKhatma() {
+    setView('khatma');
+    renderKhatma();
+    if (!state.azkar) {
+      fetch('data/azkar.json').then(function (r) { return r.json(); }).then(function (d) {
+        state.azkar = d;
+        renderAzkarCats();
+      }).catch(function () { });
+    }
+    if (!state.duas) {
+      fetch('data/duas.json').then(function (r) { return r.json(); }).then(function (d) {
+        state.duas = d;
+        $('#duas-sub').textContent = d.items.length + ' دعاءً واردًا في القرآن — من موضوع «الأدعية الواردة في القرآن الكريم»';
+      }).catch(function () { });
+    }
+  }
+
+  function renderKhatma() {
+    var box = $('#khatma-today');
+    var p = state.khatma;
+    if (!p) {
+      box.innerHTML = '<div class="khatma-card"><h3>ابدأ ختمة</h3>' +
+        '<div class="khatma-line">اختار المدة وهو يقسّم لك المصحف (٦٠٤ صفحات) على الأيام.</div>' +
+        '<div class="chips" id="plan-chips">' +
+        [7, 15, 30, 60, 90].map(function (d) { return '<button class="chip" data-days="' + d + '">' + ar(d) + ' يوم</button>'; }).join('') +
+        '</div></div>';
+      $$('#plan-chips .chip').forEach(function (b) {
+        b.addEventListener('click', function () { startPlan(+b.dataset.days); });
+      });
+      $('#khatma-days').innerHTML = '';
+      return;
+    }
+    var st = planState();
+    var pct = Math.round((p.readPages / st.total) * 100);
+    var ref = pageRef(st.startPage);
+    var expected = Math.floor(st.total * st.dayIdx / p.days);
+    var behind = expected - p.readPages;
+    var html = '<div class="khatma-card"><h3>ورد اليوم</h3>';
+    html += '<div class="khatma-line">اليوم <b>' + ar(st.dayIdx + 1) + '</b> من <b>' + ar(p.days) + '</b> · ' +
+      'صفحة <b>' + ar(st.startPage) + '</b> إلى <b>' + ar(st.endPage) + '</b>' +
+      (ref ? ' · يبدأ من سورة <b>' + esc(ref.name) + '</b> آية ' + ar(ref.a) : '') + '</div>';
+    html += '<div class="progress"><i style="width:' + pct + '%"></i></div>';
+    html += '<div class="khatma-line">خلصت <b>' + ar(p.readPages) + '</b> صفحة · باقي <b>' + ar(st.remaining) + '</b> صفحة · ' +
+      (st.remaining === 0 ? 'تمّت الختمة 🎉' : ar(st.daysLeft) + ' يوم') + '</div>';
+    if (behind > 0 && st.remaining > 0) {
+      html += '<div class="khatma-line" style="color:var(--gold)">متأخر بحوالي ' + ar(behind) + ' صفحة — الورد اتظبط تلقائيًا على الأيام الباقية.</div>';
+    }
+    html += '<div style="display:flex;gap:8px;margin-top:12px">' +
+      '<button class="btn-primary" id="btn-open-portion" style="margin:0">افتح ورد اليوم</button>' +
+      '<button class="btn-line" id="btn-mark-day" style="margin:0">علّم اليوم ✓</button></div>';
+    html += '<button class="btn-line" id="btn-reset-plan">ابدأ ختمة جديدة</button>';
+    html += '</div>';
+    box.innerHTML = html;
+
+    $('#btn-open-portion').addEventListener('click', function () {
+      if (ref) openSurah(ref.s, ref.a);
+    });
+    $('#btn-mark-day').addEventListener('click', function () {
+      p.readPages = Math.min(st.total, st.startPage - 1 + (st.endPage - st.startPage + 1));
+      write('khatma', p);
+      renderKhatma();
+    });
+    $('#btn-reset-plan').addEventListener('click', function () {
+      state.khatma = null; write('khatma', null); renderKhatma();
+    });
+
+    // day list: past + today + projected
+    var list = '';
+    var total = st.total;
+    for (var i = 0; i < p.days; i++) {
+      var cls = i === st.dayIdx ? ' today' : '';
+      var range = '';
+      if (i === st.dayIdx) range = 'صفحة ' + ar(st.startPage) + '–' + ar(st.endPage);
+      else if (i > st.dayIdx) {
+        var left = p.days - i;
+        var rem = total - st.endPage;
+        var pr = distribute(st.endPage + 1, total, left);
+        range = pr[0] ? 'صفحة ' + ar(pr[0][0]) + '–' + ar(pr[0][1]) : '';
+      } else {
+        range = i === 0 ? 'من البداية' : 'فات';
+      }
+      list += '<div class="day-row' + cls + '"><span>يوم ' + ar(i + 1) + '</span>' +
+        '<span class="day-range">' + range + '</span>' +
+        (i === st.dayIdx ? '<button class="day-go" data-open="' + st.startPage + '">افتح</button>' : '') +
+        '</div>';
+    }
+    $('#khatma-days').innerHTML = list;
+    $$('#khatma-days .day-go').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var r = pageRef(+b.dataset.open);
+        if (r) openSurah(r.s, r.a);
+      });
+    });
+  }
+
+  function startPlan(days) {
+    state.khatma = { start: todayKey(), days: days, readPages: 0 };
+    write('khatma', state.khatma);
+    renderKhatma();
+  }
+
+
+  /* ---------- azkar ---------- */
+  function renderAzkarCats() {
+    var box = $('#azkar-cats');
+    if (!box || !state.azkar) return;
+    box.innerHTML = '';
+    state.azkar.categories.forEach(function (c, i) {
+      var b = document.createElement('button');
+      b.className = 'chip';
+      b.textContent = c.name.replace('أذكار ', '') + ' (' + ar(c.items.length) + ')';
+      b.addEventListener('click', function () { openAzkarCat(i); });
+      box.appendChild(b);
+    });
+  }
+
+  function azkarReset() {
+    var t = todayKey();
+    if (state.azkarCounts.date !== t) {
+      state.azkarCounts = { date: t, counts: {} };
+      write('azkarCounts', state.azkarCounts);
+    }
+  }
+
+  function openAzkarCat(i) {
+    var cat = state.azkar.categories[i];
+    azkarReset();
+    var html = '<h3>' + esc(cat.name) + '</h3>';
+    cat.items.forEach(function (it, j) {
+      var key = i + ':' + j;
+      var done = state.azkarCounts.counts[key] || 0;
+      html += '<div class="dua-item"><div class="ztext">' + esc(it.text) + '</div>' +
+        '<div class="dref"><span>التكرار: ' + ar(it.count) + '</span>' +
+        '<button class="zcount' + (done >= it.count ? ' on' : '') + '" data-key="' + key + '" data-max="' + it.count + '" data-done="' + done + '">' +
+        (done >= it.count ? 'تم ✓' : ar(it.count - done)) + '</button></div></div>';
+    });
+    html += '<div class="dua-src">المصدر: «حصن المسلم من أذكار الكتاب والسنة» — د. سعيد بن علي بن وهف القحطاني.</div>';
+    openSheet(html);
+    $$('#sheet-body .zcount').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var k = b.dataset.key, max = +b.dataset.max;
+        var cur = state.azkarCounts.counts[k] || 0;
+        if (cur < max) {
+          cur++;
+          state.azkarCounts.counts[k] = cur;
+          write('azkarCounts', state.azkarCounts);
+        }
+        if (cur >= max) { b.textContent = 'تم ✓'; b.classList.add('on'); }
+        else b.textContent = ar(max - cur);
+      });
+    });
+  }
+
+  /* ---------- du'as ---------- */
+  var KHATM_DUA = [
+    'اللهم ارحمني بالقرآن وأجعله لي إمامًا ونورًا وهدى ورحمة.',
+    'اللهم ذكرني منه ما نسيت وعلمني منه ما جهلت وارزقني تلاوته آناء الليل وأطراف النهار واجعله لي حجة يا رب العالمين.',
+    'اللهم أصلح لي ديني الذي هو عصمة أمري، وأصلح لي دنياي التي فيها معاشي، وأصلح لي آخرتي التي فيها معادي، وأجعل الحياة زيادة لي في كل خير وأجعل الموت راحة لي من كل شر.',
+    'اللهم اجعل خير عمري آخره وخير عملي خواتمه وخير أيامي يوم ألقاك فيه.',
+    'اللهم إني أسألك عيشة هنية وميتة سوية ومردًا غير مخز ولا فاضح.',
+    'اللهم إني أسألك خير المسألة وخير الدعاء وخير النجاح وخير العلم وخير العمل وخير الثواب وخير الحياة وخير الممات وثبتني وثقل موازيني وحقق إيماني وارفع درجتي وتقبل صلاتي واغفر خطيئاتي وأسألك العلا من الجنة.',
+    'اللهم إني أسألك موجبات رحمتك وعزائم مغفرتك والسلامة من كل إثم والغنيمة من كل بر والفوز بالجنة والنجاة من النار.',
+    'اللهم أحسن عاقبتنا في الأمور كلها، وأجرنا من خزي الدنيا وعذاب الآخرة.',
+    'اللهم اقسم لنا من خشيتك ما تحول به بيننا وبين معصيتك ومن طاعتك ما تبلغنا بها جنتك ومن اليقين ما تهون به علينا مصائب الدنيا ومتعنا بأسماعنا وأبصارنا وقوتنا ما أحييتنا واجعله الوارث منا واجعل ثأرنا على من ظلمنا وانصرنا على من عادانا ولا تجعل مصيبتنا في ديننا ولا تجعل الدنيا أكبر همنا ولا مبلغ علمنا ولا تسلط علينا من لا يرحمنا.',
+    'اللهم لا تدع لنا ذنبا إلا غفرته ولا هما إلا فرجته ولا دينا إلا قضيته ولا حاجة من حوائج الدنيا والآخرة إلا قضيتها يا أرحم الراحمين.',
+    'ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار، وصلى الله على سيدنا ونبينا محمد وعلى آله وأصحابه الأخيار وسلم تسليما كثيرا.'
+  ];
+
+  function openKhatmDua() {
+    var html = '<h3>دعاء ختم القرآن</h3><div class="dua-khatm">';
+    KHATM_DUA.forEach(function (t) { html += '<p>' + esc(t) + '</p>'; });
+    html += '</div><div class="dua-src">الدعاء المتداول عند ختم القرآن، بنصّه كما نُشر في المواقع المصرية (دار الهلال ومصراوي). ' +
+      'ولم يثبت عن النبي ﷺ دعاء مخصوص للختم، لكن السلف استحبّوا الدعاء عنده؛ كان أنس بن مالك رضي الله عنه إذا أراد الختم جمع أهله ودعا.</div>';
+    openSheet(html);
+  }
+
+  function openDuas() {
+    var d = state.duas;
+    if (!d) {
+      openSheet('<h3>أدعية القرآن</h3><p class="about">محتاجة إنترنت أول مرة.</p>');
+      return;
+    }
+    var html = '<h3>أدعية القرآن</h3><div class="section-sub">' + d.items.length + ' دعاءً · ' +
+      'المصدر: موضوع «الأدعية الواردة في القرآن الكريم» — الموسوعة القرآنية</div>';
+    d.items.forEach(function (it) {
+      html += '<div class="dua-item"><div class="dtext">' + esc(it.text) + '</div>' +
+        '<div class="dref"><span>سورة ' + esc(it.surah) + ' · آية ' + ar(it.a) + '</span>' +
+        '<button class="dgo" data-s="' + it.s + '" data-a="' + it.a + '">افتح في المصحف</button></div></div>';
+    });
+    openSheet(html);
+    $$('#sheet-body .dgo').forEach(function (b) {
+      b.addEventListener('click', function () {
+        closeSheet();
+        setTimeout(function () { openSurah(+b.dataset.s, +b.dataset.a); }, 180);
+      });
+    });
+  }
+
   /* ---------- last read ---------- */
   var saveTimer = null;
   function trackLastRead() {
@@ -486,6 +735,14 @@
       if (w) openWord(+w.dataset.a, +w.dataset.w);
     });
 
+    $('#mushaf').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-end]');
+      if (!b) return;
+      if (b.dataset.end === 'dua') openKhatmDua();
+      else openKhatma();
+    });
+    $('#btn-dua-khatm').addEventListener('click', openKhatmDua);
+    $('#btn-duas').addEventListener('click', openDuas);
     $('#overlay').addEventListener('click', closeSheet);
     $('#btn-settings').addEventListener('click', openSettings);
     $('#btn-index').addEventListener('click', function () {
@@ -519,6 +776,7 @@
         var go = t.dataset.go;
         if (go === 'home') { setView('home'); }
         else if (go === 'prayer') { openPrayer(); }
+        else if (go === 'khatma') { openKhatma(); }
         else { openSettings(); }
       });
     });

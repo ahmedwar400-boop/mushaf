@@ -317,3 +317,61 @@ body[data-theme="night"] .btn-primary { color: #0c1113; }
 .switch input:checked + .track::after { transform: translateX(-20px); }
 .about { color: var(--muted); font-size: 12.5px; line-height: 1.9; }
 .about b { color: var(--ink); }
+
+/* ---------- khatma / duas ---------- */
+.section-card {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 14px 16px; margin-bottom: 12px; box-shadow: var(--shadow);
+}
+.section-title { font-size: 16px; font-weight: 700; }
+.section-sub { color: var(--muted); font-size: 12.5px; margin: 4px 0 10px; }
+.khatma-card {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow);
+}
+.khatma-card h3 { margin: 0 0 6px; font-size: 17px; }
+.khatma-line { font-size: 14px; color: var(--muted); line-height: 1.9; }
+.khatma-line b { color: var(--ink); }
+.progress { height: 8px; background: var(--line); border-radius: 8px; overflow: hidden; margin: 12px 0 6px; }
+.progress > i { display: block; height: 100%; background: var(--accent); border-radius: 8px; transition: width .3s; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+.chip {
+  padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line);
+  background: transparent; color: var(--ink); font-family: inherit; font-size: 14px; cursor: pointer;
+}
+.chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+body[data-theme="night"] .chip.active { color: #0c1113; }
+.day-row {
+  display: flex; align-items: center; gap: 10px; padding: 10px 2px;
+  border-bottom: 1px solid var(--line); font-size: 14px;
+}
+.day-row:last-child { border-bottom: 0; }
+.day-row.today { color: var(--accent); font-weight: 700; }
+.day-row .day-range { color: var(--muted); font-size: 12.5px; }
+.day-check {
+  width: 24px; height: 24px; flex: none; border: 1px solid var(--gold); border-radius: 7px;
+  display: grid; place-items: center; font-size: 13px; cursor: pointer; color: transparent;
+}
+.day-check.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.day-go { margin-inline-start: auto; font-size: 12px; color: var(--accent); background: none; border: 0; cursor: pointer; font-family: inherit; }
+.dua-item { padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; background: var(--card); }
+.dua-item .dtext { font-family: "QuranHafs", serif; font-size: 23px; line-height: 2; }
+.dua-item .dref { color: var(--muted); font-size: 12px; margin-top: 6px; display: flex; justify-content: space-between; }
+.dua-item .dgo { color: var(--accent); background: none; border: 0; font-family: inherit; font-size: 12px; cursor: pointer; }
+.dua-khatm { font-size: 18px; line-height: 2.2; }
+.dua-khatm p { margin: 0 0 12px; }
+.dua-src { color: var(--muted); font-size: 12px; line-height: 1.9; margin-top: 8px; }
+.end-card {
+  margin: 14px 0 4px; padding: 14px; border-radius: 12px; text-align: center;
+  border: 1px dashed var(--gold); background: color-mix(in srgb, var(--gold) 8%, transparent);
+  font-family: "Segoe UI", Tahoma, sans-serif; font-size: 14px;
+}
+.end-card .end-title { font-weight: 700; margin-bottom: 8px; }
+.end-card button { margin: 3px; }
+.dua-item .ztext { font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", Arial, sans-serif; font-size: 17px; line-height: 2; }
+.zcount {
+  min-width: 44px; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--gold);
+  background: transparent; color: var(--gold); font-family: inherit; font-size: 13px; cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.zcount.on { background: var(--accent); border-color: var(--accent); color: #fff; }
