@@ -1571,7 +1571,20 @@
   }
 
   function qzStem(s) {
-    return esc(s).replace(/\u2003\u2003/g, '<span class="qz-gap" id="qz-gap" role="button" tabindex="0" aria-label="أظهر الإجابة"></span>');
+    return esc(s).replace(/\u2003\u2003/g, '<span class="qz-gap" role="button" tabindex="0" aria-label="أظهر الإجابة"></span>');
+  }
+
+  /* فراغ مرقّم لكل كلمة محجوبة، كل واحد بكشفه لوحده */
+  function qzStemBlank(q) {
+    var parts = String(q.q).split('\u2003\u2003');
+    var out = [];
+    for (var i = 0; i < parts.length; i++) {
+      out.push(esc(parts[i]));
+      if (i < parts.length - 1) {
+        out.push('<span class="qz-gap" data-i="' + i + '" role="button" tabindex="0" aria-label="أظهر الكلمة ' + ar(i + 1) + '"></span>');
+      }
+    }
+    return out.join('');
   }
 
   function quizPool() {
@@ -1665,51 +1678,105 @@
   function renderQuestion() {
     var run = state.quizRun, q = run.items[run.i], box = $('#quiz-body');
     var t = state.quizTypes[q.t] || { name: '' };
-    var mushafStem = (q.t === 'complete' || q.t === 'next' || q.t === 'surah' || q.t === 'similar');
+    var blank = (q.t === 'blank');
+    var gaps = blank ? ((q.o && q.o.length) || 1) : 0;
     var mushafOpt = (q.t === 'complete' || q.t === 'next' || q.t === 'first' || q.t === 'similar');
-    var html = '<div class="qz-top"><span class="qz-chip">' + esc(t.name) + '</span>' +
-      '<span class="qz-prog">سؤال ' + ar(run.i + 1) + ' من ' + ar(run.items.length) + '</span></div>' +
-      '<div class="qz-score"><span>صح ' + ar(run.right) + '</span><span>غلط ' + ar(run.wrong) + '</span></div>';
-    if (t.prompt) html += '<div class="qz-prompt">' + esc(t.prompt) + '</div>';
-    html += '<div class="qz-stem' + (mushafStem ? ' mushaf' : '') + '" id="qz-stem">' + qzStem(q.q) + '</div>';
-    if (q.t === 'blank') {
-      html += '<div id="qz-opts"></div><div id="qz-after"><button class="btn-line" id="qz-reveal">أظهر الإجابة</button></div>';
-    } else {
-      html += '<div id="qz-opts">';
-      q.o.forEach(function (o, i) {
-        html += '<button class="qz-opt' + (mushafOpt ? ' mushaf' : '') + '" data-i="' + i + '">' + qzStem(o) + '</button>';
-      });
-      html += '</div><div id="qz-after"></div>';
-    }
-    box.innerHTML = html;
+    run.revealed = [];
+    for (var gi = 0; gi < gaps; gi++) run.revealed.push(false);
     run.answered = false;
     run.picked = -1;
-    $$('#qz-opts .qz-opt').forEach(function (b) {
-      b.addEventListener('click', function () { answerQuiz(+b.dataset.i); });
-    });
-    var rv = $('#qz-reveal');
-    if (rv) rv.addEventListener('click', revealBlank);
-    var gp = $('#qz-gap');
-    if (gp) {
-      gp.addEventListener('click', revealBlank);
-      gp.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') revealBlank(); });
+
+    var pct = Math.round((run.i / run.items.length) * 100);
+    var html = '<div class="qz-run">' +
+      '<div class="qz-head">' +
+        '<div class="qz-head-row"><span class="qz-chip">' + esc(t.name) + '</span>' +
+          '<span class="qz-count">سؤال <b>' + ar(run.i + 1) + '</b> من ' + ar(run.items.length) + '</span></div>' +
+        '<div class="qz-bar"><i id="qz-bar-fill" style="width:' + pct + '%"></i></div>' +
+        '<div class="qz-scoreline">' +
+          '<span class="qz-pill ok"><b id="qz-p-right">' + ar(run.right) + '</b> صح</span>' +
+          '<span class="qz-pill no"><b id="qz-p-wrong">' + ar(run.wrong) + '</b> غلط</span>' +
+          (gaps > 1 ? '<span class="qz-gapcount" id="qz-gapcount">0 من ' + ar(gaps) + ' مكشوف</span>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="qz-frame">' +
+        '<div class="qz-orn"><span></span><b>۞</b><span></span></div>' +
+        '<div class="qz-ayah-wrap">' +
+          (t.prompt ? '<div class="qz-hint">' + esc(t.prompt) + '</div>' : '') +
+          '<div class="qz-ayah" id="qz-stem">' + (blank ? qzStemBlank(q) : qzStem(q.q)) + '</div>' +
+        '</div>' +
+        '<div id="qz-opts"></div>' +
+        (blank ? '<div class="qz-tip">اضغط على الفراغ لإظهار الكلمة</div>' : '') +
+      '</div>' +
+      '<div class="qz-actions" id="qz-after"></div>' +
+    '</div>';
+    box.innerHTML = html;
+
+    if (blank) {
+      $('#qz-after').innerHTML = '<button class="qz-reveal" id="qz-reveal">' +
+        (gaps > 1 ? 'أظهر الإجابات' : 'أظهر الإجابة') + '</button>';
+      $('#qz-reveal').addEventListener('click', revealAll);
+      $$('#qz-stem .qz-gap').forEach(function (g) {
+        g.addEventListener('click', function () { revealGap(+g.dataset.i); });
+        g.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); revealGap(+g.dataset.i); }
+        });
+      });
+    } else {
+      var opts = '';
+      q.o.forEach(function (o, i) {
+        opts += '<button class="qz-opt' + (mushafOpt ? ' mushaf' : '') + '" data-i="' + i + '">' + qzStem(o) + '</button>';
+      });
+      $('#qz-opts').innerHTML = opts;
+      $$('#qz-opts .qz-opt').forEach(function (b) {
+        b.addEventListener('click', function () { answerQuiz(+b.dataset.i); });
+      });
     }
     window.scrollTo(0, 0);
   }
 
-  function revealBlank() {
+  /* يكشف فراغًا واحدًا فقط، فيبقى باقي الآية غائبًا حتى يطلبه */
+  function revealGap(i) {
     var run = state.quizRun;
-    if (!run || run.answered) return;
+    if (!run || run.answered || run.revealed[i]) return;
     var q = run.items[run.i];
-    var word = q.o[q.c];
-    var gap = $('#qz-stem #qz-gap');
-    if (gap) gap.outerHTML = '<span class="qz-ans">' + esc(word) + '</span>';
+    var gap = $('#qz-stem .qz-gap[data-i="' + i + '"]');
+    if (!gap) return;
+    var span = document.createElement('span');
+    span.className = 'qz-ans';
+    span.textContent = q.o[i];
+    gap.parentNode.replaceChild(span, gap);
+    run.revealed[i] = true;
+    var done = 0;
+    for (var k = 0; k < run.revealed.length; k++) if (run.revealed[k]) done++;
+    var gc = $('#qz-gapcount');
+    if (gc) gc.textContent = ar(done) + ' من ' + ar(run.revealed.length) + ' مكشوف';
+    if (done === run.revealed.length) showBlankRef();
+  }
+
+  function revealAll() {
+    var run = state.quizRun;
+    if (!run) return;
+    for (var i = 0; i < run.revealed.length; i++) revealGap(i);
+  }
+
+  function showBlankRef() {
+    var run = state.quizRun, q = run.items[run.i];
     var sur = state.index.surahs[q.s - 1];
-    $('#qz-after').innerHTML = '<div class="qz-ref">سورة ' + esc(sur.name) + ' — آية ' + ar(q.a) + ' — الجزء ' + ar(q.j) + '</div>' +
-      '<div class="qz-grade"><button class="btn-primary" id="qz-right">جبتها</button>' +
-      '<button class="btn-line" id="qz-wrong">غلطتها</button></div>';
+    var tip = document.querySelector('.qz-tip');
+    if (tip) tip.style.display = 'none';
+    $('#qz-after').innerHTML = '<div class="qz-ref-chip">سورة ' + esc(sur.name) + ' — آية ' + ar(q.a) + ' — الجزء ' + ar(q.j) + '</div>' +
+      '<div class="qz-grade"><button class="qz-grade-btn ok" id="qz-right">جبتها</button>' +
+      '<button class="qz-grade-btn no" id="qz-wrong">غلطتها</button></div>';
     $('#qz-right').addEventListener('click', function () { gradeBlank(true); });
     $('#qz-wrong').addEventListener('click', function () { gradeBlank(false); });
+  }
+
+  function qzSyncHead(run) {
+    var pr = $('#qz-p-right'), pw = $('#qz-p-wrong');
+    if (pr) pr.textContent = ar(run.right);
+    if (pw) pw.textContent = ar(run.wrong);
+    var fill = $('#qz-bar-fill');
+    if (fill) fill.style.width = Math.round(((run.i + 1) / run.items.length) * 100) + '%';
   }
 
   function gradeBlank(ok) {
@@ -1729,9 +1796,10 @@
     }
     write('quizStats', state.quizStats);
     write('quizMistakes', state.quizMistakes);
-    $('#qz-after').innerHTML = '<button class="btn-line qz-next" id="qz-next">' +
+    qzSyncHead(run);
+    $('#qz-after').innerHTML = '<button class="qz-next" id="qz-next">' +
       (run.i + 1 < run.items.length ? 'السؤال التالي' : 'النتيجة') + '</button>' +
-      (q.a ? '<button class="btn-line" id="qz-open">افتح الآية في المصحف</button>' : '');
+      (q.a ? '<button class="qz-open" id="qz-open">افتح الآية في المصحف</button>' : '');
     $('#qz-next').addEventListener('click', function () {
       if (run.i + 1 < run.items.length) { run.i++; renderQuestion(); } else { renderQuizEnd(); }
     });
@@ -1771,6 +1839,7 @@
       after += '<button class="btn-line qz-open" id="qz-open">افتح الآية في المصحف</button>';
     }
     after += '<button class="btn-line qz-next" id="qz-next">' + (run.i + 1 < run.items.length ? 'السؤال التالي' : 'النتيجة') + '</button>';
+    qzSyncHead(run);
     $('#qz-after').innerHTML = after;
     var ob = $('#qz-open');
     if (ob) ob.addEventListener('click', function () { openSurah(q.s, q.a); });
@@ -1781,15 +1850,33 @@
 
   function renderQuizEnd() {
     var run = state.quizRun, box = $('#quiz-body');
-    var total = run.items.length, pct = Math.round((run.right / total) * 100);
-    var html = '<div class="home-hero" style="padding:10px 0"><div class="hero-orn">۞</div><h1>' + ar(run.right) + ' من ' + ar(total) + '</h1>' +
-      '<p>نسبة الإجابة الصحيحة ' + ar(pct) + '%</p></div>' +
-      '<div class="qz-stats"><div><b>' + ar(run.right) + '</b><span>صح</span></div>' +
-      '<div><b>' + ar(run.wrong) + '</b><span>غلط</span></div>' +
-      '<div><b>' + ar(state.quizMistakes.length) + '</b><span>قائمة الأخطاء</span></div></div>';
-    html += '<button class="btn-line qz-start" id="qz-again-run">جولة جديدة</button>';
-    if (state.quizMistakes.length) html += '<button class="btn-line qz-again" id="qz-mistakes2">أعد الأسئلة الخاطئة · ' + ar(state.quizMistakes.length) + '</button>';
-    html += '<button class="btn-line" id="qz-home">رجوع للاختبار</button>';
+    var total = run.items.length, pct = total ? Math.round((run.right / total) * 100) : 0;
+    var mis = state.quizMistakes.map(qzFind).filter(Boolean);
+    var html = '<div class="qz-run qz-end">' +
+      '<div class="qz-ring" style="--p:' + pct + '"><div class="qz-ring-in"><b>' + ar(run.right) + '</b>' +
+        '<span>من ' + ar(total) + '</span></div></div>' +
+      '<div class="qz-end-title">خلصت الجولة</div>' +
+      '<div class="qz-end-sub">' + ar(pct) + '% إجابة صحيحة</div>' +
+      '<div class="qz-end-stats">' +
+        '<div class="qz-stat ok"><b>' + ar(run.right) + '</b><span>صح</span></div>' +
+        '<div class="qz-stat no"><b>' + ar(run.wrong) + '</b><span>غلط</span></div>' +
+        '<div class="qz-stat"><b>' + ar(mis.length) + '</b><span>قائمة الأخطاء</span></div>' +
+      '</div>';
+    if (mis.length) {
+      html += '<div class="qz-mis-wrap"><div class="qz-mis-title">اللي غلطت فيه</div><div class="qz-mis-list">';
+      mis.slice(0, 6).forEach(function (q) {
+        var sur = state.index.surahs[q.s - 1];
+        var ref = q.a ? ('سورة ' + esc(sur.name) + ' — آية ' + ar(q.a)) : ('الجزء ' + ar(q.j));
+        html += '<div class="qz-mis"><span>' + ref + '</span><em>الجزء ' + ar(q.j) + '</em></div>';
+      });
+      if (mis.length > 6) html += '<div class="qz-mis-more">و' + ar(mis.length - 6) + ' كمان في القائمة</div>';
+      html += '</div></div>';
+    }
+    html += '<div class="qz-end-actions">';
+    if (mis.length) html += '<button class="qz-primary" id="qz-mistakes2">أعد الأسئلة الخاطئة · ' + ar(mis.length) + '</button>';
+    html += '<button class="qz-ghost" id="qz-again-run">جولة جديدة</button>' +
+      '<button class="qz-quiet" id="qz-home">رجوع للاختبار</button></div>' +
+      '</div>';
     box.innerHTML = html;
     $('#qz-again-run').addEventListener('click', function () { startQuiz(); });
     var m2 = $('#qz-mistakes2');
