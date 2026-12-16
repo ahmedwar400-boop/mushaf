@@ -32,9 +32,18 @@
 
   var RECITERS = [
     { id: 'husary', name: 'محمود خليل الحصري', dir: 'Husary_128kbps' },
-    { id: 'minshawy', name: 'محمد صديق المنشاوي', dir: 'Minshawy_Murattal_128kbps' },
-    { id: 'basit', name: 'عبد الباسط عبد الصمد', dir: 'Abdul_Basit_Murattal_192kbps' },
-    { id: 'sudais', name: 'عبد الرحمن السديس', dir: 'Abdurrahmaan_As-Sudais_192kbps' }
+    { id: 'minshawy', name: 'محمد صديق المنشاوي (مرتل)', dir: 'Minshawy_Murattal_128kbps' },
+    { id: 'minshawy_mj', name: 'محمد صديق المنشاوي (مجود)', dir: 'Minshawy_Mujawwad_192kbps' },
+    { id: 'basit', name: 'عبد الباسط عبد الصمد (مرتل)', dir: 'Abdul_Basit_Murattal_192kbps' },
+    { id: 'basit_mj', name: 'عبد الباسط عبد الصمد (مجود)', dir: 'Abdul_Basit_Mujawwad_128kbps' },
+    { id: 'sudais', name: 'عبد الرحمن السديس', dir: 'Abdurrahmaan_As-Sudais_192kbps' },
+    { id: 'shuraym', name: 'سعود الشريم', dir: 'Saood_ash-Shuraym_128kbps' },
+    { id: 'maher', name: 'ماهر المعيقلي', dir: 'MaherAlMuaiqly128kbps' },
+    { id: 'alafasy', name: 'مشاري العفاسي', dir: 'Alafasy_128kbps' },
+    { id: 'ayyoub', name: 'محمد أيوب', dir: 'Muhammad_Ayyoub_128kbps' },
+    { id: 'shaatree', name: 'أبو بكر الشاطري', dir: 'Abu_Bakr_Ash-Shaatree_128kbps' },
+    { id: 'dussary', name: 'ياسر الدوسري', dir: 'Yasser_Ad-Dussary_128kbps' },
+    { id: 'qatami', name: 'ناصر القطامي', dir: 'Nasser_Alqatami_128kbps' }
   ];
 
   var state = {
@@ -352,7 +361,8 @@
     html += '<div class="setting-block"><h4>نمط الطباعة</h4><div class="chips">' +
       Object.keys(LAYOUTS).map(function (k) { return '<button class="chip' + (s.layout === k ? ' active' : '') + '" data-layout="' + k + '">' + LAYOUTS[k].name + '</button>'; }).join('') +
       '</div></div>';
-    html += '<div class="setting-block"><h4>القارئ</h4><select id="sel-reciter" style="width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:15px">' +
+    html += '<div class="setting-block"><h4>القارئ</h4><div class="toggle-row"><span>تشغيل متتابع (يقرأ الآية اللي بعدها لوحده)</span>' +
+      '<label class="switch"><input type="checkbox" id="chk-cont"' + (s.cont !== false ? ' checked' : '') + '><span class="track"></span></label></div><select id="sel-reciter" style="width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:15px">' +
       RECITERS.map(function (r) { return '<option value="' + r.id + '"' + (s.reciter === r.id ? ' selected' : '') + '>' + r.name + '</option>'; }).join('') +
       '</select><div class="hint">الصوت بيتحمّل من الإنترنت وقت التشغيل، والآيات اللي سمعتها بتتخزن للتشغيل بدون نت.</div></div>';
     html += '<div class="setting-block"><h4>التجويد</h4>' +
@@ -403,6 +413,10 @@
       state.settings.reciter = e.target.value;
       write('settings', state.settings);
       if (playing) { var p2 = playing; stopAudio(); playAyah(p2.s, p2.a); }
+    });
+    $('#chk-cont').addEventListener('change', function (e) {
+      state.settings.cont = e.target.checked;
+      write('settings', state.settings);
     });
     $('#chk-tajweed').addEventListener('change', function (e) {
       state.settings.tajweed = e.target.checked;
@@ -730,7 +744,16 @@
     stopAudio();
     if (!audioEl) { audioEl = new Audio(); audioEl.preload = 'none'; }
     audioEl.src = ayahUrl(surahN, ayahN);
-    audioEl.onended = function () { stopAudio(); };
+    audioEl.onended = function () {
+      if (state.settings.cont !== false && playing) {
+        var sN = playing.s, aN = playing.a;
+        var ayahs = state.surah ? state.surah.ayahs : [];
+        var idx = -1;
+        for (var i = 0; i < ayahs.length; i++) { if (ayahs[i].n === aN) { idx = i; break; } }
+        if (idx >= 0 && idx + 1 < ayahs.length) { playAyah(sN, ayahs[idx + 1].n); return; }
+      }
+      stopAudio();
+    };
     audioEl.onerror = function () {
       $('#player-label').textContent = 'مش قادر أحمّل التلاوة — اتأكد من الإنترنت';
     };
@@ -743,7 +766,12 @@
     var btn = $('#mushaf .play-btn[data-play="' + ayahN + '"]');
     if (btn) { btn.classList.add('on'); btn.textContent = '■'; }
     var ay = document.getElementById('a' + ayahN);
-    if (ay) { ay.classList.add('playing'); }
+    if (ay) {
+      ay.classList.add('playing');
+      var r = ay.getBoundingClientRect();
+      var top = $('#topbar').getBoundingClientRect().bottom;
+      if (r.top < top || r.bottom > window.innerHeight - 90) ay.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
   }
 
   /* ---------- search ---------- */
