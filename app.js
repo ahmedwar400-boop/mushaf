@@ -43,6 +43,8 @@
     duas: null,
     azkar: null,
     hadith: null,
+    ayahIndex: null,
+    moreIndex: null,
     azkarCounts: read('azkarCounts', {})
   };
 
@@ -616,6 +618,129 @@
   }
 
 
+
+  /* ---------- search ---------- */
+  function normAr(s) {
+    s = s.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u08F0-\u08FF\u200c-\u200f]/g, '');
+    s = s.replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+         .replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/ء/g, '');
+    return s.replace(/\s+/g, ' ').trim();
+  }
+  function snippet(text, q) {
+    var n = normAr(text), i = n.indexOf(q);
+    if (i < 0) return esc(text.slice(0, 140));
+    var start = Math.max(0, i - 40);
+    var raw = text;
+    // map normalized position approximately by searching in the raw text words
+    var words = raw.split(' ');
+    var out = [], acc = '';
+    for (var w = 0; w < words.length; w++) {
+      acc += (w ? ' ' : '') + normAr(words[w]);
+      if (acc.length >= i + q.length) {
+        var from = Math.max(0, w - 6), to = Math.min(words.length, w + 7);
+        return (from > 0 ? '… ' : '') + esc(words.slice(from, to).join(' ')) + (to < words.length ? ' …' : '');
+      }
+    }
+    return esc(raw.slice(0, 140));
+  }
+  function loadAyahIndex() {
+    if (state.ayahIndex) return Promise.resolve(state.ayahIndex);
+    return fetch('data/search-ayah.json').then(function (r) { return r.json(); }).then(function (d) {
+      state.ayahIndex = d.ayahs.map(function (x) { return { s: x[0], a: x[1], t: x[2], n: normAr(x[2]) }; });
+      return state.ayahIndex;
+    });
+  }
+  function ayahSearch(q) {
+    var box = $('#ayah-results');
+    q = normAr(q);
+    if (q.length < 2) { box.hidden = true; box.innerHTML = ''; return; }
+    loadAyahIndex().then(function (idx) {
+      var hits = [], i;
+      for (i = 0; i < idx.length && hits.length < 40; i++) {
+        if (idx[i].n.indexOf(q) >= 0) hits.push(idx[i]);
+      }
+      box.innerHTML = '';
+      if (!hits.length) {
+        box.hidden = false;
+        box.innerHTML = '<div class="row" style="justify-content:center;color:var(--muted)">مفيش نتيجة</div>';
+        return;
+      }
+      var surahs = {};
+      state.index.surahs.forEach(function (s) { surahs[s.n] = s.name; });
+      hits.forEach(function (h) {
+        var b = document.createElement('button');
+        b.className = 'row';
+        b.innerHTML = '<span class="num">' + ar(h.s) + ':' + ar(h.a) + '</span>' +
+          '<span class="name" style="font-weight:400">' + snippet(h.t, q) + '</span>' +
+          '<span class="meta">' + esc(surahs[h.s] || '') + '</span>';
+        b.addEventListener('click', function () {
+          box.hidden = true; box.innerHTML = '';
+          $('#ayah-search').value = '';
+          openSurah(h.s, h.a);
+        });
+        box.appendChild(b);
+      });
+      box.hidden = false;
+    }).catch(function () { });
+  }
+  function openGeneralSearch() {
+    var html = '<h3>بحث في التفسير والأحاديث</h3>' +
+      '<input id="gs-input" type="search" placeholder="اكتب كلمة أو عبارة" style="width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:15px">' +
+      '<div id="gs-results" style="margin-top:12px"></div>' +
+      '<div class="dua-src">البحث بيتجاهل التشكيل واختلاف الألف والهمزة والتاء المربوطة.</div>';
+    openSheet(html);
+    var input = $('#gs-input');
+    var timer = null;
+    input.addEventListener('input', function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () { runGeneralSearch(normAr(input.value)); }, 250);
+    });
+    input.focus();
+  }
+  function runGeneralSearch(q) {
+    var box = $('#gs-results');
+    if (q.length < 2) { box.innerHTML = ''; return; }
+    var ready = state.moreIndex ? Promise.resolve(state.moreIndex) : fetch('data/search-more.json')
+      .then(function (r) { return r.json(); }).then(function (d) {
+        state.moreIndex = {
+          tafsir: d.tafsir.map(function (x) { return { s: x[0], a: x[1], t: x[2], n: normAr(x[2]) }; }),
+          hadith: d.hadith.map(function (x) { return { b: x[0], num: x[1], t: x[2], n: normAr(x[2]) }; })
+        };
+        return state.moreIndex;
+      });
+    box.innerHTML = '<div class="about">جارٍ البحث…</div>';
+    ready.then(function (idx) {
+      var out = [], i;
+      for (i = 0; i < idx.tafsir.length && out.length < 30; i++) {
+        if (idx.tafsir[i].n.indexOf(q) >= 0) out.push({ kind: 'tafsir', it: idx.tafsir[i] });
+      }
+      for (i = 0; i < idx.hadith.length && out.length < 45; i++) {
+        if (idx.hadith[i].n.indexOf(q) >= 0) out.push({ kind: 'hadith', it: idx.hadith[i] });
+      }
+      if (!out.length) { box.innerHTML = '<div class="about">مفيش نتيجة.</div>'; return; }
+      var surahs = {};
+      state.index.surahs.forEach(function (s) { surahs[s.n] = s.name; });
+      var html = '';
+      out.forEach(function (o) {
+        if (o.kind === 'tafsir') {
+          html += '<div class="dua-item"><div class="ztext" style="font-size:14.5px">' + snippet(o.it.t, q) + '</div>' +
+            '<div class="dref"><span>تفسير · ' + esc(surahs[o.it.s] || '') + ' · آية ' + ar(o.it.a) + '</span>' +
+            '<button class="dgo" data-s="' + o.it.s + '" data-a="' + o.it.a + '">افتح الآية</button></div></div>';
+        } else {
+          html += '<div class="dua-item"><div class="ztext" style="font-size:14.5px">' + snippet(o.it.t, q) + '</div>' +
+            '<div class="dref"><span>حديث · ' + esc(o.it.b) + ' · رقم ' + ar(o.it.num) + '</span></div></div>';
+        }
+      });
+      box.innerHTML = html;
+      $$('#gs-results .dgo').forEach(function (b) {
+        b.addEventListener('click', function () {
+          closeSheet();
+          setTimeout(function () { openSurah(+b.dataset.s, +b.dataset.a); }, 180);
+        });
+      });
+    }).catch(function () { box.innerHTML = '<div class="about">محتاج إنترنت أول مرة.</div>'; });
+  }
+
   /* ---------- azkar ---------- */
   function renderAzkarCats() {
     var box = $('#azkar-cats');
@@ -790,6 +915,13 @@
       });
     });
     $('#surah-search').addEventListener('input', function (e) { renderSurahs(e.target.value); });
+    var asT = null;
+    $('#ayah-search').addEventListener('input', function (e) {
+      clearTimeout(asT);
+      var v = e.target.value;
+      asT = setTimeout(function () { ayahSearch(v); }, 220);
+    });
+    $('#btn-general-search').addEventListener('click', openGeneralSearch);
 
     $$('#tabbar .tab').forEach(function (t) {
       t.addEventListener('click', function () {
