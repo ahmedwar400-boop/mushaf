@@ -1703,6 +1703,8 @@
         '<div class="qz-ayah-wrap">' +
           (t.prompt ? '<div class="qz-hint">' + esc(t.prompt) + '</div>' : '') +
           '<div class="qz-ayah" id="qz-stem">' + (blank ? qzStemBlank(q) : qzStem(q.q)) + '</div>' +
+          (blank ? '<div class="qz-ref-chip">سورة ' + esc(state.index.surahs[q.s - 1].name) +
+            ' — آية ' + ar(q.a) + ' — الجزء ' + ar(q.j) + '</div>' : '') +
         '</div>' +
         '<div id="qz-opts"></div>' +
         (blank ? '<div class="qz-tip">اضغط على الفراغ لإظهار الكلمة</div>' : '') +
@@ -1764,8 +1766,7 @@
     var sur = state.index.surahs[q.s - 1];
     var tip = document.querySelector('.qz-tip');
     if (tip) tip.style.display = 'none';
-    $('#qz-after').innerHTML = '<div class="qz-ref-chip">سورة ' + esc(sur.name) + ' — آية ' + ar(q.a) + ' — الجزء ' + ar(q.j) + '</div>' +
-      '<div class="qz-grade"><button class="qz-grade-btn ok" id="qz-right">جبتها</button>' +
+    $('#qz-after').innerHTML = '<div class="qz-grade"><button class="qz-grade-btn ok" id="qz-right">جبتها</button>' +
       '<button class="qz-grade-btn no" id="qz-wrong">غلطتها</button></div>';
     $('#qz-right').addEventListener('click', function () { gradeBlank(true); });
     $('#qz-wrong').addEventListener('click', function () { gradeBlank(false); });
