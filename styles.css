@@ -499,3 +499,13 @@ body[data-theme="night"] .rem-toast button { color: #0c1113; }
 .page-jump-row { display: flex; gap: 8px; margin: 6px 0 4px; }
 .page-jump-row input { flex: 1; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-family: inherit; font-size: 15px; }
 .page-jump-row .ghost-btn { width: auto; margin: 0; padding: 0 18px; }
+
+/* ===== أوضاع القراءة ===== */
+.mode-seg { display: flex; gap: 6px; margin: 8px 0 10px; }
+.mode-seg button { flex: 1; padding: 8px 4px; border-radius: 11px; border: 1px solid var(--line); background: var(--card); color: var(--muted); font-family: inherit; font-size: 12.5px; }
+.mode-seg button.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+body[data-theme="night"] .mode-seg button.active { color: #0c1113; }
+.page-body { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 14px 26px; box-shadow: var(--shadow); min-height: 62vh; }
+.pg-head { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 10px; }
+.pg-surah { text-align: center; font-size: 15px; font-weight: 700; color: var(--gold); margin: 12px 0 4px; }
+.page-body .ayah { line-height: var(--lh); font-family: var(--qfont); font-size: var(--fs); }

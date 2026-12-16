@@ -50,7 +50,7 @@
   var state = {
     index: null,
     surah: null,
-    settings: Object.assign({ fs: 30, theme: 'cream', tajweed: false, dst: 'auto', method: 'egypt', reciter: 'husary', font: 'hafs', layout: 'calm', counter: true, adhkarReminder: false, remMorning: '06:30', remEvening: '18:00' }, read('settings', {})),
+    settings: Object.assign({ fs: 30, theme: 'cream', tajweed: false, dst: 'auto', method: 'egypt', reciter: 'husary', font: 'hafs', layout: 'calm', mode: 'scroll', counter: true, adhkarReminder: false, remMorning: '06:30', remEvening: '18:00' }, read('settings', {})),
     last: read('last', null),
     loc: read('loc', { lat: 30.4647, lng: 31.1848, name: 'بنها، القليوبية' }),
     view: 'home',
@@ -193,6 +193,10 @@
 
   /* ---------- mushaf ---------- */
   function openSurah(n, ayah) {
+    if (state.settings.mode && state.settings.mode !== 'scroll' && state.index) {
+      openPageAt(n, ayah || 1);
+      return;
+    }
     var cached = state.surah && state.surah.n === n ? state.surah : null;
     var p = cached ? Promise.resolve(cached) : fetch('data/s/' + n + '.json').then(function (r) {
       if (!r.ok) throw new Error('fail');
@@ -215,6 +219,108 @@
     }).catch(function () {
       openSheet('<h3>مش قادر أحمّل السورة</h3><p class="about">اتأكد إن فيه إنترنت، أو نزّل المصحف كامل من الإعدادات للاستخدام بدون نت.</p>');
     });
+  }
+
+  function surahData(n) {
+    state.surahCache = state.surahCache || {};
+    if (state.surahCache[n]) return Promise.resolve(state.surahCache[n]);
+    return fetch('data/s/' + n + '.json').then(function (r) { return r.json(); }).then(function (d) {
+      state.surahCache[n] = d;
+      return d;
+    });
+  }
+
+  function preloadPage(p) {
+    if (p < 1 || p > 604 || !state.index) return;
+    var st = state.index.pages[p - 1];
+    var nx = p < 604 ? state.index.pages[p] : null;
+    var to = nx ? nx.s : 114;
+    for (var n = st.s; n <= to; n++) surahData(n);
+  }
+
+  function openPageAt(s, a) {
+    surahData(s).then(function (d) {
+      var ay = d.ayahs.filter(function (x) { return x.n === a; })[0];
+      openPage(ay ? ay.p : d.ayahs[0].p);
+    }).catch(function () { openSheet('<h3>مش قادر أحمّل الصفحة</h3><p class="about">اتأكد من الإنترنت.</p>'); });
+  }
+
+  function openPage(p) {
+    p = Math.max(1, Math.min(604, p));
+    var st = state.index.pages[p - 1];
+    var nx = p < 604 ? state.index.pages[p] : null;
+    var to = nx ? nx.s : 114;
+    var list = [];
+    for (var n = st.s; n <= to; n++) list.push(n);
+    Promise.all(list.map(surahData)).then(function (datas) {
+      var ayahs = [];
+      datas.forEach(function (d) {
+        d.ayahs.forEach(function (a) {
+          if (a.p === p) { a._sn = d.n; a._sname = d.name; ayahs.push(a); }
+        });
+      });
+      if (!ayahs.length) return;
+      state.page = p;
+      write('lastPage', p);
+      renderPageBox(p, ayahs);
+      setView('read');
+      preloadPage(p + 1);
+      preloadPage(p - 1);
+    });
+  }
+
+  function renderPageBox(p, ayahs) {
+    var box = $('#page-body');
+    var first = ayahs[0], last = ayahs[ayahs.length - 1];
+    state.surah = { n: first._sn, name: first._sname, ayahs: ayahs };
+    var names = [];
+    ayahs.forEach(function (a) { if (names.indexOf(a._sname) < 0) names.push(a._sname); });
+    box.innerHTML = '<div class="pg-head"><span>صفحة ' + ar(p) + ' من 604</span><span>الجزء ' + ar(last.j) + '</span><span>' + esc(names.join(' · ')) + '</span></div>';
+    var curS = null;
+    ayahs.forEach(function (a) {
+      if (a._sn !== curS) {
+        curS = a._sn;
+        var h = document.createElement('div');
+        h.className = 'pg-surah';
+        h.textContent = 'سورة ' + a._sname;
+        box.appendChild(h);
+        if (a._sn !== 1 && a._sn !== 9 && a.n === 1 && state.index.bismillah) {
+          var b = document.createElement('div');
+          b.className = 'bismillah';
+          b.textContent = state.index.bismillah;
+          box.appendChild(b);
+        }
+      }
+      box.appendChild(buildAyah(a));
+    });
+    write('last', { s: first._sn, a: first.n });
+    renderResume();
+    window.scrollTo(0, 0);
+  }
+
+  function turnPage(dir) {
+    if (state.page == null) return;
+    var p = state.page + dir;
+    if (p < 1 || p > 604) return;
+    openPage(p);
+  }
+
+  function applyModeUI(m) {
+    $$('#mode-seg button').forEach(function (b) { b.classList.toggle('active', b.dataset.mode === m); });
+    var paged = (m !== 'scroll');
+    $('#page-body').hidden = !paged;
+    $('#mushaf').hidden = paged;
+    $$('.read-nav').forEach(function (x) { x.hidden = paged; });
+  }
+
+  function setMode(m) {
+    state.settings.mode = m;
+    write('settings', state.settings);
+    applyModeUI(m);
+    if (!state.index) return;
+    var pos = state.last || { s: 1, a: 1 };
+    if (m === 'scroll') openSurah(pos.s, pos.a);
+    else openPageAt(pos.s, pos.a);
   }
 
   function renderMushaf(data, targetAyah) {
@@ -307,6 +413,7 @@
   function openWord(ayahNum, wordIdx) {
     var a = ayahByNum(ayahNum);
     if (!a) return;
+    if (a._sn && state.surahCache && state.surahCache[a._sn]) state.surah = state.surahCache[a._sn];
     var words = a.t.split(' ');
     var w = words[wordIdx] || '';
     var meaning = null;
@@ -337,6 +444,7 @@
   function openAyahActions(n) {
     var a = ayahByNum(n);
     if (!a) return;
+    if (a._sn && state.surahCache && state.surahCache[a._sn]) state.surah = state.surahCache[a._sn];
     var r = reciterObj();
     var html = '<div class="word-card">' +
       '<div class="word-big" style="font-size:26px;line-height:2">' + esc(a.t) + '</div>' +
@@ -414,6 +522,11 @@
       '<label class="switch"><input type="checkbox" id="chk-tajweed"' + (s.tajweed ? ' checked' : '') + '><span class="track"></span></label></div>' +
       '<div class="hint">لما تدوس على كلمة ملوّنة يظهر الحكم مع معناها.</div>' +
       '<button class="btn-line" id="btn-tj-legend">دليل ألوان التجويد</button></div>';
+    html += '<div class="setting-block"><h4>وضع القراءة</h4><div class="chips" id="chips-mode">' +
+      [['scroll', 'تمرير رأسي'], ['hpage', 'تقليب أفقي'], ['vpage', 'تقليب رأسي']].map(function (x) {
+        return '<button class="chip' + ((s.mode || 'scroll') === x[0] ? ' active' : '') + '" data-mode="' + x[0] + '">' + x[1] + '</button>';
+      }).join('') + '</div>' +
+      '<div class="hint">في التقليب: اسحب بإيدك في اتجاه القراءة، أو دوس على طرف الشاشة. الموضع بيتحفظ في كل الأوضاع.</div></div>';
     html += '<div class="setting-block"><h4>الأذكار</h4>' +
       '<div class="toggle-row"><span>عدّاد التكرار جوه الأذكار</span>' +
       '<label class="switch"><input type="checkbox" id="chk-counter"' + (s.counter !== false ? ' checked' : '') + '><span class="track"></span></label></div>' +
@@ -472,6 +585,13 @@
     $('#chk-cont').addEventListener('change', function (e) {
       state.settings.cont = e.target.checked;
       write('settings', state.settings);
+    });
+    $$('#chips-mode .chip').forEach(function (b) {
+      b.addEventListener('click', function () {
+        $$('#chips-mode .chip').forEach(function (x) { x.classList.toggle('active', x === b); });
+        setMode(b.dataset.mode);
+        closeSheet();
+      });
     });
     $('#chk-counter').addEventListener('change', function (e) {
       state.settings.counter = e.target.checked;
@@ -1357,6 +1477,32 @@
       asT = setTimeout(function () { ayahSearch(v); }, 220);
     });
     $('#btn-general-search').addEventListener('click', openGeneralSearch);
+    $$('#mode-seg button').forEach(function (b) {
+      b.addEventListener('click', function () { setMode(b.dataset.mode); });
+    });
+    var pb = $('#page-body');
+    var t0 = null;
+    pb.addEventListener('touchstart', function (e) {
+      var t = e.changedTouches[0];
+      t0 = { x: t.clientX, y: t.clientY };
+    }, { passive: true });
+    pb.addEventListener('touchend', function (e) {
+      if (!t0) return;
+      var t = e.changedTouches[0];
+      var dx = t.clientX - t0.x, dy = t.clientY - t0.y;
+      var horiz = state.settings.mode === 'hpage';
+      if (horiz && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) turnPage(dx < 0 ? 1 : -1);
+      else if (!horiz && Math.abs(dy) > 45 && Math.abs(dy) > Math.abs(dx)) turnPage(dy < 0 ? 1 : -1);
+      t0 = null;
+    }, { passive: true });
+    pb.addEventListener('click', function (e) {
+      if (e.target.closest('.word') || e.target.closest('.ayah-num')) return;
+      var r = pb.getBoundingClientRect();
+      var x = e.clientX - r.left;
+      if (!r.width) return;
+      if (x < r.width * 0.22) turnPage(1);
+      else if (x > r.width * 0.78) turnPage(-1);
+    });
     $('#page-go').addEventListener('click', jumpToPage);
     $('#page-num').addEventListener('keydown', function (e) { if (e.key === 'Enter') jumpToPage(); });
     $('#az-search').addEventListener('input', function (e) { renderAzkarList(e.target.value.trim()); });
@@ -1663,15 +1809,20 @@
     setView('home');
     loadIndex().then(function () {
       if (state.last) renderResume();
+      var q = new URLSearchParams(location.search);
+      if (q.get('mode') && ['scroll', 'hpage', 'vpage'].indexOf(q.get('mode')) >= 0) {
+        state.settings.mode = q.get('mode');
+        applyModeUI(state.settings.mode);
+      }
+      if (q.get('s')) openSurah(+q.get('s'), q.get('a') ? +q.get('a') : null);
     });
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').catch(function () { });
     }
     scheduleAdhkar();
     adhkarCatchUp();
-    // hidden shortcut: ?s=2&a=255
-    var q = new URLSearchParams(location.search);
-    if (q.get('s')) openSurah(+q.get('s'), q.get('a') ? +q.get('a') : null);
+    applyModeUI(state.settings.mode || 'scroll');
+    // hidden shortcut: ?s=2&a=255&mode=hpage (handled after the index loads)
   }
 
   document.addEventListener('DOMContentLoaded', boot);
