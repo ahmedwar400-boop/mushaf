@@ -419,3 +419,11 @@ body[data-theme="night"] .chip.active { color: #0c1113; }
 .ayah.playing { background: color-mix(in srgb, var(--accent) 20%, transparent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); }
 .legend-row { display: flex; gap: 10px; padding: 9px 2px; border-bottom: 1px solid var(--line); font-size: 14px; line-height: 1.8; }
 .legend-swatch { font-size: 18px; line-height: 1.4; }
+
+/* ---------- mutun (poems) ---------- */
+.mushaf.poem { font-family: "AmiriQuran", "QuranHafs", serif; font-size: calc(var(--fs) * .8); line-height: 2.2; }
+.bayt { display: flex; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.bayt:last-child { border-bottom: 0; }
+.bayt-no { color: var(--gold); font-size: 11px; font-family: "Segoe UI", sans-serif; min-width: 18px; }
+.bayt-sadr, .bayt-ajuz { flex: 1; text-align: center; }
+.bayt-ajuz { color: var(--ink); }

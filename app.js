@@ -60,6 +60,8 @@
     duas: null,
     azkar: null,
     hadith: null,
+    mutun: null,
+    mutunView: {text: null, bab: null},
     ayahIndex: null,
     moreIndex: null,
     azkarCounts: read('azkarCounts', {})
@@ -106,7 +108,7 @@
   function setView(v) {
     state.view = v;
     document.body.dataset.view = v;
-    ['home', 'read', 'prayer', 'khatma', 'azkar'].forEach(function (name) {
+    ['home', 'read', 'prayer', 'khatma', 'azkar', 'mutun'].forEach(function (name) {
       var el = $('#view-' + name);
       if (el) el.hidden = (name !== v);
     });
@@ -114,7 +116,7 @@
       t.classList.toggle('active', t.dataset.go === v || (v === 'read' && t.dataset.go === 'home'));
     });
     $('#btn-back').hidden = (v !== 'read');
-    $('#topbar-title').textContent = v === 'prayer' ? 'مواقيت الصلاة' : (v === 'khatma' ? 'الورد والختمة' : (v === 'azkar' ? 'الأذكار' : 'مصحف المدينة'));
+    $('#topbar-title').textContent = v === 'prayer' ? 'مواقيت الصلاة' : (v === 'khatma' ? 'الورد والختمة' : (v === 'azkar' ? 'الأذكار' : (v === 'mutun' ? 'متون التجويد' : 'مصحف المدينة')));
     window.scrollTo(0, 0);
   }
 
@@ -916,6 +918,84 @@
     }).catch(function () { box.innerHTML = '<div class="about">محتاج إنترنت أول مرة.</div>'; });
   }
 
+
+  /* ---------- mutun (tajweed poems) ---------- */
+  function openMutun(textId, babIdx) {
+    setView('mutun');
+    if (!state.mutun) {
+      $('#mutun-body').innerHTML = '<div class="about">جارٍ التحميل…</div>';
+      fetch('data/mutun.json').then(function (r) { return r.json(); }).then(function (d) {
+        state.mutun = d;
+        renderMutun(textId, babIdx);
+      }).catch(function () {
+        $('#mutun-body').innerHTML = '<div class="about">محتاج إنترنت أول مرة.</div>';
+      });
+      return;
+    }
+    renderMutun(textId, babIdx);
+  }
+
+  function renderMutun(textId, babIdx) {
+    var box = $('#mutun-body');
+    var texts = state.mutun.texts;
+    if (!textId) {
+      var html = '<div class="home-hero" style="padding-top:4px"><div class="hero-orn">۩</div><h1>متون التجويد</h1>' +
+        '<p>النص كاملًا، بابًا بابًا</p></div>';
+      texts.forEach(function (t, i) {
+        html += '<button class="row" data-t="' + i + '" style="margin-bottom:8px">' +
+          '<span class="name" style="font-weight:600">' + esc(t.name) + '</span>' +
+          '<span class="meta">' + esc(t.author) + ' · ' + ar(t.verses.length) + ' بيتًا</span></button>';
+      });
+      html += '<div class="dua-src">المصدر: ويكي مصدر (ar.wikisource.org) — النص منسوخ كما هو مع ذكر رقم المراجعة.</div>';
+      box.innerHTML = html;
+      $$('#mutun-body .row').forEach(function (b) {
+        b.addEventListener('click', function () { openMutun(texts[+b.dataset.t].id); });
+      });
+      return;
+    }
+    var t = texts.filter(function (x) { return x.id === textId; })[0];
+    if (!t) { openMutun(); return; }
+    if (babIdx === undefined || babIdx === null) {
+      var h2 = '<div class="read-head"><div id="read-surah-name">' + esc(t.name) + '</div>' +
+        '<div>' + esc(t.author) + ' · ' + esc(t.note) + '</div></div>';
+      h2 += '<div class="list">';
+      t.index.forEach(function (b, i) {
+        h2 += '<button class="row" data-bab="' + i + '"><span class="num">' + ar(i + 1) + '</span>' +
+          '<span class="name">' + esc(b.bab) + '</span><span class="meta">' + ar(b.to - b.from + 1) + ' بيت</span></button>';
+      });
+      h2 += '</div><div class="dua-src">' + esc(t.source) + ' — مراجعة ' + ar(t.revision) + '<br>' +
+        'النص منسوخ كما هو من الصفحة، لم يُعدّل.</div>';
+      h2 += '<button class="btn-line" id="mutun-back">رجوع للمتون</button>';
+      box.innerHTML = h2;
+      $$('#mutun-body .row[data-bab]').forEach(function (b) {
+        b.addEventListener('click', function () { openMutun(t.id, +b.dataset.bab); });
+      });
+      $('#mutun-back').addEventListener('click', function () { openMutun(); });
+      return;
+    }
+    var bab = t.index[babIdx];
+    var verses = t.verses.filter(function (v) { return v.n >= bab.from && v.n <= bab.to; });
+    var out = '<div class="read-head"><div id="read-surah-name">' + esc(bab.bab) + '</div>' +
+      '<div>' + esc(t.name) + ' · أبيات ' + ar(bab.from) + '–' + ar(bab.to) + '</div></div>';
+    out += '<div class="mushaf poem">';
+    verses.forEach(function (v) {
+      out += '<div class="bayt"><span class="bayt-no">' + ar(v.n) + '</span>' +
+        '<span class="bayt-sadr">' + esc(v.s) + '</span><span class="bayt-ajuz">' + esc(v.a) + '</span></div>';
+    });
+    out += '</div>';
+    var prev = babIdx > 0 ? '<button data-nav="' + (babIdx - 1) + '">الباب السابق</button>' : '<button disabled>الباب السابق</button>';
+    var next = babIdx < t.index.length - 1 ? '<button data-nav="' + (babIdx + 1) + '">الباب التالي</button>' : '<button disabled>الباب التالي</button>';
+    out += '<div class="read-nav">' + prev + next + '</div>';
+    out += '<button class="btn-line" id="mutun-index">فهرس الأبواب</button>';
+    out += '<div class="dua-src">' + esc(t.source) + ' — مراجعة ' + ar(t.revision) + '</div>';
+    box.innerHTML = out;
+    $$('#mutun-body [data-nav]').forEach(function (b) {
+      b.addEventListener('click', function () { openMutun(t.id, +b.dataset.nav); });
+    });
+    $('#mutun-index').addEventListener('click', function () { openMutun(t.id); });
+    window.scrollTo(0, 0);
+  }
+
   /* ---------- azkar ---------- */
   function renderAzkarCats() {
     var box = $('#azkar-cats');
@@ -1121,6 +1201,7 @@
     $('#btn-dua-khatm').addEventListener('click', openKhatmDua);
     $('#btn-duas').addEventListener('click', openDuas);
     $('#btn-hadith').addEventListener('click', openHadith);
+    $('#btn-mutun').addEventListener('click', function () { openMutun(); });
     $('#overlay').addEventListener('click', closeSheet);
     $('#btn-settings').addEventListener('click', openSettings);
     $('#btn-index').addEventListener('click', function () {
