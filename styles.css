@@ -417,3 +417,5 @@ body[data-theme="night"] .chip.active { color: #0c1113; }
 #tabbar .tab { padding: 6px 6px; font-size: 10.5px; flex: 1; }
 #tabbar .tab svg { width: 19px; height: 19px; }
 .ayah.playing { background: color-mix(in srgb, var(--accent) 20%, transparent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); }
+.legend-row { display: flex; gap: 10px; padding: 9px 2px; border-bottom: 1px solid var(--line); font-size: 14px; line-height: 1.8; }
+.legend-swatch { font-size: 18px; line-height: 1.4; }

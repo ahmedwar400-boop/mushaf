@@ -343,6 +343,16 @@
   }
 
   /* ---------- settings sheet ---------- */
+  function openTajweedLegend() {
+    var html = '<h3>دليل ألوان التجويد</h3><div class="section-sub">الأحكام المستخدمة في التلوين — والتلوين مقتبس من بيانات التجويد في quran.com (حفص)</div>';
+    Object.keys(RULES).forEach(function (k) {
+      html += '<div class="legend-row"><span class="legend-swatch tj-' + k + '">■</span>' +
+        '<span><b>' + RULES[k][0] + '</b> — ' + RULES[k][1] + '</span></div>';
+    });
+    html += '<div class="dua-src">6125 آية ملوّنة من 6236. 111 آية بدون تلوين لأن تقسيم الكلمات في بيانات التجويد يختلف عن نص المصحف، فسيبناها بدون ألوان بدل التخمين.</div>';
+    openSheet(html);
+  }
+
   function openSettings() {
     var s = state.settings;
     var html = '<h3>الإعدادات</h3>';
@@ -368,7 +378,8 @@
     html += '<div class="setting-block"><h4>التجويد</h4>' +
       '<div class="toggle-row"><span>تلوين أحكام التجويد</span>' +
       '<label class="switch"><input type="checkbox" id="chk-tajweed"' + (s.tajweed ? ' checked' : '') + '><span class="track"></span></label></div>' +
-      '<div class="hint">لما تدوس على كلمة ملوّنة يظهر الحكم مع معناها.</div></div>';
+      '<div class="hint">لما تدوس على كلمة ملوّنة يظهر الحكم مع معناها.</div>' +
+      '<button class="btn-line" id="btn-tj-legend">دليل ألوان التجويد</button></div>';
     html += '<div class="setting-block"><h4>بدون إنترنت</h4>' +
       '<button class="btn-line" id="btn-offline">تحميل المصحف كامل للاستخدام بدون نت</button>' +
       '<div class="hint" id="offline-status">المصحف بيتحمّل سورة سورة وأنت بتقرأ، وبيتخزن على جهازك.</div></div>';
@@ -423,6 +434,7 @@
       write('settings', state.settings);
       if (state.surah) renderMushaf(state.surah);
     });
+    $('#btn-tj-legend').addEventListener('click', openTajweedLegend);
     $('#btn-offline').addEventListener('click', downloadAll);
   }
 
