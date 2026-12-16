@@ -50,7 +50,7 @@
   var state = {
     index: null,
     surah: null,
-    settings: Object.assign({ fs: 30, theme: 'cream', tajweed: false, dst: 'auto', method: 'egypt', reciter: 'husary', font: 'hafs', layout: 'calm' }, read('settings', {})),
+    settings: Object.assign({ fs: 30, theme: 'cream', tajweed: false, dst: 'auto', method: 'egypt', reciter: 'husary', font: 'hafs', layout: 'calm', counter: true, adhkarReminder: false, remMorning: '06:30', remEvening: '18:00' }, read('settings', {})),
     last: read('last', null),
     loc: read('loc', { lat: 30.4647, lng: 31.1848, name: 'بنها، القليوبية' }),
     view: 'home',
@@ -401,6 +401,16 @@
       '<label class="switch"><input type="checkbox" id="chk-tajweed"' + (s.tajweed ? ' checked' : '') + '><span class="track"></span></label></div>' +
       '<div class="hint">لما تدوس على كلمة ملوّنة يظهر الحكم مع معناها.</div>' +
       '<button class="btn-line" id="btn-tj-legend">دليل ألوان التجويد</button></div>';
+    html += '<div class="setting-block"><h4>الأذكار</h4>' +
+      '<div class="toggle-row"><span>عدّاد التكرار جوه الأذكار</span>' +
+      '<label class="switch"><input type="checkbox" id="chk-counter"' + (s.counter !== false ? ' checked' : '') + '><span class="track"></span></label></div>' +
+      '<div class="hint">العدد بيتحفظ على جهازك ويتصفّر كل يوم. اقفله لو عايز تقرا بس.</div>' +
+      '<div class="toggle-row"><span>تذكير أذكار الصباح والمساء</span>' +
+      '<label class="switch"><input type="checkbox" id="chk-rem"' + (s.adhkarReminder ? ' checked' : '') + '><span class="track"></span></label></div>' +
+      '<div class="rem-times" id="rem-times"' + (s.adhkarReminder ? '' : ' hidden') + '>' +
+      '<label>الصباح <input type="time" id="rem-morning" value="' + s.remMorning + '"></label>' +
+      '<label>المساء <input type="time" id="rem-evening" value="' + s.remEvening + '"></label></div>' +
+      '<div class="hint">التذكير بييجي والتطبيق مفتوح أو لما تفتحه بعد الميعاد، وبيطلب إذن الإشعارات أول مرة.</div></div>';
     html += '<div class="setting-block"><h4>بدون إنترنت</h4>' +
       '<button class="btn-line" id="btn-offline">تحميل المصحف كامل للاستخدام بدون نت</button>' +
       '<div class="hint" id="offline-status">المصحف بيتحمّل سورة سورة وأنت بتقرأ، وبيتخزن على جهازك.</div></div>';
@@ -449,6 +459,26 @@
     $('#chk-cont').addEventListener('change', function (e) {
       state.settings.cont = e.target.checked;
       write('settings', state.settings);
+    });
+    $('#chk-counter').addEventListener('change', function (e) {
+      state.settings.counter = e.target.checked;
+      write('settings', state.settings);
+    });
+    $('#chk-rem').addEventListener('change', function (e) {
+      state.settings.adhkarReminder = e.target.checked;
+      write('settings', state.settings);
+      $('#rem-times').hidden = !e.target.checked;
+      if (e.target.checked && 'Notification' in window && Notification.permission === 'default') {
+        try { Notification.requestPermission(); } catch (err) { }
+      }
+      scheduleAdhkar();
+    });
+    ['rem-morning', 'rem-evening'].forEach(function (id) {
+      $('#' + id).addEventListener('change', function (e) {
+        state.settings[id === 'rem-morning' ? 'remMorning' : 'remEvening'] = e.target.value || state.settings[id === 'rem-morning' ? 'remMorning' : 'remEvening'];
+        write('settings', state.settings);
+        scheduleAdhkar();
+      });
     });
     $('#chk-tajweed').addEventListener('change', function (e) {
       state.settings.tajweed = e.target.checked;
@@ -1157,8 +1187,9 @@
       var done = state.azkarCounts.counts[key] || 0;
       html += '<div class="dua-item"><div class="ztext">' + esc(it.text) + '</div>' +
         '<div class="dref"><span>التكرار: ' + ar(it.count) + (done ? ' · تم ' + ar(done) : '') + '</span>' +
-        '<button class="zcount' + (done >= it.count ? ' on' : '') + '" data-key="' + key + '" data-max="' + it.count + '" data-done="' + done + '">' +
-        (done >= it.count ? 'تم ✓' : ar(it.count - done)) + '</button></div></div>';
+        (state.settings.counter === false ? '' :
+          '<button class="zcount' + (done >= it.count ? ' on' : '') + '" data-key="' + key + '" data-max="' + it.count + '" data-done="' + done + '">' +
+          (done >= it.count ? 'تم ✓' : ar(it.count - done)) + '</button>') + '</div></div>';
     });
     html += '<div class="dua-src">المصدر: «حصن المسلم من أذكار الكتاب والسنة» — د. سعيد بن علي بن وهف القحطاني.</div>';
     openSheet(html);
@@ -1548,6 +1579,67 @@
     window.scrollTo(0, 0);
   }
 
+  /* ---------- adhkar reminder ---------- */
+  var adhkarTimer = null;
+
+  function adhkarMinutes(v) {
+    var parts = String(v || '').split(':');
+    var h = parseInt(parts[0], 10), m = parseInt(parts[1], 10);
+    if (isNaN(h) || isNaN(m)) return null;
+    return h * 60 + m;
+  }
+
+  function scheduleAdhkar() {
+    if (adhkarTimer) { clearTimeout(adhkarTimer); adhkarTimer = null; }
+    if (!state.settings.adhkarReminder) return;
+    var now = new Date();
+    var best = null;
+    [['remMorning', 'أذكار الصباح'], ['remEvening', 'أذكار المساء']].forEach(function (p) {
+      var mins = adhkarMinutes(state.settings[p[0]]);
+      if (mins === null) return;
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), Math.floor(mins / 60), mins % 60, 0, 0);
+      if (d.getTime() <= now.getTime() + 1000) d.setDate(d.getDate() + 1);
+      if (!best || d < best.at) best = { at: d, label: p[1], key: p[0] };
+    });
+    if (!best) return;
+    adhkarTimer = setTimeout(function () {
+      var day = todayKey();
+      if (read('adhkarNotif.' + best.key, '') !== day) {
+        write('adhkarNotif.' + best.key, day);
+        notifyAdhkar(best.label);
+      }
+      scheduleAdhkar();
+    }, Math.min(best.at.getTime() - now.getTime(), 2147483000));
+  }
+
+  function notifyAdhkar(title) {
+    var body = 'حان وقت ' + title + ' من حصن المسلم.';
+    if ('Notification' in window && Notification.permission === 'granted') {
+      try { new Notification(title, { body: body, icon: 'icons/icon-192.png', tag: 'adhkar' }); return; } catch (e) { }
+    }
+    var bar = document.createElement('div');
+    bar.className = 'rem-toast';
+    bar.innerHTML = '<b>' + esc(title) + '</b><span>' + esc(body) + '</span><button type="button">افتح الأذكار</button>';
+    document.body.appendChild(bar);
+    bar.querySelector('button').addEventListener('click', function () { if (bar.parentNode) bar.remove(); openAzkar(); });
+    setTimeout(function () { if (bar.parentNode) bar.remove(); }, 25000);
+  }
+
+  function adhkarCatchUp() {
+    if (!state.settings.adhkarReminder) return;
+    var now = new Date(), day = todayKey();
+    var nowM = now.getHours() * 60 + now.getMinutes();
+    [['remMorning', 'أذكار الصباح'], ['remEvening', 'أذكار المساء']].forEach(function (p) {
+      var mins = adhkarMinutes(state.settings[p[0]]);
+      if (mins === null) return;
+      var diff = nowM - mins;
+      if (diff >= 0 && diff < 180 && read('adhkarNotif.' + p[0], '') !== day) {
+        write('adhkarNotif.' + p[0], day);
+        setTimeout(function () { notifyAdhkar(p[1]); }, 1500);
+      }
+    });
+  }
+
   /* ---------- boot ---------- */
   function boot() {
     applySettings();
@@ -1559,6 +1651,8 @@
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').catch(function () { });
     }
+    scheduleAdhkar();
+    adhkarCatchUp();
     // hidden shortcut: ?s=2&a=255
     var q = new URLSearchParams(location.search);
     if (q.get('s')) openSurah(+q.get('s'), q.get('a') ? +q.get('a') : null);
