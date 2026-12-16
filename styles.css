@@ -520,3 +520,13 @@ body[data-theme="night"] .klate { color: #ff8a7a; }
 .krow > * { flex: 1; }
 .k-input { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-family: inherit; font-size: 15px; margin-bottom: 8px; }
 .khatma-card .btn-primary, .khatma-card .btn-line { margin-top: 8px; }
+
+/* ===== حقول الإدخال في الوضع الليلي ===== */
+input[type="text"], input[type="search"], input[type="number"], input[type="time"], select, textarea {
+  background: var(--card); color: var(--ink); border: 1px solid var(--line); font-family: inherit;
+}
+body[data-theme="night"] input[type="text"], body[data-theme="night"] input[type="search"],
+body[data-theme="night"] input[type="number"], body[data-theme="night"] input[type="time"],
+body[data-theme="night"] select, body[data-theme="night"] textarea { color-scheme: dark; }
+#ayah-search, #az-search { width: 100%; padding: 11px 14px; border-radius: 12px; font-size: 15px; }
+#ayah-search::placeholder, #az-search::placeholder { color: var(--muted); }
