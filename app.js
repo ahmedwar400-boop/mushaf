@@ -63,6 +63,7 @@
     azkar: null,
     hadith: null,
     mutun: null,
+    makharij: null,
     ghazawat: null,
     mutunView: {text: null, bab: null},
     ayahIndex: null,
@@ -117,7 +118,7 @@
   function setView(v) {
     state.view = v;
     document.body.dataset.view = v;
-    ['home', 'read', 'prayer', 'khatma', 'azkar', 'mutun', 'ghazawat', 'quiz'].forEach(function (name) {
+    ['home', 'read', 'prayer', 'khatma', 'azkar', 'mutun', 'makharij', 'ghazawat', 'quiz'].forEach(function (name) {
       var el = $('#view-' + name);
       if (el) el.hidden = (name !== v);
     });
@@ -125,7 +126,7 @@
       t.classList.toggle('active', t.dataset.go === v || (v === 'read' && t.dataset.go === 'home'));
     });
     $('#btn-back').hidden = (v !== 'read');
-    var TITLES = { prayer: 'مواقيت الصلاة', khatma: 'الورد والختمة', azkar: 'الأذكار', mutun: 'متون التجويد', ghazawat: 'غزوات الرسول ﷺ', quiz: 'اختبار الحفظ' };
+    var TITLES = { prayer: 'مواقيت الصلاة', khatma: 'الورد والختمة', azkar: 'الأذكار', mutun: 'متون التجويد', makharij: 'مخارج الحروف وصفاتها', ghazawat: 'غزوات الرسول ﷺ', quiz: 'اختبار الحفظ' };
     $('#topbar-title').textContent = TITLES[v] || 'مصحف المدينة';
     window.scrollTo(0, 0);
   }
@@ -1234,6 +1235,192 @@
     window.scrollTo(0, 0);
   }
 
+  /* ---------- مخارج الحروف وصفاتها ---------- */
+  var mjSel = { area: 'jawf', m: null, l: null };
+
+  function openMakharij() {
+    setView('makharij');
+    if (state.makharij) { renderMakharij(); return; }
+    $('#makharij-body').innerHTML = '<div class="about">جارٍ التحميل…</div>';
+    fetch('data/makharij.json').then(function (r) { return r.json(); }).then(function (d) {
+      state.makharij = d;
+      renderMakharij();
+    }).catch(function () {
+      $('#makharij-body').innerHTML = '<div class="about">محتاج إنترنت أول مرة.</div>';
+    });
+  }
+
+  function mjPlay(s, a) {
+    stopAudio();
+    if (!audioEl) { audioEl = new Audio(); audioEl.preload = 'none'; }
+    audioEl.src = ayahUrl(s, a);
+    audioEl.play();
+  }
+
+  function mjArt() {
+    return '<g class="mj-art">' +
+      '<path class="mj-shape" d="M86 100 C90 78 140 70 180 78 C206 84 214 96 210 106 C170 112 120 112 86 108 Z"/>' +
+      '<path class="mj-shape" d="M240 132 C252 140 258 170 256 210 C254 226 240 226 236 210 C234 176 236 150 240 132 Z"/>' +
+      '<path class="mj-shape" d="M78 156 C130 150 190 158 246 180 C240 196 200 200 150 196 C110 192 86 176 78 156 Z"/>' +
+      '<path class="mj-shape" d="M74 118 C120 106 200 112 246 138 C190 158 130 150 78 156 Z"/>' +
+      '<path class="mj-shape" d="M44 110 C54 104 66 106 70 116 C62 120 52 120 44 116 Z"/>' +
+      '<path class="mj-shape" d="M44 150 C54 144 66 146 70 156 C62 162 50 160 44 155 Z"/>' +
+      '<path class="mj-teeth" d="M72 118 L72 128 M78 118 L78 128 M72 148 L72 158 M78 148 L78 158"/>' +
+      '</g>' +
+      '<g class="mj-labels">' +
+      '<text x="145" y="64">الخيشوم</text>' +
+      '<text x="196" y="130">الجوف</text>' +
+      '<text x="274" y="170">الحلق</text>' +
+      '<text x="150" y="214">اللسان</text>' +
+      '<text x="24" y="134">الشفتان</text>' +
+      '</g>';
+  }
+
+  function mjSvg(d, sel) {
+    var html = '<svg class="mj-svg" viewBox="10 56 300 172" role="img" aria-label="مقطع تخطيطي للفم والحلق">';
+    html += mjArt();
+    var paths = {
+      khayshum: 'M86 100 C90 78 140 70 180 78 C206 84 214 96 210 106 C170 112 120 112 86 108 Z',
+      halq: 'M240 132 C252 140 258 170 256 210 C254 226 240 226 236 210 C234 176 236 150 240 132 Z',
+      lisan: 'M78 156 C130 150 190 158 246 180 C240 196 200 200 150 196 C110 192 86 176 78 156 Z',
+      jawf: 'M74 118 C120 106 200 112 246 138 C190 158 130 150 78 156 Z',
+      shafatan: 'M44 110 C54 104 66 106 70 116 C62 120 52 120 44 116 Z M44 150 C54 144 66 146 70 156 C62 162 50 160 44 155 Z'
+    };
+    d.areas.forEach(function (a) {
+      html += '<path class="mj-area' + (sel.area === a.id ? ' on' : '') + '" data-area="' + a.id +
+        '" d="' + paths[a.id] + '" role="button" tabindex="0" aria-label="' + esc(a.name) + '"/>';
+    });
+    var i = 0;
+    d.makharij.forEach(function (m) {
+      if (m.area !== sel.area) return;
+      i++;
+      html += '<g class="mj-dot' + (sel.m === m.id ? ' on' : '') + '" data-m="' + m.id + '">' +
+        '<circle cx="' + m.dot[0] + '" cy="' + m.dot[1] + '" r="6"/>' +
+        '<text x="' + m.dot[0] + '" y="' + (m.dot[1] + 2.4) + '">' + ar(i) + "</text></g>";
+    });
+    html += '</svg>';
+    return html;
+  }
+
+  function renderMakharij() {
+    var d = state.makharij, box = $('#makharij-body');
+    var area = d.areas.filter(function (a) { return a.id === mjSel.area; })[0] || d.areas[0];
+    var list = d.makharij.filter(function (m) { return m.area === area.id; });
+    var selM = list.filter(function (m) { return m.id === mjSel.m; })[0] || null;
+    var selL = mjSel.l ? d.letters[mjSel.l] : null;
+
+    var html = '<div class="home-hero" style="padding:4px 0 10px"><div class="hero-orn">۞</div>' +
+      '<h1>مخارج الحروف وصفاتها</h1><p>سبعة عشر مخرجًا في خمسة مواضع، على مذهب ابن الجزري</p></div>';
+
+    html += '<div class="chips mj-tabs" id="mj-areas">';
+    d.areas.forEach(function (a) {
+      html += '<button class="chip' + (a.id === area.id ? ' active' : '') + '" data-area="' + a.id + '">' +
+        esc(a.name) + '</button>';
+    });
+    html += '</div>';
+
+    html += '<div class="mj-stage">' + mjSvg(d, mjSel) + '</div>';
+    html += '<div class="mj-stage-cap">' + esc(area.name) + ' — ' + esc(area.sub) + '</div>';
+
+    html += '<div class="mj-list">';
+    list.forEach(function (m, i) {
+      html += '<button class="mj-row' + (selM && selM.id === m.id ? ' on' : '') + '" data-m="' + m.id + '">' +
+        '<span class="mj-no">' + ar(i + 1) + '</span>' +
+        '<span class="mj-row-main"><span class="mj-row-title">' + esc(m.title) + '</span>' +
+        '<span class="mj-row-letters">' + m.letters.map(function (l) { return '<b>' + l + '</b>'; }).join(' ') + '</span></span>' +
+        '</button>';
+    });
+    html += '</div>';
+
+    if (selM) {
+      html += '<div class="mj-desc"><b>' + esc(selM.title) + '</b><p>' + esc(selM.desc) + '</p>' +
+        '<div class="mj-bayt"><span>الجزرية، بيت ' + ar(selM.bayt.n) + '</span><p>' + esc(selM.bayt.s) + ' &nbsp;…&nbsp; ' + esc(selM.bayt.a) + '</p></div></div>';
+      html += '<div class="mj-label">حروف هذا المخرج — اختر حرفًا</div><div class="chips mj-letters">';
+      selM.letters.forEach(function (l) {
+        html += '<button class="mj-lbtn' + (mjSel.l === l ? ' on' : '') + '" data-l="' + l + '">' + l + '</button>';
+      });
+      html += '</div>';
+    }
+
+    if (selL) {
+      var mk = d.makharij.filter(function (m) { return m.id === selL.m; })[0];
+      var sur = state.index.surahs[selL.ex.s - 1];
+      html += '<div class="mj-card">' +
+        '<div class="mj-card-head"><span class="mj-big">' + selL.l + '</span>' +
+        '<div><div class="mj-card-title">' + esc(selL.name) + '</div>' +
+        '<div class="mj-card-sub">' + esc(mk.title) + '</div></div></div>' +
+        '<div class="mj-sifat">' + selL.sifat.map(function (s) { return '<span class="mj-sifa">' + esc(s) + '</span>'; }).join('') + '</div>' +
+        '<div class="mj-ex"><div class="mj-ex-head"><span>مثال من القرآن</span>' +
+        '<button class="mj-play" id="mj-play" aria-label="اسمع المثال">▶</button></div>' +
+        '<div class="mushaf mj-ex-text">' + esc(selL.ex.text) + '</div>' +
+        '<div class="mj-ex-ref">سورة ' + esc(sur.name) + ' — آية ' + ar(selL.ex.a) + '</div></div>';
+      if (selL.mist.length) {
+        html += '<div class="mj-mist"><div class="mj-mist-title">الأخطاء الشائعة</div><ul>' +
+          selL.mist.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></div>';
+      }
+      html += '</div>';
+    }
+
+    html += '<div class="mj-label">صفات الحروف وأضدادها</div><div class="mj-sifat-list">';
+    [
+      ['همس', 'فحثه شخص سكت', 'جهر', 'ما بقي من الحروف', 20],
+      ['شدة', 'أجد قط بكت', 'توسط', 'لن عمر — وما بقي رخو', 20],
+      ['استعلاء', 'خص ضغط قظ', 'استفال', 'ما بقي من الحروف', 21],
+      ['إطباق', 'صاد ضاد طاء ظاء', 'انفتاح', 'ما بقي من الحروف', 22],
+      ['إذلاق', 'فر من لب', 'إصمات', 'ما بقي من الحروف', 22]
+    ].forEach(function (r) {
+      html += '<div class="mj-sifa-row"><span class="mj-sifa-name">' + r[0] + '</span>' +
+        '<span class="mj-sifa-letters">' + r[1] + '</span>' +
+        '<span class="mj-sifa-name alt">' + r[2] + '</span>' +
+        '<span class="mj-sifa-letters">' + r[3] + '</span></div>';
+    });
+    html += '</div>';
+    html += '<div class="mj-label">صفات لا ضد لها</div><div class="mj-nonopp">' +
+      [['صفير', 'ص س ز'], ['قلقلة', 'ق ط ب ج د'], ['لين', 'و ي'], ['انحراف', 'ل ر'], ['تكرير', 'ر'],
+       ['تفشٍّ', 'ش'], ['استطالة', 'ض'], ['غنّة', 'ن م']].map(function (x) {
+        return '<span class="mj-nonopp-item"><b>' + x[0] + '</b>' + x[1] + '</span>';
+      }).join('') + '</div>';
+
+    html += '<div class="dua-src">' + esc(d.source) + '</div>';
+    box.innerHTML = html;
+
+    $$('#mj-areas .chip').forEach(function (b) {
+      b.addEventListener('click', function () {
+        mjSel = { area: b.dataset.area, m: null, l: null };
+        renderMakharij();
+      });
+    });
+    $$('.mj-area').forEach(function (p) {
+      p.addEventListener('click', function () {
+        mjSel = { area: p.dataset.area, m: null, l: null };
+        renderMakharij();
+      });
+    });
+    $$('.mj-dot').forEach(function (g) {
+      g.addEventListener('click', function () {
+        mjSel.m = g.dataset.m; mjSel.l = null;
+        renderMakharij();
+      });
+    });
+    $$('.mj-row').forEach(function (b) {
+      b.addEventListener('click', function () {
+        mjSel.m = b.dataset.m; mjSel.l = null;
+        renderMakharij();
+      });
+    });
+    $$('.mj-lbtn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        mjSel.l = b.dataset.l;
+        renderMakharij();
+        var card = document.querySelector('.mj-card');
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
+    var pb = $('#mj-play');
+    if (pb) pb.addEventListener('click', function () { mjPlay(selL.ex.s, selL.ex.a); });
+    window.scrollTo(0, 0);
+  }
+
   /* ---------- azkar ---------- */
   function renderAzkarCats() {
     var box = $('#azkar-cats');
@@ -1442,6 +1629,7 @@
     $('#btn-duas').addEventListener('click', openDuas);
     $('#btn-hadith').addEventListener('click', openHadith);
     $('#btn-mutun').addEventListener('click', function () { openMutun(); });
+    $('#btn-makharij').addEventListener('click', openMakharij);
     $('#btn-ghazawat').addEventListener('click', openGhazawat);
     $('#btn-quiz').addEventListener('click', function () { openQuiz(); });
     $('#btn-khatmas').addEventListener('click', openKhatmas);

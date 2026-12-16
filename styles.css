@@ -658,3 +658,62 @@ body[data-theme="night"] .qz-primary { color: #0c1113; }
 .qz-ghost { min-height: 50px; border-radius: 16px; border: 1px solid var(--line); background: transparent;
   color: var(--ink); font-family: inherit; font-size: 15px; cursor: pointer; }
 .qz-quiet { min-height: 40px; border: 0; background: transparent; color: var(--muted); font-family: inherit; font-size: 13.5px; cursor: pointer; }
+
+/* ===== مخارج الحروف وصفاتها ===== */
+.mj-tabs { margin: 0 0 10px; }
+.mj-stage { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; padding: 10px 8px 4px; box-shadow: var(--shadow); }
+.mj-svg { width: 100%; height: auto; display: block; direction: ltr; }
+.mj-art .mj-shape { fill: color-mix(in srgb, var(--gold) 10%, transparent); stroke: color-mix(in srgb, var(--gold) 45%, var(--line)); stroke-width: 1.4; }
+.mj-art .mj-teeth { stroke: var(--ink); stroke-width: 2.2; opacity: .55; fill: none; }
+.mj-labels text { fill: var(--muted); font-size: 10.5px; text-anchor: middle; font-family: inherit; }
+.mj-area { fill: transparent; stroke: transparent; stroke-width: 2; cursor: pointer; }
+.mj-area.on { fill: color-mix(in srgb, var(--accent) 16%, transparent); stroke: color-mix(in srgb, var(--accent) 55%, transparent); }
+.mj-area:focus-visible { outline: 2px solid var(--gold); }
+.mj-dot { cursor: pointer; }
+.mj-dot circle { fill: var(--card); stroke: var(--gold); stroke-width: 1.6; }
+.mj-dot text { fill: var(--gold); font-size: 7px; text-anchor: middle; font-family: inherit; font-weight: 600; }
+.mj-dot.on circle { fill: var(--accent); stroke: var(--accent); }
+.mj-dot.on text { fill: #fff; }
+body[data-theme="night"] .mj-dot.on text { fill: #0c1113; }
+.mj-stage-cap { text-align: center; font-size: 12px; color: var(--muted); margin: 8px 0 14px; }
+.mj-list { display: flex; flex-direction: column; gap: 8px; }
+.mj-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: start; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; font-family: inherit; color: var(--ink); cursor: pointer; }
+.mj-row.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--card)); }
+.mj-no { width: 24px; height: 24px; flex: none; border-radius: 50%; border: 1px solid var(--gold); color: var(--gold); font-size: 11.5px; display: grid; place-items: center; }
+.mj-row-main { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.mj-row-title { font-size: 13.5px; line-height: 1.6; }
+.mj-row-letters b { font-family: var(--qfont); font-size: 19px; color: var(--accent); font-weight: 400; }
+.mj-desc { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin-top: 12px; }
+.mj-desc > b { font-size: 14px; }
+.mj-desc p { margin: 6px 0 0; font-size: 13.5px; line-height: 1.9; color: var(--ink); }
+.mj-bayt { margin-top: 10px; padding: 9px 12px; border-inline-start: 3px solid var(--gold); background: color-mix(in srgb, var(--gold) 8%, transparent); border-radius: 10px; }
+.mj-bayt span { font-size: 11px; color: var(--muted); }
+.mj-bayt p { margin: 3px 0 0; font-family: var(--qfont); font-size: 16px; line-height: 1.9; color: var(--ink); }
+.mj-label { font-size: 12.5px; color: var(--muted); margin: 16px 0 8px; }
+.mj-letters { gap: 8px; }
+.mj-lbtn { width: 52px; height: 52px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-family: var(--qfont); font-size: 26px; cursor: pointer; }
+.mj-lbtn.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--card)); }
+.mj-card { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; padding: 14px 14px 16px; margin-top: 12px; box-shadow: var(--shadow); }
+.mj-card-head { display: flex; align-items: center; gap: 12px; }
+.mj-big { width: 62px; height: 62px; flex: none; display: grid; place-items: center; border-radius: 18px; background: color-mix(in srgb, var(--gold) 12%, transparent); border: 1px solid color-mix(in srgb, var(--gold) 40%, var(--line)); font-family: var(--qfont); font-size: 34px; color: var(--gold); }
+.mj-card-title { font-size: 16px; font-weight: 700; }
+.mj-card-sub { font-size: 12.5px; color: var(--muted); margin-top: 4px; line-height: 1.6; }
+.mj-sifat { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 4px; }
+.mj-sifa { font-size: 12px; padding: 4px 11px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); }
+.mj-ex { margin-top: 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); padding: 12px; }
+.mj-ex-head { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); }
+.mj-play { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--gold); background: transparent; color: var(--gold); font-size: 12px; cursor: pointer; }
+.mj-ex-text { font-family: var(--qfont); font-size: 24px; line-height: 2; text-align: center; padding: 8px 0 4px; background: transparent; border: 0; box-shadow: none; }
+.mj-ex-ref { text-align: center; font-size: 11.5px; color: var(--muted); }
+.mj-mist { margin-top: 12px; }
+.mj-mist-title { font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
+.mj-mist ul { margin: 0; padding-inline-start: 18px; }
+.mj-mist li { font-size: 13px; line-height: 1.95; color: var(--ink); }
+.mj-sifat-list { display: flex; flex-direction: column; gap: 6px; }
+.mj-sifa-row { display: grid; grid-template-columns: 62px 1fr; gap: 4px 10px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; font-size: 12.5px; }
+.mj-sifa-name { color: var(--accent); font-weight: 600; }
+.mj-sifa-name.alt { color: var(--muted); }
+.mj-sifa-letters { color: var(--ink); font-family: var(--qfont); font-size: 15px; }
+.mj-nonopp { display: flex; flex-wrap: wrap; gap: 8px; }
+.mj-nonopp-item { font-size: 12px; color: var(--muted); border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 5px 11px; }
+.mj-nonopp-item b { color: var(--ink); font-weight: 600; margin-inline-end: 5px; }
