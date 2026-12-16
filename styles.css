@@ -663,15 +663,21 @@ body[data-theme="night"] .qz-primary { color: #0c1113; }
 .mj-tabs { margin: 0 0 10px; }
 .mj-stage { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; padding: 10px 8px 4px; box-shadow: var(--shadow); }
 .mj-svg { width: 100%; height: auto; display: block; direction: ltr; }
-.mj-art .mj-shape { fill: color-mix(in srgb, var(--gold) 10%, transparent); stroke: color-mix(in srgb, var(--gold) 45%, var(--line)); stroke-width: 1.4; }
-.mj-art .mj-teeth { stroke: var(--ink); stroke-width: 2.2; opacity: .55; fill: none; }
-.mj-labels text { fill: var(--muted); font-size: 10.5px; text-anchor: middle; font-family: inherit; }
+.mj-art .mj-outline { fill: none; stroke: color-mix(in srgb, var(--ink) 45%, transparent); stroke-width: 1.6; stroke-linecap: round; }
+.mj-art .mj-shape { fill: color-mix(in srgb, var(--gold) 13%, transparent); stroke: color-mix(in srgb, var(--gold) 50%, var(--line)); stroke-width: 1.2; }
+.mj-art .mj-cavity { fill: color-mix(in srgb, var(--gold) 6%, transparent); stroke-dasharray: 3 3; }
+.mj-art .mj-tongue { fill: color-mix(in srgb, var(--accent) 16%, transparent); stroke: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.mj-art .mj-palate { fill: none; stroke: color-mix(in srgb, var(--gold) 60%, var(--line)); stroke-width: 3.2; stroke-linecap: round; }
+.mj-art .mj-line { fill: none; stroke: color-mix(in srgb, var(--ink) 30%, transparent); stroke-width: 1; }
+.mj-art .mj-teeth { fill: var(--paper); stroke: color-mix(in srgb, var(--ink) 55%, transparent); stroke-width: 1.1; }
+.mj-lead path { fill: none; stroke: color-mix(in srgb, var(--muted) 60%, transparent); stroke-width: .9; stroke-dasharray: 2 2; }
+.mj-labels text { fill: var(--muted); font-size: 10px; text-anchor: middle; font-family: inherit; }
 .mj-area { fill: transparent; stroke: transparent; stroke-width: 2; cursor: pointer; }
 .mj-area.on { fill: color-mix(in srgb, var(--accent) 16%, transparent); stroke: color-mix(in srgb, var(--accent) 55%, transparent); }
 .mj-area:focus-visible { outline: 2px solid var(--gold); }
 .mj-dot { cursor: pointer; }
 .mj-dot circle { fill: var(--card); stroke: var(--gold); stroke-width: 1.6; }
-.mj-dot text { fill: var(--gold); font-size: 7px; text-anchor: middle; font-family: inherit; font-weight: 600; }
+.mj-dot text { fill: var(--gold); font-size: 6.6px; text-anchor: middle; font-family: inherit; font-weight: 600; }
 .mj-dot.on circle { fill: var(--accent); stroke: var(--accent); }
 .mj-dot.on text { fill: #fff; }
 body[data-theme="night"] .mj-dot.on text { fill: #0c1113; }
