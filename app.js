@@ -746,7 +746,8 @@
         for (var fn = 0; fn < nx.length; fn++) { if (!isMarkCh(nx[fn])) { firstNext = nx[fn]; break; } }
         var CROSS = '\u064A\u0646\u0645\u0648\u0644\u0631\u0628\u0635\u0630\u062B\u0643\u062C\u0634\u0642\u0633\u062F\u0637\u0632\u0641\u062A\u0636\u0638';
         if (endsNun && firstNext && CROSS.indexOf(firstNext) >= 0) {
-          wEl.dataset.tjn = nx.replace(/[\u064B-\u0652\u0670\u06D6-\u06ED]/g, '');
+          /* نعرض الكلمة التالية بتشكيلها كما هي في النص، ونشيل علامات الوقف فقط */
+          wEl.dataset.tjn = nx.replace(/[\u06D6-\u06ED]/g, '');
         }
       }
       wrap.appendChild(wEl);
