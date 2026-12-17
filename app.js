@@ -4780,10 +4780,24 @@
       /* الرجوع الأول يقفل الشيت/البطاقة المفتوحة، وبعدها يرجع للصفحة اللي قبلها */
       var shEl = $('#sheet');
       if (shEl && !shEl.hidden) {
+        /* v251: المتصفح بيرجّع تمرير الصفحة لموضع المدخل السابق عند الرجوع،
+           فلازم نرجّع موضع القراءة بعد قفل الشيت ونمنع تسجيل «أول السورة» */
+        var keepPos = resumePos();
+        state.restoring = true;
+        state.userScrolled = false;
+        state.restoreGraceUntil = Date.now() + 2000;
         closeSheet();
         histGuard = true;
         try { history.pushState({ v: state.view }, ''); } catch (err) { }
         histGuard = false;
+        if (state.view === 'read' && keepPos) {
+          [0, 60, 200, 500, 900].forEach(function (ms) {
+            setTimeout(function () { applyRestoreOffset(keepPos); }, ms);
+          });
+          setTimeout(function () { endRestoring(); }, 1600);
+        } else {
+          endRestoring();
+        }
         return;
       }
       histGuard = true;
@@ -5572,7 +5586,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 250;
+  var APP_V = 251;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
