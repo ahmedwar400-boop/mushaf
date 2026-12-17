@@ -3676,12 +3676,168 @@
     }
     openSheet('<h3>أحاديث نبوية</h3><div class="section-sub">' + ar(d.items.length) +
       ' حديثًا: الصحيحان والأربعون النووية والقدسية، بالنص ورقم الحديث</div>' +
+      '<div class="had-tabs"><button class="htab" id="had-books">فهرس الصحيحين — باب باب</button></div>' +
       '<div class="search-wrap"><input id="had-search" type="search" placeholder="ابحث في نص الحديث" autocomplete="off"></div>' +
       '<div id="had-list"></div>' +
       '<div class="dua-src">المصدر: بيانات أحاديث عربية مفتوحة (رخصة ملك عام) — نسختا البخاري ومسلم بالعربية، والأرقام أرقام المجموعة نفسها. النص منسوخ كما هو دون تغيير.</div>');
     renderHadithList('');
     var inp = $('#had-search');
     if (inp) inp.addEventListener('input', function () { renderHadithList(inp.value); });
+    var hb = $('#had-books');
+    if (hb) hb.addEventListener('click', function () { openHadBooks('bukhari'); });
+  }
+
+
+  /* ================= فهرس الصحيحين: تحميل الكتاب كامل مرة واحدة، تخزين محلي، وتصفح باب-باب ================= */
+  var HAD_BOOKS = null, HAD_DB = null, HAD_CTRL = null;
+  var HAD_SIZE = { bukhari: '9 ميجا', muslim: '8 ميجا' };
+  var HAD_TITLE = { bukhari: 'صحيح البخاري', muslim: 'صحيح مسلم' };
+  function hadDB() {
+    if (HAD_DB) return HAD_DB;
+    HAD_DB = new Promise(function (res, rej) {
+      var r = indexedDB.open('mushaf-hadith', 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('books'); };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error); };
+    });
+    return HAD_DB;
+  }
+  function hadGet(k) {
+    return hadDB().then(function (db) {
+      return new Promise(function (res) {
+        var q = db.transaction('books', 'readonly').objectStore('books').get(k);
+        q.onsuccess = function () { res(q.result || null); };
+        q.onerror = function () { res(null); };
+      });
+    }).catch(function () { return null; });
+  }
+  function hadPut(k, v) {
+    return hadDB().then(function (db) {
+      return new Promise(function (res, rej) {
+        var q = db.transaction('books', 'readwrite').objectStore('books').put(v, k);
+        q.onsuccess = function () { res(true); };
+        q.onerror = function () { rej(q.error); };
+      });
+    });
+  }
+  function hadBookName(which, n) {
+    if (!HAD_BOOKS) return '';
+    var row = (HAD_BOOKS[which] || []).filter(function (x) { return String(x.n) === String(n); })[0];
+    return row ? row.ar : '';
+  }
+  function openHadBooks(which) {
+    if (!HAD_BOOKS) {
+      openSheet('<h3>فهرس الصحيحين</h3><p class="about">جارٍ التحميل…</p>');
+      fetch('data/hadith-books.json?v=185').then(function (r) { return r.json(); }).then(function (d) {
+        HAD_BOOKS = d; openHadBooks(which);
+      }).catch(function () { openSheet('<h3>فهرس الصحيحين</h3><p class="about">محتاج إنترنت أول مرة.</p>'); });
+      return;
+    }
+    var tabs = '<div class="had-tabs">' +
+      '<button class="htab' + (which === 'bukhari' ? ' on' : '') + '" data-b="bukhari">صحيح البخاري</button>' +
+      '<button class="htab' + (which === 'muslim' ? ' on' : '') + '" data-b="muslim">صحيح مسلم</button></div>';
+    openSheet('<h3>فهرس الصحيحين</h3>' + tabs + '<div id="hb-state"><p class="about">جارٍ الفحص…</p></div>');
+    $$('#sheet-body .htab').forEach(function (b) {
+      b.addEventListener('click', function () { openHadBooks(b.dataset.b); });
+    });
+    hadGet(which).then(function (rec) {
+      var box = $('#hb-state'); if (!box) return;
+      if (!rec || !rec.items) {
+        box.innerHTML = '<div class="hb-dl">' +
+          '<div class="hb-dl-t">تحميل ' + HAD_TITLE[which] + ' كامل</div>' +
+          '<div class="hb-dl-s">' + ar((HAD_BOOKS[which] || []).length) + ' كتابًا · حجم التحميل ' + HAD_SIZE[which] + ' · يتحمّل مرة واحدة ويتحفظ على الجهاز ويشتغل بلا إنترنت بعد كده</div>' +
+          '<button class="btn-primary" id="hb-start">تحميل الآن</button>' +
+          '<div class="hb-note">التحميل بيستهلك بيانات الإنترنت مرة واحدة بس.</div></div>';
+        $('#hb-start').addEventListener('click', function () { dlHadBook(which); });
+        return;
+      }
+      var list = HAD_BOOKS[which] || [];
+      var html = '<div class="section-sub">' + ar(list.length) + ' كتابًا · محمّل على الجهاز ويعمل بلا إنترنت</div><div id="hb-list">';
+      list.forEach(function (b) {
+        html += '<div class="dua-item hb-row" data-n="' + b.n + '" role="button" tabindex="0">' +
+          '<div class="ztext" style="font-size:15px">' + esc(b.ar) + '</div>' +
+          '<div class="dref"><span>الأحاديث ' + ar(b.from) + '–' + ar(b.to) + '</span></div></div>';
+      });
+      html += '</div>';
+      box.innerHTML = html;
+      $$('#hb-list .hb-row').forEach(function (row) {
+        row.addEventListener('click', function () { openHadChapter(which, row.dataset.n); });
+      });
+    });
+  }
+  function dlHadBook(which) {
+    var box = $('#hb-state'); if (!box) return;
+    box.innerHTML = '<div class="hb-dl"><div class="hb-dl-t">جارٍ تحميل ' + HAD_TITLE[which] + '</div>' +
+      '<div class="hb-bar"><span id="hb-fill"></span></div>' +
+      '<div class="hb-dl-s" id="hb-pct">0%</div>' +
+      '<button class="htab" id="hb-cancel">إلغاء التحميل</button></div>';
+    HAD_CTRL = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    $('#hb-cancel').addEventListener('click', function () {
+      if (HAD_CTRL) HAD_CTRL.abort();
+      openHadBooks(which);
+    });
+    var url = 'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-' + which + '.min.json';
+    var opt = HAD_CTRL ? { signal: HAD_CTRL.signal } : {};
+    fetch(url, opt).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      var total = +(r.headers.get('content-length') || 0), got = 0, chunks = [];
+      if (!r.body || !r.body.getReader) return r.text();
+      var reader = r.body.getReader();
+      function pump() {
+        return reader.read().then(function (x) {
+          if (x.done) return;
+          got += x.value.length;
+          if (total) {
+            var pct = Math.min(99, Math.round(got * 100 / total));
+            var f = $('#hb-fill'), p2 = $('#hb-pct');
+            if (f) f.style.width = pct + '%';
+            if (p2) p2.textContent = pct + '%';
+          }
+          chunks.push(x.value);
+          return pump();
+        });
+      }
+      return pump().then(function () {
+        var all = new Uint8Array(got), off = 0;
+        chunks.forEach(function (c) { all.set(c, off); off += c.length; });
+        return new TextDecoder('utf-8').decode(all);
+      });
+    }).then(function (txt) {
+      var d = JSON.parse(txt);
+      var items = (d.hadiths || []).map(function (h) {
+        var b = (h.reference && h.reference.book) || 0;
+        return { n: h.hadithnumber, b: b, t: h.text };
+      });
+      return hadPut(which, { items: items, at: Date.now() });
+    }).then(function () {
+      openHadBooks(which);
+    }).catch(function (e) {
+      if (e && e.name === 'AbortError') return;
+      var b2 = $('#hb-state');
+      if (b2) b2.innerHTML = '<div class="hb-dl"><div class="hb-dl-t">التحميل ما كملش</div>' +
+        '<div class="hb-dl-s">اتأكد من الاتصال وجرّب تاني. مفيش حاجة اتخزنت ناقصة.</div>' +
+        '<button class="btn-primary" id="hb-retry">إعادة المحاولة</button></div>';
+      var rt = $('#hb-retry');
+      if (rt) rt.addEventListener('click', function () { dlHadBook(which); });
+    });
+  }
+  function openHadChapter(which, n) {
+    hadGet(which).then(function (rec) {
+      if (!rec || !rec.items) { openHadBooks(which); return; }
+      var items = rec.items.filter(function (x) { return String(x.b) === String(n); });
+      var name = hadBookName(which, n) || (HAD_TITLE[which] + ' — كتاب ' + ar(n));
+      var html = '<h3>' + esc(name) + '</h3>' +
+        '<div class="section-sub">' + HAD_TITLE[which] + ' · ' + ar(items.length) + ' حديثًا</div>' +
+        '<div class="had-tabs"><button class="htab" id="hb-back">رجوع للفهرس</button></div>';
+      if (!items.length) html += '<p class="about">مفيش أحاديث في الكتاب ده في النسخة المحمّلة.</p>';
+      items.forEach(function (it) {
+        html += '<div class="dua-item"><div class="ztext" style="font-size:15.5px">' + esc(it.t) + '</div>' +
+          '<div class="dref"><span>' + HAD_TITLE[which] + ' · حديث ' + ar(it.n) + '</span></div></div>';
+      });
+      html += '<div class="dua-src">المصدر: بيانات أحاديث عربية مفتوحة (رخصة ملك عام) — ' + HAD_TITLE[which] + '، الترقيم كما في المجموعة.</div>';
+      openSheet(html);
+      var bk = $('#hb-back'); if (bk) bk.addEventListener('click', function () { openHadBooks(which); });
+    });
   }
 
   function openDuas() {

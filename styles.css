@@ -1326,3 +1326,9 @@ body[data-theme="night"] .tf { color: #e0bb78; }
 .htab { font: inherit; font-size: 13.5px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line);
   background: var(--card); color: var(--ink); cursor: pointer; }
 .htab.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.hb-dl { padding: 14px 4px 6px; }
+.hb-dl-t { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+.hb-dl-s { font-size: 13px; color: var(--muted); line-height: 1.8; margin-bottom: 10px; }
+.hb-bar { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 10px 0 8px; }
+.hb-bar > span { display: block; height: 100%; width: 0%; background: var(--accent); transition: width .2s; }
+.hb-note { font-size: 12px; color: var(--muted); margin-top: 8px; }
