@@ -1031,7 +1031,8 @@ body[data-theme="night"] .qir-who { color: #7fd2bb; }
 .dh-nav { display: flex; gap: 8px; margin-top: 14px; }
 .dh-nav .btn-line { flex: 1; }
 .dh-nav .btn-line:disabled { opacity: .38; }
-.az-row { text-align: start; }
+.az-row { text-align: start; flex-direction: column; align-items: flex-start; gap: 4px; }
+.az-row .meta { font-size: 11.5px; }
 .az-row .az-snip { font-size: 14px; line-height: 1.9; font-weight: 400; }
 
 /* ---------- أذكاري + ضغطة على الصفحة ---------- */
