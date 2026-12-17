@@ -145,6 +145,8 @@
 
   function applySettings() {
     var s = state.settings;
+    /* وضع واحد فقط الآن: التمرير الرأسي — أي وضع تقليب محفوظ قديم يتحول تلقائيًا */
+    if (s.mode !== 'scroll') { s.mode = 'scroll'; write('settings', s); }
     var f = FONTS[s.font] || FONTS.hafs;
     var l = LAYOUTS[s.layout] || LAYOUTS.calm;
     document.documentElement.style.setProperty('--qfont', f.css);
@@ -1011,11 +1013,6 @@
       '<span id="fs-val">' + s.fs + '</span></div>' +
       '<div class="hint">أو كبّر وصغّر بإصبعين على نص المصحف في شاشة القراءة.</div>' +
       '<div class="fs-preview" id="fs-preview">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div></div>';
-    html += '<div class="setting-block"><h4>طريقة القراءة</h4><div class="chips" id="set-mode">' +
-      [['scroll', 'تمرير رأسي'], ['hpage', 'تقليب أفقي'], ['vpage', 'تقليب رأسي']].map(function (x) {
-        return '<button class="chip' + (s.mode === x[0] ? ' active' : '') + '" data-mode="' + x[0] + '">' + x[1] + '</button>';
-      }).join('') + '</div>' +
-      '<div class="hint">التقليب: الصفحة تتبع إصبعك وتستقر عند الإفلات، أو دوس على طرف الشاشة. التمرير: النص يتنقّل بلا صفحات. الموضع بيتحفظ في كل الأوضاع.</div></div>';
     html += '<div class="setting-block"><h4>خلفية الورق</h4><div class="swatches">' +
       ['cream|كريمي', 'sepia|بيج', 'green|أخضر', 'night|ليلي'].map(function (x) {
         var k = x.split('|')[0], l = x.split('|')[1];
@@ -1121,12 +1118,6 @@
     });
     $('#chk-tajweed').addEventListener('change', function (e) {
       applyTajweed(e.target.checked);
-    });
-    $$('#set-mode .chip').forEach(function (b) {
-      b.addEventListener('click', function () {
-        $$('#set-mode .chip').forEach(function (x) { x.classList.toggle('active', x === b); });
-        setMode(b.dataset.mode);
-      });
     });
     var chkTjTap = $('#chk-tjtap');
     if (chkTjTap) chkTjTap.addEventListener('change', function (e) {
@@ -3631,8 +3622,9 @@
     var total = khatmaTotal(k);
     var u = Math.min(Math.max(1, k.done + 1), total);
     if (k.unit === 'page') {
-      setMode2('hpage');
-      openPage(u);
+      setMode2('scroll');
+      var pg = state.index.pages[u - 1];
+      if (pg) openSurah(pg.s, pg.a); else openSurah(1, 1);
     } else {
       setMode2('scroll');
       var j = state.index.juz[u - 1];
