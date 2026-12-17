@@ -350,7 +350,8 @@
     state.surah = { n: first._sn, name: first._sname, ayahs: ayahs };
     var names = [];
     ayahs.forEach(function (a) { if (names.indexOf(a._sname) < 0) names.push(a._sname); });
-    box.innerHTML = '<div class="pg-head"><span>صفحة ' + ar(p) + ' من 604</span><span>الجزء ' + ar(last.j) + '</span><span>' + esc(names.join(' · ')) + '</span></div>';
+    var jTxt = (first.j === last.j) ? ('الجزء ' + ar(first.j)) : ('الجزء ' + ar(first.j) + ' · ' + ar(last.j));
+    box.innerHTML = '<div class="pg-head"><span>صفحة ' + ar(p) + ' من 604</span><span>' + jTxt + '</span><span>' + esc(names.join(' · ')) + '</span></div>';
     var curS = null;
     ayahs.forEach(function (a) {
       if (a._sn !== curS) {
@@ -439,6 +440,27 @@
     });
   }
 
+
+  /* رأس الصفحة في وضع التمرير: الجزء والصفحة يتبعان أعلى آية ظاهرة */
+  function updateScrollMeta() {
+    if (state.view !== 'read') return;
+    var head = $('#read-head');
+    var meta = $('#read-surah-meta');
+    if (!meta) return;
+    var cut = (head ? head.getBoundingClientRect().bottom : 60) + 8;
+    var nodes = document.querySelectorAll('#mushaf .ayah');
+    var hit = null;
+    for (var i = 0; i < nodes.length; i++) {
+      var r = nodes[i].getBoundingClientRect();
+      if (r.bottom > cut) { hit = nodes[i]; break; }
+    }
+    if (!hit) return;
+    var j = hit.dataset.j, p = hit.dataset.p;
+    if (!j || !p) return;
+    var txt = 'الجزء ' + ar(j) + ' · صفحة ' + ar(p);
+    if (meta.textContent !== txt) meta.textContent = txt;
+  }
+
   function renderMushaf(data, targetAyah) {
     var box = $('#mushaf');
     box.innerHTML = '';
@@ -513,6 +535,8 @@
     wrap.className = 'ayah';
     wrap.id = 'a' + a.n;
     wrap.dataset.a = a.n;
+    wrap.dataset.j = a.j;
+    wrap.dataset.p = a.p;
     var q = state.qmap && sn ? state.qmap[sn + ':' + a.n] : null;
     var lead = null;
     if (q) {
@@ -2597,6 +2621,7 @@
     window.addEventListener('scroll', function () {
       clearTimeout(saveTimer);
       saveTimer = setTimeout(trackLastRead, 350);
+      if (state.settings.mode === 'scroll') updateScrollMeta();
     }, { passive: true });
 
     // dst segmented initial state
