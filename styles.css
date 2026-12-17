@@ -1236,3 +1236,71 @@ body[data-theme="night"] .btn-line, body[data-theme="night"] .wq-ex .btn-line { 
 /* التفخيم: لون واحد هادي للمفخم فقط */
 .tf { color: #8a5a1a; }
 body[data-theme="night"] .tf { color: #e0bb78; }
+
+/* زر الرجوع داخل الاختبار */
+.qz-head-row { display: flex; align-items: center; gap: 8px; }
+.qz-back { border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  border-radius: 999px; padding: 5px 12px; font-family: inherit; font-size: 13px; cursor: pointer; }
+.qz-back:active { transform: scale(.97); }
+
+/* أسئلة معاني الكلمات: أربع اختيارات نصية — كله في شاشة واحدة على 360 */
+.qz-opts-meaning { display: grid; gap: 8px; margin-top: 10px; }
+.qz-opts-meaning .qz-opt { font-family: "NotoNaskh", "Segoe UI", Tahoma, Arial, sans-serif;
+  font-size: 15px; line-height: 1.5; padding: 9px 12px; text-align: center;
+  display: block; overflow: hidden; max-height: 3.2em; }
+@media (max-width: 380px) {
+  .qz-opts-meaning { gap: 6px; }
+  .qz-opts-meaning .qz-opt { font-size: 13.5px; padding: 7px 10px; max-height: 2.9em; }
+  .qz-run .qz-frame { padding-top: 6px; padding-bottom: 6px; }
+  .qz-run .qz-orn { display: none; }
+  .qz-ayah { font-size: calc(var(--fs) * .62) !important; line-height: 1.75 !important; }
+  .qz-actions { margin-top: 8px; }
+  .qz-head { margin-bottom: 6px; }
+}
+
+/* بعد الإجابة: المرجع والأزرار في سطر واحد مضغوط عشان مفيش سكرول على 360 */
+.qz-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.qz-actions .qz-ref { flex: 1 1 100%; }
+.qz-actions .btn-line { flex: 1 1 auto; padding: 9px 10px; font-size: 13px; }
+@media (max-width: 380px) {
+  .qz-actions .btn-line { font-size: 12.5px; padding: 8px 8px; }
+  .qz-actions .qz-ref { font-size: 12px; }
+  .qz-run .qz-frame { padding-left: 10px; padding-right: 10px; }
+}
+
+/* وضع مضغوط لشاشة السؤال: كله في شاشة واحدة على 360 */
+@media (max-width: 380px) {
+  #view-quiz .qz-head { padding: 6px 0; }
+  #view-quiz .qz-head-row { gap: 6px; }
+  #view-quiz .qz-chip { font-size: 11.5px; padding: 3px 8px; }
+  #view-quiz .qz-count { font-size: 12px; }
+  #view-quiz .qz-scoreline { display: none; }
+  #view-quiz .qz-bar { height: 4px; margin: 6px 0 0; }
+  #view-quiz .qz-frame { padding: 8px 10px; border-radius: 14px; }
+  #view-quiz .qz-hint { font-size: 11.5px; margin-bottom: 4px; }
+  #view-quiz .qz-ayah { font-size: calc(var(--fs) * .58) !important; line-height: 1.6 !important; margin: 4px 0; }
+  #view-quiz .qz-ref-chip { font-size: 11px; padding: 3px 8px; margin-top: 4px; }
+  #view-quiz .qz-opts-meaning { gap: 5px; margin-top: 6px; }
+  #view-quiz .qz-opts-meaning .qz-opt { font-size: 13px; line-height: 1.35; padding: 6px 8px; max-height: 2.6em; }
+  #view-quiz .qz-opt { padding: 8px 10px; font-size: 13px; }
+  #view-quiz .qz-actions { margin-top: 6px; gap: 6px; }
+  #view-quiz .qz-actions .btn-line { padding: 8px 8px; font-size: 12px; }
+  #view-quiz .qz-actions .qz-ref { font-size: 11.5px; }
+  #view-quiz .qz-reveal, #view-quiz .qz-grade-btn { padding: 10px; font-size: 13.5px; }
+}
+
+@media (max-width: 380px) {
+  #view-quiz .qz-opts-meaning + .qz-tip, #view-quiz .qz-hint { display: none; }
+  #view-quiz #qz-open { display: none; }
+  #view-quiz .qz-frame { padding: 6px 8px; }
+  #view-quiz .qz-actions { margin-top: 4px; gap: 4px; }
+  #view-quiz .qz-actions .qz-ref { font-size: 11px; line-height: 1.4; }
+  #view-quiz .qz-actions .btn-line { padding: 7px 8px; font-size: 12px; }
+  #view-quiz .qz-ayah { font-size: calc(var(--fs) * .5) !important; line-height: 1.5 !important; }
+}
+
+@media (max-width: 380px) {
+  #view-quiz .qz-frame { padding-top: 4px; padding-bottom: 4px; }
+  #view-quiz .qz-actions { margin-top: 2px; }
+  #view-quiz .qz-run { padding-bottom: 2px; }
+}

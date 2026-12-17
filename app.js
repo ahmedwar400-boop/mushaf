@@ -3939,6 +3939,15 @@
     window.addEventListener('popstate', function (e) {
       histGuard = true;
       var v = (e.state && e.state.v) || 'home';
+      if (v === 'home' && state.view === 'quiz' && state.quizBack && state.quizBack.s) {
+        /* رجوع من الاختبار: نرجع لآخر صفحة مصحف بدل الرئيسية */
+        var qb = state.quizBack;
+        setView('home');
+        histGuard = true;
+        try { openSurah(qb.s, qb.a || undefined); } catch (err) { }
+        histGuard = false;
+        return;
+      }
       if (v === 'home') { setView('home'); }
       else if (v === 'index') { openIndex(); }
       else { setView(v); }
@@ -3964,13 +3973,32 @@
 
   /* ---------- quiz ---------- */
   function openQuiz() {
+    /* نتذكر الصفحة اللي كان فيها قبل الاختبار عشان الرجوع يرجّعله */
+    if (state.view !== 'quiz') {
+      var lastRead = state.last || read('last', null);
+      state.quizBack = {
+        s: (state.surah && state.surah.n) || (lastRead && lastRead.s) || 0,
+        a: (lastRead && lastRead.s === ((state.surah && state.surah.n) || 0)) ? lastRead.a : 0,
+        page: state.page || 0, v: state.view
+      };
+    }
     setView('quiz');
+    if (state.quizRun) { renderQuestion(); return; }   /* اختبار شغال: نرجّعه لسؤاله */
     if (state.quiz) { renderQuizHome(); return; }
     $('#quiz-body').innerHTML = '<div class="about">جارٍ التحميل…</div>';
     fetch('data/quiz.json').then(function (r) { return r.json(); }).then(function (d) {
       state.quiz = d;
       state.quizTypes = {};
       d.types.forEach(function (t) { state.quizTypes[t.id] = t; });
+      /* أسئلة معاني الكلمات: ملف مستقل، بنضمه لنفس المحرّك */
+      fetch('data/quiz-meaning.json').then(function (r) { return r.json(); }).then(function (mq) {
+        if (mq && mq.types && mq.questions) {
+          mq.types.forEach(function (t) { d.types.push(t); state.quizTypes[t.id] = t; });
+          mq.questions.forEach(function (q) { d.questions.push(q); });
+          d.count = d.questions.length;
+          if (state.view === 'quiz' && !state.quizRun) renderQuizHome();
+        }
+      }).catch(function () { });
       renderQuizHome();
     }).catch(function () { $('#quiz-body').innerHTML = '<div class="about">محتاج إنترنت أول مرة.</div>'; });
   }
@@ -4084,7 +4112,7 @@
     var pct = Math.round((run.i / run.items.length) * 100);
     var html = '<div class="qz-run">' +
       '<div class="qz-head">' +
-        '<div class="qz-head-row"><span class="qz-chip">' + esc(t.name) + '</span>' +
+        '<div class="qz-head-row"><button class="qz-back" id="qz-back" aria-label="رجوع">‹ رجوع</button><span class="qz-chip">' + esc(t.name) + '</span>' +
           '<span class="qz-count">سؤال <b>' + ar(run.i + 1) + '</b> من ' + ar(run.items.length) + '</span></div>' +
         '<div class="qz-bar"><i id="qz-bar-fill" style="width:' + pct + '%"></i></div>' +
         '<div class="qz-scoreline">' +
@@ -4101,12 +4129,14 @@
           (blank ? '<div class="qz-ref-chip">سورة ' + esc(state.index.surahs[q.s - 1].name) +
             ' — آية ' + ar(q.a) + ' — الجزء ' + ar(q.j) + '</div>' : '') +
         '</div>' +
-        '<div id="qz-opts"></div>' +
+        '<div id="qz-opts"' + (q.t === 'meaning' ? ' class="qz-opts-meaning"' : '') + '></div>' +
         (blank ? '<div class="qz-tip">اضغط على الفراغ لإظهار الكلمة</div>' : '') +
       '</div>' +
       '<div class="qz-actions" id="qz-after"></div>' +
     '</div>';
     box.innerHTML = html;
+    var qbBtn = $('#qz-back');
+    if (qbBtn) qbBtn.addEventListener('click', function () { history.back(); });
 
     if (blank) {
       $('#qz-after').innerHTML = '<button class="qz-reveal" id="qz-reveal">' +
