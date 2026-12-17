@@ -2447,7 +2447,7 @@
     var html = '<div class="home-hero" style="padding:6px 0 10px"><div class="seal-orn">' + sealFull() + '</div>' +
       '<p>اضغط على اسم الغزوة لعرض تفاصيلها</p></div>';
     html += '<div class="gzw-grid">';
-    d.items.forEach(function (g) {
+    d.items.slice().sort(function (a, b) { return (a.ord || 99) - (b.ord || 99); }).forEach(function (g) {
       html += '<button class="gzw-tile" data-g="' + esc(g.id) + '">' +
         '<span class="gzw-circ">' + esc(g.short || g.name) + '</span>' +
         '<span class="gzw-date">' + esc(g.hijri) + '</span></button>';
