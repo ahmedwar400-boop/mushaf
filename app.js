@@ -2822,6 +2822,7 @@
     on('#dh-list', function () { if (state.dhikr && state.dhikr.mine) openMyList(); else if (state.dhikr) openAzkarCat(state.dhikr.cat); });
     on('#dh-cat', function () { if (state.dhikr && state.dhikr.mine) openMyList(); else if (state.dhikr) openAzkarCat(state.dhikr.cat); });
     on('#btn-my-azkar', openMyList);
+    on('#btn-add-dhikr', function () { openMyForm(-1); });
     on('#btn-fav', openFavList);
     on('#dh-star', function () {
       var e = dhikrEntry();
