@@ -2831,11 +2831,16 @@
 
   /* ---------- last read ---------- */
   var saveTimer = null;
+  /* أثناء فتح التطبيق ما نسجّلش موضع: التمرير الآلي للاستكمال كان بيكتب موضع غلط */
+  var bootQuiet = true;
   function trackLastRead() {
+    if (bootQuiet) return;
     if (state.view !== 'read' || !state.surah) return;
     var ayahs = $$('#mushaf .ayah');
     if (!ayahs.length) return;
-    var top = $('#topbar').getBoundingClientRect().bottom + 8;
+    var tb = $('#topbar').getBoundingClientRect();
+    /* لو الشريط مش ثابت لأي سبب، الخط المرجعي يبقى أعلى الشاشة */
+    var top = Math.max(tb.bottom, 0) + 8;
     var best = ayahs[0];
     for (var i = 0; i < ayahs.length; i++) {
       var r = ayahs[i].getBoundingClientRect();
@@ -3199,6 +3204,10 @@
       histGuard = false;
     });
 
+    /* أي لمس أو تمرير من المستخدم ينهي فترة الكتم */
+    ['pointerdown', 'touchstart', 'wheel'].forEach(function (evt) {
+      window.addEventListener(evt, function () { bootQuiet = false; }, { passive: true });
+    });
     window.addEventListener('scroll', function () {
       clearTimeout(saveTimer);
       saveTimer = setTimeout(trackLastRead, 350);
@@ -3887,6 +3896,8 @@
       }
       if (q.get('s')) openSurah(+q.get('s'), q.get('a') ? +q.get('a') : null);
     });
+    /* نفتح التسجيل بعد ما الاستكمال يستقر */
+    setTimeout(function () { bootQuiet = false; }, 3000);
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').catch(function () { });
     }

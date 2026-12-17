@@ -51,8 +51,9 @@ body[data-theme="night"] { --tj-ghunnah: #64c98a; --tj-ikhafa: #c08ae8; --tj-idg
   font-display: swap;
 }
 
-html, body { height: 100%; }
+html { height: 100%; }
 body {
+  min-height: 100%;
   margin: 0;
   background: var(--bg);
   color: var(--ink);
