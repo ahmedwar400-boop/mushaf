@@ -894,24 +894,21 @@ body.tj-legend-on #view-read { padding-bottom: 108px; }
 /* ===== علامة الربع — نجمة مزخرفة بالتيال، قطعة واحدة مدمجة في السطر ===== */
 .rub-mark {
   position: relative; display: inline-flex; align-items: center; justify-content: center;
-  width: min(1.45em, 46px); height: min(1.45em, 46px);
+  width: min(max(1.45em, 34px), 50px); height: min(max(1.45em, 34px), 50px);
   margin: 0 .18em; vertical-align: middle; cursor: pointer; user-select: none;
   color: var(--accent); transform: translateY(-.02em);
 }
 .rub-mark .rub-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .rub-mark .rub-star { fill: color-mix(in srgb, var(--accent) 7%, var(--paper));
-  stroke: color-mix(in srgb, var(--accent) 70%, transparent); stroke-width: 1.1; }
-.rub-mark .rub-ring { fill: none; stroke: color-mix(in srgb, var(--accent) 40%, transparent); stroke-width: .8; }
-.rub-mark .rub-txt { position: relative; display: flex; flex-direction: column; align-items: center; line-height: 1; }
-.rub-mark .rub-txt i { font-family: var(--qfont); font-style: normal; font-size: clamp(8px, .26em, 14px); }
-.rub-mark .rub-txt b { font-family: "Segoe UI", Tahoma, sans-serif; font-size: clamp(7px, .2em, 11px);
-  font-weight: 600; opacity: .85; margin-top: .12em; }
+  stroke: color-mix(in srgb, var(--accent) 78%, transparent); stroke-width: 1; }
+.rub-mark .rub-txt { position: relative; line-height: 1; font-family: "Segoe UI", Tahoma, sans-serif;
+  font-size: clamp(11px, .34em, 17px); font-weight: 600; letter-spacing: -.02em; }
+
 .rub-mark:active .rub-star { fill: color-mix(in srgb, var(--accent) 20%, var(--paper)); }
 .rub-mark::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; }
 body[data-theme="night"] .rub-mark { color: #7fd2bb; }
 body[data-theme="night"] .rub-mark .rub-star { fill: color-mix(in srgb, #7fd2bb 10%, var(--paper));
   stroke: color-mix(in srgb, #7fd2bb 62%, transparent); }
-body[data-theme="night"] .rub-mark .rub-ring { stroke: color-mix(in srgb, #7fd2bb 36%, transparent); }
 .rub-n { border-color: var(--accent) !important; color: var(--accent) !important; }
 .rub-hizb { font-style: normal; font-size: 11.5px; color: var(--muted); }
 .rub-card { display: flex; align-items: center; gap: 14px; padding: 14px; margin-top: 10px;

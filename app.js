@@ -455,10 +455,8 @@
       rm.setAttribute('role', 'button');
       rm.setAttribute('tabindex', '0');
       rm.innerHTML = '<svg class="rub-svg" viewBox="0 0 44 44" aria-hidden="true">' +
-        '<rect class="rub-star" x="10" y="10" width="24" height="24"/>' +
-        '<rect class="rub-star" x="10" y="10" width="24" height="24" transform="rotate(45 22 22)"/>' +
-        '<circle class="rub-ring" cx="22" cy="22" r="14.5"/></svg>' +
-        '<span class="rub-txt"><i>ربع</i><b>' + ar(q.n) + '</b></span>';
+        '<path class="rub-star" d="M22.00 2.60 L27.68 8.28 L35.72 8.28 L35.72 16.32 L41.40 22.00 L35.72 27.68 L35.72 35.72 L27.68 35.72 L22.00 41.40 L16.32 35.72 L8.28 35.72 L8.28 27.68 L2.60 22.00 L8.28 16.32 L8.28 8.28 L16.32 8.28 Z"/></svg>' +
+        '<span class="rub-txt">' + ar(q.n) + '</span>';
       lead = document.createElement('span');
       lead.className = 'rub-lead';
       lead.appendChild(rm);
