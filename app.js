@@ -1592,6 +1592,66 @@
   function openPlate() {
     setView('plate');
     setTimeout(initPlate, 30);
+    if (!state.plateLetters) {
+      fetch('data/plate-letters.json').then(function (r) { return r.json(); }).then(function (d) { state.plateLetters = d; });
+    }
+    if (!state.makharij) {
+      fetch('data/makharij.json').then(function (r) { return r.json(); }).then(function (d) { state.makharij = d; });
+    }
+  }
+  function plateHide() {
+    var s = $('#plate-sheet'); if (s) { s.hidden = true; s.innerHTML = ''; }
+  }
+  function plateShow(pill) {
+    var s = $('#plate-sheet'); if (!s) return;
+    var letters = pill.l.split(/\s+/).filter(Boolean);
+    var d = state.makharij;
+    var m = null, area = null;
+    if (d) {
+      m = d.makharij.filter(function (x) {
+        return x.letters.length === letters.length && x.letters.every(function (l) { return letters.indexOf(l) >= 0; });
+      })[0] || null;
+      if (m) area = d.areas.filter(function (a) { return a.id === m.area; })[0] || null;
+    }
+    var html = '<button class="sheet-x" id="plate-x">×</button>';
+    html += '<div class="sheet-letters">' + letters.map(function (l) { return '<b>' + l + '</b>'; }).join(' ') + '</div>';
+    if (m) {
+      html += '<div class="sheet-m">' + esc(m.title) + (area ? ' — ' + esc(area.name) : '') + '</div>';
+      html += '<p class="sheet-desc">' + esc(m.desc) + '</p>';
+      if (d.letters) {
+        html += '<div class="sheet-per">';
+        letters.forEach(function (l) {
+          var L = d.letters[l];
+          if (!L) return;
+          html += '<div class="sheet-lrow"><b>' + esc(l) + '</b> <span>' + esc(L.name || '') + '</span>' +
+            (L.sifat && L.sifat.length ? ' <em>' + L.sifat.map(esc).join(' · ') + '</em>' : '') + '</div>';
+        });
+        html += '</div>';
+      }
+      if (m.bayt) {
+        html += '<div class="sheet-bayt">الجزرية، بيت ' + ar(m.bayt.n) + ': ' + esc(m.bayt.s) + ' … ' + esc(m.bayt.a) + '</div>';
+      }
+      if (d.source) html += '<div class="dua-src">' + esc(d.source) + '</div>';
+    } else {
+      html += '<div class="dua-src">لا وصف مستقل لهذا الحرف في البيانات المحفوظة.</div>';
+    }
+    s.innerHTML = html; s.hidden = false;
+    on('#plate-x', plateHide);
+  }
+  function plateTap(cx, cy) {
+    var img = $('#plate-img');
+    if (!img || !state.plateLetters) return false;
+    var r = img.getBoundingClientRect();
+    if (!r.width) return false;
+    var x = (cx - r.left) * (900 / r.width), y = (cy - r.top) * (1500 / r.height);
+    var best = null, bd = 1e9;
+    state.plateLetters.letters.forEach(function (p) {
+      var dd = Math.hypot(p.x - x, p.y - y);
+      if (dd < bd) { bd = dd; best = p; }
+    });
+    if (!best || bd > 70) { plateHide(); return false; }
+    plateShow(best);
+    return true;
   }
   function plateApply() {
     var img = $('#plate-img'), wrap = $('#plate-wrap');
@@ -1646,11 +1706,19 @@
         }
       }, { passive: false });
       wrap.addEventListener('touchend', function (e) { if (e.touches.length < 2) pinch = null; if (!e.touches.length) pan = null; });
-      var lastTap = 0;
+      var lastTap = 0, tapTimer = null;
       wrap.addEventListener('click', function (e) {
         var now = Date.now();
-        if (now - lastTap < 320) { plateZoomAt(plateZ.z > 1.05 ? 1 : 2.4, e.clientX, e.clientY); lastTap = 0; }
-        else lastTap = now;
+        if (now - lastTap < 320) {
+          if (tapTimer) { clearTimeout(tapTimer); tapTimer = null; }
+          plateHide();
+          plateZoomAt(plateZ.z > 1.05 ? 1 : 2.4, e.clientX, e.clientY);
+          lastTap = 0;
+        } else {
+          lastTap = now;
+          var cx = e.clientX, cy = e.clientY;
+          tapTimer = setTimeout(function () { tapTimer = null; plateTap(cx, cy); }, 300);
+        }
       });
       window.addEventListener('resize', plateApply);
     }

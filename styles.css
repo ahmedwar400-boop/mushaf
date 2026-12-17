@@ -959,3 +959,14 @@ body[data-theme="night"] .qir-who { color: #7fd2bb; }
 .plate-bar .seg { min-width: 56px; }
 #plate-wrap { position: relative; overflow: hidden; touch-action: none; background: #efe7d6; border-radius: 14px; }
 #plate-img { display: block; width: 100%; transform-origin: 0 0; will-change: transform; }
+
+#plate-sheet { position: fixed; left: 10px; right: 10px; bottom: 62px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px 12px; box-shadow: 0 10px 30px rgba(0,0,0,.22); max-height: 58vh; overflow: auto; z-index: 40; }
+#plate-sheet .sheet-x { position: absolute; left: 10px; top: 6px; background: none; border: 0; font-size: 22px; color: var(--muted); cursor: pointer; }
+#plate-sheet .sheet-letters { font-family: "NotoNaskh", serif; font-size: 30px; line-height: 1.4; color: var(--ink); }
+#plate-sheet .sheet-letters b { font-weight: 700; margin: 0 2px; }
+#plate-sheet .sheet-m { color: var(--accent); font-size: 14px; margin-top: 2px; }
+#plate-sheet .sheet-desc { font-size: 14.5px; line-height: 1.9; margin: 8px 0 6px; color: var(--ink); }
+#plate-sheet .sheet-lrow { font-size: 13.5px; line-height: 1.9; color: var(--ink); }
+#plate-sheet .sheet-lrow b { color: var(--accent); font-size: 16px; }
+#plate-sheet .sheet-lrow em { color: var(--muted); font-style: normal; font-size: 12.5px; }
+#plate-sheet .sheet-bayt { font-size: 12.5px; color: var(--muted); margin-top: 8px; line-height: 1.8; }
