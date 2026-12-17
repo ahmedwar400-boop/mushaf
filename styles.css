@@ -13,19 +13,19 @@
 
 body[data-theme="cream"] {
   --bg: #f3ecdc; --paper: #fbf6ea; --ink: #241f18; --muted: #7d6c52;
-  --line: #e4d8bf; --gold: #a8842f; --accent: #1f6b57; --ayah: #96412f; --rub: #1f6b57; --card: #fffaf0;
+  --line: #e4d8bf; --gold: #a8842f; --accent: #1f6b57; --ayah: #8a5a14; --ayah-fill: #f1e3c6; --rub: #1f6b57; --card: #fffaf0;
 }
 body[data-theme="sepia"] {
   --bg: #ecdcbf; --paper: #f5e7cd; --ink: #2b2014; --muted: #7c6647;
-  --line: #dcc9a5; --gold: #9c7727; --accent: #6b4a24; --ayah: #8b3a28; --rub: #1b6b56; --card: #f7ecd6;
+  --line: #dcc9a5; --gold: #9c7727; --accent: #6b4a24; --ayah: #7d4f10; --ayah-fill: #ecd8b2; --rub: #1b6b56; --card: #f7ecd6;
 }
 body[data-theme="green"] {
   --bg: #dfe9db; --paper: #eaf2e6; --ink: #1d2a1c; --muted: #5f7361;
-  --line: #cfdccb; --gold: #8e7327; --accent: #20614a; --ayah: #7f3a2a; --rub: #20614a; --card: #f1f7ee;
+  --line: #cfdccb; --gold: #8e7327; --accent: #20614a; --ayah: #785310; --ayah-fill: #dfe8d2; --rub: #20614a; --card: #f1f7ee;
 }
 body[data-theme="night"] {
   --bg: #0e1315; --paper: #141a1d; --ink: #e7e1cf; --muted: #8d968f;
-  --line: #263033; --gold: #c8a555; --accent: #6fbf9f; --ayah: #e8a58e; --rub: #7fd2bb; --card: #182023;
+  --line: #263033; --gold: #c8a555; --accent: #6fbf9f; --ayah: #f0cf8a; --ayah-fill: #332c23; --rub: #7fd2bb; --card: #182023;
   --shadow: 0 6px 20px rgba(0, 0, 0, .5);
 }
 
@@ -168,16 +168,16 @@ body[data-theme="night"] .seg.active { color: #0c1113; }
   display: inline-flex; align-items: center; justify-content: center; position: relative;
   font-family: var(--qfont); font-size: .46em; font-weight: 400; line-height: 1;
   min-width: 3.3em; height: 3.3em; padding: 0 .1em; margin: 0 .3em;
-  border: 1px solid color-mix(in srgb, var(--ayah) 80%, transparent); border-radius: 50%;
-  color: var(--ayah); background: var(--paper);
-  box-shadow: inset 0 0 0 .3em var(--paper),
-              inset 0 0 0 calc(.3em + 1px) color-mix(in srgb, var(--ayah) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ayah) 55%, transparent); border-radius: 50%;
+  color: var(--ayah); background: var(--ayah-fill);
+  box-shadow: inset 0 0 0 .3em var(--ayah-fill),
+              inset 0 0 0 calc(.3em + 1px) color-mix(in srgb, var(--ayah) 30%, transparent);
   vertical-align: middle; cursor: pointer; user-select: none; white-space: nowrap;
   transform: translateY(-.03em);
 }
-.ayah-num:active { background: color-mix(in srgb, var(--ayah) 16%, var(--paper)); }
-body[data-theme="night"] .ayah-num { border-color: color-mix(in srgb, var(--ayah) 72%, transparent); color: var(--ayah);
-  box-shadow: inset 0 0 0 .3em var(--paper), inset 0 0 0 calc(.3em + 1px) color-mix(in srgb, var(--ayah) 40%, transparent); }
+.ayah-num:active { background: color-mix(in srgb, var(--ayah) 18%, var(--ayah-fill)); }
+body[data-theme="night"] .ayah-num { border-color: color-mix(in srgb, var(--ayah) 45%, transparent); color: var(--ayah);
+  box-shadow: inset 0 0 0 .3em var(--ayah-fill), inset 0 0 0 calc(.3em + 1px) color-mix(in srgb, var(--ayah) 26%, transparent); }
 
 .tj-ghunnah { color: var(--tj-ghunnah); }
 .tj-ikhafa, .tj-ikhafa_shafawi { color: var(--tj-ikhafa); }
@@ -895,20 +895,24 @@ body.tj-legend-on #view-read { padding-bottom: 108px; }
 /* ===== علامة الربع — نجمة مزخرفة بالتيال، قطعة واحدة مدمجة في السطر ===== */
 .rub-mark {
   position: relative; display: inline-flex; align-items: center; justify-content: center;
-  width: min(max(1.45em, 34px), 50px); height: min(max(1.45em, 34px), 50px);
+  width: min(max(1.45em, 37px), 49px); height: min(max(1.45em, 37px), 49px);
   margin: 0 .18em; vertical-align: middle; cursor: pointer; user-select: none;
   color: var(--rub); transform: translateY(-.02em);
 }
 .rub-mark .rub-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .rub-mark .rub-star { fill: color-mix(in srgb, var(--rub) 7%, var(--paper));
-  stroke: color-mix(in srgb, var(--rub) 78%, transparent); stroke-width: 1; }
-.rub-mark .rub-txt { position: relative; line-height: 1; font-family: "Segoe UI", Tahoma, sans-serif;
-  font-size: clamp(11px, .34em, 17px); font-weight: 600; letter-spacing: -.02em; }
+  stroke: color-mix(in srgb, var(--rub) 70%, transparent); stroke-width: 1.1; }
+.rub-mark .rub-ring { fill: none; stroke: color-mix(in srgb, var(--rub) 40%, transparent); stroke-width: .8; }
+.rub-mark .rub-txt { position: relative; display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.rub-mark .rub-txt i { font-family: var(--qfont); font-style: normal; font-size: clamp(10.5px, .26em, 14px); }
+.rub-mark .rub-txt b { font-family: "Segoe UI", Tahoma, sans-serif; font-size: clamp(8px, .2em, 11.5px);
+  font-weight: 600; opacity: .88; margin-top: .1em; }
 
 .rub-mark:active .rub-star { fill: color-mix(in srgb, var(--rub) 20%, var(--paper)); }
 .rub-mark::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; }
 body[data-theme="night"] .rub-mark .rub-star { fill: color-mix(in srgb, var(--rub) 10%, var(--paper));
   stroke: color-mix(in srgb, var(--rub) 62%, transparent); }
+body[data-theme="night"] .rub-mark .rub-ring { stroke: color-mix(in srgb, var(--rub) 36%, transparent); }
 .rub-n { border-color: var(--accent) !important; color: var(--accent) !important; }
 .rub-hizb { font-style: normal; font-size: 11.5px; color: var(--muted); }
 .rub-card { display: flex; align-items: center; gap: 14px; padding: 14px; margin-top: 10px;
