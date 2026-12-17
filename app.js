@@ -50,7 +50,7 @@
   var state = {
     index: null,
     surah: null,
-    settings: Object.assign({ fs: 30, theme: 'cream', tajweed: true, tjTap: true, dst: 'auto', method: 'egypt', reciter: 'husary', font: 'hafs', layout: 'calm', mode: 'scroll', counter: true, tafsir: 'moyassar', tjLegend: true, adhkarReminder: false, remMorning: '06:30', remEvening: '18:00' }, read('settings', {})),
+    settings: Object.assign({ fs: 30, theme: 'cream', tajweed: true, tjTap: true, dst: 'auto', method: 'egypt', reciter: 'husary', font: 'hafs', layout: 'calm', mode: 'scroll', counter: true, viewer: 'text', tafsir: 'moyassar', tjLegend: true, adhkarReminder: false, remMorning: '06:30', remEvening: '18:00' }, read('settings', {})),
     last: read('last', null),
     loc: read('loc', { lat: 30.4647, lng: 31.1848, name: 'بنها، القليوبية' }),
     view: 'home',
@@ -185,6 +185,14 @@
             : t.dataset.go === v);
     });
     $('#btn-back').hidden = (v !== 'read');
+    /* صور الصفحات: نبدّل بين نص المصحف وصفحاته */
+    var pgv = $('#pageview'), msh = $('#mushaf');
+    if (pgv && msh) {
+      var imgMode = (v === 'read' && state.settings.viewer === 'image');
+      pgv.hidden = !imgMode;
+      msh.hidden = imgMode;
+      document.body.classList.toggle('pgmode', imgMode);
+    }
     /* صفحة فهرس المصحف نظيفة: بدون أيقونة التجويد وبدون زر الفهرس */
     var cleanIndex = (v === 'index');
     /* أيقونة الفهرس اتشالت من الشريط العلوي خلاص — الفهرس بقى في الشريط السفلي */
@@ -317,6 +325,20 @@
   }
 
   function openSurah(n, ayah) {
+    /* وضع صور الصفحات: نفتح صفحة السورة (أو صفحة الآية لو معروفة) */
+    if (state.settings.viewer === 'image' && state.index) {
+      var pg = null;
+      if (ayah && state.surah && state.surah.n === n) {
+        var a0 = state.surah.ayahs.filter(function (x) { return x.n === ayah; })[0];
+        if (a0 && a0.p) pg = a0.p;
+      }
+      if (!pg) {
+        var sx = state.index.surahs.filter(function (x) { return x.n === n; })[0];
+        pg = sx ? sx.page : 1;
+      }
+      openPageViewer(pg);
+      return;
+    }
     if (state.settings.mode && state.settings.mode !== 'scroll' && state.index) {
       openPageAt(n, ayah || 1);
       return;
@@ -1265,6 +1287,10 @@
       '</select><div class="hint" id="font-sample" style="font-family:' + FONTS[s.font].css + ';font-size:22px;line-height:2;text-align:center;margin-top:10px">قُلْ هُوَ ٱللَّهُ أَحَدٌ ۝</div></div>';
     html += '<div class="setting-block"><h4>نمط الطباعة</h4><div class="chips">' +
       Object.keys(LAYOUTS).map(function (k) { return '<button class="chip' + (s.layout === k ? ' active' : '') + '" data-layout="' + k + '">' + LAYOUTS[k].name + '</button>'; }).join('') +
+      '</div><div class="mj-label">طريقة العرض</div><div class="chips" id="viewer-chips">' +
+      [['text', 'نص مع التجويد'], ['image', 'صور صفحات المصحف']].map(function (x) {
+        return '<button class="chip' + ((s.viewer || 'text') === x[0] ? ' active' : '') + '" data-viewer="' + x[0] + '">' + x[1] + '</button>';
+      }).join('') +
       '</div></div>';
     html += '<div class="setting-block"><h4>القارئ</h4><div class="toggle-row"><span>تشغيل متتابع (يقرأ الآية اللي بعدها لوحده)</span>' +
       '<label class="switch"><input type="checkbox" id="chk-cont"' + (s.cont !== false ? ' checked' : '') + '><span class="track"></span></label></div><select id="sel-reciter" style="width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:15px">' +
@@ -1327,6 +1353,15 @@
       write('settings', state.settings);
       applySettings();
       $('#font-sample').style.fontFamily = (FONTS[e.target.value] || FONTS.hafs).css;
+    });
+    $$('.chip[data-viewer]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.settings.viewer = b.dataset.viewer;
+        write('settings', state.settings);
+        $$('.chip[data-viewer]').forEach(function (x) { x.classList.toggle('active', x === b); });
+        if (state.settings.viewer === 'image') { openPageViewer(read('lastPage', 1) || 1); }
+        else if (state.surah) { renderMushaf(state.surah, null); setView('read'); }
+      });
     });
     $$('.chip[data-layout]').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -2326,6 +2361,116 @@
     });
     $('#mutun-index').addEventListener('click', function () { openMutun(t.id); });
     window.scrollTo(0, 0);
+  }
+
+  /* ---------- وضع صور صفحات المصحف (604 صفحة) ---------- */
+  var PAGES_CACHE = 'mushaf-pages-v1';
+  function pageUrl(n) {
+    return 'https://cdn.jsdelivr.net/gh/SakinaDevGroup/mushaf-madani-cdn@main/light/p' + n + '.png';
+  }
+  function pageInfo(n) {
+    var P = state.index && state.index.pages;
+    if (!P) return null;
+    for (var i = P.length - 1; i >= 0; i--) { if (P[i].p <= n) return P[i]; }
+    return P[0];
+  }
+  function juzOfPage(n) {
+    var J = state.index && state.index.juz;
+    if (!J) return null;
+    var j = null;
+    for (var i = 0; i < J.length; i++) { if (J[i].page <= n) j = J[i]; }
+    return j ? j.n : null;
+  }
+  function surahName(n) {
+    var pi = pageInfo(n);
+    var S = state.index && state.index.surahs;
+    if (!pi || !S) return '';
+    var s = S.filter(function (x) { return x.n === pi.s; })[0];
+    return s ? s.name : '';
+  }
+  function loadPageImage(n, img) {
+    var url = pageUrl(n);
+    var fromCache = (window.caches && caches.open(PAGES_CACHE))
+      ? caches.open(PAGES_CACHE).then(function (c) { return c.match(url); }).catch(function () { return null; })
+      : Promise.resolve(null);
+    fromCache.then(function (hit) {
+      if (hit) return hit.blob();
+      return fetch(url).then(function (r) {
+        if (!r.ok) throw new Error('pg');
+        var cp = r.clone();
+        if (window.caches) caches.open(PAGES_CACHE).then(function (c) { c.put(url, cp); }).catch(function () { });
+        return r.blob();
+      });
+    }).then(function (b) {
+      if (!img) return;
+      img.src = URL.createObjectURL(b);
+      img.classList.add('on');
+    }).catch(function () {
+      if (img) { img.alt = 'الصفحة مش متاحة دلوقتي — محتاجة إنترنت أول مرة'; }
+    });
+  }
+  function preloadPage(n) {
+    if (n < 1 || n > 604) return;
+    var url = pageUrl(n);
+    if (!window.caches) { var i = new Image(); i.src = url; return; }
+    caches.open(PAGES_CACHE).then(function (c) {
+      return c.match(url).then(function (hit) {
+        if (hit) return;
+        return fetch(url).then(function (r) { if (r.ok) c.put(url, r.clone()); }).catch(function () { });
+      });
+    }).catch(function () { });
+  }
+  function renderPageView(n) {
+    var box = $('#pageview');
+    if (!box) return;
+    n = Math.max(1, Math.min(604, n | 0 || 1));
+    state.page = n;
+    write('lastPage', n);
+    var jz = juzOfPage(n), sn = surahName(n);
+    box.innerHTML =
+      '<div class="pgbar">' +
+      '<button class="pg-btn" id="pg-prev" aria-label="الصفحة السابقة">‹</button>' +
+      '<div class="pg-meta"><b>صفحة ' + ar(n) + ' من ' + ar(604) + '</b>' +
+      '<span>' + (sn ? 'سورة ' + esc(sn) : '') + (jz ? ' · الجزء ' + ar(jz) : '') + '</span></div>' +
+      '<button class="pg-btn" id="pg-next" aria-label="الصفحة التالية">›</button>' +
+      '</div>' +
+      '<div class="pgwrap"><img id="pgimg" class="pgimg" alt="صفحة ' + ar(n) + ' من مصحف المدينة"></div>' +
+      '<div class="pgjump"><label>انتقل لصفحة: <input id="pg-input" type="number" min="1" max="604" inputmode="numeric" value="' + n + '"></label>' +
+      '<button class="btn-line" id="pg-go">اذهب</button></div>';
+    var img = $('#pgimg');
+    loadPageImage(n, img);
+    preloadPage(n + 1);
+    if (n > 1) preloadPage(n - 1);
+    var go = function (k) { renderPageView(k); window.scrollTo(0, 0); };
+    $('#pg-prev').addEventListener('click', function () { if (n > 1) go(n - 1); });
+    $('#pg-next').addEventListener('click', function () { if (n < 604) go(n + 1); });
+    $('#pg-go').addEventListener('click', function () {
+      var v = +($('#pg-input') || {}).value;
+      if (v >= 1 && v <= 604) go(v);
+    });
+    /* سحب بالإصبع بين الصفحات */
+    var sx = null;
+    var wrap = box.querySelector('.pgwrap');
+    if (wrap) {
+      wrap.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
+      wrap.addEventListener('touchend', function (e) {
+        if (sx === null) return;
+        var dx = e.changedTouches[0].clientX - sx;
+        sx = null;
+        if (Math.abs(dx) < 60) return;
+        if (dx < 0 && n < 604) go(n + 1);
+        if (dx > 0 && n > 1) go(n - 1);
+      }, { passive: true });
+    }
+  }
+  function openPageViewer(n) {
+    setView('read');
+    document.body.classList.add('pgmode');
+    var mv = $('#mushaf');
+    if (mv) mv.hidden = true;
+    var pv = $('#pageview');
+    if (pv) pv.hidden = false;
+    renderPageView(n || 1);
   }
 
   /* ---------- مخارج الحروف وصفاتها ---------- */
