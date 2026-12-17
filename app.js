@@ -1052,7 +1052,7 @@
       var rules = [];
       (tjKeys || []).forEach(function (k) { if (k && rules.indexOf(k) < 0) rules.push(k); });
       var html = '<div class="word-card">';
-      html += '<div class="word-big">' + esc(w) + '</div>';
+      html += '<div class="word-big' + (nextWord ? ' word-big2' : '') + '">' + esc(w) + (nextWord ? ' ' + esc(nextWord) : '') + '</div>';
       if (meaning) {
         html += '<div class="meaning">' + esc(meaning) + '</div>';
       } else {
@@ -1070,8 +1070,7 @@
         html += '<div class="rule-box">';
         rules.forEach(function (r) {
           if (!RULES[r]) return;
-          html += '<div><b>' + RULES[r][0] + '</b> — ' + RULES[r][1] +
-            (nextWord ? ' <span class="wq-sm-desc">(مع الكلمة التالية: ' + esc(nextWord) + ')</span>' : '') + '</div>';
+          html += '<div><b>' + RULES[r][0] + '</b> — ' + RULES[r][1] + '</div>';
         });
         html += '</div>';
       }

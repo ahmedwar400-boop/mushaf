@@ -283,6 +283,7 @@ body[data-theme="night"] .seg.active { color: #0c1113; }
 .sheet h3 { margin: 0 0 10px; font-size: 16px; }
 .sheet .close-row { display: flex; justify-content: flex-end; margin-top: 14px; }
 
+.word-card .word-big2 { font-size: 0.74em; line-height: 1.9; word-spacing: 0.35em; }
 .word-card .word-big {
   font-family: "QuranHafs", serif; font-size: 40px; text-align: center; margin: 6px 0 12px;
   line-height: 1.9;
