@@ -1080,15 +1080,3 @@ body[data-theme="night"] .qir-who { color: #7fd2bb; }
 
 /* سطر المرجع في كارت الحكم */
 .tj-ref { font-size: 12.5px; color: var(--muted); }
-
-/* ترجمة الآية تحت النص العثماني — تظهر فقط لو المستخدم اختار ترجمة */
-.tr-ayah {
-  font-size: .78em; line-height: 1.55; color: var(--muted);
-  margin: 2px 0 14px; padding-inline-start: 8px;
-  border-inline-start: 2px solid color-mix(in srgb, var(--gold) 45%, transparent);
-  font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-  text-align: start;
-}
-.tr-in-card-h { margin-top: 12px; font-weight: 600; font-size: 13px; color: var(--muted); }
-.tr-in-card { font-size: 14px; line-height: 1.6; color: var(--ink); text-align: start; }
-#sel-trans { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card, #fff); color: var(--ink); font-size: 15px; font-family: inherit; }
