@@ -974,6 +974,9 @@ body[data-theme="night"] .qir-who { color: #7fd2bb; }
 .basmala-line { display: block; width: 100%; text-align: center; margin: 0 0 .45em; }
 
 #btn-tj.active { color: var(--accent); }
+/* الأيقونة الجديدة: نصوص بثلاث نقط ملوّنة — النقط تبهت لما التلوين مقفول */
+#btn-tj .tj-dot { transition: fill .18s ease, opacity .18s ease; }
+#btn-tj:not(.active) .tj-dot { fill: currentColor !important; opacity: .38; }
 #btn-tj.active svg { filter: none; }
 
 /* شريط أوضاع القراءة انتقل للإعدادات — مخفي تمامًا حتى لو كان display:flex */
