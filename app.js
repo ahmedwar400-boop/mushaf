@@ -5195,7 +5195,9 @@
     $('#qz-after').innerHTML = '<button class="qz-next" id="qz-next">' +
       (run.i + 1 < run.items.length ? 'السؤال التالي' : 'النتيجة') + '</button>' +
       (q.a ? '<button class="qz-open" id="qz-open">افتح الآية في المصحف</button>' : '');
+    run.answeredAt = Date.now();
     $('#qz-next').addEventListener('click', function () {
+      if (Date.now() - (run.answeredAt || 0) < 650) return;
       if (run.i + 1 < run.items.length) { run.i++; renderQuestion(); } else { renderQuizEnd(); }
     });
     var ob = $('#qz-open');
@@ -5208,6 +5210,7 @@
     run.answered = true;
     var q = run.items[run.i], ok = (pick === q.c);
     run.picked = pick;
+    run.answeredAt = Date.now();
     if (ok) {
       run.right++;
       state.quizStats.right++;
@@ -5243,6 +5246,8 @@
     var ob = $('#qz-open');
     if (ob) ob.addEventListener('click', function () { openSurah(q.s, q.a); });
     $('#qz-next').addEventListener('click', function () {
+      /* v261: منع الانتقال بحركة تانية سريعة بعد الإجابة — لازم ضغطة «التالي» مقصودة */
+      if (Date.now() - (run.answeredAt || 0) < 650) return;
       if (run.i + 1 < run.items.length) { run.i++; renderQuestion(); } else { renderQuizEnd(); }
     });
   }
@@ -5681,7 +5686,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 260;
+  var APP_V = 261;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
