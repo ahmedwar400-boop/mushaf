@@ -447,12 +447,15 @@
     var head = $('#read-head');
     var meta = $('#read-surah-meta');
     if (!meta) return;
-    var cut = (head ? head.getBoundingClientRect().bottom : 60) + 8;
-    var nodes = document.querySelectorAll('#mushaf .ayah');
-    var hit = null;
-    for (var i = 0; i < nodes.length; i++) {
-      var r = nodes[i].getBoundingClientRect();
-      if (r.bottom > cut) { hit = nodes[i]; break; }
+    var cut = (head ? head.getBoundingClientRect().bottom : 60) + 14;
+    var el = document.elementFromPoint(Math.round(window.innerWidth / 2), Math.round(cut));
+    var hit = el && el.closest ? el.closest('.ayah') : null;
+    if (!hit) {
+      var nodes = document.querySelectorAll('#mushaf .ayah');
+      for (var i = 0; i < nodes.length; i++) {
+        var r = nodes[i].getBoundingClientRect();
+        if (r.top >= 0 && r.top < window.innerHeight) { hit = nodes[i]; break; }
+      }
     }
     if (!hit) return;
     var j = hit.dataset.j, p = hit.dataset.p;
