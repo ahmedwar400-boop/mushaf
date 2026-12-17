@@ -1,4 +1,4 @@
-/* ===== مصحف المدينة — app ===== */
+/* ===== الذكر الحكيم — app ===== */
 (function () {
   'use strict';
 
@@ -162,7 +162,7 @@
     });
     $('#btn-back').hidden = (v !== 'read');
     var TITLES = { index: 'فهرس المصحف', search: 'بحث', prayer: 'مواقيت الصلاة', khatma: 'الورد والختمة', azkar: 'الأذكار', mutun: 'متون التجويد', makharij: 'مخارج الحروف وصفاتها', ghazawat: 'غزوات الرسول ﷺ', quiz: 'اختبار الحفظ' };
-    $('#topbar-title').textContent = TITLES[v] || 'مصحف المدينة';
+    $('#topbar-title').textContent = TITLES[v] || 'الذكر الحكيم';
     window.scrollTo(0, 0);
   }
 

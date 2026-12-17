@@ -1,5 +1,5 @@
-/* مصحف المدينة — service worker */
-var VERSION = 'mushaf-v49';
+/* الذكر الحكيم — service worker */
+var VERSION = 'mushaf-v50';
 var SHELL = [
   './', 'index.html', 'styles.css?v=37', 'app.js?v=37', 'prayer.js?v=37',
   'manifest.webmanifest', 'data/index.json', 'data/duas.json', 'data/azkar.json', 'data/hadith.json', 'data/mutun.json', 'data/ghazawat.json', 'data/search-ayah.json',
