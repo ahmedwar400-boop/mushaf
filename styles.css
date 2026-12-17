@@ -1415,3 +1415,21 @@ body:not([data-view="home"]) #btn-settings { display: none !important; }
 /* في الرئيسية: الهيدر الخاص بالرئيسية بدل الشريط العام (مفيش تكرار) */
 body[data-view="home"] #topbar { display: none; }
 body[data-view="home"] .view { padding-top: calc(env(safe-area-inset-top) + 8px); }
+
+/* ---------- العلامات المرجعية للمصحف ---------- */
+#btn-bmk { display: none; }
+body[data-view="read"] #btn-bmk { display: grid; }
+#btn-bmk.on { color: var(--accent); }
+#btn-bmk.on svg { fill: var(--accent); stroke: var(--accent); }
+.bmk-save {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: start;
+  font-family: inherit; color: var(--ink); cursor: pointer;
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+  padding: 12px 14px; margin: 6px 0 12px;
+}
+.bmk-save.on { border-color: var(--accent); }
+.bmk-star { font-size: 20px; line-height: 1; color: var(--accent); flex: 0 0 auto; }
+.bmk-save-t { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.bmk-save-t b { font-size: 14px; font-weight: 700; }
+.bmk-save-t span { font-size: 12px; color: var(--muted); }
+#sheet-body [data-bmk-del] { white-space: nowrap; min-width: 48px; font-size: 12.5px; }

@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="الذكر الحكيم">
-<link rel="stylesheet" href="styles.css?v=214">
+<link rel="stylesheet" href="styles.css?v=215">
 </head>
 <body data-theme="cream" data-view="home">
 
@@ -21,6 +21,9 @@
   </button>
   <div id="topbar-title">الذكر الحكيم</div>
   <div class="topbar-actions">
+    <button id="btn-bmk" class="icon-btn bmk-ico" aria-label="علامة مرجعية على الصفحة" title="علامة مرجعية" aria-pressed="false">
+      <svg viewBox="0 0 24 24"><path d="M7 4h10v16l-5-3.6L7 20z"/></svg>
+    </button>
     <button id="btn-tj" class="icon-btn" aria-label="تلوين التجويد" title="تلوين التجويد">
       <svg viewBox="0 0 24 24"><rect class="tj-str s1" x="3.6" y="5" width="16.8" height="3.4" rx="1.7" fill="var(--tj-ghunnah)" stroke="none"/><rect class="tj-str s2" x="3.6" y="10.3" width="16.8" height="3.4" rx="1.7" fill="var(--tj-iqlab)" stroke="none"/><rect class="tj-str s3" x="3.6" y="15.6" width="16.8" height="3.4" rx="1.7" fill="var(--tj-idgham)" stroke="none"/></svg>
     </button>
@@ -60,6 +63,11 @@
     <button class="row" id="btn-go-index2">
       <svg viewBox="0 0 24 24"><path d="M4 5h7v14H4zM13 5h7v14h-7z"/></svg>
       <span class="row-t"><b>المصحف</b><span>السور والأجزاء والأرباع والصفحات</span></span>
+      <span class="row-c">‹</span>
+    </button>
+    <button class="row" id="btn-bookmarks">
+      <svg viewBox="0 0 24 24"><path d="M7 4h10v16l-5-3.6L7 20z"/></svg>
+      <span class="row-t"><b>العلامات المرجعية</b><span id="bmk-sub">الصفحات المحفوظة — تحفظ وترجع لأي صفحة</span></span>
       <span class="row-c">‹</span>
     </button>
     <button class="row" id="btn-go-khatma">
@@ -397,6 +405,6 @@
 </section>
 
 <script src="prayer.js?v=29"></script>
-<script src="app.js?v=214"></script>
+<script src="app.js?v=215"></script>
 </body>
 </html>

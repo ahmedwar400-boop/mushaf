@@ -2811,6 +2811,7 @@
     var jz = juzOfPage(n), sn = surahName(n);
     /* العنوان العلوي يتبع الصفحة المعروضة نفسها، ويتحدّث مع كل تنقّل */
     syncPageHead(n);
+    syncBmkBtn();
     box.innerHTML =
 
       '<div class="pgwrap' + (dir ? (dir > 0 ? ' pg-in-r' : ' pg-in-l') : '') + '"><img id="pgimg" class="pgimg" alt="صفحة ' + ar(n) + ' من مصحف المدينة"></div>' +
@@ -2857,6 +2858,105 @@
       }
     }
   }
+  /* ---------- العلامات المرجعية للمصحف ---------- */
+  function bmkPages() {
+    var a = read('bmkPages', []);
+    if (!Array.isArray(a)) return [];
+    return a.filter(function (x) { return x && x.p >= 1 && x.p <= 604; })
+      .sort(function (x, y) { return x.p - y.p; });
+  }
+  function bmkWrite(a) {
+    write('bmkPages', a.slice().sort(function (x, y) { return x.p - y.p; }));
+    renderBmkSub();
+    syncBmkBtn();
+  }
+  function isBmk(p) { return bmkPages().some(function (x) { return x.p === p; }); }
+  function toggleBmk(p) {
+    p = Math.max(1, Math.min(604, p | 0 || 1));
+    var a = bmkPages(), i = -1;
+    a.forEach(function (x, k) { if (x.p === p) i = k; });
+    var added;
+    if (i >= 0) { a.splice(i, 1); added = false; }
+    else { a.push({ p: p, t: Date.now() }); added = true; }
+    bmkWrite(a);
+    return added;
+  }
+  /* صفحة الآية: آخر صفحة تبدأ عندها أو قبلها (s,a) في جدول صفحات المصحف */
+  function pageOfAyah(s, a) {
+    var P = (state.index && state.index.pages) || [];
+    var best = 1;
+    P.forEach(function (x) { if (x.s < s || (x.s === s && x.a <= a)) best = x.p; });
+    return best;
+  }
+  /* الصفحة اللي المستخدم واقف عليها دلوقتي — صور أو نص */
+  function bmkCurPage() {
+    if (state.settings.viewer === 'image') return state.page || read('lastImgPage', 1) || 1;
+    if (state.surah) {
+      var a = (state.last && state.last.s === state.surah.n) ? (state.last.a || 1) : 1;
+      return pageOfAyah(state.surah.n, a);
+    }
+    return read('lastImgPage', 1) || 1;
+  }
+  function bmkLabel(p) {
+    var jz = juzOfPage(p), sn = surahName(p);
+    var parts = [];
+    if (sn) parts.push('سورة ' + sn);
+    if (jz) parts.push('الجزء ' + ar(jz));
+    return parts.join(' · ');
+  }
+  function renderBmkSub() {
+    var el = $('#bmk-sub');
+    if (!el) return;
+    var n = bmkPages().length;
+    el.textContent = n ? (ar(n) + (n === 1 ? ' صفحة محفوظة' : ' صفحات محفوظة') + ' — اضغط للفتح والانتقال')
+      : 'الصفحات المحفوظة — تحفظ وترجع لأي صفحة';
+  }
+  /* أيقونة العلامة في الشريط العلوي: تظهر في القراءة فقط، وبتتعلّم على الصفحة الحالية */
+  function syncBmkBtn() {
+    var b = $('#btn-bmk');
+    if (!b) return;
+    var p = bmkCurPage();
+    var on = isBmk(p);
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.title = on ? ('إزالة العلامة من صفحة ' + ar(p)) : ('علامة مرجعية على صفحة ' + ar(p));
+    b.setAttribute('aria-label', b.title);
+  }
+  function openBookmarks() {
+    if (!state.index) return;
+    var cur = bmkCurPage(), on = isBmk(cur), list = bmkPages();
+    var html = '<h3>العلامات المرجعية</h3>' +
+      '<div class="section-sub">علامة على صفحة من المصحف: تحفظها وترجع لها في أي وقت، وتشيل اللي مش محتاجه.</div>' +
+      '<button class="bmk-save' + (on ? ' on' : '') + '" id="bmk-save" type="button">' +
+      '<span class="bmk-star">' + (on ? '★' : '☆') + '</span>' +
+      '<span class="bmk-save-t"><b>' + (on ? 'الصفحة دي محفوظة — اضغط للإزالة' : 'احفظ الصفحة اللي أنا فيها') + '</b>' +
+      '<span>صفحة ' + ar(cur) + (bmkLabel(cur) ? ' · ' + esc(bmkLabel(cur)) : '') + '</span></span>' +
+      '</button>';
+    if (!list.length) {
+      html += '<div class="about">مفيش صفحات محفوظة لسه. اضغط الزر اللي فوق تحفظ الصفحة اللي أنت فيها.</div>';
+    }
+    list.forEach(function (it) {
+      html += '<div class="my-az-row"><button class="row" type="button" data-bmk="' + it.p + '">' +
+        '<span class="row-t"><b>صفحة ' + ar(it.p) + '</b><span>' + esc(bmkLabel(it.p)) + '</span></span>' +
+        '<span class="row-c">‹</span></button>' +
+        '<button class="mini-btn danger" type="button" data-bmk-del="' + it.p + '" aria-label="حذف صفحة ' + ar(it.p) + '">حذف</button></div>';
+    });
+    if (list.length) html += '<div class="dua-src">العلامة محفوظة على الجهاز ده لوحده، وباقية بعد ما تقفل التطبيق.</div>';
+    openSheet(html);
+    var sv = $('#sheet-body #bmk-save');
+    if (sv) sv.addEventListener('click', function () { toggleBmk(cur); openBookmarks(); });
+    $$('#sheet-body [data-bmk]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var pg = +b.dataset.bmk;
+        closeSheet();
+        setTimeout(function () { tbGoPage(pg); }, 160);
+      });
+    });
+    $$('#sheet-body [data-bmk-del]').forEach(function (b) {
+      b.addEventListener('click', function () { toggleBmk(+b.dataset.bmkDel); openBookmarks(); });
+    });
+  }
+
   /* مزامنة العنوان العلوي مع صفحة الصور المعروضة */
 
   /* ---------- عنوان الشريط العلوي: الجزء يمين، الصفحة وسط، السورة شمال ---------- */
@@ -4123,6 +4223,11 @@
     on('#btn-makharij', openMakharij);
     var mjBody = $('#makharij-body');
     if (mjBody) mjBody.addEventListener('click', function (e) { if (e.target.closest('#btn-plate')) openPlate(); });
+    on('#btn-bookmarks', openBookmarks);
+    on('#btn-bmk', function () {
+      var p = bmkCurPage();
+      toggleBmk(p);
+    });
     on('#btn-ghazawat', openGhazawat);
     on('#btn-quiz', function () { openQuiz(); });
     on('#btn-qiraat', function () { openQiraat(); });
@@ -5137,6 +5242,7 @@
     applySettings();
     wire();
     setView('home');
+    renderBmkSub();
     fetch('data/waqf.json').then(function (r) { return r.json(); }).then(function (d) { state.waqf = d; }).catch(function () { });
     loadIndex().then(function () {
       if (state.last) renderResume();
