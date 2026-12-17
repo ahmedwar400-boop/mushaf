@@ -957,8 +957,11 @@ body[data-theme="night"] .qir-who { color: #7fd2bb; }
 
 #btn-tj.active { color: var(--accent); }
 /* الأيقونة الجديدة: نصوص بثلاث نقط ملوّنة — النقط تبهت لما التلوين مقفول */
-#btn-tj .tj-dot { transition: fill .18s ease, opacity .18s ease; }
-#btn-tj:not(.active) .tj-dot { fill: currentColor !important; opacity: .38; }
+#btn-tj .tj-dot, #btn-tj .tj-str { transition: fill .18s ease, opacity .18s ease; }
+#btn-tj:not(.active) .tj-dot, #btn-tj:not(.active) .tj-str { fill: currentColor !important; opacity: .38; }
+.tj-h4 { display: flex; align-items: center; gap: 7px; }
+.tj-h4 .tj-ic { display: inline-flex; }
+.tj-h4 .tj-ic svg { width: 18px; height: 18px; fill: none; }
 #btn-tj.active svg { filter: none; }
 
 /* شريط أوضاع القراءة انتقل للإعدادات — مخفي تمامًا حتى لو كان display:flex */

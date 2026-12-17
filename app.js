@@ -995,7 +995,7 @@
   function openSettings() {
     var s = state.settings;
     var html = '<div class="drawer-head"><h3>الإعدادات</h3><button class="drawer-x" id="drawer-x" aria-label="إغلاق">×</button></div>';
-    html += '<div class="setting-block" id="blk-tajweed"><h4>تلوين التجويد</h4>' +
+    html += '<div class="setting-block" id="blk-tajweed"><h4 class="tj-h4"><span class="tj-ic"><svg viewBox="0 0 24 24"><rect x="3.6" y="5" width="16.8" height="3.4" rx="1.7" fill="var(--tj-ghunnah)" stroke="none"/><rect x="3.6" y="10.3" width="16.8" height="3.4" rx="1.7" fill="var(--tj-iqlab)" stroke="none"/><rect x="3.6" y="15.6" width="16.8" height="3.4" rx="1.7" fill="var(--tj-idgham)" stroke="none"/></svg></span>تلوين التجويد</h4>' +
       '<div class="toggle-row"><span>تلوين أحكام التجويد</span>' +
       '<label class="switch"><input type="checkbox" id="chk-tajweed"' + (s.tajweed ? ' checked' : '') + '><span class="track"></span></label></div>' +
       '<div class="tj-key">' + Object.keys(RULES).map(function (k) {
