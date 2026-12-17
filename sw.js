@@ -1,5 +1,5 @@
 /* الذكر الحكيم — service worker */
-var VERSION = 'mushaf-v190';
+var VERSION = 'mushaf-v191';
 var SHELL = [
   './', 'index.html', 'styles.css', 'app.js', 'prayer.js',
   'manifest.webmanifest', 'data/index.json', 'data/quarters.json', 'data/sajda.json',
