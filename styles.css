@@ -459,7 +459,7 @@ body[data-theme="night"] .chip.active { color: #0c1113; }
 .tl-name { font-weight: 600; }
 .gcard { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 12px; box-shadow: var(--shadow); }
 .gcard h3 { margin: 0 0 8px; font-size: 17px; }
-.grow { font-size: 14px; line-height: 1.9; margin-bottom: 4px; }
+.grow { font-size: 15.5px; line-height: 2.0; margin-bottom: 4px; }
 .grow b { color: var(--accent); }
 .muted { color: var(--muted); font-size: 12.5px; }
 .gquote { margin: 10px 0 6px; padding: 10px 12px; border-inline-start: 3px solid var(--gold); background: color-mix(in srgb, var(--gold) 8%, transparent); font-size: 14px; line-height: 2; }

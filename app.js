@@ -2470,9 +2470,9 @@
       '<div class="grow"><b>التاريخ:</b> ' + esc(g.hijri) + ' <span class="muted">(' + esc(g.greg) + ')</span></div>' +
       '<div class="grow"><b>المكان:</b> ' + esc(g.place) + '</div>' +
       '<div class="grow"><b>القائد:</b> ' + esc(g.leader) + '</div>' +
-      '<div class="grow"><b>السبب:</b> ' + esc(g.reason) + '</div>' +
-      '<div class="grow"><b>العدد:</b> ' + esc(g.numbers) + '</div>' +
-      '<div class="grow"><b>النتيجة:</b> ' + esc(g.outcome) + '</div>' +
+      (g.reason ? '<div class="grow"><b>السبب:</b> ' + esc(g.reason) + '</div>' : '') +
+      (g.numbers ? '<div class="grow"><b>العدد:</b> ' + esc(g.numbers) + '</div>' : '') +
+      (g.outcome ? '<div class="grow"><b>النتيجة:</b> ' + esc(g.outcome) + '</div>' : '') +
       (g.quote ? '<div class="gquote">«' + esc(g.quote) + '»</div>' : '') +
       '<div class="dua-src">' + esc(g.source) + '</div></div>');
   }
