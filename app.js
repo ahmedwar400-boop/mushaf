@@ -314,6 +314,14 @@
   }
 
   function openPageAt(s, a) {
+    /* فتح صفحة من الفهرس لازم يبدّل لوضع التقليب، وإلا الصفحة تتجهز وهي مخفية */
+    if (state.settings.mode === 'scroll') {
+      state.settings.mode = 'h';
+      write('settings', state.settings);
+      applyModeUI('h');
+      var seg = document.querySelectorAll('#mode-seg button');
+      for (var i = 0; i < seg.length; i++) seg[i].classList.toggle('active', seg[i].dataset.mode === 'h');
+    }
     surahData(s).then(function (d) {
       var ay = d.ayahs.filter(function (x) { return x.n === a; })[0];
       openPage(ay ? ay.p : d.ayahs[0].p);
@@ -321,6 +329,7 @@
   }
 
   function openPage(p) {
+    state.khatmPage = false;
     p = Math.max(1, Math.min(604, p));
     var st = state.index.pages[p - 1];
     var nx = p < 604 ? state.index.pages[p] : null;
@@ -373,17 +382,38 @@
     renderResume();
     if (state.settings.mode !== 'scroll') {
       var pb = $('#btn-prev-surah'), nb = $('#btn-next-surah');
-      if (pb && nb) { pb.disabled = p <= 1; nb.disabled = p >= 604; }
+      if (pb && nb) { pb.disabled = p <= 1; nb.disabled = false; }
     }
     window.scrollTo(0, 0);
     setTimeout(fixRubLines, 30);
   }
 
   function turnPage(dir) {
+    if (state.khatmPage) { if (dir < 0) { state.khatmPage = false; openPage(604); } return; }
     if (state.page == null) return;
     var p = state.page + dir;
-    if (p < 1 || p > 604) return;
+    if (p > 604) { openKhatmPage(); return; }
+    if (p < 1) return;
     openPage(p);
+  }
+
+  /* صفحة دعاء ختم القرآن بعد آخر المصحف — ليست من الـ604 */
+  function openKhatmPage() {
+    state.khatmPage = true;
+    state.page = 604;
+    $('#mushaf').hidden = true;
+    var box = $('#page-body');
+    box.hidden = false;
+    var html = '<div class="pg-head"><span>بعد آخر المصحف</span><span>دعاء ختم القرآن</span></div>' +
+      '<div class="dua-khatm">';
+    KHATM_DUA.forEach(function (t) { html += '<p>' + esc(t) + '</p>'; });
+    html += '</div><div class="dua-src">الدعاء المتداول عند ختم القرآن، بنصّه كما نُشر في المواقع المصرية (دار الهلال ومصراوي). ' +
+      'ولم يثبت عن النبي ﷺ دعاء مخصوص للختم، لكن السلف استحبّوا الدعاء عنده؛ كان أنس بن مالك رضي الله عنه إذا أراد الختم جمع أهله ودعا.</div>' +
+      '<div class="dua-src">هذه صفحة بعد المصحف، وليست صفحة منه: العدد يبقى ٦٠٤.</div>';
+    box.innerHTML = html;
+    $('#btn-prev-surah').disabled = false;
+    $('#btn-next-surah').disabled = true;
+    window.scrollTo(0, 0);
   }
 
   function applyModeUI(m) {
@@ -503,7 +533,6 @@
     var end = document.createElement('div');
     end.className = 'end-card';
     end.innerHTML = '<div class="end-title">بلغت آخر سورة ' + esc(data.name) + '</div>' +
-      '<button class="ghost-btn" data-end="dua">دعاء ختم القرآن</button> ' +
       '<button class="ghost-btn" data-end="khatma">جدول الختمة</button>';
     box.appendChild(end);
     $('#btn-prev-surah').disabled = data.n <= 1;
