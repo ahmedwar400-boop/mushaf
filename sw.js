@@ -1,7 +1,7 @@
 /* الذكر الحكيم — service worker */
-var VERSION = 'mushaf-v52';
+var VERSION = 'mushaf-v53';
 var SHELL = [
-  './', 'index.html', 'styles.css?v=52', 'app.js?v=52', 'prayer.js?v=29',
+  './', 'index.html', 'styles.css?v=53', 'app.js?v=53', 'prayer.js?v=29',
   'manifest.webmanifest', 'data/index.json', 'data/duas.json', 'data/azkar.json', 'data/hadith.json', 'data/mutun.json', 'data/ghazawat.json', 'data/search-ayah.json',
   'fonts/UthmanicHafs.woff2', 'fonts/AmiriQuran.woff2', 'fonts/NotoNaskhArabic.woff2', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
 ];
