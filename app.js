@@ -716,6 +716,8 @@
   var headSyncBound = false;
   function syncReadHead() {
     if (document.body.classList.contains('pgmode')) return;
+    /* v233: أثناء استرجاع الموضع بعد الرجوع ما نكتبش موضع جديد (كان بيسجّل أول السورة) */
+    if (state.restoreUntil && Date.now() < state.restoreUntil) return;
     var vr = document.getElementById('view-read');
     if (!vr || vr.hidden) return;
     var ayahs = $$('#mushaf .ayah');
@@ -4685,6 +4687,16 @@
       }
       if (v === 'home') { setView('home'); }
       else if (v === 'index') { openIndex(); }
+      else if (v === 'read') {
+        /* v233: زرار الرجوع في الأندرويد يرجع لنفس الآية اللي كان واقف عليها */
+        var keep = resumePos();
+        state.restoreUntil = Date.now() + 1500;
+        setView('read');
+        if (keep && keep.s) {
+          if (!state.surah || state.surah.n !== keep.s) openSurah(keep.s, keep.a || 1);
+          else if (keep.a) scrollToAyah(keep.a, false);
+        }
+      }
       else { setView(v); }
       histGuard = false;
     });
@@ -5061,6 +5073,7 @@
 
   function openMushafTab() {
     var pos = resumePos();
+    state.restoreUntil = Date.now() + 1500;
     if (state.settings.viewer === 'image') { openPageViewer(read('lastImgPage', 1) || 1); return; }
     if (!pos || !pos.s) { openIndex(); return; }
     if (state.settings.mode === 'scroll') { openSurah(pos.s, pos.a || 1); return; }
