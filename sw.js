@@ -1,9 +1,9 @@
 /* الذكر الحكيم — service worker */
-var VERSION = 'mushaf-v60';
+var VERSION = 'mushaf-v61';
 var SHELL = [
-  './', 'index.html', 'styles.css?v=59', 'app.js?v=59', 'prayer.js?v=29',
-  'manifest.webmanifest', 'data/index.json', 'data/duas.json', 'data/azkar.json', 'data/hadith.json', 'data/mutun.json', 'data/ghazawat.json', 'data/search-ayah.json',
-  'fonts/UthmanicHafs.woff2', 'fonts/AmiriQuran.woff2', 'fonts/NotoNaskhArabic.woff2', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
+  './', 'index.html', 'styles.css?v=61', 'app.js?v=61', 'prayer.js?v=29',
+  'manifest.webmanifest', 'data/index.json', 'data/duas.json', 'data/daily.json', 'data/azkar.json', 'data/hadith.json', 'data/mutun.json', 'data/ghazawat.json', 'data/search-ayah.json',
+  'fonts/UthmanicHafs.woff2', 'fonts/AmiriQuran.woff2', 'fonts/NotoNaskhArabic.woff2', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'img/makharij-plate.svg'
 ];
 
 self.addEventListener('install', function (e) {

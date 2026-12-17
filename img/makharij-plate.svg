@@ -1,0 +1,128 @@
+<svg viewBox="0 0 900 1430" xmlns="http://www.w3.org/2000/svg" font-family="NotoNaskh, 'Noto Naskh Arabic', serif">
+<defs>
+<linearGradient id="gSkin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7e8d2"/><stop offset="1" stop-color="#efd6b6"/></linearGradient>
+<linearGradient id="gNasal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef9c98"/><stop offset="1" stop-color="#d96e6a"/></linearGradient>
+<linearGradient id="gPalate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d78d"/><stop offset="1" stop-color="#dfb955"/></linearGradient>
+<linearGradient id="gTongue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e07b74"/><stop offset="1" stop-color="#c94a44"/></linearGradient>
+<linearGradient id="gThroat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c9cc9"/><stop offset="1" stop-color="#4a6a9e"/></linearGradient>
+<linearGradient id="gLip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eda3a0"/><stop offset="1" stop-color="#d97d7a"/></linearGradient>
+<linearGradient id="gPanel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#faf4e6"/></linearGradient>
+</defs>
+<rect x="0" y="0" width="900" height="1430" fill="#fdf9ef"/>
+<rect x="18" y="110" width="864" height="790" rx="26" fill="url(#gPanel)" stroke="#e2d5b8" stroke-width="2"/>
+<rect x="18" y="940" width="864" height="270" rx="26" fill="url(#gPanel)" stroke="#e2d5b8" stroke-width="2"/>
+<text x="450" y="56" font-size="30" fill="#5b4a33" text-anchor="middle">مخارج الحروف — مقطع جانبي لآلة النطق</text>
+<text x="450" y="86" font-size="17" fill="#8a7659" text-anchor="middle">الوجه إلى اليسار · سبعة عشر مخرجًا في خمسة مواضع على مذهب ابن الجزري</text>
+<g transform="translate(17,119.3) scale(2.624) translate(-8,-10)">
+<path d="M196 26 C150 26 112 34 96 58 C90 70 84 80 76 88 C62 100 44 112 36 122 C31 129 35 135 45 137 C51 138 55 140 57 144 C47 146 41 152 47 159 C53 163 59 164 62 165 C56 171 50 177 56 184 C62 191 70 193 72 199 C76 212 88 220 104 224 C118 228 128 230 132 234 L136 292 L300 292 L296 226 C294 178 290 120 268 74 C250 38 226 26 196 26 Z" fill="url(#gSkin)" stroke="#c9a97a" stroke-width="1.4"/>
+<path d="M66 126 C76 100 112 86 152 90 C186 93 200 106 196 118 C192 128 168 134 132 134 C100 134 72 133 66 126 Z" fill="url(#gNasal)" stroke="#a85450" stroke-width="0.9"/>
+<path d="M74 118 C104 102 148 98 184 108 M80 130 C110 133 150 133 180 124" fill="none" stroke="#b8625e" stroke-width="0.8"/>
+<path d="M58 142 C100 128 158 124 200 134 C210 136 214 143 212 150 C206 143 198 138 184 135 C146 129 100 133 62 145 Z" fill="url(#gPalate)" stroke="#b8933f" stroke-width="0.9"/>
+<path d="M202 138 C214 144 218 158 213 172 C211 178 206 178 205 171 C203 158 200 148 198 143 Z" fill="url(#gPalate)" stroke="#b8933f" stroke-width="0.9"/>
+<path d="M58 146 C100 132 160 130 202 140 C210 152 208 164 196 171 C160 178 104 174 62 166 Z" fill="#fdeeea"/>
+<path d="M58 146 C100 132 160 130 202 140 C210 152 208 164 196 171 C160 178 104 174 62 166 Z" fill="#2f7d6a" opacity="0.13"/>
+<path d="M62 166 C104 174 160 178 196 171 C190 176 160 180 120 178 C96 177 74 173 62 166 Z" fill="#e9b7b2" opacity="0.7"/>
+<path d="M64 176 C80 164 114 158 152 160 C190 162 214 170 220 184 C222 200 206 212 176 216 C136 222 96 214 76 200 C66 193 58 182 64 176 Z" fill="url(#gTongue)" stroke="#a8403a" stroke-width="1"/>
+<path d="M76 174 C84 190 96 204 112 214 M114 162 C120 180 130 196 146 210 M154 160 C160 174 168 188 178 204 M190 166 C196 178 200 190 202 202" fill="none" stroke="#b1443f" stroke-width="0.9" opacity="0.8"/>
+<rect x="62" y="143" width="7.5" height="12" rx="1.4" fill="#fffaf0" stroke="#b9ac93" stroke-width="0.7"/>
+<rect x="71" y="143" width="7.5" height="12" rx="1.4" fill="#fffaf0" stroke="#b9ac93" stroke-width="0.7"/>
+<rect x="80" y="143" width="7.5" height="12" rx="1.4" fill="#fffaf0" stroke="#b9ac93" stroke-width="0.7"/>
+<rect x="62" y="158" width="7.5" height="12" rx="1.4" fill="#fffaf0" stroke="#b9ac93" stroke-width="0.7"/>
+<rect x="71" y="158" width="7.5" height="12" rx="1.4" fill="#fffaf0" stroke="#b9ac93" stroke-width="0.7"/>
+<rect x="80" y="158" width="7.5" height="12" rx="1.4" fill="#fffaf0" stroke="#b9ac93" stroke-width="0.7"/>
+<path d="M34 148 C44 140 58 142 64 154 C56 162 42 160 34 154 Z" fill="url(#gLip)" stroke="#b46a67" stroke-width="0.8"/>
+<path d="M34 170 C44 162 58 164 64 176 C54 186 40 182 34 176 Z" fill="url(#gLip)" stroke="#b46a67" stroke-width="0.8"/>
+<path d="M206 136 C222 148 230 176 230 208 C230 236 224 258 218 270 C208 272 202 262 202 244 C202 214 202 172 204 140 Z" fill="url(#gThroat)" stroke="#2f4b76" stroke-width="0.9"/>
+<path d="M204 274 L222 274 L224 292 L200 292 Z" fill="#dfe6ee" stroke="#9aa8b8" stroke-width="0.8"/>
+<path d="M202 279 h21 M201 285 h22 M201 290 h22" stroke="#9aa8b8" stroke-width="0.7" fill="none"/>
+<circle cx="206" cy="148" r="8.6" fill="#fffdf7" stroke="#2f7d6a" stroke-width="1.8"/>
+<text x="206" y="149.9" font-size="5.2" fill="#2f7d6a" text-anchor="middle" font-weight="700">ا و ي</text>
+<circle cx="128" cy="108" r="7.8" fill="#fffdf7" stroke="#6d4b9c" stroke-width="1.8"/>
+<text x="128" y="110.2" font-size="6.2" fill="#6d4b9c" text-anchor="middle" font-weight="700">ن م</text>
+<circle cx="218" cy="238" r="7.8" fill="#fffdf7" stroke="#35558c" stroke-width="1.8"/>
+<text x="218" y="240.2" font-size="6.2" fill="#35558c" text-anchor="middle" font-weight="700">ء ه</text>
+<circle cx="216" cy="206" r="7.8" fill="#fffdf7" stroke="#35558c" stroke-width="1.8"/>
+<text x="216" y="208.2" font-size="6.2" fill="#35558c" text-anchor="middle" font-weight="700">ع ح</text>
+<circle cx="217" cy="174" r="7.8" fill="#fffdf7" stroke="#35558c" stroke-width="1.8"/>
+<text x="217" y="176.2" font-size="6.2" fill="#35558c" text-anchor="middle" font-weight="700">غ خ</text>
+<circle cx="196" cy="176" r="7.4" fill="#fffdf7" stroke="#a33a35" stroke-width="1.8"/>
+<text x="196" y="178.5" font-size="7.0" fill="#a33a35" text-anchor="middle" font-weight="700">ق</text>
+<circle cx="180" cy="182" r="7.4" fill="#fffdf7" stroke="#a33a35" stroke-width="1.8"/>
+<text x="180" y="184.5" font-size="7.0" fill="#a33a35" text-anchor="middle" font-weight="700">ك</text>
+<circle cx="150" cy="166" r="8.6" fill="#fffdf7" stroke="#a33a35" stroke-width="1.8"/>
+<text x="150" y="167.9" font-size="5.2" fill="#a33a35" text-anchor="middle" font-weight="700">ج ش ي</text>
+<circle cx="184" cy="196" r="7.4" fill="#fffdf7" stroke="#a33a35" stroke-width="1.8"/>
+<text x="184" y="198.5" font-size="7.0" fill="#a33a35" text-anchor="middle" font-weight="700">ض</text>
+<circle cx="126" cy="176" r="7.4" fill="#fffdf7" stroke="#a33a35" stroke-width="1.8"/>
+<text x="126" y="178.5" font-size="7.0" fill="#a33a35" text-anchor="middle" font-weight="700">ل</text>
+<circle cx="112" cy="168" r="7.4" fill="#fffdf7" stroke="#a33a35" stroke-width="1.8"/>
+<text x="112" y="170.5" font-size="7.0" fill="#a33a35" text-anchor="middle" font-weight="700">ن</text>
+<circle cx="106" cy="186" r="7.4" fill="#fffdf7" stroke="#a33a35" stroke-width="1.8"/>
+<text x="106" y="188.5" font-size="7.0" fill="#a33a35" text-anchor="middle" font-weight="700">ر</text>
+<circle cx="94" cy="128" r="8.6" fill="#fffdf7" stroke="#a33a35" stroke-width="1.8"/>
+<text x="94" y="129.9" font-size="5.2" fill="#a33a35" text-anchor="middle" font-weight="700">ت د ط</text>
+<circle cx="94" cy="170" r="8.6" fill="#fffdf7" stroke="#a33a35" stroke-width="1.8"/>
+<text x="94" y="171.9" font-size="5.2" fill="#a33a35" text-anchor="middle" font-weight="700">ص س ز</text>
+<circle cx="94" cy="150" r="8.6" fill="#fffdf7" stroke="#a33a35" stroke-width="1.8"/>
+<text x="94" y="151.9" font-size="5.2" fill="#a33a35" text-anchor="middle" font-weight="700">ظ ذ ث</text>
+<circle cx="58" cy="186" r="7.4" fill="#fffdf7" stroke="#b4652f" stroke-width="1.8"/>
+<text x="58" y="188.5" font-size="7.0" fill="#b4652f" text-anchor="middle" font-weight="700">ف</text>
+<circle cx="40" cy="156" r="8.6" fill="#fffdf7" stroke="#b4652f" stroke-width="1.8"/>
+<text x="40" y="157.9" font-size="5.2" fill="#b4652f" text-anchor="middle" font-weight="700">ب م و</text>
+<text x="170" y="74" font-size="11" fill="#8d4f8f" text-anchor="middle">الخيشوم</text>
+<text x="258" y="200" font-size="11" fill="#35558c" text-anchor="middle">الحلق</text>
+<text x="104" y="244" font-size="11" fill="#a33a35" text-anchor="middle">اللسان</text>
+<text x="24" y="214" font-size="11" fill="#b4652f" text-anchor="middle">الشفتان</text>
+<text x="120" y="159" font-size="11" fill="#2f7d6a" text-anchor="middle">الجوف</text>
+<g stroke="#c2ad88" stroke-width="0.7" fill="none" stroke-dasharray="3 2"><path d="M168 80 C160 88 150 94 140 100"/><path d="M126 238 C130 226 138 210 146 196"/><path d="M34 206 C38 200 44 192 50 188"/></g>
+</g>
+<text x="450" y="926" font-size="23" fill="#5b4a33" text-anchor="middle">مخارج اللسان العشرة</text>
+<g transform="translate(37.5,875) scale(2.5)">
+<path d="M20 79 C60 44 150 34 236 44 C276 49 300 60 308 76 C300 92 274 100 236 104 C150 112 60 104 20 79 Z" fill="url(#gTongue)" stroke="#a8403a" stroke-width="1"/>
+<path d="M80 46 C84 66 88 86 96 102 M140 38 C142 60 146 84 152 106 M200 42 C202 62 206 84 212 100" fill="none" stroke="#b1443f" stroke-width="0.9" opacity="0.75"/>
+<circle cx="296" cy="66" r="8.4" fill="#fffdf7" stroke="#a33a35" stroke-width="1.8"/>
+<text x="296" y="68.4" font-size="6.6" fill="#a33a35" text-anchor="middle" font-weight="700">ق</text>
+<circle cx="272" cy="60" r="8.4" fill="#fffdf7" stroke="#a33a35" stroke-width="1.8"/>
+<text x="272" y="62.4" font-size="6.6" fill="#a33a35" text-anchor="middle" font-weight="700">ك</text>
+<circle cx="236" cy="54" r="8.4" fill="#fffdf7" stroke="#a33a35" stroke-width="1.8"/>
+<text x="236" y="56.0" font-size="5.6" fill="#a33a35" text-anchor="middle" font-weight="700">ج ش ي</text>
+<circle cx="252" cy="86" r="8.4" fill="#fffdf7" stroke="#a33a35" stroke-width="1.8"/>
+<text x="252" y="88.4" font-size="6.6" fill="#a33a35" text-anchor="middle" font-weight="700">ض</text>
+<circle cx="200" cy="58" r="8.4" fill="#fffdf7" stroke="#a33a35" stroke-width="1.8"/>
+<text x="200" y="60.4" font-size="6.6" fill="#a33a35" text-anchor="middle" font-weight="700">ل</text>
+<circle cx="132" cy="74" r="8.4" fill="#fffdf7" stroke="#a33a35" stroke-width="1.8"/>
+<text x="132" y="76.4" font-size="6.6" fill="#a33a35" text-anchor="middle" font-weight="700">ن</text>
+<circle cx="152" cy="84" r="8.4" fill="#fffdf7" stroke="#a33a35" stroke-width="1.8"/>
+<text x="152" y="86.4" font-size="6.6" fill="#a33a35" text-anchor="middle" font-weight="700">ر</text>
+<circle cx="104" cy="58" r="8.4" fill="#fffdf7" stroke="#a33a35" stroke-width="1.8"/>
+<text x="104" y="60.0" font-size="5.6" fill="#a33a35" text-anchor="middle" font-weight="700">ت د ط</text>
+<circle cx="112" cy="94" r="8.4" fill="#fffdf7" stroke="#a33a35" stroke-width="1.8"/>
+<text x="112" y="96.0" font-size="5.6" fill="#a33a35" text-anchor="middle" font-weight="700">ص س ز</text>
+<circle cx="84" cy="72" r="8.4" fill="#fffdf7" stroke="#a33a35" stroke-width="1.8"/>
+<text x="84" y="74.0" font-size="5.6" fill="#a33a35" text-anchor="middle" font-weight="700">ظ ذ ث</text>
+<text x="40" y="122" font-size="8.5" fill="#8a4a45" text-anchor="middle">الطرف</text>
+<text x="290" y="122" font-size="8.5" fill="#8a4a45" text-anchor="middle">الأقصى</text>
+</g>
+<rect x="18" y="1235" width="864" height="150" rx="22" fill="url(#gPanel)" stroke="#e2d5b8" stroke-width="2"/>
+<circle cx="104.4" cy="1267" r="11" fill="#2f7d6a"/>
+<text x="104.4" y="1301" font-size="16" fill="#2f7d6a" text-anchor="middle" font-weight="700">الجوف</text>
+<text x="104.4" y="1325" font-size="11.5" fill="#6b5a41" text-anchor="middle">ا و ي</text>
+<text x="104.4" y="1345" font-size="10.5" fill="#9a8768" text-anchor="middle">حروف المدّ</text>
+<circle cx="277.2" cy="1267" r="11" fill="#35558c"/>
+<text x="277.2" y="1301" font-size="16" fill="#35558c" text-anchor="middle" font-weight="700">الحلق</text>
+<text x="277.2" y="1325" font-size="11.5" fill="#6b5a41" text-anchor="middle">ء ه ع ح غ خ</text>
+<text x="277.2" y="1345" font-size="10.5" fill="#9a8768" text-anchor="middle">ثلاثة مخارج</text>
+<circle cx="450.0" cy="1267" r="11" fill="#a33a35"/>
+<text x="450.0" y="1301" font-size="16" fill="#a33a35" text-anchor="middle" font-weight="700">اللسان</text>
+<text x="450.0" y="1325" font-size="11.5" fill="#6b5a41" text-anchor="middle">ق ك ج ش ي · ض · ل ن ر · ت د ط · ص س ز · ظ ذ ث</text>
+<text x="450.0" y="1345" font-size="10.5" fill="#9a8768" text-anchor="middle">عشرة مخارج</text>
+<circle cx="622.8" cy="1267" r="11" fill="#b4652f"/>
+<text x="622.8" y="1301" font-size="16" fill="#b4652f" text-anchor="middle" font-weight="700">الشفتان</text>
+<text x="622.8" y="1325" font-size="11.5" fill="#6b5a41" text-anchor="middle">ف · ب م و</text>
+<text x="622.8" y="1345" font-size="10.5" fill="#9a8768" text-anchor="middle">مخرجان</text>
+<circle cx="795.6" cy="1267" r="11" fill="#6d4b9c"/>
+<text x="795.6" y="1301" font-size="16" fill="#6d4b9c" text-anchor="middle" font-weight="700">الخيشوم</text>
+<text x="795.6" y="1325" font-size="11.5" fill="#6b5a41" text-anchor="middle">نّ مّ</text>
+<text x="795.6" y="1345" font-size="10.5" fill="#9a8768" text-anchor="middle">الغنّة</text>
+<text x="450" y="1415" font-size="12" fill="#8a7659" text-anchor="middle">الرسم على اصطلاح صورة آلة النطق في كتب التجويد، مرسوم عندنا، وليس منقولًا من صورة مطبوعة · ترتيب المخارج وعددها على مذهب ابن الجزري</text>
+</svg>

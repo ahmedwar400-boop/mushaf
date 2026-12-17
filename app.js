@@ -153,7 +153,7 @@
   function setView(v) {
     state.view = v;
     document.body.dataset.view = v;
-    ['home', 'index', 'search', 'read', 'prayer', 'khatma', 'azkar', 'mutun', 'makharij', 'ghazawat', 'quiz'].forEach(function (name) {
+    ['home', 'index', 'search', 'read', 'prayer', 'khatma', 'azkar', 'daily', 'plate', 'mutun', 'makharij', 'ghazawat', 'quiz'].forEach(function (name) {
       var el = $('#view-' + name);
       if (el) el.hidden = (name !== v);
     });
@@ -161,7 +161,7 @@
       t.classList.toggle('active', t.dataset.go === v || (v === 'read' && t.dataset.go === 'home'));
     });
     $('#btn-back').hidden = (v !== 'read');
-    var TITLES = { index: 'فهرس المصحف', search: 'بحث', prayer: 'مواقيت الصلاة', khatma: 'الورد والختمة', azkar: 'الأذكار', mutun: 'متون التجويد', makharij: 'مخارج الحروف وصفاتها', ghazawat: 'غزوات الرسول ﷺ', quiz: 'اختبار الحفظ' };
+    var TITLES = { index: 'فهرس المصحف', search: 'بحث', prayer: 'مواقيت الصلاة', khatma: 'الورد والختمة', azkar: 'الأذكار', daily: 'رسائل الأدعية', plate: 'لوحة المخارج', mutun: 'متون التجويد', makharij: 'مخارج الحروف وصفاتها', ghazawat: 'غزوات الرسول ﷺ', quiz: 'اختبار الحفظ' };
     $('#topbar-title').textContent = TITLES[v] || 'الذكر الحكيم';
     window.scrollTo(0, 0);
   }
@@ -1506,6 +1506,157 @@
 
 
 
+
+  /* ---------- رسائل الأدعية اليومية ---------- */
+  var DAYMS = 86400000;
+  function dailyCfg() {
+    var c = read('dailyCfg', { d: 1, on: ['quran', 'nabawi', 'adhkar'] });
+    if (!c || !c.d) c = { d: 1, on: ['quran', 'nabawi', 'adhkar'] };
+    if (!c.on || !c.on.length) c.on = ['quran', 'nabawi', 'adhkar'];
+    return c;
+  }
+  function openDaily() {
+    setView('daily');
+    if (state.daily) { renderDaily(); return; }
+    $('#daily-card').innerHTML = '<div class="about">جارٍ التحميل…</div>';
+    fetch('data/daily.json').then(function (r) { return r.json(); }).then(function (d) {
+      state.daily = d; renderDaily();
+    }).catch(function () { $('#daily-card').innerHTML = '<div class="about">محتاج إنترنت أول مرة.</div>'; });
+  }
+  function dailyPool(d, cfg) {
+    var pool = [];
+    d.streams.forEach(function (s) {
+      if (cfg.on.indexOf(s.id) < 0) return;
+      s.items.forEach(function (it) { pool.push({ t: it.t, ref: it.ref, name: s.name, src: s.source, id: s.id }); });
+    });
+    return pool;
+  }
+  function renderDaily() {
+    var d = state.daily, box = $('#daily-card');
+    if (!d || !box) return;
+    var cfg = dailyCfg();
+    var pool = dailyPool(d, cfg);
+    if (!pool.length) {
+      box.innerHTML = '<div class="about">اختر مصدرًا واحدًا على الأقل.</div>';
+    } else {
+      var period = Math.floor(Date.now() / (cfg.d * DAYMS));
+      var it = pool[period % pool.length];
+      var left = (period + 1) * cfg.d * DAYMS - Date.now();
+      var hrs = Math.max(1, Math.round(left / 3600000));
+      var when = hrs >= 48 ? Math.round(hrs / 24) + ' يومًا' : hrs + ' ساعة';
+      box.innerHTML = '<div class="dua-item daily-card">' +
+        '<div class="daily-tag">' + esc(it.name) + '</div>' +
+        '<div class="' + (it.id === 'quran' ? 'dtext' : 'ztext') + '">' + esc(it.t) + '</div>' +
+        '<div class="dref"><span>' + esc(it.ref) + '</span><span>التالية بعد ' + when + '</span></div>' +
+        '<div class="dua-src">' + esc(it.src) + '</div></div>' +
+        '<div class="dua-src">' + pool.length + ' نصًّا في المصادر المختارة، تتبدّل بالترتيب كلما انقضت المدة.</div>';
+    }
+    var seg = $('#daily-int');
+    if (seg) {
+      seg.querySelectorAll('.seg').forEach(function (b) { b.classList.toggle('active', +b.dataset.d === cfg.d); });
+      if (!seg.dataset.wired) {
+        seg.dataset.wired = '1';
+        seg.addEventListener('click', function (e) {
+          var b = e.target.closest('.seg'); if (!b) return;
+          var c = dailyCfg(); c.d = +b.dataset.d; write('dailyCfg', c); renderDaily();
+        });
+      }
+    }
+    var sb = $('#daily-str');
+    if (sb) {
+      sb.innerHTML = d.streams.map(function (s) {
+        var on = cfg.on.indexOf(s.id) >= 0;
+        return '<button class="seg' + (on ? ' active' : '') + '" data-s="' + s.id + '">' + esc(s.name) + ' (' + s.items.length + ')</button>';
+      }).join('');
+      if (!sb.dataset.wired) {
+        sb.dataset.wired = '1';
+        sb.addEventListener('click', function (e) {
+          var b = e.target.closest('.seg'); if (!b) return;
+          var c = dailyCfg(), id = b.dataset.s, i = c.on.indexOf(id);
+          if (i >= 0) { if (c.on.length === 1) return; c.on.splice(i, 1); } else c.on.push(id);
+          write('dailyCfg', c); renderDaily();
+        });
+      }
+    }
+    var src = $('#daily-src');
+    if (src) {
+      src.innerHTML = d.streams.map(function (s) { return '<div>' + esc(s.name) + ': ' + esc(s.source) + '</div>'; }).join('');
+    }
+    var sub = $('#daily-sub');
+    if (sub && pool.length) sub.textContent = pool.length + ' نصًّا · تتبدّل كل ' + (cfg.d === 1 ? 'يوم' : cfg.d === 7 ? 'أسبوع' : cfg.d === 30 ? 'شهر' : cfg.d + ' أيام');
+  }
+
+
+  /* ---------- لوحة المخارج كصفحة ---------- */
+  var plateZ = { z: 1, tx: 0, ty: 0, wired: false };
+  function openPlate() {
+    setView('plate');
+    setTimeout(initPlate, 30);
+  }
+  function plateApply() {
+    var img = $('#plate-img'), wrap = $('#plate-wrap');
+    if (!img || !wrap) return;
+    var w = wrap.clientWidth, h = wrap.clientHeight;
+    var iw = img.clientWidth * plateZ.z, ih = img.clientHeight * plateZ.z;
+    var minX = Math.min(0, w - iw), minY = Math.min(0, h - ih);
+    plateZ.tx = Math.max(minX, Math.min(0, plateZ.tx));
+    plateZ.ty = Math.max(minY, Math.min(0, plateZ.ty));
+    img.style.transform = 'translate(' + plateZ.tx + 'px,' + plateZ.ty + 'px) scale(' + plateZ.z + ')';
+  }
+  function plateZoomAt(nz, cx, cy) {
+    var wrap = $('#plate-wrap'); if (!wrap) return;
+    nz = Math.max(1, Math.min(6, nz));
+    var r = wrap.getBoundingClientRect();
+    cx = (cx == null ? r.width / 2 : cx - r.left);
+    cy = (cy == null ? r.height / 2 : cy - r.top);
+    var k = nz / plateZ.z;
+    plateZ.tx = cx - k * (cx - plateZ.tx);
+    plateZ.ty = cy - k * (cy - plateZ.ty);
+    plateZ.z = nz;
+    plateApply();
+  }
+  function initPlate() {
+    var wrap = $('#plate-wrap'), img = $('#plate-img');
+    if (!wrap || !img) return;
+    if (!plateZ.wired) {
+      plateZ.wired = true;
+      on('#plate-in', function () { plateZoomAt(plateZ.z * 1.6); });
+      on('#plate-out', function () { plateZoomAt(plateZ.z / 1.6); });
+      on('#plate-reset', function () { plateZ.z = 1; plateZ.tx = 0; plateZ.ty = 0; plateApply(); });
+      var pan = null, pinch = null;
+      wrap.addEventListener('touchstart', function (e) {
+        if (e.touches.length === 2) {
+          pinch = { d: Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY), z: plateZ.z };
+          pan = null;
+        } else if (e.touches.length === 1) {
+          pan = { x: e.touches[0].clientX, y: e.touches[0].clientY, tx: plateZ.tx, ty: plateZ.ty };
+        }
+      }, { passive: true });
+      wrap.addEventListener('touchmove', function (e) {
+        if (e.touches.length === 2 && pinch) {
+          e.preventDefault();
+          var d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          var mx = (e.touches[0].clientX + e.touches[1].clientX) / 2, my = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+          plateZoomAt(pinch.z * (d / pinch.d), mx, my);
+        } else if (e.touches.length === 1 && pan && plateZ.z > 1) {
+          e.preventDefault();
+          plateZ.tx = pan.tx + (e.touches[0].clientX - pan.x);
+          plateZ.ty = pan.ty + (e.touches[0].clientY - pan.y);
+          plateApply();
+        }
+      }, { passive: false });
+      wrap.addEventListener('touchend', function (e) { if (e.touches.length < 2) pinch = null; if (!e.touches.length) pan = null; });
+      var lastTap = 0;
+      wrap.addEventListener('click', function (e) {
+        var now = Date.now();
+        if (now - lastTap < 320) { plateZoomAt(plateZ.z > 1.05 ? 1 : 2.4, e.clientX, e.clientY); lastTap = 0; }
+        else lastTap = now;
+      });
+      window.addEventListener('resize', plateApply);
+    }
+    plateApply();
+  }
+
   /* ---------- ghazawat ---------- */
   function sealFull() {
     return '<svg class="seal" viewBox="0 0 120 120" role="img" aria-label="ختم النبي ﷺ">' +
@@ -1868,7 +2019,8 @@
     });
     html += '</div>';
 
-    html += '<div class="mj-stage">' + mjSvg(d, mjSel) + '</div>';
+    html += '<div class="mj-stage">' + mjSvg(d, mjSel) + '</div>' +
+      '<button class="ghost-btn" id="btn-plate" style="margin:2px 0 10px">اللوحة الملوّنة كصفحة كاملة</button>';
     html += '<div class="mj-ghunna">الغنّة لا تكون إلا في حرفَي النون والميم — مخرجها الخيشوم</div>';
     html += '<div class="mj-stage-cap">' + esc(area.name) + ' — ' + esc(area.sub) + '</div>';
     html += '<div class="mj-panel">' + mjTongueSvg(d, mjSel) + '</div>';
@@ -2202,9 +2354,12 @@
     });
     on('#btn-dua-khatm', openKhatmDua);
     on('#btn-duas', openDuas);
+    on('#btn-daily', openDaily);
     on('#btn-hadith', openHadith);
     on('#btn-mutun', function () { openMutun(); });
     on('#btn-makharij', openMakharij);
+    var mjBody = $('#makharij-body');
+    if (mjBody) mjBody.addEventListener('click', function (e) { if (e.target.closest('#btn-plate')) openPlate(); });
     on('#btn-ghazawat', openGhazawat);
     on('#btn-quiz', function () { openQuiz(); });
     on('#btn-qiraat', function () { openQiraat(); });
