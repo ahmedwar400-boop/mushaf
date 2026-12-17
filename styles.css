@@ -145,9 +145,10 @@ body[data-theme="night"] .seg.active { color: #0c1113; }
   font-size: var(--fs);
   line-height: var(--lh);
   color: var(--ink);
-  text-align: justify;
-  text-align-last: center;
-  word-spacing: var(--ws, .04em);
+  text-align: start;
+  text-align-last: auto;
+  word-spacing: normal;
+  letter-spacing: 0;
   padding: 18px 16px 26px;
   background: var(--paper);
   border: 1px solid var(--line);
@@ -778,31 +779,38 @@ body[data-theme="night"] .mj-dot.on text { fill: #0c1113; }
 
 .mj-stage { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; padding: 6px 6px 0; box-shadow: var(--shadow); }
 .mj-svg { width: 100%; height: auto; display: block; direction: ltr; }
-.mj-skin { fill: var(--mj-skin); stroke: var(--mj-skin-line); stroke-width: 1.4; }
+.mj-skin { fill: url(#mjG-skin); stroke: var(--mj-skin-line); stroke-width: 1.4; }
 .mj-nose { fill: var(--mj-skin); stroke: var(--mj-skin-line); stroke-width: 1.4; }
-.mj-nasal { fill: var(--mj-nasal); stroke: color-mix(in srgb, var(--mj-nasal) 60%, #000); stroke-width: .8; }
-.mj-palate { fill: var(--mj-palate); stroke: color-mix(in srgb, var(--mj-palate) 55%, #000); stroke-width: .8; }
+.mj-nasal { fill: url(#mjG-nasal); stroke: color-mix(in srgb, var(--mj-nasal) 60%, #000); stroke-width: .8; }
+.mj-palate { fill: url(#mjG-palate); stroke: color-mix(in srgb, var(--mj-palate) 55%, #000); stroke-width: .8; }
 .mj-mouth { fill: var(--mj-mouth); }
-.mj-tongue, .mj-tongue-shape { fill: var(--mj-tongue); stroke: var(--mj-tongue-line); stroke-width: 1; }
+.mj-tongue { fill: url(#mjG-tongue); }
+.mj-tongue-shape { fill: var(--mj-tongue); stroke: var(--mj-tongue-line); stroke-width: 1; }
 .mj-tongue-line { fill: none; stroke: color-mix(in srgb, var(--mj-tongue-line) 70%, transparent); stroke-width: .9; }
 .mj-teeth { fill: var(--mj-teeth); stroke: #b9ac93; stroke-width: .7; }
-.mj-lip { fill: var(--mj-lip); stroke: color-mix(in srgb, var(--mj-lip) 55%, #000); stroke-width: .7; }
-.mj-throat { fill: var(--mj-throat); stroke: color-mix(in srgb, var(--mj-throat) 60%, #000); stroke-width: .9; }
+.mj-lip { fill: url(#mjG-lip); stroke: color-mix(in srgb, var(--mj-lip) 55%, #000); stroke-width: .7; }
+.mj-throat { fill: url(#mjG-throat); stroke: color-mix(in srgb, var(--mj-throat) 60%, #000); stroke-width: .9; }
 .mj-trachea { fill: var(--mj-trachea); stroke: color-mix(in srgb, var(--mj-trachea) 50%, #000); stroke-width: .8; }
 .mj-an .mj-line { fill: none; stroke: rgba(0,0,0,.22); stroke-width: .9; }
 body[data-theme="night"] .mj-an .mj-line { stroke: rgba(255,255,255,.18); }
 .mj-area { fill: transparent; stroke: transparent; stroke-width: 3; cursor: pointer; }
-.mj-area.on { stroke: #fff; stroke-dasharray: 4 3; }
-body[data-theme="night"] .mj-area.on { stroke: #e7e1cf; }
+.mj-area.on { stroke: #fff; stroke-width: 1.8; stroke-opacity: .55; }
+body[data-theme="night"] .mj-area.on { stroke: #f2ecdc; }
 .mj-let { cursor: pointer; }
-.mj-let circle { stroke: #fff; stroke-width: 1.1; }
-.mj-let text { font-family: var(--qfont); font-size: 8px; fill: #fff; text-anchor: middle; font-weight: 700; }
-.mj-let.a-halq circle { fill: #35558c; }
-.mj-let.a-lisan circle { fill: #a33a35; }
-.mj-let.a-shafatan circle { fill: #b4652f; }
-.mj-let.a-khayshum circle { fill: #6d4b9c; }
-.mj-let.a-jawf circle { fill: #2f7d6a; }
-.mj-let.on circle { stroke: var(--gold); stroke-width: 2.6; }
+.mj-let circle { fill: #fffdf7; stroke-width: 1.7; }
+.mj-let text { font-family: var(--qfont); font-size: 9.2px; text-anchor: middle; font-weight: 700; }
+.mj-let.a-halq circle { stroke: #35558c; } .mj-let.a-halq text { fill: #35558c; }
+.mj-let.a-lisan circle { stroke: #a33a35; } .mj-let.a-lisan text { fill: #a33a35; }
+.mj-let.a-shafatan circle { stroke: #b4652f; } .mj-let.a-shafatan text { fill: #b4652f; }
+.mj-let.a-khayshum circle { stroke: #6d4b9c; } .mj-let.a-khayshum text { fill: #6d4b9c; }
+.mj-let.a-jawf circle { stroke: #2f7d6a; } .mj-let.a-jawf text { fill: #2f7d6a; }
+.mj-let.on circle { stroke: var(--gold); stroke-width: 2.8; fill: #fff; }
+body[data-theme="night"] .mj-let circle { fill: #1b2226; }
+body[data-theme="night"] .mj-let.a-halq text { fill: #9db8e0; }
+body[data-theme="night"] .mj-let.a-lisan text { fill: #e39b96; }
+body[data-theme="night"] .mj-let.a-shafatan text { fill: #e0a97a; }
+body[data-theme="night"] .mj-let.a-khayshum text { fill: #b9a3dd; }
+body[data-theme="night"] .mj-let.a-jawf text { fill: #8fd0bd; }
 .mj-labels text { fill: var(--mj-label); font-size: 10px; text-anchor: middle; font-family: inherit; font-weight: 600; }
 .mj-ghunna { text-align: center; font-size: 11px; color: var(--muted); margin: 8px 4px 2px; line-height: 1.7; }
 .mj-panel { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 6px; margin-top: 10px; box-shadow: var(--shadow); }
@@ -814,3 +822,39 @@ body[data-theme="night"] .mj-area.on { stroke: #e7e1cf; }
 body[data-theme="night"] .mj-tdot.on text { fill: #0c1113; }
 .mj-panel-cap { fill: var(--mj-label); font-size: 10px; font-family: inherit; font-weight: 600; text-anchor: middle; }
 .mj-stage-cap { text-align: center; font-size: 12px; color: var(--muted); margin: 8px 0 10px; }
+
+.mj-shade { fill: rgba(0,0,0,.10); }
+body[data-theme="night"] .mj-shade { fill: rgba(0,0,0,.28); }
+.g-skin-a { stop-color: #f9ead2; } .g-skin-b { stop-color: #ecd3ae; }
+.g-ton-a { stop-color: #e07068; } .g-ton-b { stop-color: #b93f39; }
+.g-nas-a { stop-color: #ec928d; } .g-nas-b { stop-color: #cd625d; }
+.g-thr-a { stop-color: #7396c9; } .g-thr-b { stop-color: #45669a; }
+.g-pal-a { stop-color: #f2d685; } .g-pal-b { stop-color: #d9b45a; }
+.g-lip-a { stop-color: #eaa3a3; } .g-lip-b { stop-color: #d67d7d; }
+body[data-theme="night"] .g-skin-a { stop-color: #453c30; } body[data-theme="night"] .g-skin-b { stop-color: #322b23; }
+body[data-theme="night"] .g-ton-a { stop-color: #8f3b37; } body[data-theme="night"] .g-ton-b { stop-color: #6a2724; }
+body[data-theme="night"] .g-nas-a { stop-color: #93443f; } body[data-theme="night"] .g-nas-b { stop-color: #6f302c; }
+body[data-theme="night"] .g-thr-a { stop-color: #3a5175; } body[data-theme="night"] .g-thr-b { stop-color: #26364f; }
+body[data-theme="night"] .g-pal-a { stop-color: #7a6533; } body[data-theme="night"] .g-pal-b { stop-color: #5c4c25; }
+body[data-theme="night"] .g-lip-a { stop-color: #8a5353; } body[data-theme="night"] .g-lip-b { stop-color: #6b3e3e; }
+
+/* ===== تكبير الخط بإصبعين ===== */
+#view-read { touch-action: pan-y; }
+body.pinching, body.pinching * { -webkit-user-select: none; user-select: none; }
+html, body { overflow-anchor: none; }
+.fs-hud { position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%) translateY(10px);
+  background: color-mix(in srgb, var(--ink) 86%, transparent); color: var(--paper);
+  font-family: inherit; font-size: 13px; padding: 8px 18px; border-radius: 999px;
+  opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease; z-index: 95; }
+.fs-hud.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ===== مفاتيح ألوان التجويد تحت الصفحة ===== */
+.tj-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 10px 0 0;
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper);
+  font-size: 11.5px; color: var(--muted); box-shadow: var(--shadow); }
+.tj-legend[hidden] { display: none; }
+.tj-legend-t { color: var(--gold); font-weight: 600; }
+.tj-legend-i { display: inline-flex; align-items: center; gap: 4px; }
+.tj-legend-i i { font-style: normal; font-size: 13px; line-height: 1; }
+.tj-legend-x { margin-inline-start: auto; font-family: inherit; font-size: 11.5px; color: var(--muted);
+  background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; cursor: pointer; }

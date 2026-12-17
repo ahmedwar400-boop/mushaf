@@ -50,7 +50,7 @@
   var state = {
     index: null,
     surah: null,
-    settings: Object.assign({ fs: 30, theme: 'cream', tajweed: false, dst: 'auto', method: 'egypt', reciter: 'husary', font: 'hafs', layout: 'calm', mode: 'scroll', counter: true, adhkarReminder: false, remMorning: '06:30', remEvening: '18:00' }, read('settings', {})),
+    settings: Object.assign({ fs: 30, theme: 'cream', tajweed: false, dst: 'auto', method: 'egypt', reciter: 'husary', font: 'hafs', layout: 'calm', mode: 'scroll', counter: true, tjLegend: true, adhkarReminder: false, remMorning: '06:30', remEvening: '18:00' }, read('settings', {})),
     last: read('last', null),
     loc: read('loc', { lat: 30.4647, lng: 31.1848, name: 'بنها، القليوبية' }),
     view: 'home',
@@ -101,6 +101,29 @@
     page: { name: 'صفحة مصحف', lh: 2.35, ws: '0.14em' }
   };
 
+  /* مفاتيح ألوان التجويد تحت الصفحة — اختيارية ومحفوظة */
+  var TJ_KEYS = ['ghunnah', 'ikhafa', 'idgham_ghunnah', 'iqlab', 'qalaqah', 'madda_normal', 'madda_necessary', 'ham_wasl', 'laam_shamsiyah'];
+  function renderTjLegend() {
+    var el = $('#tj-legend');
+    if (!el) return;
+    var s = state.settings;
+    if (!s.tajweed || s.tjLegend === false) { el.hidden = true; el.innerHTML = ''; return; }
+    var html = '<span class="tj-legend-t">مفاتيح الألوان</span>';
+    TJ_KEYS.forEach(function (k) {
+      if (!RULES[k]) return;
+      html += '<span class="tj-legend-i"><i class="tj-' + k + '">■</i>' + RULES[k][0] + '</span>';
+    });
+    html += '<button class="tj-legend-x" id="tj-legend-hide">إخفاء</button>';
+    el.innerHTML = html;
+    el.hidden = false;
+    var b = $('#tj-legend-hide');
+    if (b) b.addEventListener('click', function () {
+      state.settings.tjLegend = false;
+      write('settings', state.settings);
+      renderTjLegend();
+    });
+  }
+
   function applySettings() {
     var s = state.settings;
     var f = FONTS[s.font] || FONTS.hafs;
@@ -112,6 +135,7 @@
     document.body.dataset.theme = s.theme;
     var m = document.querySelector('meta[name=theme-color]');
     if (m) m.setAttribute('content', s.theme === 'night' ? '#0e1315' : '#f3ecdc');
+    renderTjLegend();
   }
 
   /* ---------- views ---------- */
@@ -504,12 +528,129 @@
     openSheet(html);
   }
 
+  /* ---------- تكبير الخط بإصبعين في شاشة القراءة ---------- */
+  var FS_MIN = 20, FS_MAX = 64, FS_STEP = 2;
+  var pinch = { active: false, d0: 0, fs0: 30, locked: false, singleMoved: false, endedAt: 0, sx: 0, sy: 0, anchor: null };
+
+  function fsClamp(v) {
+    var n = Math.round(v / FS_STEP) * FS_STEP;
+    return Math.max(FS_MIN, Math.min(FS_MAX, n));
+  }
+  function fsHud(show, val) {
+    var el = document.getElementById('fs-hud');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'fs-hud';
+      el.className = 'fs-hud';
+      document.body.appendChild(el);
+    }
+    if (show) { el.textContent = 'حجم الخط ' + ar(val); el.classList.add('on'); }
+    else el.classList.remove('on');
+  }
+  function touchDist(t) {
+    var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+  /* تثبيت الموضع أثناء التكبير: نمسك الآية اللي تحت الإصبعين ونرجّع التمرير مكانه */
+  function pinchScrollBox(el) {
+    var p = el.parentElement;
+    while (p && p !== document.body) {
+      var cs = getComputedStyle(p);
+      if (/(auto|scroll)/.test(cs.overflowY) && p.scrollHeight > p.clientHeight + 2) return p;
+      p = p.parentElement;
+    }
+    return null;
+  }
+  function pinchAnchorAt(x, y) {
+    var el = document.elementFromPoint(x, y);
+    var ayah = el && el.closest ? (el.closest('.ayah') || el.closest('.page-body') || el.closest('.mushaf')) : null;
+    if (!ayah) {
+      var all = document.querySelectorAll('#view-read .ayah');
+      for (var i = 0; i < all.length; i++) { if (all[i].getBoundingClientRect().bottom > 60) { ayah = all[i]; break; } }
+    }
+    return ayah;
+  }
+  function pinchHold(anchor, vpOff) {
+    window.__ph = (window.__ph || 0) + 1;
+    var box = anchor._psbox || (anchor._psbox = pinchScrollBox(anchor));
+    var sy = box ? box.scrollTop : window.scrollY;
+    var docTop = anchor.getBoundingClientRect().top + sy;
+    var want = Math.max(0, docTop - vpOff);
+    if (Math.abs(want - sy) > 1) { if (box) box.scrollTop = want; else window.scrollTo(0, want); }
+  }
+  function pinchApplyFs(fs, anchor) {
+    if (!anchor) { document.documentElement.style.setProperty('--fs', fs + 'px'); return; }
+    var vpOff = anchor.getBoundingClientRect().top;
+    document.documentElement.style.setProperty('--fs', fs + 'px');
+    pinchHold(anchor, vpOff);
+    /* ترتيب الصفحة بيتحرك كمان بعد أول فريم، فنثبّت الموضع على مدى كام فريم */
+    var n = 0;
+    (function tick() {
+      pinchHold(anchor, vpOff);
+      if (++n < 5) requestAnimationFrame(tick);
+    })();
+  }
+
+  function bindPinch() {
+    var root = document.getElementById('view-read');
+    if (!root) return;
+    root.addEventListener('touchstart', function (e) {
+      if (e.touches.length === 2) {
+        if (pinch.singleMoved || pinch.locked) { pinch.locked = true; return; }
+        pinch.active = true;
+        pinch.d0 = touchDist(e.touches) || 1;
+        pinch.fs0 = state.settings.fs;
+        window.__pinch = pinch;
+        pinch.anchor = pinchAnchorAt((e.touches[0].clientX + e.touches[1].clientX) / 2,
+                                    (e.touches[0].clientY + e.touches[1].clientY) / 2);
+        document.body.classList.add('pinching');
+        fsHud(true, state.settings.fs);
+        e.preventDefault();
+      } else if (e.touches.length === 1) {
+        pinch.sx = e.touches[0].clientX;
+        pinch.sy = e.touches[0].clientY;
+        pinch.singleMoved = false;
+      }
+    }, { passive: false });
+    root.addEventListener('touchmove', function (e) {
+      if (pinch.active && e.touches.length === 2) {
+        e.preventDefault();
+        var d = touchDist(e.touches);
+        var fs = fsClamp(pinch.fs0 * (d / pinch.d0));
+        if (fs !== state.settings.fs) {
+          state.settings.fs = fs;
+          pinchApplyFs(fs, pinch.anchor);
+          fsHud(true, fs);
+        }
+      } else if (!pinch.active && e.touches.length === 1) {
+        var t = e.touches[0];
+        if (Math.abs(t.clientX - pinch.sx) > 12 || Math.abs(t.clientY - pinch.sy) > 12) pinch.singleMoved = true;
+      }
+    }, { passive: false });
+    var end = function (e) {
+      if (pinch.active && e.touches.length < 2) {
+        pinch.active = false;
+        pinch.locked = true;
+        pinch.endedAt = Date.now();
+        pinchApplyFs(state.settings.fs, pinch.anchor);
+        document.body.classList.remove('pinching');
+        write('settings', state.settings);
+        setTimeout(function () { fsHud(false); }, 650);
+      }
+      if (e.touches.length === 0) { pinch.singleMoved = false; pinch.locked = false; }
+    };
+    root.addEventListener('touchend', end, { passive: true });
+    root.addEventListener('touchcancel', end, { passive: true });
+  }
+  function pinchBusy() { return pinch.active || (pinch.endedAt && Date.now() - pinch.endedAt < 600); }
+
   function openSettings() {
     var s = state.settings;
     var html = '<h3>الإعدادات</h3>';
     html += '<div class="setting-block"><h4>حجم الخط</h4><div class="fs-row">' +
-      '<input type="range" id="rng-fs" min="20" max="64" step="2" value="' + s.fs + '">' +
+      '<input type="range" id="rng-fs" min="' + FS_MIN + '" max="' + FS_MAX + '" step="' + FS_STEP + '" value="' + s.fs + '">' +
       '<span id="fs-val">' + s.fs + '</span></div>' +
+      '<div class="hint">أو كبّر وصغّر بإصبعين على نص المصحف في شاشة القراءة.</div>' +
       '<div class="fs-preview" id="fs-preview">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div></div>';
     html += '<div class="setting-block"><h4>خلفية الورق</h4><div class="swatches">' +
       ['cream|كريمي', 'sepia|بيج', 'green|أخضر', 'night|ليلي'].map(function (x) {
@@ -530,7 +671,9 @@
       '<div class="toggle-row"><span>تلوين أحكام التجويد</span>' +
       '<label class="switch"><input type="checkbox" id="chk-tajweed"' + (s.tajweed ? ' checked' : '') + '><span class="track"></span></label></div>' +
       '<div class="hint">لما تدوس على كلمة ملوّنة يظهر الحكم مع معناها.</div>' +
-      '<button class="btn-line" id="btn-tj-legend">دليل ألوان التجويد</button></div>';
+      '<button class="btn-line" id="btn-tj-legend">دليل ألوان التجويد</button>' +
+      '<div class="toggle-row" style="margin-top:12px"><span>مفاتيح الألوان تحت الصفحة</span>' +
+      '<label class="switch"><input type="checkbox" id="chk-tj-legend"' + (s.tjLegend !== false ? ' checked' : '') + '><span class="track"></span></label></div></div>';
     html += '<div class="setting-block"><h4>وضع القراءة</h4><div class="chips" id="chips-mode">' +
       [['scroll', 'تمرير رأسي'], ['hpage', 'تقليب أفقي'], ['vpage', 'تقليب رأسي']].map(function (x) {
         return '<button class="chip' + ((s.mode || 'scroll') === x[0] ? ' active' : '') + '" data-mode="' + x[0] + '">' + x[1] + '</button>';
@@ -628,6 +771,12 @@
       if (state.surah) renderMushaf(state.surah);
     });
     $('#btn-tj-legend').addEventListener('click', openTajweedLegend);
+    var chkLeg = $('#chk-tj-legend');
+    if (chkLeg) chkLeg.addEventListener('change', function (e) {
+      state.settings.tjLegend = e.target.checked;
+      write('settings', state.settings);
+      renderTjLegend();
+    });
     $('#btn-offline').addEventListener('click', downloadAll);
   }
 
@@ -1265,14 +1414,14 @@
 
   /* مواضع الحروف على التشريح — مقطع جانبي للرأس (الرسم من عندنا على اصطلاح كتب التجويد) */
   var MJ_LET_POS = {
-    'ء': [200, 230], 'ه': [200, 214], 'ع': [196, 198], 'ح': [196, 182], 'غ': [196, 166], 'خ': [198, 150],
-    'ق': [178, 148], 'ك': [164, 152], 'ج': [150, 142], 'ش': [138, 136], 'ي': [126, 140],
-    'ض': [158, 170], 'ل': [114, 142], 'ن': [104, 148], 'ر': [94, 158],
-    'ظ': [82, 122], 'ذ': [68, 122], 'ث': [54, 122],
-    'ط': [86, 136], 'د': [72, 136], 'ت': [58, 136],
-    'ص': [86, 150], 'ز': [72, 150], 'س': [58, 150],
-    'ف': [52, 162], 'و': [32, 144], 'ب': [34, 128], 'م': [34, 158],
-    'ا': [206, 118]
+    'ء': [218, 244], 'ه': [218, 228], 'ع': [216, 212], 'ح': [216, 196], 'غ': [216, 180], 'خ': [218, 166],
+    'ق': [194, 174], 'ك': [182, 178], 'ج': [166, 170], 'ش': [152, 166], 'ي': [138, 172],
+    'ض': [184, 192], 'ل': [124, 172], 'ن': [112, 168], 'ر': [104, 182],
+    'ظ': [96, 147], 'ذ': [82, 147], 'ث': [68, 147],
+    'ط': [96, 130], 'د': [82, 130], 'ت': [68, 130],
+    'ص': [96, 166], 'ز': [82, 166], 'س': [68, 166],
+    'ف': [58, 182], 'و': [34, 158], 'ب': [40, 140], 'م': [40, 176],
+    'ا': [206, 148]
   };
   var MJ_TONGUE_POS = {
     'm05': [296, 66], 'm06': [272, 60], 'm07': [238, 54], 'm08': [252, 84], 'm09': [200, 58],
@@ -1281,38 +1430,47 @@
 
   /* أشكال الأعضاء — تُستعمل للرسم وللنقر على الموضع */
   var MJ_SHAPE = {
-    jawf: 'M54 124 C94 110 150 108 187 118 C195 130 193 141 181 148 C147 154 98 150 58 142 Z',
-    khayshum: 'M64 104 C74 80 108 66 144 70 C168 73 182 84 178 96 C174 105 152 110 120 110 C92 110 70 109 64 104 Z',
-    lisan: 'M50 150 C66 140 100 134 138 136 C172 138 194 146 200 160 C202 176 190 188 162 192 C124 198 86 190 64 174 C54 166 46 156 50 150 Z',
-    halq: 'M192 118 C206 128 214 154 214 184 C214 212 208 234 202 246 C194 248 188 240 188 222 C188 192 188 152 190 122 Z',
-    shafatan: 'M24 130 C34 122 48 124 54 136 C46 144 32 142 24 136 Z M24 152 C34 144 48 146 54 158 C44 168 30 164 24 158 Z'
+    jawf: 'M58 146 C100 132 160 130 202 140 C210 152 208 164 196 171 C160 178 104 174 62 166 Z',
+    khayshum: 'M66 126 C76 100 112 86 152 90 C186 93 200 106 196 118 C192 128 168 134 132 134 C100 134 72 133 66 126 Z',
+    lisan: 'M64 176 C80 164 114 158 152 160 C190 162 214 170 220 184 C222 200 206 212 176 216 C136 222 96 214 76 200 C66 193 58 182 64 176 Z',
+    halq: 'M206 136 C222 148 230 176 230 208 C230 236 224 258 218 270 C208 272 202 262 202 244 C202 214 202 172 204 140 Z',
+    shafatan: 'M34 148 C44 140 58 142 64 154 C56 162 42 160 34 154 Z M34 170 C44 162 58 164 64 176 C54 186 40 182 34 176 Z'
   };
 
   function mjOrganSvg() {
-    return '<g class="mj-an">' +
+    return '<defs>' +
+      '<linearGradient id="mjG-skin" x1="0" y1="0" x2="0.3" y2="1"><stop class="g-skin-a" offset="0"/><stop class="g-skin-b" offset="1"/></linearGradient>' +
+      '<radialGradient id="mjG-tongue" cx="0.42" cy="0.42" r="0.7"><stop class="g-ton-a" offset="0"/><stop class="g-ton-b" offset="1"/></radialGradient>' +
+      '<radialGradient id="mjG-nasal" cx="0.45" cy="0.4" r="0.7"><stop class="g-nas-a" offset="0"/><stop class="g-nas-b" offset="1"/></radialGradient>' +
+      '<linearGradient id="mjG-throat" x1="0" y1="0" x2="1" y2="0"><stop class="g-thr-a" offset="0"/><stop class="g-thr-b" offset="1"/></linearGradient>' +
+      '<linearGradient id="mjG-palate" x1="0" y1="0" x2="0" y2="1"><stop class="g-pal-a" offset="0"/><stop class="g-pal-b" offset="1"/></linearGradient>' +
+      '<radialGradient id="mjG-lip" cx="0.4" cy="0.35" r="0.75"><stop class="g-lip-a" offset="0"/><stop class="g-lip-b" offset="1"/></radialGradient>' +
+      '</defs>' +
+      '<g class="mj-an">' +
       /* الجلد والوجه — مقطع جانبي والوجه إلى اليسار */
-      '<path class="mj-skin" d="M158 14 C118 14 90 32 80 60 C76 72 70 80 62 88 C50 98 40 108 34 116 C29 121 32 126 40 128 C44 129 47 130 49 133 C41 135 36 140 41 145 C45 148 50 149 53 150 C49 155 43 160 47 166 C51 171 56 173 56 178 C58 189 68 199 84 205 C100 211 110 212 116 214 L118 272 L272 272 L268 214 C266 172 264 120 246 76 C230 40 198 14 158 14 Z"/>' +
+      '<path class="mj-skin" d="M196 26 C150 26 112 34 96 58 C90 70 84 80 76 88 C62 100 44 112 36 122 C31 129 35 135 45 137 C51 138 55 140 57 144 C47 146 41 152 47 159 C53 163 59 164 62 165 C56 171 50 177 56 184 C62 191 70 193 72 199 C76 212 88 220 104 224 C118 228 128 230 132 234 L136 292 L300 292 L296 226 C294 178 290 120 268 74 C250 38 226 26 196 26 Z"/>' +
       /* تجويف الأنف */
       '<path class="mj-nasal" d="' + MJ_SHAPE.khayshum + '"/>' +
-      '<path class="mj-line" d="M70 94 C98 80 138 76 168 86 M76 105 C104 109 140 109 166 101"/>' +
-      /* الحنك الصلب والرخو */
-      '<path class="mj-palate" d="M54 120 C94 106 148 102 186 112 C194 114 198 120 196 126 C187 118 179 114 169 112 C133 106 92 110 58 122 Z"/>' +
-      '<path class="mj-palate" d="M187 116 C199 122 203 134 198 146 C196 152 191 152 190 145 C188 134 185 126 183 121 Z"/>' +
+      '<path class="mj-line" d="M74 118 C104 102 148 98 184 108 M80 130 C110 133 150 133 180 124"/>' +
+      /* الحنك الصلب والرخو واللهاة */
+      '<path class="mj-palate" d="M58 142 C100 128 158 124 200 134 C210 136 214 143 212 150 C206 143 198 138 184 135 C146 129 100 133 62 145 Z"/>' +
+      '<path class="mj-palate" d="M202 138 C214 144 218 158 213 172 C211 178 206 178 205 171 C203 158 200 148 198 143 Z"/>' +
       /* تجويف الفم */
       '<path class="mj-mouth" d="' + MJ_SHAPE.jawf + '"/>' +
+      '<path class="mj-shade" d="M62 166 C104 174 160 178 196 171 C190 176 160 180 120 178 C96 177 74 173 62 166 Z"/>' +
       /* اللسان */
       '<path class="mj-tongue" d="' + MJ_SHAPE.lisan + '"/>' +
-      '<path class="mj-tongue-line" d="M70 150 C76 164 86 178 100 188 M104 142 C108 158 116 172 130 186 M140 140 C146 152 152 164 158 182 M172 148 C178 158 182 168 184 178"/>' +
+      '<path class="mj-tongue-line" d="M76 174 C84 190 96 204 112 214 M114 162 C120 180 130 196 146 210 M154 160 C160 174 168 188 178 204 M190 166 C196 178 200 190 202 202"/>' +
       /* الأسنان */
-      '<path class="mj-teeth" d="M56 126 h7 v13 h-7 z M65 125 h7 v13 h-7 z M74 124 h7 v12 h-7 z"/>' +
-      '<path class="mj-teeth" d="M56 152 h7 v13 h-7 z M65 153 h7 v13 h-7 z M74 154 h7 v12 h-7 z"/>' +
+      '<path class="mj-teeth" d="M62 142 h8 v14 h-8 z M72 141 h8 v14 h-8 z M82 140 h8 v14 h-8 z M92 139 h8 v13 h-8 z"/>' +
+      '<path class="mj-teeth" d="M62 158 h8 v14 h-8 z M72 159 h8 v14 h-8 z M82 160 h8 v14 h-8 z M92 161 h8 v13 h-8 z"/>' +
       /* الشفتان */
-      '<path class="mj-lip" d="M24 130 C34 122 48 124 54 136 C46 144 32 142 24 136 Z"/>' +
-      '<path class="mj-lip" d="M24 152 C34 144 48 146 54 158 C44 168 30 164 24 158 Z"/>' +
-      /* البلعوم والحنجرة */
+      '<path class="mj-lip" d="M34 148 C44 140 58 142 64 154 C56 162 42 160 34 154 Z"/>' +
+      '<path class="mj-lip" d="M34 170 C44 162 58 164 64 176 C54 186 40 182 34 176 Z"/>' +
+      /* البلعوم والحنجرة والقصبة */
       '<path class="mj-throat" d="' + MJ_SHAPE.halq + '"/>' +
-      '<path class="mj-trachea" d="M190 248 L208 248 L210 272 L186 272 Z"/>' +
-      '<path class="mj-line" d="M188 254 h20 M187 260 h21 M187 266 h21"/>' +
+      '<path class="mj-trachea" d="M204 274 L222 274 L224 292 L200 292 Z"/>' +
+      '<path class="mj-line" d="M202 279 h21 M201 285 h22 M201 290 h22"/>' +
       '</g>';
   }
 
@@ -1325,22 +1483,22 @@
         var on = (sel.m === m.id) ? ' on' : '';
         var area = m.area;
         out += '<g class="mj-let a-' + area + on + '" data-m="' + m.id + '" data-l="' + l + '" role="button" tabindex="0">' +
-          '<circle cx="' + pos[0] + '" cy="' + pos[1] + '" r="6.2"/>' +
-          '<text x="' + pos[0] + '" y="' + (pos[1] + 2.8) + '">' + l + '</text></g>';
+          '<circle cx="' + pos[0] + '" cy="' + pos[1] + '" r="6.6"/>' +
+          '<text x="' + pos[0] + '" y="' + (pos[1] + 3.1) + '">' + l + '</text></g>';
       });
     });
     /* حرفا المد في الجوف */
     out += '<g class="mj-let a-jawf' + (sel.area === 'jawf' ? ' on' : '') + '" data-m="m01" role="button" tabindex="0">' +
-      '<circle cx="206" cy="118" r="9"/><text x="206" y="121" style="font-size:6.2px">ا و ي</text></g>';
+      '<circle cx="206" cy="148" r="9.5"/><text x="206" y="151" style="font-size:6.6px">ا و ي</text></g>';
     /* الغنة في الخيشوم */
     out += '<g class="mj-let a-khayshum' + (sel.area === 'khayshum' ? ' on' : '') + '" data-m="m17" role="button" tabindex="0">' +
-      '<circle cx="104" cy="90" r="9"/><text x="104" y="93" style="font-size:6.6px">ن م</text></g>';
+      '<circle cx="128" cy="108" r="9.5"/><text x="128" y="111" style="font-size:7px">ن م</text></g>';
     out += '</g>';
     return out;
   }
 
   function mjSvg(d, sel) {
-    var html = '<svg class="mj-svg" viewBox="0 6 336 272" role="img" aria-label="مقطع جانبي لآلة النطق وعليه مخارج الحروف">';
+    var html = '<svg class="mj-svg" viewBox="8 10 322 284" role="img" aria-label="مقطع جانبي لآلة النطق وعليه مخارج الحروف">';
     html += mjOrganSvg();
     d.areas.forEach(function (a) {
       html += '<path class="mj-area' + (sel.area === a.id ? ' on' : '') + '" data-area="' + a.id +
@@ -1348,12 +1506,12 @@
     });
     html += mjLettersSvg(d, sel);
     html += '<g class="mj-labels">' +
-      '<text x="140" y="62">الخيشوم</text>' +
-      '<text x="240" y="188">الحلق</text>' +
-      '<text x="104" y="238">اللسان</text>' +
-      '<text x="20" y="182">الشفتان</text>' +
+      '<text x="170" y="74">الخيشوم</text>' +
+      '<text x="256" y="196">الحلق</text>' +
+      '<text x="100" y="250">اللسان</text>' +
+      '<text x="22" y="202">الشفتان</text>' +
       '</g>' +
-      '<g class="mj-lead"><path d="M120 232 C124 214 128 200 136 190"/><path d="M30 176 C36 168 40 160 44 154"/><path d="M140 58 C138 66 132 72 124 76"/></g>';
+      '<g class="mj-lead"><path d="M118 246 C126 228 136 210 146 200"/><path d="M30 196 C34 190 38 184 42 178"/><path d="M168 78 C160 86 150 94 140 100"/></g>';
     html += '</svg>';
     return html;
   }
@@ -1740,6 +1898,7 @@
     $$('[data-seal]').forEach(function (el) { el.innerHTML = sealCompact(22); });
     $('#overlay').addEventListener('click', closeSheet);
     $('#btn-settings').addEventListener('click', openSettings);
+    bindPinch();
     $('#btn-index').addEventListener('click', openIndex);
     $('#btn-back').addEventListener('click', function () { setView('home'); });
     $('#resume-card').addEventListener('click', function () {
@@ -1776,10 +1935,12 @@
     var pb = $('#page-body');
     var t0 = null;
     pb.addEventListener('touchstart', function (e) {
+      if (e.touches.length > 1 || pinchBusy()) { t0 = null; return; }
       var t = e.changedTouches[0];
       t0 = { x: t.clientX, y: t.clientY };
     }, { passive: true });
     pb.addEventListener('touchend', function (e) {
+      if (pinchBusy()) { t0 = null; return; }
       if (!t0) return;
       var t = e.changedTouches[0];
       var dx = t.clientX - t0.x, dy = t.clientY - t0.y;
@@ -1789,6 +1950,7 @@
       t0 = null;
     }, { passive: true });
     pb.addEventListener('click', function (e) {
+      if (pinchBusy()) return;
       if (e.target.closest('.word') || e.target.closest('.ayah-num')) return;
       var r = pb.getBoundingClientRect();
       var x = e.clientX - r.left;
