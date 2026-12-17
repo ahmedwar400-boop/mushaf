@@ -921,3 +921,19 @@ body[data-theme="night"] .rub-mark .rub-ring { stroke: color-mix(in srgb, var(--
   border: 1px solid var(--accent); color: var(--accent); font-size: 18px; font-weight: 600; }
 
 .rub-lead { white-space: nowrap; }
+
+/* اختلاف القراءات */
+.qir-list { margin-top: 10px; }
+.qir-meta { color: var(--muted); font-size: 12.5px; margin: 4px 0 10px; }
+.qir-item { border: 1px solid var(--line); background: var(--card); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+.qir-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.qir-ref { font-weight: 600; color: var(--ink); font-size: 14px; }
+.qir-count { color: var(--muted); font-size: 12px; }
+.qir-groups { display: flex; flex-direction: column; gap: 8px; }
+.qir-read { list-style: none; border-top: 1px dashed var(--line); padding-top: 8px; }
+.qir-read:first-child { border-top: 0; padding-top: 0; }
+.qir-t { display: block; font-family: var(--qfont); font-size: 21px; color: var(--ink); margin-bottom: 4px; }
+.qir-one { display: block; margin: 4px 0 0; }
+.qir-txt { display: block; font-size: 13px; color: var(--ink); line-height: 1.7; }
+.qir-who { display: block; font-size: 12px; color: var(--accent); margin-top: 2px; }
+body[data-theme="night"] .qir-who { color: #7fd2bb; }

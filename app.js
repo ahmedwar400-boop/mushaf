@@ -1506,6 +1506,63 @@
   }
 
   /* ---------- mutun (tajweed poems) ---------- */
+
+  /* ===== اختلاف القراءات في الكلمة ===== */
+  var QIRAAT = null, QIR_ROWS = 60;
+  function qirNames(list) {
+    return list.map(function (i) {
+      var n = QIRAAT.names[i] || ['', ''];
+      return n[0] + ' — ' + n[1];
+    }).join(' · ');
+  }
+  function qirRow(e) {
+    var s = state.index.surahs.filter(function (x) { return x.n === e.s; })[0];
+    var reads = e.i.map(function (g) {
+      return '<li class="qir-read"><span class="qir-t">' + esc(g.w) + '</span>' +
+        g.r.map(function (r) {
+          return '<span class="qir-one"><span class="qir-txt">' + esc(r.t) + '</span>' +
+            '<span class="qir-who">' + esc(qirNames(r.q)) + '</span></span>';
+        }).join('') + '</li>';
+    }).join('');
+    return '<div class="qir-item"><div class="qir-head"><span class="qir-ref">' + esc(s ? s.name : '') +
+      ' · آية ' + ar(e.a) + '</span><span class="qir-count">' + ar(e.i.length) + ' موضع</span></div>' +
+      '<div class="qir-groups">' + reads + '</div></div>';
+  }
+  function renderQiraat(q) {
+    var box = $('#qir-list'); if (!box || !QIRAAT) return;
+    var nq = (q || '').trim();
+    var items = QIRAAT.items.filter(function (e) {
+      if (!nq) return true;
+      var s = state.index.surahs.filter(function (x) { return x.n === e.s; })[0];
+      var nm = s ? s.name : '';
+      return nm.indexOf(nq) >= 0 || String(e.a) === nq || (String(e.s) + ':' + e.a) === nq || nm.indexOf(nq) >= 0;
+    });
+    QIR_FILTERED = items;
+    box.innerHTML = '<div class="qir-meta">' + ar(items.length) + ' آية فيها اختلاف في القراءات</div>' +
+      items.slice(0, QIR_ROWS).map(qirRow).join('') +
+      (items.length > QIR_ROWS ? '<button class="ghost-btn" id="qir-more" style="width:100%;margin:8px 0">عرض المزيد</button>' : '');
+    var more = $('#qir-more');
+    if (more) more.addEventListener('click', function () { QIR_ROWS += 60; renderQiraat($('#qir-search').value); });
+  }
+  var QIR_FILTERED = [];
+  function openQiraat() {
+    QIR_ROWS = 60;
+    openSheet('<h3>اختلاف القراءات في الكلمة</h3>' +
+      '<div class="section-sub">الكلمة كما وردت في المصحف، والقراءات التي قُرئت بها، ومن قرأ بكل قراءة</div>' +
+      '<div class="search-wrap"><input id="qir-search" type="search" placeholder="اكتب اسم السورة أو رقم الآية" autocomplete="off"></div>' +
+      '<div id="qir-list" class="qir-list"><div class="qir-meta">جارٍ تحميل بيانات القراءات…</div></div>' +
+      '<div class="dua-src">المصدر: الموسوعة القرآنية quranpedia.net — خدمة «القراءات» لكل آية، إصدار ' +
+      esc(QIRAAT ? QIRAAT.version : '2026-12-12') + '.</div>');
+    var inp = $('#qir-search');
+    inp.addEventListener('input', function () { QIR_ROWS = 60; renderQiraat(inp.value); });
+    if (QIRAAT) { renderQiraat(''); return; }
+    fetch('data/qiraat.json').then(function (r) { return r.json(); }).then(function (d) {
+      QIRAAT = d; renderQiraat('');
+    }).catch(function () {
+      var b = $('#qir-list'); if (b) b.innerHTML = '<div class="qir-meta">تعذّر تحميل بيانات القراءات. جرّب تاني.</div>';
+    });
+  }
+
   function openMutun(textId, babIdx) {
     setView('mutun');
     if (!state.mutun) {
@@ -2078,6 +2135,7 @@
     on('#btn-makharij', openMakharij);
     on('#btn-ghazawat', openGhazawat);
     on('#btn-quiz', function () { openQuiz(); });
+    on('#btn-qiraat', function () { openQiraat(); });
     on('#btn-khatmas', openKhatmas);
     on('#btn-go-index', openIndex);
     on('#btn-go-khatma', openKhatma);
