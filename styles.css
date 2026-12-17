@@ -169,16 +169,16 @@ body[data-theme="night"] .seg.active { color: #0c1113; }
   font-family: "Segoe UI", Tahoma, sans-serif; font-size: .52em; font-weight: 700; line-height: 1;
   letter-spacing: .01em;
   min-width: 3.3em; height: 3.3em; padding: 0 .1em; margin: 0 .3em;
-  border: 1px solid color-mix(in srgb, var(--ayah) 65%, transparent); border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--gold) 62%, transparent); border-radius: 50%;
   color: var(--ayah); background: var(--ayah-fill);
   box-shadow: inset 0 0 0 .3em var(--ayah-fill),
-              inset 0 0 0 calc(.3em + 1px) color-mix(in srgb, var(--ayah) 30%, transparent);
+              inset 0 0 0 calc(.3em + 1px) color-mix(in srgb, var(--gold) 38%, transparent);
   vertical-align: middle; cursor: pointer; user-select: none; white-space: nowrap;
   transform: translateY(-.03em);
 }
 .ayah-num:active { background: color-mix(in srgb, var(--ayah) 18%, var(--ayah-fill)); }
-body[data-theme="night"] .ayah-num { border-color: color-mix(in srgb, var(--ayah) 45%, transparent); color: var(--ayah);
-  box-shadow: inset 0 0 0 .3em var(--ayah-fill), inset 0 0 0 calc(.3em + 1px) color-mix(in srgb, var(--ayah) 26%, transparent); }
+body[data-theme="night"] .ayah-num { border-color: color-mix(in srgb, var(--gold) 50%, transparent); color: var(--ayah);
+  box-shadow: inset 0 0 0 .3em var(--ayah-fill), inset 0 0 0 calc(.3em + 1px) color-mix(in srgb, var(--gold) 30%, transparent); }
 
 .tj-ghunnah { color: var(--tj-ghunnah); }
 .tj-ikhafa, .tj-ikhafa_shafawi { color: var(--tj-ikhafa); }
