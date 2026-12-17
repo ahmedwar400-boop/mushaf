@@ -1495,3 +1495,9 @@ body[data-view="tajweed"] #tabbar { display: flex; }
 
 /* ---------- v253: شاشة القراءة تاخد ارتفاع الشاشة عشان السحب في المساحة الفاضية يشتغل ---------- */
 body[data-view="read"] #view-read { min-height: calc(100vh - 70px); }
+
+/* ---------- v255: زرار «ابدأ الاختبار» — كحلي بنص ذهبي (لون واحد سهل التبديل) ---------- */
+:root { --start-btn-bg: #1b2a4a; --start-btn-fg: #d9b45a; }
+.qz-start { background: var(--start-btn-bg) !important; color: var(--start-btn-fg) !important;
+  border-color: var(--start-btn-bg) !important; font-weight: 700; }
+.qz-start:active { filter: brightness(1.12); }

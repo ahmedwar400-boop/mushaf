@@ -293,7 +293,8 @@
 
   var histGuard = false;
   function setView(v) {
-    if (!histGuard && v !== state.view && v !== 'home') {
+    if (!histGuard && v !== state.view) {
+      /* v255: كل شاشة ليها مدخل تاريخ — الرجوع بيرجع خطوة جوّه التطبيق */
       try { history.pushState({ v: v }, ''); } catch (e) { }
     }
     state.view = v;
@@ -1368,14 +1369,24 @@
     sh.hidden = false;
     $('#overlay').hidden = false;
     document.body.style.overflow = 'hidden';
+    /* v255: مدخل تاريخ للشيت — الرجوع بيقفله ويفضل في نفس الشاشة */
+    state.sheetPushed = true;
+    try { history.pushState({ sheet: 1, v: state.view }, ''); } catch (e) { }
     var t = $('#sheet-body [data-tafsir]');
     if (t) t.addEventListener('click', function () { closeSheet(); setTimeout(function () { openTafsir(+t.dataset.tafsir, t.dataset.s ? +t.dataset.s : null); }, 180); });
   }
-  function closeSheet() {
+  function closeSheet(silent) {
+    var wasPushed = state.sheetPushed;
+    state.sheetPushed = false;
     $('#sheet').classList.remove('drawer');
     $('#sheet').hidden = true;
     $('#overlay').hidden = true;
     document.body.style.overflow = '';
+    if (!silent && wasPushed) {
+      /* قفل الشيت بزرار أو بالخلفية: نشيل مدخل التاريخ عشان الرجوع الجاي يروح للشاشة اللي قبلها */
+      state.ignorePop = true;
+      try { history.back(); } catch (e) { }
+    }
   }
 
 
@@ -4818,6 +4829,7 @@
 
     try { history.replaceState({ v: 'home' }, ''); } catch (e) { }
     window.addEventListener('popstate', function (e) {
+      if (state.ignorePop) { state.ignorePop = false; return; }
       /* الرجوع الأول يقفل الشيت/البطاقة المفتوحة، وبعدها يرجع للصفحة اللي قبلها */
       var shEl = $('#sheet');
       if (shEl && !shEl.hidden) {
@@ -4827,9 +4839,8 @@
         state.restoring = true;
         state.userScrolled = false;
         state.restoreGraceUntil = Date.now() + 2000;
-        closeSheet();
-        histGuard = true;
-        try { history.pushState({ v: state.view }, ''); } catch (err) { }
+        state.sheetPushed = false;
+        closeSheet(true);
         histGuard = false;
         if (state.view === 'read' && keepPos) {
           [0, 60, 200, 500, 900].forEach(function (ms) {
@@ -4844,19 +4855,15 @@
       histGuard = true;
       var v = (e.state && e.state.v) || 'home';
       if (state.view === 'quiz' && state.quizRun) {
-        /* v254: رجوع أثناء اختبار شغال → صفحة الأسئلة (مش خروج ولا انتقال للمصحف) */
+        /* v255: رجوع أثناء اختبار شغال → صفحة الأسئلة (خطوة جوّه التطبيق، مش خروج ولا مصحف) */
         state.quizRun = null;
         renderQuizHome();
-        try { history.pushState({ v: 'quiz' }, ''); } catch (err) { }
         histGuard = false;
         return;
       }
-      if (v === 'home' && state.view === 'quiz' && state.quizBack && state.quizBack.s) {
-        /* رجوع من الاختبار: نرجع لآخر صفحة مصحف بدل الرئيسية */
-        var qb = state.quizBack;
-        setView('home');
-        histGuard = true;
-        try { openSurah(qb.s, qb.a || undefined); } catch (err) { }
+      if (v === 'quiz' && state.view === 'quiz') {
+        state.quizRun = null;
+        renderQuizHome();
         histGuard = false;
         return;
       }
@@ -5018,6 +5025,7 @@
     if (!pool.length) return;
     shuffle(pool);
     state.quizRun = { items: pool, i: 0, right: 0, wrong: 0, answered: false, picked: -1 };
+    try { history.pushState({ v: 'quiz', run: 1 }, ''); } catch (e) { }
     renderQuestion();
   }
 
@@ -5061,7 +5069,7 @@
     var qbBtn = $('#qz-back');
     if (qbBtn) qbBtn.addEventListener('click', function () {
       /* v254: الرجوع من السؤال يرجع لصفحة الأسئلة، مش لبره التطبيق */
-      if (state.quizRun) { state.quizRun = null; renderQuizHome(); return; }
+      if (state.quizRun) { history.back(); return; }
       history.back();
     });
 
@@ -5639,7 +5647,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 254;
+  var APP_V = 255;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
@@ -5661,6 +5669,7 @@
     applySettings();
     wire();
     setView('home');
+    try { history.replaceState({ v: 'home' }, ''); } catch (e) { }
     renderBmkSub();
     renderGenRows();
     fetch('data/waqf.json').then(function (r) { return r.json(); }).then(function (d) { state.waqf = d; }).catch(function () { });
