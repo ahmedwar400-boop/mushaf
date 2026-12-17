@@ -2336,6 +2336,7 @@
 
   function openAzkar() {
     setView('azkar');
+    renderMyBar();
     if (state.azkar) renderAzkarList('');
     else {
       $('#az-list').innerHTML = '<div class="about">جارٍ التحميل…</div>';
@@ -2417,49 +2418,173 @@
   }
 
   /* ---------- صفحة الذكر الواحد ---------- */
+  function myAdhkar() { var l = read('myAdhkar', []); return Array.isArray(l) ? l : []; }
+  function saveMyAdhkar(l) { write('myAdhkar', l); renderMyBar(); }
+  function myCounts() { var o = read('myCounts', {}); return o && typeof o === 'object' ? o : {}; }
+
   function openDhikr(i, j) {
-    state.dhikr = { cat: i, idx: j };
+    state.dhikr = { cat: i, idx: j, mine: false };
+    setView('dhikr');
+    renderDhikr();
+  }
+  function openMyDhikr(idx) {
+    state.dhikr = { mine: true, idx: idx };
     setView('dhikr');
     renderDhikr();
   }
 
-  function dhikrKey() { return state.dhikr ? state.dhikr.cat + ':' + state.dhikr.idx : ''; }
+  function dhikrEntry() {
+    var d = state.dhikr;
+    if (!d) return null;
+    if (d.mine) {
+      var list = myAdhkar(), it = list[d.idx];
+      if (!it) return null;
+      return { mine: true, item: it, text: it.text, count: it.count, key: 'my:' + it.id, title: 'أذكاري', total: list.length };
+    }
+    var cat = state.azkar && state.azkar.categories[d.cat];
+    if (!cat) return null;
+    var it2 = cat.items[d.idx];
+    if (!it2) return null;
+    return { mine: false, item: it2, text: it2.text, count: it2.count, key: d.cat + ':' + d.idx, title: cat.name, total: cat.items.length };
+  }
+
+  function dhikrDone(e) {
+    if (e.mine) return myCounts()[e.item.id] || 0;
+    azkarReset();
+    return state.azkarCounts.counts[e.key] || 0;
+  }
+  function dhikrSetDone(e, n) {
+    if (e.mine) { var o = myCounts(); o[e.item.id] = n; write('myCounts', o); return; }
+    azkarReset();
+    state.azkarCounts.counts[e.key] = n;
+    write('azkarCounts', state.azkarCounts);
+  }
 
   function renderDhikr() {
-    var d = state.dhikr;
-    if (!d || !state.azkar) return;
-    var cat = state.azkar.categories[d.cat];
-    if (!cat) return;
-    var it = cat.items[d.idx];
-    if (!it) return;
-    azkarReset();
-    var done = state.azkarCounts.counts[dhikrKey()] || 0;
-    $('#dh-cat').textContent = cat.name;
-    $('#dh-pos').textContent = 'الذكر ' + (d.idx + 1) + ' من ' + cat.items.length;
-    $('#dh-text').textContent = it.text;
-    $('#dh-ref').innerHTML = '<span>التكرار: ' + it.count + (done ? ' · تم ' + done : '') + '</span>' +
-      '<span>' + esc(cat.name) + '</span>';
+    var e = dhikrEntry();
+    if (!e) return;
+    var done = dhikrDone(e);
+    $('#dh-cat').textContent = e.mine ? 'أذكاري' : e.title;
+    $('#dh-pos').textContent = 'الذكر ' + (state.dhikr.idx + 1) + ' من ' + e.total;
+    $('#dh-text').textContent = e.text;
+    if (e.mine) {
+      $('#dh-ref').innerHTML = '<span class="dh-mine">إضافة شخصية — مش من حصن المسلم</span>' +
+        '<span>' + (e.count ? 'العدد: ' + e.count : 'عدّاد مفتوح') + (done ? ' · تم ' + done : '') + '</span>';
+    } else {
+      $('#dh-ref').innerHTML = '<span>التكرار: ' + e.count + (done ? ' · تم ' + done : '') + '</span>' +
+        '<span>' + esc(e.title) + '</span>';
+    }
+    var src = $('#dh-src'); if (src) src.hidden = e.mine;
     var box = $('#dh-counter');
     if (state.settings.counter === false) { box.hidden = true; }
     else {
       box.hidden = false;
       var btn = $('#dh-count');
-      if (done >= it.count) { btn.textContent = '✓'; btn.classList.add('on'); $('#dh-count-cap').textContent = 'تم'; }
-      else { btn.textContent = it.count - done; btn.classList.remove('on'); $('#dh-count-cap').textContent = 'باقي من ' + it.count; }
+      if (!e.count) {
+        btn.textContent = done; btn.classList.toggle('on', done > 0);
+        $('#dh-count-cap').textContent = 'عدّاد مفتوح — دوس في أي مكان على الصفحة';
+      } else if (done >= e.count) {
+        btn.textContent = '✓'; btn.classList.add('on');
+        $('#dh-count-cap').textContent = 'تم';
+      } else {
+        btn.textContent = e.count - done; btn.classList.remove('on');
+        $('#dh-count-cap').textContent = 'باقي من ' + e.count;
+      }
     }
-    $('#dh-prev').disabled = d.idx === 0;
-    $('#dh-next').disabled = d.idx >= cat.items.length - 1;
+    $('#dh-prev').disabled = state.dhikr.idx === 0;
+    $('#dh-next').disabled = state.dhikr.idx >= e.total - 1;
+  }
+
+  function bumpDhikr() {
+    var e = dhikrEntry();
+    if (!e) return;
+    var done = dhikrDone(e);
+    if (e.count && done >= e.count) return;
+    dhikrSetDone(e, done + 1);
+    renderDhikr();
+    var btn = $('#dh-count');
+    if (btn) { btn.classList.remove('pulse'); void btn.offsetWidth; btn.classList.add('pulse'); }
   }
 
   function dhikrStep(step) {
-    var d = state.dhikr;
-    if (!d || !state.azkar) return;
-    var cat = state.azkar.categories[d.cat];
-    var j = d.idx + step;
-    if (j < 0 || j >= cat.items.length) return;
-    state.dhikr = { cat: d.cat, idx: j };
+    var e = dhikrEntry();
+    if (!e) return;
+    var j = state.dhikr.idx + step;
+    if (j < 0 || j >= e.total) return;
+    state.dhikr.idx = j;
     renderDhikr();
     window.scrollTo(0, 0);
+  }
+
+  /* أذكاري: قائمة خاصة + إضافة/تعديل/حذف */
+  function renderMyBar() {
+    var b = $('#btn-my-azkar');
+    if (!b) return;
+    b.textContent = 'أذكاري (' + myAdhkar().length + ')';
+    b.classList.toggle('active', myAdhkar().length > 0);
+  }
+
+  function openMyList() {
+    var list = myAdhkar();
+    var html = '<h3>أذكاري</h3><div class="section-sub">أذكار كتبتها بنفسك — مش من حصن المسلم، والعدّاد بتاعها مستقل ومش بيتصفّر كل يوم.</div>';
+    if (!list.length) html += '<div class="about">لسه مفيش أذكار. دوس «إضافة ذكر».</div>';
+    list.forEach(function (it, idx) {
+      var done = myCounts()[it.id] || 0;
+      html += '<div class="my-az-row"><button class="row az-row" type="button" data-open="' + idx + '">' +
+        '<span class="name az-snip">' + esc(it.text.length > 60 ? it.text.slice(0, 60) + '…' : it.text) + '</span>' +
+        '<span class="meta">' + (it.count ? (done >= it.count ? 'تم ✓' : done + ' / ' + it.count) : done + ' · مفتوح') + '</span></button>' +
+        '<button class="mini-btn" type="button" data-edit="' + idx + '">تعديل</button>' +
+        '<button class="mini-btn danger" type="button" data-del="' + idx + '">حذف</button></div>';
+    });
+    html += '<button class="btn-line" id="my-add" type="button" style="margin-top:12px">+ إضافة ذكر</button>';
+    openSheet(html);
+    $$('#sheet-body [data-open]').forEach(function (b) {
+      b.addEventListener('click', function () { var i = +b.dataset.open; closeSheet(); setTimeout(function () { openMyDhikr(i); }, 180); });
+    });
+    $$('#sheet-body [data-edit]').forEach(function (b) {
+      b.addEventListener('click', function () { openMyForm(+b.dataset.edit); });
+    });
+    $$('#sheet-body [data-del]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var i = +b.dataset.del;
+        var l = myAdhkar();
+        var id = l[i] && l[i].id;
+        if (!confirm('أحذف الذكر ده؟')) return;
+        l.splice(i, 1);
+        saveMyAdhkar(l);
+        if (id) { var o = myCounts(); delete o[id]; write('myCounts', o); }
+        openMyList();
+      });
+    });
+    var add = $('#my-add');
+    if (add) add.addEventListener('click', function () { openMyForm(-1); });
+  }
+
+  function openMyForm(idx) {
+    var list = myAdhkar();
+    var cur = idx >= 0 ? list[idx] : null;
+    var html = '<h3>' + (cur ? 'تعديل ذكر' : 'إضافة ذكر') + '</h3>' +
+      '<div class="setting-block"><h4>نص الذكر</h4>' +
+      '<textarea id="my-text" rows="5" style="width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:15px;line-height:1.9">' + esc(cur ? cur.text : '') + '</textarea></div>' +
+      '<div class="setting-block"><h4>العدد</h4>' +
+      '<input id="my-count" type="number" min="0" inputmode="numeric" placeholder="سيبه فاضي لعدّاد مفتوح" value="' + (cur && cur.count ? cur.count : '') + '" style="width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:15px">' +
+      '<div class="hint">لو سيبت العدد فاضي، العدّاد بيزود من غير سقف.</div></div>' +
+      '<div class="hint">ده ذكر من عندك، مش من كتاب — وبيظهر في «أذكاري» لوحده.</div>' +
+      '<div class="close-row"><button class="btn-line" id="my-save" type="button">حفظ</button></div>';
+    openSheet(html);
+    $('#my-save').addEventListener('click', function () {
+      var text = ($('#my-text').value || '').trim();
+      if (!text) { $('#my-text').focus(); return; }
+      var c = parseInt($('#my-count').value, 10);
+      var count = isNaN(c) || c <= 0 ? null : c;
+      var l = myAdhkar();
+      if (cur) { l[idx] = { id: cur.id, text: text, count: count, updated: Date.now() }; }
+      else { l.push({ id: 'm' + Date.now().toString(36), text: text, count: count, created: Date.now() }); }
+      saveMyAdhkar(l);
+      closeSheet();
+      renderMyBar();
+      openMyList();
+    });
   }
 
   /* ---------- du'as ---------- */
@@ -2586,30 +2711,43 @@
     on('#btn-go-index', openIndex);
     on('#btn-go-khatma', openKhatma);
     on('#btn-go-azkar', openAzkar);
-    on('#dh-count', function () {
-      var d = state.dhikr; if (!d || !state.azkar) return;
-      var it = state.azkar.categories[d.cat].items[d.idx];
-      var k = dhikrKey();
-      var cur = state.azkarCounts.counts[k] || 0;
-      if (cur < it.count) { cur++; state.azkarCounts.counts[k] = cur; write('azkarCounts', state.azkarCounts); }
-      renderDhikr();
-    });
+    on('#dh-count', function () { bumpDhikr(); });
     on('#dh-prev', function () { dhikrStep(-1); });
     on('#dh-next', function () { dhikrStep(1); });
-    on('#dh-list', function () { if (state.dhikr) openAzkarCat(state.dhikr.cat); });
-    on('#dh-cat', function () { if (state.dhikr) openAzkarCat(state.dhikr.cat); });
+    on('#dh-list', function () { if (state.dhikr && state.dhikr.mine) openMyList(); else if (state.dhikr) openAzkarCat(state.dhikr.cat); });
+    on('#dh-cat', function () { if (state.dhikr && state.dhikr.mine) openMyList(); else if (state.dhikr) openAzkarCat(state.dhikr.cat); });
+    on('#btn-my-azkar', openMyList);
+    on('#btn-add-dhikr', function () { openMyForm(-1); });
     (function () {
-      var card = $('#view-dhikr'); var x0 = null, y0 = null;
-      card.addEventListener('touchstart', function (e) {
-        if (!e.touches || e.touches.length !== 1) return;
-        x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+      var host = $('#view-dhikr');
+      var px = 0, py = 0, pt = 0, moved = false, scrolled = false;
+      window.addEventListener('scroll', function () {
+        scrolled = true;
+        setTimeout(function () { scrolled = false; }, 450);
       }, { passive: true });
-      card.addEventListener('touchend', function (e) {
-        if (x0 === null || !e.changedTouches || !e.changedTouches.length) { x0 = null; return; }
-        var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
-        x0 = null;
+      host.addEventListener('pointerdown', function (e) {
+        px = e.clientX; py = e.clientY; pt = Date.now(); moved = false;
+      }, true);
+      host.addEventListener('pointermove', function (e) {
+        if (Math.abs(e.clientX - px) > 10 || Math.abs(e.clientY - py) > 10) moved = true;
+      }, true);
+      host.addEventListener('pointerup', function (e) {
+        if (moved || scrolled || (Date.now() - pt) > 600) return;           // سحب أو تمرير أو ضغطة طويلة
+        var t = e.target;
+        if (t && t.closest && t.closest('button, a, input, select, textarea, label')) return;  // أزرار وروابط
+        var sel = window.getSelection ? window.getSelection() : null;
+        if (sel && !sel.isCollapsed && String(sel).trim()) return;          // تحديد نص
+        bumpDhikr();
+      }, true);
+      host.addEventListener('touchstart', function (e) {
+        if (!e.touches || e.touches.length !== 1) return;
+        px = e.touches[0].clientX; py = e.touches[0].clientY; moved = false;
+      }, { passive: true });
+      host.addEventListener('touchend', function (e) {
+        if (!e.changedTouches || !e.changedTouches.length) return;
+        var dx = e.changedTouches[0].clientX - px, dy = e.changedTouches[0].clientY - py;
         if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx)) return;
-        dhikrStep(dx > 0 ? -1 : 1);
+        dhikrStep(dx > 0 ? -1 : 1);                                        // سحب أفقي = التالي/السابق
       }, { passive: true });
     })();
     on('#btn-go-prayer', openPrayer);

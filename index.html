@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="الذكر الحكيم">
-<link rel="stylesheet" href="styles.css?v=83">
+<link rel="stylesheet" href="styles.css?v=84">
 </head>
 <body data-theme="cream" data-view="home">
 
@@ -293,6 +293,10 @@
   <div class="search-wrap">
     <input id="az-search" type="search" placeholder="ابحث في أبواب الأذكار" autocomplete="off">
   </div>
+  <div class="my-az-bar">
+    <button id="btn-my-azkar" class="chip" type="button">أذكاري (0)</button>
+    <button id="btn-add-dhikr" class="chip chip-add" type="button">+ إضافة ذكر</button>
+  </div>
   <div class="home-foot" style="margin:0 0 10px">«حصن المسلم من أذكار الكتاب والسنة» — د. سعيد بن علي بن وهف القحطاني</div>
   <div id="az-list" class="list"></div>
 </main>
@@ -315,7 +319,7 @@
     <button id="dh-list" class="btn-line" type="button">كل أذكار الباب</button>
     <button id="dh-next" class="btn-line" type="button">التالي ›</button>
   </div>
-  <div class="home-foot" style="margin-top:12px">«حصن المسلم من أذكار الكتاب والسنة» — د. سعيد بن علي بن وهف القحطاني</div>
+  <div class="home-foot" id="dh-src" style="margin-top:12px">«حصن المسلم من أذكار الكتاب والسنة» — د. سعيد بن علي بن وهف القحطاني</div>
 </main>
 
 <main id="view-prayer" class="view" hidden>
@@ -381,6 +385,6 @@
 </section>
 
 <script src="prayer.js?v=29"></script>
-<script src="app.js?v=83"></script>
+<script src="app.js?v=84"></script>
 </body>
 </html>
