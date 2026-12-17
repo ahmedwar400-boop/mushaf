@@ -893,27 +893,18 @@ body.tj-legend-on #view-read { padding-bottom: 108px; }
 
 .mj-let.mj-tip text { font-size: 7.8px; }
 
-/* ===== علامة الربع — نجمة مزخرفة بالتيال، قطعة واحدة مدمجة في السطر ===== */
+/* ===== علامة الربع — ۞ كما في المصاحف المطبوعة، في السطر نفسه ===== */
 .rub-mark {
   position: relative; display: inline-flex; align-items: center; justify-content: center;
-  width: min(max(1.45em, 37px), 49px); height: min(max(1.45em, 37px), 49px);
-  margin: 0 .18em; vertical-align: middle; cursor: pointer; user-select: none;
-  color: var(--rub); transform: translateY(-.02em);
+  width: auto; height: auto; margin: 0 .1em; vertical-align: middle;
+  cursor: pointer; user-select: none; color: var(--rub); transform: translateY(-.02em);
 }
-.rub-mark .rub-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.rub-mark .rub-star { fill: color-mix(in srgb, var(--rub) 7%, var(--paper));
-  stroke: color-mix(in srgb, var(--rub) 70%, transparent); stroke-width: 1.1; }
-.rub-mark .rub-ring { fill: none; stroke: color-mix(in srgb, var(--rub) 40%, transparent); stroke-width: .8; }
-.rub-mark .rub-txt { position: relative; display: flex; flex-direction: column; align-items: center; line-height: 1; }
-.rub-mark .rub-txt i { font-family: var(--qfont); font-style: normal; font-size: clamp(11px, .27em, 15px); }
-.rub-mark .rub-txt b { font-family: "Segoe UI", Tahoma, sans-serif; font-size: clamp(8px, .2em, 11.5px);
-  font-weight: 600; opacity: .88; margin-top: .1em; }
-
-.rub-mark:active .rub-star { fill: color-mix(in srgb, var(--rub) 20%, var(--paper)); }
-.rub-mark::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; }
-body[data-theme="night"] .rub-mark .rub-star { fill: color-mix(in srgb, var(--rub) 10%, var(--paper));
-  stroke: color-mix(in srgb, var(--rub) 62%, transparent); }
-body[data-theme="night"] .rub-mark .rub-ring { stroke: color-mix(in srgb, var(--rub) 36%, transparent); }
+.rub-mark .rub-glyph {
+  font-family: var(--qfont), "Segoe UI", Tahoma, "Noto Naskh Arabic", serif;
+  font-size: .78em; line-height: 1; display: block;
+}
+.rub-mark:active .rub-glyph { opacity: .55; }
+.rub-mark::after { content: ''; position: absolute; inset: -8px; border-radius: 50%; }
 .rub-n { border-color: var(--accent) !important; color: var(--accent) !important; }
 .rub-hizb { font-style: normal; font-size: 11.5px; color: var(--muted); }
 .rub-card { display: flex; align-items: center; gap: 14px; padding: 14px; margin-top: 10px;
