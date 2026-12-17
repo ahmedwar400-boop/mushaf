@@ -1349,3 +1349,10 @@ body[data-theme="night"] .tf { color: #e0bb78; }
   text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #topbar-title.tb-mushaf .tb-pg { color: var(--gold); font-size: 14.5px; font-weight: 800; flex: 0 0 auto; white-space: nowrap; }
 .read-head { display: none !important; }
+
+/* حركة تقليب بسيطة لصفحات المصحف المصور */
+@keyframes pgInR { from { opacity: .45; transform: translateX(26px); } to { opacity: 1; transform: none; } }
+@keyframes pgInL { from { opacity: .45; transform: translateX(-26px); } to { opacity: 1; transform: none; } }
+.pgwrap.pg-in-r { animation: pgInR .22s ease-out; }
+.pgwrap.pg-in-l { animation: pgInL .22s ease-out; }
+@media (prefers-reduced-motion: reduce) { .pgwrap.pg-in-r, .pgwrap.pg-in-l { animation: none; } }
