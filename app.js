@@ -461,6 +461,8 @@
   }
 
   function openSurah(n, ayah) {
+    /* v246: لو فتحت نفس السورة من غير تحديد آية، نرجّع للموضع المحفوظ بدل أول السورة */
+    if (!ayah && state.last && state.last.s === n && state.last.a) ayah = state.last.a;
     /* وضع صور الصفحات: نفتح صفحة السورة (أو صفحة الآية لو معروفة) */
     if (state.settings.viewer === 'image' && state.index) {
       var pg = null;
@@ -1664,6 +1666,16 @@
     { id: 'about', t: 'عن التطبيق', s: 'المصادر والتراخيص',
       i: '<circle cx="12" cy="12" r="8"/><path d="M12 11v5.5"/><circle cx="12" cy="8" r=".8"/>' }
   ];
+  function diagHtml() {
+    var L = state.last || {};
+    var pos = L.s ? ('سورة ' + L.s + ' · آية ' + L.a + (L.p ? ' · صفحة ' + L.p : '') + (typeof L.off === 'number' ? ' · إزاحة ' + L.off + 'px' : '')) : 'مفيش موضع محفوظ';
+    var sw = (navigator.serviceWorker && navigator.serviceWorker.controller) ? 'شغال' : 'مش مسجل';
+    return '<b>النسخة:</b> ' + APP_V + ' (app.js?v=' + APP_V + ')<br>' +
+      '<b>الموضع المحفوظ دلوقتي:</b> ' + esc(pos) + '<br>' +
+      '<b>آخر استرجاع:</b> ' + esc(state.lastRestore || 'لسه مفيش') + '<br>' +
+      '<b>وضع العرض:</b> ' + esc((state.settings.viewer === 'image' ? 'صور الصفحات' : 'نص')) + ' · ' + esc(state.settings.mode || 'scroll') + '<br>' +
+      '<b>service worker:</b> ' + esc(sw) + ' · الكاش: mushaf-v' + APP_V;
+  }
   function genAllHtml() {
     var s = state.settings;
     var html = '';
@@ -1722,7 +1734,8 @@
       '<b>صور صفحات المصحف:</b> مصحف المدينة (مجمع الملك فهد لطباعة المصحف الشريف) — 604 صفحة، مصدر الصور: مشروع SakinaDevGroup على GitHub (مصحف مدني، إصدار KFGQKPC V4)، والصور والخطوط ملك مجمع الملك فهد، تُستخدم كما هي دون تعديل مع ذكر المصدر.<br>' +
       '<b>معاني الكلمات:</b> السراج في بيان غريب القرآن — د. محمد بن عبد العزيز الخضيري، مكتبة الملك فهد الوطنية.<br>' +
       '<b>التجويد:</b> تلوين أحكام التجويد من بيانات quran.com.<br>' +
-      '<b>الخط:</b> Uthmanic Hafs (KFGQPC).</div></div>';
+      '<b>الخط:</b> Uthmanic Hafs (KFGQPC).</div>' +
+      '<div class="about" id="diag-box" style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">' + diagHtml() + '</div></div>';
     html += '</div>';
     return html;
   }
@@ -4775,7 +4788,7 @@
         var keep = resumePos();
         state.restoreUntil = Date.now() + 1500;
         setView('read');
-        restoreTo(keep);
+        restoreTo(keep, 'زرار الرجوع');
       }
       else { setView(v); }
       histGuard = false;
@@ -5156,8 +5169,9 @@
   }
 
   /* v243: استرجاع موحّد — بيستخدمه تاب المصحف وزرار الرجوع وفتح التطبيق */
-  function restoreTo(pos) {
+  function restoreTo(pos, src) {
     if (!pos || !pos.s) return;
+    state.lastRestore = (src || '?') + ' · ' + new Date().toLocaleString('ar-EG');
     state.restoring = true;
     /* لازم نفتح شاشة القراءة الأول — كانت بتفضل على الرئيسية لو السورة متحمّلة قبل كده */
     setView('read');
@@ -5184,7 +5198,7 @@
     state.restoreUntil = Date.now() + 1500;
     if (state.settings.viewer === 'image') { openPageViewer(read('lastImgPage', 1) || 1); return; }
     if (!pos || !pos.s) { openIndex(); return; }
-    if (state.settings.mode === 'scroll') { restoreTo(pos); return; }
+    if (state.settings.mode === 'scroll') { restoreTo(pos, 'tab المصحف'); return; }
     var lp = read('lastPage', null);
     if (lp) { openPage(+lp); return; }
     openPageAt(pos.s, pos.a || 1);
@@ -5511,7 +5525,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 245;
+  var APP_V = 247;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
@@ -5543,7 +5557,7 @@
       var rp = resumePos();
       if (rp && rp.s && !params0.get('s') && !params0.get('home')) {
         if (state.settings.viewer === 'image') openPageViewer(read('lastImgPage', 1) || 1);
-        else if (state.settings.mode === 'scroll') restoreTo(rp);
+        else if (state.settings.mode === 'scroll') restoreTo(rp, 'فتح التطبيق');
         else openPageAt(rp.s, rp.a || 1);
       }
       var q = new URLSearchParams(location.search);
