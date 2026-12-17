@@ -1,5 +1,5 @@
 /* مصحف المدينة — service worker */
-var VERSION = 'mushaf-v34';
+var VERSION = 'mushaf-v35';
 var SHELL = [
   './', 'index.html', 'styles.css?v=29', 'app.js?v=29', 'prayer.js?v=29',
   'manifest.webmanifest', 'data/index.json', 'data/duas.json', 'data/azkar.json', 'data/hadith.json', 'data/mutun.json', 'data/ghazawat.json', 'data/search-ayah.json',
