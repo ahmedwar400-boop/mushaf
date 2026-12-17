@@ -659,7 +659,9 @@
           var kcls = CLS[ranges[k][2]];
           var whyAttr = '';
           if (kcls && kcls.indexOf('madda') === 0) {
-            whyAttr = ' data-why="' + maddWhy(a.t, ranges[k][0], ranges[k][1], wStart, wEnd, i, words) + '"';
+            /* المد اللازم في بيانات التلوين موثوق (حروف فواتح السور واللام المشددة)، والباقي يُحسب من الموضع */
+            var whyKey = (kcls === 'madda_necessary') ? 'lazim' : maddWhy(a.t, ranges[k][0], ranges[k][1], wStart, wEnd, i, words);
+            whyAttr = ' data-why="' + whyKey + '"';
           }
           html += '<span class="tj tj-' + kcls + '"' + whyAttr + '>' + esc(w.slice(s, e)) + '</span>';
           cursor = e;
@@ -706,19 +708,28 @@
     }
     if (HAMZAS.indexOf(prev) >= 0) return 'badal';
     var isLin = (ch === 'و' || ch === 'ي') && prevMarks.indexOf('\u064E') >= 0;
+    var lastWord = (wordIdx === words.length - 1);
     var i = e;
     while (i < t.length && isMarkCh(t[i])) i++;
-    if (i < t.length && t[i] !== ' ') {
+    var atWordEnd = (i >= t.length) || (t[i] === ' ');
+    if (!atWordEnd) {
       if (HAMZAS.indexOf(t[i]) >= 0) return 'muttasil';
-      var j = i, mk = '';
+      var j = i + 1, mk = '';
       while (j < t.length && isMarkCh(t[j])) { mk += t[j]; j++; }
       if (mk.indexOf('\u0651') >= 0 || mk.indexOf('\u0652') >= 0) return 'lazim';
+      /* العارض للسكون: مدة متبوعة بآخر حرف في الكلمة الموقوف عليها */
+      if (lastWord) {
+        var after = 0, q2;
+        for (q2 = i; q2 < wEnd; q2++) { if (!isMarkCh(t[q2])) after++; }
+        if (after <= 1) return isLin ? 'lin' : 'arid';
+      }
       return 'tabiei';
     }
+    /* حرف المد في آخر الكلمة: همز في أول الكلمة التالية = منفصل */
     var j2 = i + 1;
     while (j2 < t.length && isMarkCh(t[j2])) j2++;
     if (j2 < t.length && HAMZAS.indexOf(t[j2]) >= 0) return 'munfasil';
-    if (wordIdx === words.length - 1) return isLin ? 'lin' : 'arid';
+    if (lastWord) return isLin ? 'lin' : 'arid';
     return 'tabiei';
   }
 
