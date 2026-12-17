@@ -1337,3 +1337,10 @@ body[data-theme="night"] .tf { color: #e0bb78; }
 .hb-bar { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 10px 0 8px; }
 .hb-bar > span { display: block; height: 100%; width: 0%; background: var(--accent); transition: width .2s; }
 .hb-note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+/* عنوان الشريط العلوي في وضع القراءة: الجزء يمين · الصفحة وسط · السورة شمال */
+#topbar-title.tb-mushaf { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex: 1 1 auto; min-width: 0; font-size: 13px; font-weight: 700; }
+#topbar-title.tb-mushaf .tb-juz { color: var(--muted); font-size: 12px; flex: 0 0 auto; white-space: nowrap; }
+#topbar-title.tb-mushaf .tb-pg { color: var(--gold); font-size: 12.5px; flex: 0 0 auto; white-space: nowrap; }
+#topbar-title.tb-mushaf .tb-surah { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: end; }
+.read-head { display: none !important; }

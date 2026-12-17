@@ -715,13 +715,8 @@
     }
     if (!cur) cur = ayahs[ayahs.length - 1];
     var jz = cur.dataset.j, pg = cur.dataset.p, sn = cur.dataset.s;
-    var meta = $('#read-surah-meta'), pn = $('#read-page-num'), nm = $('#read-surah-name');
-    if (meta && jz && meta.textContent !== ('الجزء ' + ar(jz))) meta.textContent = 'الجزء ' + ar(jz);
-    if (pn && pg && pn.textContent !== ('صفحة ' + ar(pg))) pn.textContent = 'صفحة ' + ar(pg);
-    if (nm && sn && state.index && state.index.surahs && state.index.surahs[+sn - 1]) {
-      var want = 'سورة ' + state.index.surahs[+sn - 1].name;
-      if (nm.textContent !== want) nm.textContent = want;
-    }
+    var nm2 = (sn && state.index && state.index.surahs && state.index.surahs[+sn - 1]) ? state.index.surahs[+sn - 1].name : '';
+    setTopbarMushaf(jz, pg, nm2);
   }
   function bindHeadSync() {
     if (headSyncBound) return;
@@ -2845,12 +2840,31 @@
     }
   }
   /* مزامنة العنوان العلوي مع صفحة الصور المعروضة */
+
+  /* ---------- عنوان الشريط العلوي: الجزء يمين، الصفحة وسط، السورة شمال ---------- */
+  function setTopbarMushaf(jz, pg, names) {
+    var t = $('#topbar-title'); if (!t) return;
+    var key = (jz || '') + '|' + (pg || '') + '|' + (names || '');
+    if (t.dataset.k === key) return;
+    t.dataset.k = key;
+    t.classList.add('tb-mushaf');
+    t.innerHTML = '<span class="tb-juz">' + (jz ? 'الجزء ' + ar(jz) : '') + '</span>' +
+      '<span class="tb-pg">' + (pg ? 'صفحة ' + ar(pg) : '') + '</span>' +
+      '<span class="tb-surah">' + (names ? 'سورة ' + esc(names) : '') + '</span>';
+  }
+  function clearTopbarMushaf() {
+    var t = $('#topbar-title'); if (!t) return;
+    if (!t.classList.contains('tb-mushaf')) return;
+    t.classList.remove('tb-mushaf'); t.dataset.k = '';
+    t.textContent = 'الذكر الحكيم';
+  }
   function syncPageHead(n) {
-    var hdName = $('#read-surah-name'), hdMeta = $('#read-surah-meta');
-    if (!hdName || !state.index) return;
+    if (!state.index) return;
     var pn = pageSurahNames(n), jz = juzOfPage(n), sn = surahName(n);
-    hdName.textContent = pn.length ? ('سورة ' + pn.join(' · ')) : (sn ? 'سورة ' + sn : '');
-    if (hdMeta) hdMeta.textContent = (jz ? 'الجزء ' + ar(jz) + ' · ' : '') + 'صفحة ' + ar(n);
+    setTopbarMushaf(jz, n, pn.length ? pn.join(' · ') : sn);
+    var hdName = $('#read-surah-name'), hdMeta = $('#read-surah-meta');
+    if (hdName) hdName.textContent = pn.length ? ('سورة ' + pn.join(' · ')) : (sn ? 'سورة ' + sn : '');
+    if (hdMeta) hdMeta.textContent = (jz ? 'الجزء ' + ar(jz) : '');
   }
 
   /* خطاف تدقيق: يعرض نص الهامش لصفحة معيّنة بدون تنقّل (يُستخدم في اختبار المطابقة) */
