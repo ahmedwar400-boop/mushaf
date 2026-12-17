@@ -853,7 +853,10 @@
         var nx = words[i + 1], firstNext = '';
         for (var fn = 0; fn < nx.length; fn++) { if (!isMarkCh(nx[fn])) { firstNext = nx[fn]; break; } }
         var CROSS = '\u064A\u0646\u0645\u0648\u0644\u0631\u0628\u0635\u0630\u062B\u0643\u062C\u0634\u0642\u0633\u062F\u0637\u0632\u0641\u062A\u0636\u0638';
-        if (endsNun && firstNext && CROSS.indexOf(firstNext) >= 0) {
+        /* حرف مد في آخر الكلمة + همزة قطع في أول الكلمة اللي بعدها = مد منفصل بين كلمتين */
+        var endsMadd = (lastCh === '\u0627' || lastCh === '\u0648' || lastCh === '\u064A' || lastCh === '\u0649' || lastCh === '\u0670');
+        var HAMZA = '\u0621\u0623\u0625\u0624\u0626\u0622';
+        if (firstNext && ((endsNun && CROSS.indexOf(firstNext) >= 0) || (endsMadd && HAMZA.indexOf(firstNext) >= 0))) {
           /* نعرض الكلمة التالية بتشكيلها كما هي في النص، ونشيل علامات الوقف فقط */
           wEl.dataset.tjn = nx.replace(/[\u06D6-\u06ED]/g, '');
         }
