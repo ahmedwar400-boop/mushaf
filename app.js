@@ -706,6 +706,7 @@
     var num = document.createElement('span');
     num.className = 'ayah-num';
     num.dataset.a = a.n;
+    num.dataset.d = String(a.n).length;
     num.textContent = ar(a.n);
     wrap.appendChild(num);
     if (state.surah && state.surah.n === 1 && a.n === 1) wrap.classList.add('basmala-line');
