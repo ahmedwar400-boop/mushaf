@@ -995,7 +995,8 @@
   function openSettings() {
     var s = state.settings;
     var html = '<div class="drawer-head"><h3>الإعدادات</h3><button class="drawer-x" id="drawer-x" aria-label="إغلاق">×</button></div>';
-    html += '<div class="setting-block" id="blk-tajweed"><h4 class="tj-h4"><span class="tj-ic"><svg viewBox="0 0 24 24"><rect x="3.6" y="5" width="16.8" height="3.4" rx="1.7" fill="var(--tj-ghunnah)" stroke="none"/><rect x="3.6" y="10.3" width="16.8" height="3.4" rx="1.7" fill="var(--tj-iqlab)" stroke="none"/><rect x="3.6" y="15.6" width="16.8" height="3.4" rx="1.7" fill="var(--tj-idgham)" stroke="none"/></svg></span>تلوين التجويد</h4>' +
+    html += '<div class="set-tabs" id="set-tabs"><button class="set-tab active" data-stab="gen" type="button">عام</button><button class="set-tab" data-stab="tj" type="button">إعدادات التجويد</button></div>';
+    html += '<div id="set-tj" hidden><div class="setting-block" id="blk-tajweed"><h4 class="tj-h4"><span class="tj-ic"><svg viewBox="0 0 24 24"><rect x="3.6" y="5" width="16.8" height="3.4" rx="1.7" fill="var(--tj-ghunnah)" stroke="none"/><rect x="3.6" y="10.3" width="16.8" height="3.4" rx="1.7" fill="var(--tj-iqlab)" stroke="none"/><rect x="3.6" y="15.6" width="16.8" height="3.4" rx="1.7" fill="var(--tj-idgham)" stroke="none"/></svg></span>تلوين التجويد</h4>' +
       '<div class="toggle-row"><span>تلوين أحكام التجويد</span>' +
       '<label class="switch"><input type="checkbox" id="chk-tajweed"' + (s.tajweed ? ' checked' : '') + '><span class="track"></span></label></div>' +
       '<div class="tj-key">' + Object.keys(RULES).map(function (k) {
@@ -1007,8 +1008,8 @@
       '<label class="switch"><input type="checkbox" id="chk-tj-legend"' + (s.tjLegend !== false ? ' checked' : '') + '><span class="track"></span></label></div>' +
       '<div class="toggle-row" style="margin-top:12px"><span>الحكم التجويدى عند الضغط على الكلمة</span>' +
       '<label class="switch"><input type="checkbox" id="chk-tjtap"' + (s.tjTap !== false ? ' checked' : '') + '><span class="track"></span></label></div>' +
-      '<div class="hint">لو قفلته، الضغط على الكلمة مش هيفتح الحكم التجويدى خالص. الضغط التانى على نفس الكلمة بيقفل الحكم.</div></div>';
-    html += '<div class="setting-block"><h4>حجم الخط</h4><div class="fs-row">' +
+      '<div class="hint">لو قفلته، الضغط على الكلمة مش هيفتح الحكم التجويدى خالص. الضغط التانى على نفس الكلمة بيقفل الحكم.</div></div></div>';
+    html += '<div id="set-gen"><div class="setting-block"><h4>حجم الخط</h4><div class="fs-row">' +
       '<input type="range" id="rng-fs" min="' + FS_MIN + '" max="' + FS_MAX + '" step="' + FS_STEP + '" value="' + s.fs + '">' +
       '<span id="fs-val">' + s.fs + '</span></div>' +
       '<div class="hint">أو كبّر وصغّر بإصبعين على نص المصحف في شاشة القراءة.</div>' +
@@ -1047,10 +1048,18 @@
       '<b>معاني الكلمات:</b> السراج في بيان غريب القرآن — د. محمد بن عبد العزيز الخضيري، مكتبة الملك فهد الوطنية.<br>' +
       '<b>التجويد:</b> تلوين أحكام التجويد من بيانات quran.com.<br>' +
       '<b>الخط:</b> Uthmanic Hafs (KFGQPC).</div></div>';
+    html += '</div>';
     openSheet(html, { drawer: true });
     var dx = $('#drawer-x');
     if (dx) dx.addEventListener('click', closeSheet);
 
+    $$('#set-tabs .set-tab').forEach(function (b) {
+      b.addEventListener('click', function () {
+        $$('#set-tabs .set-tab').forEach(function (x) { x.classList.toggle('active', x === b); });
+        $('#set-gen').hidden = b.dataset.stab !== 'gen';
+        $('#set-tj').hidden = b.dataset.stab !== 'tj';
+      });
+    });
     var rng = $('#rng-fs');
     rng.addEventListener('input', function () {
       state.settings.fs = +rng.value;
