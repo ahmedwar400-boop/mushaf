@@ -189,7 +189,7 @@
     }
     state.view = v;
     document.body.dataset.view = v;
-    ['home', 'index', 'search', 'read', 'prayer', 'khatma', 'azkar', 'dhikr', 'daily', 'plate', 'mutun', 'makharij', 'ghazawat', 'quiz'].forEach(function (name) {
+    ['home', 'index', 'search', 'read', 'prayer', 'khatma', 'azkar', 'dhikr', 'daily', 'plate', 'mutun', 'makharij', 'ghazawat', 'quiz', 'waqf'].forEach(function (name) {
       var el = $('#view-' + name);
       if (el) el.hidden = (name !== v);
     });
@@ -215,7 +215,7 @@
     var bi = $('#btn-index'), bt = $('#btn-tj');
     if (bi) bi.hidden = true;
     if (bt) bt.hidden = cleanIndex;
-    var TITLES = { dhikr: 'الأذكار', index: 'فهرس المصحف', search: 'بحث', prayer: 'مواقيت الصلاة', khatma: 'الورد والختمة', azkar: 'الأذكار', daily: 'رسائل الأدعية', plate: 'لوحة المخارج', mutun: 'متون التجويد', makharij: 'مخارج الحروف وصفاتها', ghazawat: 'غزوات الرسول ﷺ', quiz: 'اختبار الحفظ' };
+    var TITLES = { dhikr: 'الأذكار', index: 'فهرس المصحف', search: 'بحث', prayer: 'مواقيت الصلاة', khatma: 'الورد والختمة', azkar: 'الأذكار', daily: 'رسائل الأدعية', plate: 'لوحة المخارج', waqf: 'الوقف والابتداء', mutun: 'متون التجويد', makharij: 'مخارج الحروف وصفاتها', ghazawat: 'غزوات الرسول ﷺ', quiz: 'اختبار الحفظ' };
     $('#topbar-title').textContent = TITLES[v] || 'الذكر الحكيم';
     window.scrollTo(0, 0);
   }
@@ -2341,6 +2341,51 @@
     });
   }
 
+
+  /* ---------- الوقف والابتداء ---------- */
+  function openWaqf() {
+    setView('waqf');
+    var box = $('#waqf-body');
+    if (!box) return;
+    if (state.waqf) { renderWaqf(); return; }
+    box.innerHTML = '<div class="about">جارٍ التحميل…</div>';
+    fetch('data/waqf.json').then(function (r) { return r.json(); }).then(function (d) {
+      state.waqf = d; renderWaqf();
+    }).catch(function () {
+      box.innerHTML = '<div class="about">محتاج إنترنت أول مرة.</div>';
+    });
+  }
+
+  function renderWaqf() {
+    var box = $('#waqf-body'), d = state.waqf;
+    if (!box || !d) return;
+    var html = '';
+    d.marks.forEach(function (m) {
+      html += '<div class="wq-card">' +
+        '<div class="wq-top"><span class="wq-sym">\u25CC' + esc(m.sym) + '</span>' +
+        '<span class="wq-label">' + esc(m.label) + '</span></div>' +
+        '<div class="wq-name">' + esc(m.name) + '</div>' +
+        '<div class="wq-desc">' + esc(m.desc) + '</div>';
+      if (m.ex) {
+        html += '<div class="wq-ex">مثال: سورة ' + esc(m.ex.name) + ' · آية ' + ar(m.ex.a) +
+          ' — «' + esc(m.ex.word) + '» ' +
+          '<button class="btn-line wq-go" data-s="' + m.ex.s + '" data-a="' + m.ex.a + '">اذهب للآية</button></div>';
+      } else {
+        html += '<div class="wq-ex wq-none">هذه العلامة مش مطبوعة في نص الطبعة اللي بنستخدمها، فمفيش مثال ليها في المصحف هنا.</div>';
+      }
+      html += '</div>';
+    });
+    html += '<div class="src">المرجع: «التجويد الميسر» — مجمع الملك فهد لطباعة المصحف الشريف (كما هو منشور في دروس علامات الوقف)، ' +
+      'ومقال «علامات الوقف في المصحف ومعانيها» — تجويد. وعلم الوقف والابتداء أصله في كتب: «علل الوقوف» للسجاوندي، ' +
+      'و«الوقف والابتداء» لابن الأنباري، و«المكتفى في الوقف والابتدا» للداني، و«منار الهدى» للأشموني — ولم أنقل نصًّا منها هنا.</div>';
+    box.innerHTML = html;
+    Array.prototype.forEach.call(box.querySelectorAll('.wq-go'), function (b) {
+      b.addEventListener('click', function () {
+        openSurah(+b.dataset.s, +b.dataset.a);
+      });
+    });
+  }
+
   function openMutun(textId, babIdx) {
     setView('mutun');
     if (!state.mutun) {
@@ -3436,6 +3481,7 @@
     on('#btn-daily', openDaily);
     on('#btn-hadith', openHadith);
     on('#btn-mutun', function () { openMutun(); });
+    on('#btn-waqf', openWaqf);
     on('#btn-makharij', openMakharij);
     var mjBody = $('#makharij-body');
     if (mjBody) mjBody.addEventListener('click', function (e) { if (e.target.closest('#btn-plate')) openPlate(); });

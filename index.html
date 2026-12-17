@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="الذكر الحكيم">
-<link rel="stylesheet" href="styles.css?v=140">
+<link rel="stylesheet" href="styles.css?v=141">
 </head>
 <body data-theme="cream" data-view="home">
 
@@ -72,6 +72,10 @@
       <button class="hcard" id="btn-makharij">
         <svg viewBox="0 0 24 24"><path d="M4 12c3-4 13-4 16 0-3 4-13 4-16 0z"/><path d="M8 12h8"/></svg>
         <span class="hc-t">مخارج الحروف</span><span class="hc-s">رسم تفاعلي · 17 مخرجًا</span>
+      </button>
+      <button class="hcard" id="btn-waqf">
+        <svg viewBox="0 0 24 24"><path d="M4 15c4-1 6-6 8-9 2 3 4 8 8 9"/><path d="M6 19h12"/></svg>
+        <span class="hc-t">الوقف والابتداء</span><span class="hc-s">علامات الوقف ومعانيها</span>
       </button>
       <button class="hcard" id="btn-mutun">
         <svg viewBox="0 0 24 24"><path d="M6 4h12v16H6z"/><path d="M9 8h6M9 12h6"/></svg>
@@ -244,6 +248,11 @@
   <div id="ghazawat-body"></div>
 </main>
 
+<main id="view-waqf" class="view" hidden>
+  <div class="read-head"><div id="waqf-title">الوقف والابتداء</div>
+    <div id="waqf-sub">علامات الوقف في مصحف المدينة ومعانيها</div></div>
+  <div id="waqf-body" class="about-wrap"></div>
+</main>
 <main id="view-mutun" class="view" hidden>
   <div id="mutun-body"></div>
 </main>
@@ -393,6 +402,6 @@
 </section>
 
 <script src="prayer.js?v=29"></script>
-<script src="app.js?v=140"></script>
+<script src="app.js?v=141"></script>
 </body>
 </html>
