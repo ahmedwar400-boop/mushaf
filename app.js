@@ -2449,7 +2449,7 @@
     html += '<div class="gzw-grid">';
     d.items.slice().sort(function (a, b) { return (a.ord || 99) - (b.ord || 99); }).forEach(function (g) {
       html += '<button class="gzw-tile" data-g="' + esc(g.id) + '">' +
-        '<span class="gzw-circ">' + esc(g.short || g.name) + '</span>' +
+        '<span class="gzw-circ">' + esc(g.name) + '</span>' +
         '<span class="gzw-date">' + esc(g.hijri) + '</span></button>';
     });
     html += '</div>';
