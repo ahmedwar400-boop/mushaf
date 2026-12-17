@@ -61,6 +61,7 @@
     activeKhatma: read('activeKhatma', null),
     duas: null,
     azkar: null,
+    dhikr: null,
     hadith: null,
     mutun: null,
     makharij: null,
@@ -170,7 +171,7 @@
     }
     state.view = v;
     document.body.dataset.view = v;
-    ['home', 'index', 'search', 'read', 'prayer', 'khatma', 'azkar', 'daily', 'plate', 'mutun', 'makharij', 'ghazawat', 'quiz'].forEach(function (name) {
+    ['home', 'index', 'search', 'read', 'prayer', 'khatma', 'azkar', 'dhikr', 'daily', 'plate', 'mutun', 'makharij', 'ghazawat', 'quiz'].forEach(function (name) {
       var el = $('#view-' + name);
       if (el) el.hidden = (name !== v);
     });
@@ -178,7 +179,7 @@
       t.classList.toggle('active', t.dataset.go === v || (v === 'read' && t.dataset.go === 'home'));
     });
     $('#btn-back').hidden = (v !== 'read');
-    var TITLES = { index: 'فهرس المصحف', search: 'بحث', prayer: 'مواقيت الصلاة', khatma: 'الورد والختمة', azkar: 'الأذكار', daily: 'رسائل الأدعية', plate: 'لوحة المخارج', mutun: 'متون التجويد', makharij: 'مخارج الحروف وصفاتها', ghazawat: 'غزوات الرسول ﷺ', quiz: 'اختبار الحفظ' };
+    var TITLES = { dhikr: 'الأذكار', index: 'فهرس المصحف', search: 'بحث', prayer: 'مواقيت الصلاة', khatma: 'الورد والختمة', azkar: 'الأذكار', daily: 'رسائل الأدعية', plate: 'لوحة المخارج', mutun: 'متون التجويد', makharij: 'مخارج الحروف وصفاتها', ghazawat: 'غزوات الرسول ﷺ', quiz: 'اختبار الحفظ' };
     $('#topbar-title').textContent = TITLES[v] || 'الذكر الحكيم';
     window.scrollTo(0, 0);
   }
@@ -2394,31 +2395,71 @@
   function openAzkarCat(i) {
     var cat = state.azkar.categories[i];
     azkarReset();
-    var html = '<h3>' + esc(cat.name) + '</h3>';
+    var html = '<h3>' + esc(cat.name) + '</h3>' +
+      '<div class="section-sub">' + ar(cat.items.length) + ' ذكر — دوس على أي ذكر يفتح في صفحة لوحده والعدّاد تحته.</div>';
     cat.items.forEach(function (it, j) {
       var key = i + ':' + j;
       var done = state.azkarCounts.counts[key] || 0;
-      html += '<div class="dua-item"><div class="ztext">' + esc(it.text) + '</div>' +
-        '<div class="dref"><span>التكرار: ' + ar(it.count) + (done ? ' · تم ' + ar(done) : '') + '</span>' +
-        (state.settings.counter === false ? '' :
-          '<button class="zcount' + (done >= it.count ? ' on' : '') + '" data-key="' + key + '" data-max="' + it.count + '" data-done="' + done + '">' +
-          (done >= it.count ? 'تم ✓' : ar(it.count - done)) + '</button>') + '</div></div>';
+      var snip = it.text.length > 64 ? it.text.slice(0, 64) + '…' : it.text;
+      html += '<button class="row az-row" type="button" data-j="' + j + '">' +
+        '<span class="name az-snip">' + esc(snip) + '</span>' +
+        '<span class="meta">' + (done >= it.count ? 'تم ✓' : ar(j + 1) + ' / ' + ar(cat.items.length)) + '</span></button>';
     });
     html += '<div class="dua-src">المصدر: «حصن المسلم من أذكار الكتاب والسنة» — د. سعيد بن علي بن وهف القحطاني.</div>';
     openSheet(html);
-    $$('#sheet-body .zcount').forEach(function (b) {
+    $$('#sheet-body .az-row').forEach(function (b) {
       b.addEventListener('click', function () {
-        var k = b.dataset.key, max = +b.dataset.max;
-        var cur = state.azkarCounts.counts[k] || 0;
-        if (cur < max) {
-          cur++;
-          state.azkarCounts.counts[k] = cur;
-          write('azkarCounts', state.azkarCounts);
-        }
-        if (cur >= max) { b.textContent = 'تم ✓'; b.classList.add('on'); }
-        else b.textContent = ar(max - cur);
+        var j = +b.dataset.j;
+        closeSheet();
+        setTimeout(function () { openDhikr(i, j); }, 180);
       });
     });
+  }
+
+  /* ---------- صفحة الذكر الواحد ---------- */
+  function openDhikr(i, j) {
+    state.dhikr = { cat: i, idx: j };
+    setView('dhikr');
+    renderDhikr();
+  }
+
+  function dhikrKey() { return state.dhikr ? state.dhikr.cat + ':' + state.dhikr.idx : ''; }
+
+  function renderDhikr() {
+    var d = state.dhikr;
+    if (!d || !state.azkar) return;
+    var cat = state.azkar.categories[d.cat];
+    if (!cat) return;
+    var it = cat.items[d.idx];
+    if (!it) return;
+    azkarReset();
+    var done = state.azkarCounts.counts[dhikrKey()] || 0;
+    $('#dh-cat').textContent = cat.name;
+    $('#dh-pos').textContent = 'الذكر ' + (d.idx + 1) + ' من ' + cat.items.length;
+    $('#dh-text').textContent = it.text;
+    $('#dh-ref').innerHTML = '<span>التكرار: ' + it.count + (done ? ' · تم ' + done : '') + '</span>' +
+      '<span>' + esc(cat.name) + '</span>';
+    var box = $('#dh-counter');
+    if (state.settings.counter === false) { box.hidden = true; }
+    else {
+      box.hidden = false;
+      var btn = $('#dh-count');
+      if (done >= it.count) { btn.textContent = '✓'; btn.classList.add('on'); $('#dh-count-cap').textContent = 'تم'; }
+      else { btn.textContent = it.count - done; btn.classList.remove('on'); $('#dh-count-cap').textContent = 'باقي من ' + it.count; }
+    }
+    $('#dh-prev').disabled = d.idx === 0;
+    $('#dh-next').disabled = d.idx >= cat.items.length - 1;
+  }
+
+  function dhikrStep(step) {
+    var d = state.dhikr;
+    if (!d || !state.azkar) return;
+    var cat = state.azkar.categories[d.cat];
+    var j = d.idx + step;
+    if (j < 0 || j >= cat.items.length) return;
+    state.dhikr = { cat: d.cat, idx: j };
+    renderDhikr();
+    window.scrollTo(0, 0);
   }
 
   /* ---------- du'as ---------- */
@@ -2545,6 +2586,32 @@
     on('#btn-go-index', openIndex);
     on('#btn-go-khatma', openKhatma);
     on('#btn-go-azkar', openAzkar);
+    on('#dh-count', function () {
+      var d = state.dhikr; if (!d || !state.azkar) return;
+      var it = state.azkar.categories[d.cat].items[d.idx];
+      var k = dhikrKey();
+      var cur = state.azkarCounts.counts[k] || 0;
+      if (cur < it.count) { cur++; state.azkarCounts.counts[k] = cur; write('azkarCounts', state.azkarCounts); }
+      renderDhikr();
+    });
+    on('#dh-prev', function () { dhikrStep(-1); });
+    on('#dh-next', function () { dhikrStep(1); });
+    on('#dh-list', function () { if (state.dhikr) openAzkarCat(state.dhikr.cat); });
+    on('#dh-cat', function () { if (state.dhikr) openAzkarCat(state.dhikr.cat); });
+    (function () {
+      var card = $('#view-dhikr'); var x0 = null, y0 = null;
+      card.addEventListener('touchstart', function (e) {
+        if (!e.touches || e.touches.length !== 1) return;
+        x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+      }, { passive: true });
+      card.addEventListener('touchend', function (e) {
+        if (x0 === null || !e.changedTouches || !e.changedTouches.length) { x0 = null; return; }
+        var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+        x0 = null;
+        if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx)) return;
+        dhikrStep(dx > 0 ? -1 : 1);
+      }, { passive: true });
+    })();
     on('#btn-go-prayer', openPrayer);
     on('#btn-go-search', openSearch);
     $('#un-search').addEventListener('input', function (e) {

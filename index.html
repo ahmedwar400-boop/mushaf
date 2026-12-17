@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="الذكر الحكيم">
-<link rel="stylesheet" href="styles.css?v=82">
+<link rel="stylesheet" href="styles.css?v=83">
 </head>
 <body data-theme="cream" data-view="home">
 
@@ -297,6 +297,27 @@
   <div id="az-list" class="list"></div>
 </main>
 
+<main id="view-dhikr" class="view" hidden>
+  <div class="dh-head">
+    <button id="dh-cat" class="ghost-btn" type="button">الباب</button>
+    <span id="dh-pos" class="dh-pos"></span>
+  </div>
+  <div class="dh-card">
+    <div class="dh-text" id="dh-text"></div>
+    <div class="dh-ref" id="dh-ref"></div>
+    <div class="dh-counter" id="dh-counter">
+      <button id="dh-count" class="dh-count" type="button">0</button>
+      <div class="dh-count-cap" id="dh-count-cap"></div>
+    </div>
+  </div>
+  <div class="dh-nav">
+    <button id="dh-prev" class="btn-line" type="button">‹ السابق</button>
+    <button id="dh-list" class="btn-line" type="button">كل أذكار الباب</button>
+    <button id="dh-next" class="btn-line" type="button">التالي ›</button>
+  </div>
+  <div class="home-foot" style="margin-top:12px">«حصن المسلم من أذكار الكتاب والسنة» — د. سعيد بن علي بن وهف القحطاني</div>
+</main>
+
 <main id="view-prayer" class="view" hidden>
   <div class="prayer-clock-card">
     <div id="clock-time" class="clock-time">--:--</div>
@@ -360,6 +381,6 @@
 </section>
 
 <script src="prayer.js?v=29"></script>
-<script src="app.js?v=82"></script>
+<script src="app.js?v=83"></script>
 </body>
 </html>
