@@ -4843,6 +4843,14 @@
       }
       histGuard = true;
       var v = (e.state && e.state.v) || 'home';
+      if (state.view === 'quiz' && state.quizRun) {
+        /* v254: رجوع أثناء اختبار شغال → صفحة الأسئلة (مش خروج ولا انتقال للمصحف) */
+        state.quizRun = null;
+        renderQuizHome();
+        try { history.pushState({ v: 'quiz' }, ''); } catch (err) { }
+        histGuard = false;
+        return;
+      }
       if (v === 'home' && state.view === 'quiz' && state.quizBack && state.quizBack.s) {
         /* رجوع من الاختبار: نرجع لآخر صفحة مصحف بدل الرئيسية */
         var qb = state.quizBack;
@@ -5051,7 +5059,11 @@
     '</div>';
     box.innerHTML = html;
     var qbBtn = $('#qz-back');
-    if (qbBtn) qbBtn.addEventListener('click', function () { history.back(); });
+    if (qbBtn) qbBtn.addEventListener('click', function () {
+      /* v254: الرجوع من السؤال يرجع لصفحة الأسئلة، مش لبره التطبيق */
+      if (state.quizRun) { state.quizRun = null; renderQuizHome(); return; }
+      history.back();
+    });
 
     if (blank) {
       $('#qz-after').innerHTML = '<button class="qz-reveal" id="qz-reveal">' +
@@ -5627,7 +5639,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 253;
+  var APP_V = 254;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
