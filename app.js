@@ -3034,7 +3034,7 @@
       t.addEventListener('click', function () {
         var go = t.dataset.go;
         if (go === 'home') { setView('home'); }
-        else if (go === 'index') { openIndex(); }
+        else if (go === 'index') { openMushafTab(); }
         else if (go === 'prayer') { openPrayer(); }
         else if (go === 'khatma') { openKhatma(); }
         else if (go === 'azkar') { openAzkar(); }
@@ -3418,6 +3418,15 @@
   }
 
   /* ---------- فهرس المصحف ---------- */
+  /* تبويب المصحف: يرجّعه للصفحة اللي كان عليها، مش للفهرس */
+  function openMushafTab() {
+    if (!state.last || !state.last.s) { openIndex(); return; }
+    if (state.settings.mode === 'scroll') { openSurah(state.last.s, state.last.a); return; }
+    var lp = read('lastPage', null);
+    if (lp) { openPage(+lp); return; }
+    openPageAt(state.last.s, state.last.a);
+  }
+
   function openIndex() {
     setView('index');
     if (!state.index) loadIndex();
