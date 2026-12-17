@@ -575,6 +575,7 @@
     num.dataset.a = a.n;
     num.textContent = ar(a.n);
     wrap.appendChild(num);
+    if (state.surah && state.surah.n === 1 && a.n === 1) wrap.classList.add('basmala-line');
     return wrap;
   }
 
