@@ -1096,3 +1096,71 @@ body[data-theme="night"] .qir-who { color: #7fd2bb; }
 .sheet-head { display: flex; align-items: center; gap: 8px; }
 .sheet-head h3 { flex: 1; }
 .mj-no-big { font-size: 15px; width: 34px; height: 34px; }
+
+/* ===== نمط «ورق المصحف» — صفحة شبه مصحف المدينة المطبوع ===== */
+body[data-theme="mushaf"] {
+  --bg: #efe6cf; --paper: #fbf5e4; --ink: #14110c; --muted: #6f6350;
+  --line: #e2d3b2; --gold: #a9852f; --accent: #7a5c22; --ayah: #8c1c13; --ayah-fill: #fbf5e4;
+  --rub: #1f6b57; --card: #fdf8ea;
+  background-image:
+    radial-gradient(circle at 18% 22%, rgba(160, 130, 70, .045) 0 40%, transparent 41%),
+    radial-gradient(circle at 78% 68%, rgba(160, 130, 70, .04) 0 38%, transparent 39%);
+  background-size: 320px 320px, 420px 420px;
+}
+/* الإطار المذهّب حوالين الصفحة، زي المطبوع */
+body[data-theme="mushaf"][data-view="read"] #mushaf {
+  border: 2px solid var(--gold);
+  border-radius: 4px;
+  padding: 26px 18px 30px;
+  margin: 10px 10px 0;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--paper), var(--paper)),
+    repeating-linear-gradient(45deg, rgba(169, 133, 47, .10) 0 2px, transparent 2px 6px);
+  box-shadow:
+    inset 0 0 0 1px #fffdf5,
+    inset 0 0 0 5px var(--paper),
+    inset 0 0 0 6px color-mix(in srgb, var(--gold) 70%, transparent),
+    0 8px 24px rgba(60, 45, 20, .12);
+  position: relative;
+}
+/* زخرفة الأركان */
+body[data-theme="mushaf"][data-view="read"] #mushaf::before,
+body[data-theme="mushaf"][data-view="read"] #mushaf::after {
+  content: '۞';
+  position: absolute;
+  font-family: "AmiriQuran", "QuranHafs", serif;
+  font-size: 17px;
+  color: color-mix(in srgb, var(--gold) 80%, transparent);
+  line-height: 1;
+  pointer-events: none;
+}
+body[data-theme="mushaf"][data-view="read"] #mushaf::before { top: 5px; right: 8px; }
+body[data-theme="mushaf"][data-view="read"] #mushaf::after { bottom: 5px; left: 8px; }
+/* أرقام الآيات بشكل وردة المطبوع */
+body[data-theme="mushaf"] .ayah-num {
+  color: var(--ayah);
+  background: var(--ayah-fill);
+  border: 1.5px solid color-mix(in srgb, var(--gold) 85%, transparent);
+  box-shadow:
+    inset 0 0 0 2px var(--ayah-fill),
+    inset 0 0 0 3px color-mix(in srgb, var(--gold) 55%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--gold) 40%, transparent);
+  border-radius: 50%;
+  font-size: .48em;
+}
+/* معاينة الخلفية في الإعدادات */
+body[data-theme="mushaf"] .fs-preview {
+  border: 2px solid var(--gold);
+  box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4px color-mix(in srgb, var(--gold) 60%, transparent);
+  border-radius: 4px;
+  padding: 14px 10px;
+}
+/* شكل زر الخيار في الإعدادات */
+.swatch.sw-mushaf {
+  background:
+    radial-gradient(circle at 50% 50%, #fbf5e4 0 58%, transparent 59%),
+    #fbf5e4;
+  box-shadow: inset 0 0 0 2px #a9852f, inset 0 0 0 4px #fbf5e4, inset 0 0 0 5px #a9852f;
+  color: #14110c;
+}

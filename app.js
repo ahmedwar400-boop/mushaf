@@ -1255,7 +1255,7 @@
       }).join('') + '</select>' +
       '<div class="hint">التفسير يتحمّل وقت فتح الآية، وبعد أول فتح يفضل محفوظ للاستخدام بدون نت. والنص منقول من المصدر نفسه زي ما هو.</div></div>';
     html += '<div class="setting-block"><h4>خلفية الورق</h4><div class="swatches">' +
-      ['cream|كريمي', 'sepia|بيج', 'green|أخضر', 'night|ليلي'].map(function (x) {
+      ['cream|كريمي', 'sepia|بيج', 'green|أخضر', 'night|ليلي', 'mushaf|ورق المصحف'].map(function (x) {
         var k = x.split('|')[0], l = x.split('|')[1];
         return '<button class="swatch sw-' + k + (s.theme === k ? ' sel' : '') + '" data-theme="' + k + '">' + l + '</button>';
       }).join('') + '</div></div>';
