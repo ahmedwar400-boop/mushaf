@@ -139,7 +139,7 @@
     document.documentElement.style.setProperty('--fs', s.fs + 'px');
     document.body.dataset.theme = s.theme;
     var m = document.querySelector('meta[name=theme-color]');
-    if (m) m.setAttribute('content', s.theme === 'night' ? '#0e1315' : '#f3ecdc');
+    if (m) m.setAttribute('content', '#ff313b');
     renderTjLegend();
   }
 
