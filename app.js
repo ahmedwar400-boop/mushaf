@@ -24,6 +24,7 @@
     idgham_ghunnah: ['إدغام بغنة', 'إدغام النون الساكنة أو التنوين في (ي، ن، م، و) مع غنّة.'],
     idgham_wo_ghunnah: ['إدغام بغير غنة', 'إدغام النون الساكنة أو التنوين في (ل، ر) بغير غنّة.'],
     idgham_shafawi: ['إدغام شفوي', 'إدغام الميم الساكنة في الميم.'],
+    izhar_halqi: ['إظهار حلقي', 'إظهار النون الساكنة أو التنوين عند حروف الحلق (ء، هـ، ع، ح، غ، خ) بغير غنّة.'],
     idgham_mutajanisayn: ['إدغام متجانسين', 'إدغام حرفين اتحدا مخرجًا واختلفا صفة.'],
     idgham_mutaqaribayn: ['إدغام متقاربين', 'إدغام حرفين تقاربا مخرجًا وصفة.'],
     iqlab: ['قلب', 'قلب النون الساكنة أو التنوين ميمًا عند الباء مع غنّة.'],
@@ -1054,6 +1055,17 @@
       /* الأحكام من الكلمة اللي اتلمست نفسها، مش من الآية كلها */
       var rules = [];
       (tjKeys || []).forEach(function (k) { if (k && rules.indexOf(k) < 0) rules.push(k); });
+      /* إظهار حلقي: نون ساكنة أو تنوين في آخر الكلمة، وأول الكلمة التالية حرف من حروف الحلق */
+      if (nextWord) {
+        var lc2 = '';
+        for (var q = w.length - 1; q >= 0; q--) { if (!isMarkCh(w[q])) { lc2 = w[q]; break; } }
+        var tanw2 = /[\u064B-\u064D\u08F0-\u08F2]/.test(w);
+        var fn2 = '';
+        for (var q2 = 0; q2 < nextWord.length; q2++) { if (!isMarkCh(nextWord[q2])) { fn2 = nextWord[q2]; break; } }
+        var HALQ = '\u0621\u0623\u0625\u0624\u0626\u0622\u0647\u0639\u062D\u063A\u062E';
+        var nunRule = rules.some(function (k) { return /^(idgham|ikhafa|iqlab)/.test(k); });
+        if (!nunRule && (lc2 === '\u0646' || tanw2) && fn2 && HALQ.indexOf(fn2) >= 0) rules.push('izhar_halqi');
+      }
       var html = '<div class="word-card">';
       html += '<div class="word-big' + (nextWord ? ' word-big2' : '') + '">' + esc(w) + (nextWord ? ' ' + esc(nextWord) : '') + '</div>';
       if (meaning) {
