@@ -3245,6 +3245,7 @@
     /* الصورة بتتحمّل من الكاش بعد لحظة، ومقاسها بيتغيّر — نعيد الرسم مع كل تغيّر مقاس */
     if (window.ResizeObserver) { try { new ResizeObserver(function () { draw(); }).observe(img); } catch (e) { } }
     [150, 500, 1200, 2400].forEach(function (ms) { setTimeout(draw, ms); });
+    window.addEventListener('resize', function () { fitQuizRun(); });
     window.addEventListener('resize', function () { setTimeout(draw, 120); });
     window.addEventListener('orientationchange', function () { setTimeout(draw, 250); });
     layer.addEventListener('click', function (e) {
@@ -5035,6 +5036,16 @@
     renderQuestion();
   }
 
+  function fitQuizRun() {
+    var r = document.querySelector('#view-quiz .qz-run');
+    if (!r) return;
+    var tb = $('#tabbar');
+    if (!tb) return;
+    var top = r.getBoundingClientRect().top;
+    var h = Math.round(tb.getBoundingClientRect().top - top - 6);
+    if (h > 200) r.style.height = h + 'px';
+  }
+
   function renderQuestion() {
     var run = state.quizRun, q = run.items[run.i], box = $('#quiz-body');
     var t = state.quizTypes[q.t] || { name: '' };
@@ -5075,6 +5086,15 @@
       '<div class="qz-actions" id="qz-after"></div>' +
     '</div>';
     box.innerHTML = html;
+    /* v258: نص طويل → خط أصغر عشان السؤال كله يبان في الشاشة */
+    var stemEl = $('#qz-stem');
+    if (stemEl) {
+      var L = (stemEl.textContent || '').replace(/\s+/g, ' ').trim().length;
+      if (L > 150) stemEl.classList.add('qz-xlong');
+      else if (L > 85) stemEl.classList.add('qz-long');
+    }
+    /* v258: نضبط ارتفاع صفحة السؤال على المساحة الحقيقية بين الشريط العلوي والشريط السفلي */
+    setTimeout(fitQuizRun, 0);
     var goBtn = $('#qz-goto');
     if (goBtn) goBtn.addEventListener('click', function () {
       /* v256: نعرض الآية في المصحف — الرجوع بيرجع لنفس السؤال بنفس حالته */
@@ -5661,7 +5681,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 257;
+  var APP_V = 258;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {

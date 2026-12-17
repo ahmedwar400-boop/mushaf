@@ -1507,3 +1507,42 @@ body[data-view="read"] #view-read { min-height: calc(100vh - 70px); }
   background: var(--card); display: inline-flex; align-items: center; gap: 6px; }
 .qz-goto:active { transform: translateY(1px); }
 body[data-theme="night"] .qz-goto { color: #d9b45a; }
+
+/* ---------- v258: صفحة السؤال كلها في الشاشة (من غير سكرول للصفحة) ---------- */
+#view-quiz .qz-run { height: calc(100dvh - 152px); min-height: 0; overflow: hidden; }
+#view-quiz .qz-frame { min-height: 0; overflow: hidden; }
+#view-quiz .qz-ayah-wrap { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+#view-quiz .qz-ayah.qz-long { font-size: calc(var(--fs) * .5) !important; line-height: 1.62 !important; }
+#view-quiz .qz-ayah.qz-xlong { font-size: calc(var(--fs) * .42) !important; line-height: 1.55 !important; }
+#view-quiz .qz-actions { flex: none; }
+@media (max-height: 700px) {
+  #view-quiz .qz-bar { margin: 6px 0 5px; }
+  #view-quiz .qz-scoreline { margin-bottom: 6px; }
+  #view-quiz .qz-frame { padding: 10px 10px 12px; gap: 8px; border-radius: 16px; }
+  #view-quiz .qz-ayah-wrap { gap: 8px; }
+  #view-quiz .qz-orn { display: none; }
+  #view-quiz .qz-opt { padding: 7px 9px; font-size: 12.5px; }
+  #view-quiz .qz-actions .btn-line { padding: 9px 8px; font-size: 13px; }
+}
+
+/* v258b: ضغط إضافي على الشاشات القصيرة عشان مفيش سكرول داخلي خالص */
+@media (max-height: 700px) {
+  #view-quiz .qz-frame { padding: 8px 8px 10px; }
+  #view-quiz .qz-ayah-wrap { gap: 6px; }
+  #view-quiz .qz-hint { font-size: 11.5px; line-height: 1.6; }
+  #view-quiz .qz-ayah.qz-long { font-size: calc(var(--fs) * .46) !important; line-height: 1.55 !important; }
+  #view-quiz .qz-ayah.qz-xlong { font-size: calc(var(--fs) * .38) !important; line-height: 1.5 !important; }
+  #view-quiz .qz-opts-meaning .qz-opt { max-height: 2.2em; padding: 5px 8px; }
+  #view-quiz .qz-ref-chip { font-size: 10.5px; padding: 2px 7px; }
+}
+@media (max-height: 700px) { #view-quiz { padding-bottom: 6px !important; } }
+#view-quiz { padding-bottom: 6px !important; }
+@media (max-height: 700px) {
+  #view-quiz .qz-ayah.qz-long { font-size: calc(var(--fs) * .44) !important; }
+  #view-quiz .qz-ayah.qz-xlong { font-size: calc(var(--fs) * .36) !important; }
+}
+@media (max-height: 700px) {
+  #view-quiz .qz-opt { padding: 5px 8px; font-size: 12px; line-height: 1.34; }
+  #view-quiz .qz-ayah.qz-long { font-size: calc(var(--fs) * .4) !important; }
+  #view-quiz .qz-ayah.qz-xlong { font-size: calc(var(--fs) * .34) !important; }
+}
