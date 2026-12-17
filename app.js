@@ -2812,11 +2812,7 @@
     /* العنوان العلوي يتبع الصفحة المعروضة نفسها، ويتحدّث مع كل تنقّل */
     syncPageHead(n);
     box.innerHTML =
-      '<div class="pgbar">' +
-      '<button class="pg-btn" id="pg-prev" aria-label="الصفحة السابقة">‹</button>' +
-      '<div class="pg-meta"><b>صفحة ' + ar(n) + ' من ' + ar(604) + '</b></div>' +
-      '<button class="pg-btn" id="pg-next" aria-label="الصفحة التالية">›</button>' +
-      '</div>' +
+
       '<div class="pgwrap' + (dir ? (dir > 0 ? ' pg-in-r' : ' pg-in-l') : '') + '"><img id="pgimg" class="pgimg" alt="صفحة ' + ar(n) + ' من مصحف المدينة"></div>' +
       '<div class="pgjump"><label>انتقل لصفحة: <input id="pg-input" type="number" min="1" max="604" inputmode="numeric" value="' + n + '"></label>' +
       '<button class="btn-line" id="pg-go">اذهب</button></div>';
@@ -2825,8 +2821,6 @@
     preloadPage(n + 1);
     if (n > 1) preloadPage(n - 1);
     var go = function (k, dir) { renderPageView(k, dir); window.scrollTo(0, 0); };
-    $('#pg-prev').addEventListener('click', function () { if (n > 1) go(n - 1); });
-    $('#pg-next').addEventListener('click', function () { if (n < 604) go(n + 1); });
     $('#pg-go').addEventListener('click', function () {
       var v = +($('#pg-input') || {}).value;
       if (v >= 1 && v <= 604) go(v);
