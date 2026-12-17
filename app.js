@@ -186,8 +186,9 @@
     $('#btn-back').hidden = (v !== 'read');
     /* صفحة فهرس المصحف نظيفة: بدون أيقونة التجويد وبدون زر الفهرس */
     var cleanIndex = (v === 'index');
+    /* أيقونة الفهرس اتشالت من الشريط العلوي خلاص — الفهرس بقى في الشريط السفلي */
     var bi = $('#btn-index'), bt = $('#btn-tj');
-    if (bi) bi.hidden = cleanIndex;
+    if (bi) bi.hidden = true;
     if (bt) bt.hidden = cleanIndex;
     var TITLES = { dhikr: 'الأذكار', index: 'فهرس المصحف', search: 'بحث', prayer: 'مواقيت الصلاة', khatma: 'الورد والختمة', azkar: 'الأذكار', daily: 'رسائل الأدعية', plate: 'لوحة المخارج', mutun: 'متون التجويد', makharij: 'مخارج الحروف وصفاتها', ghazawat: 'غزوات الرسول ﷺ', quiz: 'اختبار الحفظ' };
     $('#topbar-title').textContent = TITLES[v] || 'الذكر الحكيم';
@@ -3103,7 +3104,8 @@
       tjBtn.addEventListener('click', function () { applyTajweed(!state.settings.tajweed); });
     }
     bindPinch();
-    $('#btn-index').addEventListener('click', openIndex);
+    var bidx = $('#btn-index');
+    if (bidx) bidx.addEventListener('click', openIndex);
     $('#btn-back').addEventListener('click', function () { setView('home'); });
     $('#resume-card').addEventListener('click', function () {
       if (state.last) openSurah(state.last.s, state.last.a);
