@@ -2445,12 +2445,11 @@
   function renderGhazawat() {
     var d = state.ghazawat, box = $('#ghazawat-body');
     var html = '<div class="home-hero" style="padding:6px 0 10px"><div class="seal-orn">' + sealFull() + '</div>' +
-      '<p>اضغط على أيقونة الغزوة لعرض تفاصيلها</p></div>';
+      '<p>اضغط على اسم الغزوة لعرض تفاصيلها</p></div>';
     html += '<div class="gzw-grid">';
     d.items.forEach(function (g) {
       html += '<button class="gzw-tile" data-g="' + esc(g.id) + '">' +
-        '<span class="gzw-ico">' + gzwGlyph(g.id) + '</span>' +
-        '<span class="gzw-name">' + esc(g.name) + '</span>' +
+        '<span class="gzw-circ">' + esc(g.short || g.name) + '</span>' +
         '<span class="gzw-date">' + esc(g.hijri) + '</span></button>';
     });
     html += '</div>';
