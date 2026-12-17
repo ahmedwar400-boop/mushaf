@@ -178,7 +178,7 @@
       if (el) el.hidden = (name !== v);
     });
     $$('#tabbar .tab').forEach(function (t) {
-      t.classList.toggle('active', t.dataset.go === v || (v === 'read' && t.dataset.go === 'home'));
+      t.classList.toggle('active', t.dataset.go === v || (v === 'read' && t.dataset.go === 'home') || (v === 'index' && t.dataset.go === 'fihris'));
     });
     $('#btn-back').hidden = (v !== 'read');
     /* صفحة فهرس المصحف نظيفة: بدون أيقونة التجويد وبدون زر الفهرس */
@@ -3130,6 +3130,7 @@
         var go = t.dataset.go;
         if (go === 'home') { setView('home'); }
         else if (go === 'index') { openMushafTab(); }
+        else if (go === 'fihris') { openIndex(); }
         else if (go === 'prayer') { openPrayer(); }
         else if (go === 'khatma') { openKhatma(); }
         else if (go === 'azkar') { openAzkar(); }
