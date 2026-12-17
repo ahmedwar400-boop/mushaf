@@ -154,6 +154,7 @@
     document.documentElement.style.setProperty('--ws', l.ws);
     document.documentElement.style.setProperty('--fs', s.fs + 'px');
     document.body.dataset.theme = s.theme;
+    document.body.dataset.layout = s.layout || 'calm';
     var m = document.querySelector('meta[name=theme-color]');
     if (m) m.setAttribute('content', '#ff313b');
     renderTjLegend();
