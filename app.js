@@ -128,7 +128,8 @@
   function tfVowel(w, i) {
     for (var j = i + 1; j < w.length; j++) {
       var c = w[j];
-      if (c === V_FATHA || c === V_DAMMA || c === V_KASRA || c === V_SUKUN) return c;
+      if (c === V_FATHA || c === V_DAMMA || c === V_KASRA) return c;
+      if (c === V_SUKUN || c === '\u06E1' || c === '\u06DF' || c === '\u06E2') return V_SUKUN; /* السكون في النص ده مكتوب ۡ (U+06E1) */
       if (c === '\u064B' || c === '\u064C' || c === '\u064D') return c;
       if (!isMarkCh(c)) return '';
     }
@@ -137,8 +138,19 @@
   function tfPrev(w, i) { for (var j = i - 1; j >= 0; j--) { if (!isMarkCh(w[j])) return j; } return -1; }
   function tfNext(w, i) { for (var j = i + 1; j < w.length; j++) { if (!isMarkCh(w[j])) return j; } return -1; }
   /* هل الحرف في الموضع i مفخم؟ (نرجع true فقط لو متأكدين؛ غير كده بلون النص) */
-  function tfIsTafkhim(w, i, prevWord) {
+  function tfIsTafkhim(w, i, prevWord, nextWord) {
     var c = w[i];
+    /* الغنة في الإخفاء تتبع الحرف الذي بعدها: تفخم قبل ص ض ط ظ ق */
+    if (c === '\u0646') {
+      /* نون ساكنة فقط: الإخفاء الحقيقي قبل ص ض ط ظ ق. والميم الساكنة إخفاؤها شفوي قبل الباء بس */
+      var gv = tfVowel(w, i);
+      if (gv === V_SUKUN || gv === '') { /* السكون قد يكون بلا علامة (مِن) */
+        var gn = tfNext(w, i), gl = '';
+        if (gn >= 0) gl = w[gn];
+        else if (nextWord) { var nw = nextWord.replace(/^[\u06D6-\u06ED]+/, ''); for (var q = 0; q < nw.length; q++) { if (!isMarkCh(nw[q])) { gl = nw[q]; break; } } }
+        if (gl && '\u0635\u0636\u0637\u0638\u0642'.indexOf(gl) >= 0) return true;
+      }
+    }
     if (TF_ISTILA.indexOf(c) >= 0) return true;
     if (c === '\u0631') { /* راء */
       var v = tfVowel(w, i);
@@ -151,7 +163,7 @@
         if (n >= 0 && TF_ISTILA.indexOf(w[n]) >= 0 && tfVowel(w, n) !== V_KASRA) return true;
         return false;
       }
-      if (p >= 0 && pv === '') { /* راء ساكنة بعد حرف ساكن: ننظر حركة ما قبل الساكن */
+      if (p >= 0 && (pv === '' || pv === V_SUKUN)) { /* راء ساكنة بعد حرف ساكن: ننظر حركة ما قبل الساكن */
         var p2 = tfPrev(w, p), pv2 = p2 < 0 ? '' : tfVowel(w, p2);
         if (pv2 === V_FATHA || pv2 === V_DAMMA) return true;
       }
@@ -176,7 +188,7 @@
     }
     return false;
   }
-  function tfWrap(wEl, word, prevWord) {
+  function tfWrap(wEl, word, prevWord, nextWord) {
     if (!state.settings || !state.settings.tafkhim) return;
     if (wEl.querySelector('.sajda-mark')) return;
     var nodes = [], walk = function (n) {
@@ -200,7 +212,7 @@
       for (var i = 0; i < s.length; i++) {
         var c = s[i];
         if (isMarkCh(c)) { out += c; continue; }
-        var on = tfIsTafkhim(s, i, prevWord);
+        var on = tfIsTafkhim(s, i, prevWord, nextWord);
         if (on && !open) { out += '<span class="tf">'; open = true; }
         else if (!on && open) { out += '</span>'; open = false; }
         out += c;
@@ -821,7 +833,7 @@
       }
       if (cursor < w.length) html += esc(w.slice(cursor));
       wEl.innerHTML = (html || esc(w)).replace(/\u06E9/g, '<span class="sajda-mark" role="button" tabindex="0">\u06E9</span>');
-      tfWrap(wEl, w, words[i - 1]);
+      tfWrap(wEl, w, words[i - 1], words[i + 1]);
       var ruleSet = [];
       Array.prototype.forEach.call(wEl.querySelectorAll('.tj'), function (sp) {
         var cls = (sp.className || '').split(/\s+/).filter(function (x) { return x.indexOf('tj-') === 0; })[0];
