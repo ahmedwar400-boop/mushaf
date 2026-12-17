@@ -2888,7 +2888,9 @@
     if (!state.index) return;
     var curJuz = state.page ? juzOfPage(state.page) : (state.surah ? (state.index.pages.filter(function (x) { return x.s === state.surah.n && x.a >= 1; })[0] || {}).p : 1);
     var curPage = state.page || 1;
-    var curSurah = state.surah ? state.surah.n : null;
+    var curPageForS = state.page || (state.surah ? state.surah.page || 1 : 1);
+    var piS = pageInfo(curPageForS);
+    var curSurah = (piS && piS.s) ? piS.s : (state.surah ? state.surah.n : null);
     var html = '';
     if (kind === 'juz') {
       html = '<h3>الأجزاء</h3><div class="section-sub">30 جزءًا · اختر الجزء للانتقال لأول صفحة فيه</div><div class="tb-list">';
