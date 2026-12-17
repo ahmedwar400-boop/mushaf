@@ -759,10 +759,10 @@
 
   /* ---------- مصادر التفسير (تحميل عند الطلب + كاش) ---------- */
   var TAFSIR_SRC = [
-    { key: 'moyassar', name: 'التفسير الميسر', author: 'مجمع الملك فهد لطباعة المصحف الشريف', local: true },
-    { key: 'tabari', name: 'جامع البيان', author: 'الإمام محمد بن جرير الطبري', slug: 'ar-tafsir-al-tabari' },
-    { key: 'ibnkathir', name: 'تفسير القرآن العظيم', author: 'الحافظ ابن كثير', slug: 'ar-tafsir-ibn-kathir' },
-    { key: 'saadi', name: 'تيسير الكريم الرحمن', author: 'الشيخ عبد الرحمن بن ناصر السعدي', slug: 'ar-tafsir-as-saadi' }
+    { key: 'moyassar', name: 'التفسير الميسر', short: 'مجمع الملك فهد', author: 'مجمع الملك فهد لطباعة المصحف الشريف', local: true },
+    { key: 'tabari', name: 'جامع البيان', short: 'الطبري', author: 'الإمام محمد بن جرير الطبري', slug: 'ar-tafsir-al-tabari' },
+    { key: 'ibnkathir', name: 'تفسير القرآن العظيم', short: 'ابن كثير', author: 'الحافظ ابن كثير', slug: 'ar-tafsir-ibn-kathir' },
+    { key: 'saadi', name: 'تيسير الكريم الرحمن', short: 'السعدي', author: 'الشيخ عبد الرحمن بن ناصر السعدي', slug: 'ar-tafsir-as-saadi' }
   ];
   var TF_CACHE = 'mushaf-tafsir-v1', TF_MEM = {};
   function tfByKey(k) {
@@ -896,7 +896,8 @@
       '<div class="dua-src">معاني الكلمات من «السراج في بيان غريب القرآن» — وتُعرض للكلمة اللي تدوس عليها.</div></div>' +
       '<div id="tab-tafsir" hidden><div class="ayah-tabs tf-chips" id="tf-chips">' +
       TAFSIR_SRC.map(function (t) {
-        return '<button type="button" data-tf="' + t.key + '"' + (t.key === (state.settings.tafsir || 'moyassar') ? ' class="active"' : '') + '>' + esc(t.name) + '</button>';
+        return '<button type="button" data-tf="' + t.key + '"' + (t.key === (state.settings.tafsir || 'moyassar') ? ' class="active"' : '') + '>' +
+          '<span class="tf-n">' + esc(t.name) + '</span><span class="tf-a">' + esc(t.short) + '</span></button>';
       }).join('') + '</div>' +
       '<div class="tafsir-text" id="tf-text">…</div>' +
       '<div class="src" id="tf-src"></div></div>' +
@@ -1250,7 +1251,7 @@
     html += '<div class="setting-block"><h4>مصدر التفسير</h4>' +
       '<select id="sel-tafsir">' + TAFSIR_SRC.map(function (t) {
         return '<option value="' + t.key + '"' + ((state.settings.tafsir || 'moyassar') === t.key ? ' selected' : '') + '>' +
-          esc(t.name + ' — ' + t.author) + '</option>';
+          esc(t.name + ' — ' + t.short) + '</option>';
       }).join('') + '</select>' +
       '<div class="hint">التفسير يتحمّل وقت فتح الآية، وبعد أول فتح يفضل محفوظ للاستخدام بدون نت. والنص منقول من المصدر نفسه زي ما هو.</div></div>';
     html += '<div class="setting-block"><h4>خلفية الورق</h4><div class="swatches">' +
