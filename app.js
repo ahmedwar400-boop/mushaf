@@ -741,12 +741,23 @@
     setTopbarMushaf(jz, pg, nm2);
     /* v225: نحفظ الآية الظاهرة نفسها — مش أول السورة — عشان الرجوع من تاب أو بعد قفل التطبيق يرجّع لنفس الموضع */
     var curA = +cur.dataset.a, curS = +sn;
+    /* v248: فترة سماح بعد الاسترجاع — ما نكتبش موضع جديد قبل ما التمرير يستقر،
+       وما نكتبش «أول السورة» لو الموضع المحفوظ أعمق من كده في نفس السورة */
+    if (state.restoreGraceUntil && Date.now() < state.restoreGraceUntil && !state.userScrolled) {
+      state.saveBlocked = (state.saveBlocked || 0) + 1;
+      return;
+    }
+    if (window.scrollY < 5 && state.last && state.last.s === curS && state.last.a > 3 && !state.userScrolled) {
+      state.saveBlocked = (state.saveBlocked || 0) + 1;
+      return;
+    }
     if (curA && curS && !state.restoring) {
       /* v243: نحفظ الآية + إزاحة البكسل جوه الصفحة، عشان الرجوع يبقى لنفس المكان بالظبط */
       var off = Math.round(cur.getBoundingClientRect().top - 64);
       if (!state.last || state.last.s !== curS || state.last.a !== curA || Math.abs((state.last.off || 0) - off) > 24) {
         savePos(curS, curA, pg ? +pg : null);
         if (state.last) { state.last.off = off; write('last', state.last); }
+        state.lastSaveSrc = state.userScrolled ? 'تمرير المستخدم' : 'تلقائي (بدون لمس)';;
         renderResume();
       }
     }
@@ -1674,7 +1685,12 @@
       '<b>الموضع المحفوظ دلوقتي:</b> ' + esc(pos) + '<br>' +
       '<b>آخر استرجاع:</b> ' + esc(state.lastRestore || 'لسه مفيش') + '<br>' +
       '<b>وضع العرض:</b> ' + esc((state.settings.viewer === 'image' ? 'صور الصفحات' : 'نص')) + ' · ' + esc(state.settings.mode || 'scroll') + '<br>' +
-      '<b>service worker:</b> ' + esc(sw) + ' · الكاش: mushaf-v' + APP_V;
+      '<b>service worker:</b> ' + esc(sw) + ' · الكاش: mushaf-v' + APP_V + '<br>' +
+      '<b>التمرير الحالي:</b> ' + Math.round(window.scrollY) + 'px' +
+      ' · حماية الحفظ: ' + (state.restoreGraceUntil && Date.now() < state.restoreGraceUntil ? 'شغالة' : 'منتهية') +
+      ' · مرات منع الكتابة: ' + (state.saveBlocked || 0) + '<br>' +
+      '<b>آخر كتابة للموضع:</b> ' + esc(state.lastSaveSrc || 'لسه مفيش') +
+      (state.lastSaveAt ? (' · ' + esc(state.lastSaveAt)) : '') + ' · عدد مرات الحفظ: ' + (state.saveCount || 0);
   }
   function genAllHtml() {
     var s = state.settings;
@@ -1754,7 +1770,7 @@
   }
   function wireGen() {
     var rng = $('#rng-fs');
-    rng.addEventListener('input', function () {
+    if (rng) rng.addEventListener('input', function () {
       state.settings.fs = +rng.value;
       $('#fs-val').textContent = rng.value;
       applySettings();
@@ -4796,7 +4812,7 @@
 
     /* أي تفاعل حقيقي من المستخدم ينهي وضع الاسترجاع (فما بعدها الحفظ شغال عادي) */
     ['touchstart', 'pointerdown', 'wheel', 'keydown'].forEach(function (evt) {
-      window.addEventListener(evt, function () { endRestoring(); }, { passive: true, capture: true });
+      window.addEventListener(evt, function () { endRestoring(); state.userScrolled = true; state.restoreGraceUntil = 0; }, { passive: true, capture: true });
     });
     /* أي لمس أو تمرير من المستخدم ينهي فترة الكتم */
     ['pointerdown', 'touchstart', 'wheel'].forEach(function (evt) {
@@ -5168,6 +5184,32 @@
     return state.last;
   }
 
+  /* v250: نحفظ الموضع فورًا قبل ما التطبيق يتخفي أو يتقفل — من غير ما نعتمد على أحداث التمرير */
+  function saveNow() {
+    if (!state.index || document.body.classList.contains('pgmode')) return;
+    var vr = document.getElementById('view-read');
+    if (!vr || vr.hidden) return;
+    var ayahs = $$('#mushaf .ayah');
+    if (!ayahs.length) return;
+    var tb = document.querySelector('header#topbar') || document.querySelector('header');
+    var top = (tb ? tb.getBoundingClientRect().bottom : 0) + 4;
+    var cur = null;
+    for (var i = 0; i < ayahs.length; i++) {
+      if (ayahs[i].getBoundingClientRect().bottom > top) { cur = ayahs[i]; break; }
+    }
+    if (!cur) return;
+    var a = +cur.dataset.a, sn = +cur.dataset.s;
+    if (!a || !sn) return;
+    savePos(sn, a, cur.dataset.p ? +cur.dataset.p : null);
+    if (state.last) {
+      state.last.off = Math.round(cur.getBoundingClientRect().top - 64);
+      write('last', state.last);
+    }
+    state.saveCount = (state.saveCount || 0) + 1;
+    state.lastSaveSrc = 'حفظ عند الخروج/الإخفاء';
+    state.lastSaveAt = new Date().toLocaleTimeString('ar-EG');
+  }
+
   /* v243: استرجاع موحّد — بيستخدمه تاب المصحف وزرار الرجوع وفتح التطبيق */
   function restoreTo(pos, src) {
     if (!pos || !pos.s) return;
@@ -5180,8 +5222,13 @@
     [80, 250, 600, 1200, 2000, 3000].forEach(function (ms) {
       setTimeout(function () { applyRestoreOffset(pos); }, ms);
     });
+    /* v248: فترة سماح 12 ثانية بعد الاسترجاع (بتنتهي فورًا لو المستخدم لمس أو مرّر بنفسه) */
+    state.userScrolled = false;
+    state.restoreGraceUntil = Date.now() + 12000;
+    /* محاولات إضافية لو التمرير ما استقرّش (خط نصوص/خطوط بطيئة على الموبايل) */
+    [4000, 5500, 7000].forEach(function (ms) { setTimeout(function () { applyRestoreOffset(pos); }, ms); });
     /* الاسترجاع بينتهي لوحده بعد آخر محاولة، أو فورًا مع أي لمسة من المستخدم */
-    setTimeout(function () { endRestoring(); }, 3400);
+    setTimeout(function () { endRestoring(); }, 7500);
   }
   function applyRestoreOffset(pos) {
     if (!state.restoring) return;
@@ -5525,7 +5572,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 247;
+  var APP_V = 250;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
@@ -5576,8 +5623,10 @@
     }
     checkVersion();
     document.addEventListener('visibilitychange', function () {
-      if (!document.hidden) checkVersion();
+      if (document.hidden) { try { saveNow(); } catch (e) { } }
+      else checkVersion();
     });
+    window.addEventListener('pagehide', function () { try { saveNow(); } catch (e) { } });
     /* نطلب تخزين دائم من المتصفح عشان الكاش ومواضع القراءة ما يتمسحوش تلقائيًا */
     try {
       if (navigator.storage && navigator.storage.persist) {
