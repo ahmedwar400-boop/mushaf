@@ -2866,9 +2866,77 @@
     t.dataset.k = key;
     t.classList.add('tb-mushaf');
     t.innerHTML =
-      '<span class="tb-juz">' + (jz ? 'الجزء ' + ar(jz) : '') + '</span>' +
-      '<span class="tb-surah">' + (label ? 'سورة ' + esc(label) : '') + '</span>' +
-      '<span class="tb-pg">' + (pg ? 'صفحة ' + ar(pg) : '') + '</span>';
+      '<button class="tb-juz" data-tbp="juz" aria-label="اختيار الجزء">' + (jz ? 'الجزء ' + ar(jz) : '') + '</button>' +
+      '<button class="tb-surah" data-tbp="surah" aria-label="اختيار السورة">' + (label ? 'سورة ' + esc(label) : '') + '</button>' +
+      '<button class="tb-pg" data-tbp="page" aria-label="اختيار الصفحة">' + (pg ? 'صفحة ' + ar(pg) : '') + '</button>';
+    $$('#topbar-title [data-tbp]').forEach(function (b) {
+      b.addEventListener('click', function () { openTbPicker(b.dataset.tbp); });
+    });
+  }
+
+  /* ---------- قوايم الشريط العلوي: الجزء / السورة / الصفحة ---------- */
+  function tbGoPage(pg) {
+    pg = Math.max(1, Math.min(604, pg | 0));
+    if (state.settings.viewer === 'image') { openPageViewer(pg); }
+    else {
+      var pi = pageInfo(pg);
+      if (pi) openSurah(pi.s, pi.a);
+    }
+    setTimeout(function () { syncReadHead(); }, 200);
+  }
+  function openTbPicker(kind) {
+    if (!state.index) return;
+    var curJuz = state.page ? juzOfPage(state.page) : (state.surah ? (state.index.pages.filter(function (x) { return x.s === state.surah.n && x.a >= 1; })[0] || {}).p : 1);
+    var curPage = state.page || 1;
+    var curSurah = state.surah ? state.surah.n : null;
+    var html = '';
+    if (kind === 'juz') {
+      html = '<h3>الأجزاء</h3><div class="section-sub">30 جزءًا · اختر الجزء للانتقال لأول صفحة فيه</div><div class="tb-list">';
+      state.index.juz.slice().sort(function (x, y) { return x.n - y.n; }).forEach(function (j) {
+        html += '<button class="tb-row' + (j.n === curJuz ? ' on' : '') + '" data-jump="' + j.page + '">' +
+          '<span class="tb-row-t">الجزء ' + ar(j.n) + '</span>' +
+          '<span class="tb-row-s">يبدأ من صفحة ' + ar(j.page) + ' · سورة ' + esc((state.index.surahs[j.s - 1] || {}).name || '') + '</span></button>';
+      });
+      html += '</div>';
+    } else if (kind === 'surah') {
+      html = '<h3>السور</h3><div class="section-sub">114 سورة · اختر السورة للانتقال لأولها</div><div class="tb-list">';
+      state.index.surahs.forEach(function (s) {
+        html += '<button class="tb-row' + (s.n === curSurah ? ' on' : '') + '" data-surah="' + s.n + '">' +
+          '<span class="tb-row-t">' + ar(s.n) + '. سورة ' + esc(s.name) + '</span>' +
+          '<span class="tb-row-s">تبدأ في صفحة ' + ar(s.page) + '</span></button>';
+      });
+      html += '</div>';
+    } else {
+      html = '<h3>الصفحة</h3><div class="section-sub">أدخل رقم صفحة من 1 إلى 604</div>' +
+        '<div class="tb-pgwrap"><input id="tb-pgin" type="number" min="1" max="604" inputmode="numeric" value="' + ar(curPage) + '">' +
+        '<button class="btn-primary" id="tb-pggo">انتقال</button></div>' +
+        '<input id="tb-pgrange" class="tb-range" type="range" min="1" max="604" value="' + curPage + '">' +
+        '<div class="tb-rangeinfo"><span>1</span><span id="tb-pglabel">صفحة ' + ar(curPage) + '</span><span>604</span></div>';
+    }
+    openSheet(html);
+    $$('#sheet-body .tb-row').forEach(function (r) {
+      r.addEventListener('click', function () {
+        if (r.dataset.surah) { closeSheet(); openSurah(+r.dataset.surah); }
+        else { closeSheet(); tbGoPage(+r.dataset.jump); }
+        setTimeout(function () { syncReadHead(); }, 300);
+      });
+    });
+    if (kind === 'page') {
+      var inp = $('#tb-pgin'), rng = $('#tb-pgrange'), lab = $('#tb-pglabel');
+      var apply = function (v) {
+        v = Math.max(1, Math.min(604, +v || 1));
+        closeSheet(); tbGoPage(v);
+        setTimeout(function () { syncReadHead(); }, 300);
+      };
+      if (rng) rng.addEventListener('input', function () { if (lab) lab.textContent = 'صفحة ' + ar(rng.value); if (inp) inp.value = rng.value; });
+      if (rng) rng.addEventListener('change', function () { apply(rng.value); });
+      var gb = $('#tb-pggo');
+      if (gb) gb.addEventListener('click', function () {
+        var v = +inp.value;
+        if (!(v >= 1 && v <= 604)) { inp.value = curPage; inp.classList.add('bad'); setTimeout(function () { inp.classList.remove('bad'); }, 700); return; }
+        apply(v);
+      });
+    }
   }
   function clearTopbarMushaf() {
     var t = $('#topbar-title'); if (!t) return;
