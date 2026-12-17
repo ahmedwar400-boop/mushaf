@@ -1,8 +1,8 @@
 /* الذكر الحكيم — service worker */
-var VERSION = 'mushaf-v244';
+var VERSION = 'mushaf-v245';
 var SHELL = [
   './', 'index.html', 'styles.css', 'app.js', 'prayer.js',
-  'manifest.webmanifest', 'data/index.json', 'data/quarters.json', 'data/sajda.json',
+  'manifest.webmanifest', 'version.json', 'data/index.json', 'data/quarters.json', 'data/sajda.json',
   'data/duas.json', 'data/daily.json', 'data/plate-letters.json', 'data/makharij.json',
   'data/azkar.json', 'data/hadith.json', 'data/hadith-extra.json', 'data/hadith-books.json', 'data/mutun.json', 'data/ghazawat.json', 'data/search-ayah.json',
   'fonts/UthmanicHafs.woff2', 'fonts/AmiriQuran.woff2', 'fonts/NotoNaskhArabic.woff2',
@@ -63,11 +63,11 @@ self.addEventListener('fetch', function (e) {
   if (url.origin !== location.origin) return;
 
   /* شبكة أولًا للكود نفسه حتى يوصل التحديث فورًا، والكاش بديل عند انقطاع النت */
-  var fresh = /(?:^|\/)(index\.html|app\.js|styles\.css|prayer\.js|sw\.js)$/.test(url.pathname) || req.mode === 'navigate' ||
+  var fresh = /(?:^|\/)(index\.html|app\.js|styles\.css|prayer\.js|sw\.js|version\.json|manifest\.webmanifest)$/.test(url.pathname) || req.mode === 'navigate' ||
     /\/data\/(ghazawat|hadith|hadith-extra|duas|azkar|daily)\.json$/.test(url.pathname);
   if (fresh) {
     e.respondWith(
-      fetch(req).then(function (res) {
+      fetch(req, { cache: 'no-store' }).then(function (res) {
         if (res && res.ok) {
           var copy = res.clone();
           caches.open(VERSION).then(function (c) { c.put(req, copy); });

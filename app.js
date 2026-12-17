@@ -5510,6 +5510,24 @@
     });
   }
 
+  /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
+  var APP_V = 245;
+  function checkVersion() {
+    var bust = 'version.json?t=' + Date.now();
+    fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!d || !d.v || d.v <= APP_V) return;
+      if (sessionStorage.getItem('mushaf.reloadedFor') === String(d.v)) return;
+      sessionStorage.setItem('mushaf.reloadedFor', String(d.v));
+      /* نمسح كل الكاشات القديمة عشان الملفات الجديدة تتحمّل، وبعدها إعادة تحميل واحدة */
+      var done = function () { location.reload(); };
+      if (window.caches && caches.keys) {
+        caches.keys().then(function (ks) {
+          return Promise.all(ks.filter(function (k) { return k.indexOf('mushaf-tafsir') !== 0; }).map(function (k) { return caches.delete(k); }));
+        }).then(done).catch(done);
+      } else done();
+    }).catch(function () { });
+  }
+
   /* ---------- boot ---------- */
   function boot() {
     applySettings();
@@ -5538,8 +5556,14 @@
     /* نفتح التسجيل بعد ما الاستكمال يستقر */
     setTimeout(function () { bootQuiet = false; }, 3000);
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js').catch(function () { });
+      navigator.serviceWorker.register('sw.js').then(function (reg) {
+        try { reg.update(); } catch (e) { }
+      }).catch(function () { });
     }
+    checkVersion();
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) checkVersion();
+    });
     /* نطلب تخزين دائم من المتصفح عشان الكاش ومواضع القراءة ما يتمسحوش تلقائيًا */
     try {
       if (navigator.storage && navigator.storage.persist) {
