@@ -192,6 +192,7 @@
       pgv.hidden = !imgMode;
       msh.hidden = imgMode;
       document.body.classList.toggle('pgmode', imgMode);
+      if (imgMode && state.page) syncPageHead(state.page);
     }
     /* صفحة فهرس المصحف نظيفة: بدون أيقونة التجويد وبدون زر الفهرس */
     var cleanIndex = (v === 'index');
@@ -1361,7 +1362,7 @@
         state.settings.viewer = b.dataset.viewer;
         write('settings', state.settings);
         $$('.chip[data-viewer]').forEach(function (x) { x.classList.toggle('active', x === b); });
-        if (state.settings.viewer === 'image') { openPageViewer(read('lastPage', 1) || 1); }
+        if (state.settings.viewer === 'image') { openPageViewer(read('lastImgPage', read('lastPage', 1)) || 1); }
         else if (state.surah) { renderMushaf(state.surah, null); setView('read'); }
       });
     });
@@ -2383,6 +2384,17 @@
     for (var i = 0; i < J.length; i++) { if (J[i].page <= n) j = J[i]; }
     return j ? j.n : null;
   }
+  /* أسماء السور اللي ليها نص في الصفحة: السورة المستمرة + اللي بادئة فيها */
+  function pageSurahNames(n) {
+    var S = state.index && state.index.surahs;
+    if (!S) return [];
+    var names = [], carry = null;
+    for (var i = 0; i < S.length; i++) { if (S[i].page <= n) carry = S[i]; }
+    if (carry && carry.page < n) names.push(carry.name);
+    for (var k = 0; k < S.length; k++) { if (S[k].page === n) names.push(S[k].name); }
+    return names;
+  }
+
   function surahName(n) {
     var pi = pageInfo(n);
     var S = state.index && state.index.surahs;
@@ -2427,8 +2439,10 @@
     if (!box) return;
     n = Math.max(1, Math.min(604, n | 0 || 1));
     state.page = n;
-    write('lastPage', n);
+    write('lastImgPage', n);
     var jz = juzOfPage(n), sn = surahName(n);
+    /* العنوان العلوي يتبع الصفحة المعروضة نفسها، ويتحدّث مع كل تنقّل */
+    syncPageHead(n);
     box.innerHTML =
       '<div class="pgbar">' +
       '<button class="pg-btn" id="pg-prev" aria-label="الصفحة السابقة">‹</button>' +
@@ -2465,6 +2479,15 @@
       }, { passive: true });
     }
   }
+  /* مزامنة العنوان العلوي مع صفحة الصور المعروضة */
+  function syncPageHead(n) {
+    var hdName = $('#read-surah-name'), hdMeta = $('#read-surah-meta');
+    if (!hdName || !state.index) return;
+    var pn = pageSurahNames(n), jz = juzOfPage(n), sn = surahName(n);
+    hdName.textContent = pn.length ? ('سورة ' + pn.join(' · ')) : (sn ? 'سورة ' + sn : '');
+    if (hdMeta) hdMeta.textContent = (jz ? 'الجزء ' + ar(jz) + ' · ' : '') + 'صفحة ' + ar(n);
+  }
+
   function openPageViewer(n) {
     setView('read');
     document.body.classList.add('pgmode');
@@ -4003,6 +4026,7 @@
 
   function openMushafTab() {
     var pos = resumePos();
+    if (state.settings.viewer === 'image') { openPageViewer(read('lastImgPage', 1) || 1); return; }
     if (!pos || !pos.s) { openIndex(); return; }
     if (state.settings.mode === 'scroll') { openSurah(pos.s, pos.a || 1); return; }
     var lp = read('lastPage', null);
@@ -4338,7 +4362,8 @@
       var params0 = new URLSearchParams(location.search);
       var rp = resumePos();
       if (rp && rp.s && !params0.get('s') && !params0.get('home')) {
-        if (state.settings.mode === 'scroll') openSurah(rp.s, rp.a || 1);
+        if (state.settings.viewer === 'image') openPageViewer(read('lastImgPage', 1) || 1);
+        else if (state.settings.mode === 'scroll') openSurah(rp.s, rp.a || 1);
         else openPageAt(rp.s, rp.a || 1);
       }
       var q = new URLSearchParams(location.search);

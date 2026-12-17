@@ -175,9 +175,13 @@ body[data-theme="night"] .seg.active { color: #0c1113; }
   width: var(--d); min-width: var(--d); height: var(--d);
   padding: 0; margin: 0 .34em;
   font-size: calc(var(--fs, 26px) * .44);
-  border: 1px solid color-mix(in srgb, var(--gold) 58%, transparent); border-radius: 50%;
-  color: color-mix(in srgb, var(--ink) 70%, transparent);
-  background: var(--ayah-fill); box-shadow: none;
+  border: 1px solid color-mix(in srgb, #c9a227 52%, transparent); border-radius: 50%;
+  color: color-mix(in srgb, var(--ink) 74%, transparent);
+  /* دايرتين: قرص داخلي بلون الورق وحلقة ذهبية بينهم */
+  background: radial-gradient(circle at 50% 50%,
+      var(--ayah-fill) 0 60%,
+      color-mix(in srgb, #c9a227 34%, #fffdf7) 60% 100%);
+  box-shadow: none;
   vertical-align: middle; cursor: pointer; user-select: none; white-space: nowrap;
   transform: translateY(-.02em);
 }
@@ -1125,13 +1129,20 @@ body[data-layout="page"][data-view="read"] #mushaf::after { content: none; }
 body[data-theme="mushaf"] .ayah-num,
 body[data-layout="page"] .ayah-num {
   /* في شكل المطبوع: نفس الدايرة البسيطة، بحدّ هادي وخلفية ورقية */
-  border: 1px solid rgba(138, 116, 52, .55);
-  background: #fffdf7;
+  border: 1px solid rgba(160, 133, 55, .6);
+  background: radial-gradient(circle at 50% 50%,
+      #fffdf7 0 60%,
+      #f0e0b4 60% 100%);
   color: #4a4030;
   box-shadow: none;
 }
 body[data-layout="page"][data-theme="night"] .ayah-num,
-body[data-theme="night"] .ayah-num { border-color: rgba(200, 165, 85, .5); background: #232a2c; color: #e8dcc0; }
+body[data-theme="night"] .ayah-num {
+  border-color: rgba(200, 165, 85, .45); color: #e8dcc0;
+  background: radial-gradient(circle at 50% 50%,
+      #232a2c 0 60%,
+      color-mix(in srgb, #c9a227 26%, #232a2c) 60% 100%);
+}
 /* اسم السورة في أول الصفحة: زي ترويسة المطبوع */
 body[data-theme="mushaf"] #read-surah-name,
 body[data-layout="page"] #read-surah-name { color: #8a7434; letter-spacing: .02em; }
