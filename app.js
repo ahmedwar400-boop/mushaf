@@ -1183,10 +1183,14 @@
     var days = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
     var months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
     $('#clock-date').textContent = days[n.getUTCDay()] + ' ' + n.getUTCDate() + ' ' + months[n.getUTCMonth()] + ' ' + n.getUTCFullYear();
+    var hijri = '';
     try {
-      $('#clock-hijri').textContent = new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura',
+      hijri = new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura',
         { day: 'numeric', month: 'long', year: 'numeric' }).format(n);
-    } catch (e) { $('#clock-hijri').textContent = ''; }
+    } catch (e) { hijri = ''; }
+    $('#clock-hijri').textContent = hijri;
+    var dl = $('#prayer-date');
+    if (dl) dl.textContent = days[n.getUTCDay()] + ' ' + n.getUTCDate() + ' ' + months[n.getUTCMonth()] + ' ' + n.getUTCFullYear() + (hijri ? ' · ' + hijri : '');
     updatePrayerState(n, h + m / 60 + s / 3600);
   }
 

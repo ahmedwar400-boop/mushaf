@@ -999,3 +999,10 @@ body[data-theme="night"] .qir-who { color: #7fd2bb; }
 .tj-key { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 10px 0 8px; font-size: 12.5px; color: var(--ink); }
 .tj-key .tj-legend-i { display: inline-flex; align-items: center; gap: 4px; }
 .tj-key .tj-legend-i i { font-style: normal; font-size: 13px; line-height: 1; }
+
+/* سطر التاريخ فوق جدول المواقيت — زي النتيجة الورقية */
+.prayer-date {
+  margin: 2px 0 10px; text-align: center;
+  font-size: 12.5px; color: var(--muted); letter-spacing: .2px;
+  padding-bottom: 8px; border-bottom: 1px solid var(--line);
+}
