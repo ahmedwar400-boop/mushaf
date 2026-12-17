@@ -807,7 +807,9 @@
           var seg = a.t.slice(ranges[k][0], ranges[k][1]);
           var gch = '';
           for (var gi = 0; gi < seg.length; gi++) { if (!isMarkCh(seg[gi])) { gch = seg[gi]; break; } }
-          var hasTanw = seg.indexOf('\u064B') >= 0 || seg.indexOf('\u064C') >= 0 || seg.indexOf('\u064D') >= 0;
+          var TANW_RE = /[\u064B-\u064D\u08F0-\u08F2]/;
+          /* التنوين في نص المصحف ده مكتوب كمان بـ ࣰ ࣱ ࣲ (U+08F0..08F2)، فبنشوف باقي الكلمة مش المقطع بس */
+          var hasTanw = TANW_RE.test(seg) || TANW_RE.test(w.slice(s));
           var gov;
           if (kcls === 'ikhafa_shafawi' || kcls === 'idgham_shafawi') gov = (gch === '\u0645');
           else if (kcls === 'ghunnah') gov = (gch === '\u0646' || gch === '\u0645');
@@ -835,8 +837,7 @@
       if (ruleSet.length && words[i + 1]) {
         var lastCh = '';
         for (var lc = w.length - 1; lc >= 0; lc--) { if (!isMarkCh(w[lc])) { lastCh = w[lc]; break; } }
-        var endsNun = (lastCh === '\u0646' || lastCh === '\u0645') ||
-          w.indexOf('\u064B') >= 0 || w.indexOf('\u064C') >= 0 || w.indexOf('\u064D') >= 0;
+        var endsNun = (lastCh === '\u0646' || lastCh === '\u0645') || /[\u064B-\u064D\u08F0-\u08F2]/.test(w);
         var nx = words[i + 1], firstNext = '';
         for (var fn = 0; fn < nx.length; fn++) { if (!isMarkCh(nx[fn])) { firstNext = nx[fn]; break; } }
         var CROSS = '\u064A\u0646\u0645\u0648\u0644\u0631\u0628\u0635\u0630\u062B\u0643\u062C\u0634\u0642\u0633\u062F\u0637\u0632\u0641\u062A\u0636\u0638';
@@ -863,7 +864,7 @@
   var HAMZAS = 'أإآؤئء';
   function isMarkCh(ch) {
     var c = ch.charCodeAt(0);
-    return (c >= 0x064B && c <= 0x065F) || c === 0x0670 || (c >= 0x06D6 && c <= 0x06ED);
+    return (c >= 0x064B && c <= 0x065F) || c === 0x0670 || (c >= 0x06D6 && c <= 0x06ED) || (c >= 0x08E3 && c <= 0x08FF) || c === 0x0653 || c === 0x0654 || c === 0x0655;
   }
   function maddWhy(t, s, e, wStart, wEnd, wordIdx, words) {
     var ch = '', q;
