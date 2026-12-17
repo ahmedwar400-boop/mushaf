@@ -176,7 +176,7 @@ body[data-theme="night"] .seg.active { color: #0c1113; }
   padding: 0; margin: 0 .34em;
   font-size: calc(var(--fs, 26px) * .44);
   border: 1px solid color-mix(in srgb, #c9a227 52%, transparent); border-radius: 50%;
-  color: color-mix(in srgb, var(--ink) 74%, transparent);
+  color: #a9761a;
   /* دايرتين: قرص داخلي بلون الورق وحلقة ذهبية بينهم */
   background: radial-gradient(circle at 50% 50%,
       var(--ayah-fill) 0 60%,
@@ -1133,12 +1133,12 @@ body[data-layout="page"] .ayah-num {
   background: radial-gradient(circle at 50% 50%,
       #fffdf7 0 60%,
       #f0e0b4 60% 100%);
-  color: #4a4030;
+  color: #a9761a;
   box-shadow: none;
 }
 body[data-layout="page"][data-theme="night"] .ayah-num,
 body[data-theme="night"] .ayah-num {
-  border-color: rgba(200, 165, 85, .45); color: #e8dcc0;
+  border-color: rgba(200, 165, 85, .45); color: #e0b866;
   background: radial-gradient(circle at 50% 50%,
       #232a2c 0 60%,
       color-mix(in srgb, #c9a227 26%, #232a2c) 60% 100%);

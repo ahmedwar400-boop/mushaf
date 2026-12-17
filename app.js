@@ -5,6 +5,13 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
+  /* حكم المد المحسوب من الموضع ← اسم قاعدة العرض */
+  var MADD_CLASS = {
+    tabiei: 'madda_normal', badal: 'madda_normal',
+    munfasil: 'madda_permissible', arid: 'madda_permissible', lin: 'madda_permissible',
+    muttasil: 'madda_obligatory', lazim: 'madda_necessary'
+  };
+
   var CLS = ['', 'ghunnah', 'ikhafa', 'ikhafa_shafawi', 'idgham_ghunnah', 'idgham_wo_ghunnah',
     'idgham_shafawi', 'idgham_mutajanisayn', 'idgham_mutaqaribayn', 'iqlab', 'qalaqah',
     'madda_normal', 'madda_permissible', 'madda_obligatory', 'madda_necessary',
@@ -651,6 +658,7 @@
     wrap.className = 'ayah';
     wrap.id = 'a' + a.n;
     wrap.dataset.a = a.n;
+    wrap.dataset.s = sn;
     wrap.dataset.j = a.j;
     wrap.dataset.p = a.p;
     /* علامة الربع: النص نفسه فيه ۞ — نستخدمه هو كهدف للضغط، من غير ما نضيف رمز تاني */
@@ -666,6 +674,7 @@
       wEl.className = 'word';
       wEl.dataset.w = i;
       wEl.dataset.a = a.n;
+      wEl.dataset.s = sn;
       if (nextQ && !rubAssigned && w.indexOf('\u06DE') >= 0) {
         rubAssigned = true;
         wEl.classList.add('rub-mark');
@@ -682,13 +691,14 @@
         if (e > s) {
           if (s > cursor) html += esc(w.slice(cursor, s));
           var kcls = CLS[ranges[k][2]];
-          var whyAttr = '';
+          var whyAttr = '', rk = kcls;
           if (kcls && kcls.indexOf('madda') === 0) {
-            /* المد اللازم في بيانات التلوين موثوق (حروف فواتح السور واللام المشددة)، والباقي يُحسب من الموضع */
+            /* حكم المد يُحسب من موضعه في النص (متصل/منفصل/لازم/بدل/عارض)، مش من تسمية بيانات التلوين */
             var whyKey = (kcls === 'madda_necessary') ? 'lazim' : maddWhy(a.t, ranges[k][0], ranges[k][1], wStart, wEnd, i, words);
+            rk = MADD_CLASS[whyKey] || kcls;
             whyAttr = ' data-why="' + whyKey + '"';
           }
-          html += '<span class="tj tj-' + kcls + '"' + whyAttr + '>' + esc(w.slice(s, e)) + '</span>';
+          html += '<span class="tj tj-' + kcls + '" data-rk="' + rk + '"' + whyAttr + '>' + esc(w.slice(s, e)) + '</span>';
           cursor = e;
         }
         k++;
@@ -698,7 +708,7 @@
       var ruleSet = [];
       Array.prototype.forEach.call(wEl.querySelectorAll('.tj'), function (sp) {
         var cls = (sp.className || '').split(/\s+/).filter(function (x) { return x.indexOf('tj-') === 0; })[0];
-        if (cls) { var key = cls.slice(3); if (ruleSet.indexOf(key) < 0) ruleSet.push(key); }
+        if (cls) { var key = sp.dataset.rk || cls.slice(3); if (ruleSet.indexOf(key) < 0) ruleSet.push(key); }
       });
       if (ruleSet.length) wEl.dataset.tj = ruleSet.join(' ');
       wrap.appendChild(wEl);
@@ -865,41 +875,59 @@
     openSheet(html);
   }
 
-  function openWord(ayahNum, wordIdx) {
-    var a = ayahByNum(ayahNum);
-    if (!a) return;
-    if (a._sn && state.surahCache && state.surahCache[a._sn]) state.surah = state.surahCache[a._sn];
-    var words = a.t.split(' ');
-    var w = words[wordIdx] || '';
-    var meaning = null;
-    (a.m || []).forEach(function (m) {
-      if (wordIdx >= m[0] && wordIdx <= m[1] && !meaning) meaning = m[2];
-    });
-    var rules = wordRules(a, wordIdx);
-    var html = '<div class="word-card">';
-    html += '<div class="word-big">' + esc(w) + '</div>';
-    if (meaning) {
-      html += '<div class="meaning">' + esc(meaning) + '</div>';
-    } else {
-      html += '<div class="no-meaning">مفيش معنى مسجّل للكلمة دي في كتاب «السراج في بيان غريب القرآن» — يمكنك تشوف تفسير الآية.</div>';
-    }
-    html += '<div class="ref">سورة ' + esc(state.surah.name) + ' · آية ' + ar(a.n) + '</div>';
-    if (rules.length) {
-      html += '<div class="rule-box">';
-      rules.forEach(function (r) {
-        html += '<div><b>' + RULES[r][0] + '</b> — ' + RULES[r][1] + '</div>';
+  function openWord(sn, ayahNum, wordIdx, tjKeys) {
+    if (!sn) return;
+    surahData(sn).then(function (d) {
+      var a = (d.ayahs || []).filter(function (x) { return x.n === ayahNum; })[0];
+      if (!a) return;
+      var words = a.t.split(' ');
+      var w = words[wordIdx] || '';
+      var meaning = null;
+      (a.m || []).forEach(function (m) {
+        if (wordIdx >= m[0] && wordIdx <= m[1] && !meaning) meaning = m[2];
       });
+      /* الأحكام من الكلمة اللي اتلمست نفسها، مش من الآية كلها */
+      var rules = [];
+      (tjKeys || []).forEach(function (k) { if (k && rules.indexOf(k) < 0) rules.push(k); });
+      var html = '<div class="word-card">';
+      html += '<div class="word-big">' + esc(w) + '</div>';
+      if (meaning) {
+        html += '<div class="meaning">' + esc(meaning) + '</div>';
+      } else {
+        html += '<div class="no-meaning">مفيش معنى مسجّل للكلمة دي في كتاب «السراج في بيان غريب القرآن» — يمكنك تشوف تفسير الآية.</div>';
+      }
+      html += '<div class="ref">سورة ' + esc(d.name) + ' · آية ' + ar(a.n) + '</div>';
+      if (rules.length) {
+        html += '<div class="rule-box">';
+        rules.forEach(function (r) {
+          if (!RULES[r]) return;
+          html += '<div><b>' + RULES[r][0] + '</b> — ' + RULES[r][1] + '</div>';
+        });
+        html += '</div>';
+      }
+      html += '<button class="btn-primary" data-tafsir="' + a.n + '" data-s="' + sn + '">التفسير الميسر للآية</button>';
       html += '</div>';
-    }
-    html += '<button class="btn-primary" data-tafsir="' + a.n + '">التفسير الميسر للآية</button>';
-    html += '</div>';
-    openSheet(html);
+      openSheet(html);
+    }).catch(function () {
+      openSheet('<h3>مش قادر أحمّل السورة</h3><p class="about">اتأكد إن فيه إنترنت.</p>');
+    });
   }
 
-  function openAyahActions(n) {
-    var a = ayahByNum(n);
-    if (!a) return;
-    if (a._sn && state.surahCache && state.surahCache[a._sn]) state.surah = state.surahCache[a._sn];
+  function openAyahActions(sn, n) {
+    var go = function (a) { openAyahActionsBody(a); };
+    if (sn) {
+      surahData(sn).then(function (d) {
+        state.surah = d;
+        var a = (d.ayahs || []).filter(function (x) { return x.n === n; })[0];
+        if (a) go(a);
+      }).catch(function () { });
+      return;
+    }
+    var a0 = ayahByNum(n);
+    if (a0) go(a0);
+  }
+
+  function openAyahActionsBody(a) {
     var r = reciterObj();
     var words = a.t.split(' ');
     var mean = [];
@@ -971,16 +999,25 @@
     $('#act-play').addEventListener('click', function () { closeSheet(); setTimeout(function () { playAyah(state.surah.n, n); }, 150); });
   }
 
-  function openTafsir(n) {
-    var a = ayahByNum(n);
-    if (!a) return;
+  function openTafsir(n, sn) {
+    var render = function (a, sname) {
     var html = '<div class="tafsir-sheet">';
-    html += '<h3>سورة ' + esc(state.surah.name) + ' · آية ' + ar(a.n) + '</h3>';
+    html += '<h3>سورة ' + esc(sname) + ' · آية ' + ar(a.n) + '</h3>';
     html += '<div class="ayah-text">' + esc(a.t) + '</div>';
     html += '<div class="tafsir-text">' + esc(a.tf || 'لا يوجد تفسير مسجّل لهذه الآية.') + '</div>';
     html += '<div class="src">المصدر: التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف.</div>';
     html += '</div>';
     openSheet(html);
+    };
+    if (sn) {
+      surahData(sn).then(function (d) {
+        var a = (d.ayahs || []).filter(function (x) { return x.n === n; })[0];
+        if (a) render(a, d.name);
+      }).catch(function () { });
+      return;
+    }
+    var a0 = ayahByNum(n);
+    if (a0 && state.surah) render(a0, state.surah.name);
   }
 
   /* ---------- sheet ---------- */
@@ -992,7 +1029,7 @@
     $('#overlay').hidden = false;
     document.body.style.overflow = 'hidden';
     var t = $('#sheet-body [data-tafsir]');
-    if (t) t.addEventListener('click', function () { closeSheet(); setTimeout(function () { openTafsir(+t.dataset.tafsir); }, 180); });
+    if (t) t.addEventListener('click', function () { closeSheet(); setTimeout(function () { openTafsir(+t.dataset.tafsir, t.dataset.s ? +t.dataset.s : null); }, 180); });
   }
   function closeSheet() {
     $('#sheet').classList.remove('drawer');
@@ -3336,12 +3373,12 @@
     (function () {
       var host = $('#mushaf'), t = null, sx = 0, sy = 0, longDone = false;
       host.addEventListener('pointerdown', function (e) {
-        var w = e.target.closest ? e.target.closest('.word[data-tj]') : null;
+        var w = e.target.closest ? e.target.closest('.word') : null;
         if (!w) return;
         sx = e.clientX; sy = e.clientY; longDone = false;
         t = setTimeout(function () {
           t = null; longDone = true;
-          openWord(+w.dataset.a, +w.dataset.w);
+          if (w.dataset.tj) openTajweedRule(w);
         }, 650);
       });
       host.addEventListener('pointermove', function (e) {
@@ -3355,7 +3392,7 @@
 
     $('#mushaf').addEventListener('click', function (e) {
       var num = e.target.closest('.ayah-num');
-      if (num) { openAyahActions(+num.dataset.a); return; }
+      if (num) { var nw = num.closest('.ayah'); openAyahActions(nw && nw.dataset.s ? +nw.dataset.s : null, +num.dataset.a); return; }
       var rm = e.target.closest('.rub-mark');
       if (rm && state.qmap) {
         var qq = state.quarters.filter(function (x) { return x.n === +rm.dataset.rub; })[0];
@@ -3370,8 +3407,8 @@
       }
       var w = e.target.closest('.word');
       if (!w) return;
-      if (state.settings.tajweed && state.settings.tjTap !== false && w.dataset.tj) { openTajweedRule(w); return; }
-      openWord(+w.dataset.a, +w.dataset.w);
+      /* ضغطة = شاشة الكلمة (معناها + حكمها لو عليها حكم)، ضغطة مطوّلة = شرح الحكم التفصيلي */
+      openWord(+w.dataset.s, +w.dataset.a, +w.dataset.w, (w.dataset.tj || '').split(' ').filter(Boolean));
     });
 
     $('#mushaf').addEventListener('click', function (e) {
