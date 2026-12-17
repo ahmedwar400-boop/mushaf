@@ -1263,67 +1263,114 @@
     audioEl.play();
   }
 
-  function mjArt() {
-    return '<g class="mj-art">' +
-      /* مقطع جانبي للرأس: الجبهة والأنف والشفتان والذقن والرقبة */
-      '<path class="mj-outline" d="M168 44 C130 44 96 62 86 92 C82 104 74 110 62 118 C56 122 58 128 66 130 C70 134 70 140 66 144 C60 150 58 158 64 164 C58 172 60 182 70 188 C80 198 104 206 132 208 C150 210 162 212 168 218 L168 250"/>' +
-      '<path class="mj-outline" d="M168 44 C208 46 236 74 242 116 C246 152 240 196 234 250"/>' +
-      /* الخيشوم: تجويف الأنف */
-      '<path class="mj-shape" d="M78 96 C92 84 124 82 152 92 C162 96 166 104 160 110 C130 112 96 110 80 106 Z"/>' +
-      '<path class="mj-line" d="M84 100 C110 94 140 96 156 102"/>' +
-      /* الحنك: الصلب ثم الرخو */
-      '<path class="mj-palate" d="M74 114 C110 108 146 108 166 116 C176 120 180 128 178 138"/>' +
-      /* الجوف: خلاء الفم */
-      '<path class="mj-shape mj-cavity" d="M76 118 C110 112 146 112 168 120 L172 132 C140 140 104 142 78 140 Z"/>' +
-      /* الأسنان */
-      '<path class="mj-teeth" d="M76 116 h6 v9 h-6 z M76 147 h6 v9 h-6 z"/>' +
+  /* مواضع الحروف على التشريح — مقطع جانبي للرأس (الرسم من عندنا على اصطلاح كتب التجويد) */
+  var MJ_LET_POS = {
+    'ء': [218, 236], 'ه': [214, 220], 'ع': [210, 202], 'ح': [206, 187], 'غ': [202, 171], 'خ': [198, 157],
+    'ق': [188, 158], 'ك': [172, 154], 'ج': [156, 147], 'ش': [145, 142], 'ي': [134, 148], 'ض': [163, 172],
+    'ل': [126, 156], 'ن': [108, 150], 'ر': [117, 165],
+    'ت': [97, 139], 'د': [86, 133], 'ط': [93, 151],
+    'ص': [98, 172], 'س': [110, 181], 'ز': [85, 177],
+    'ظ': [71, 137], 'ذ': [80, 147], 'ث': [64, 151],
+    'ف': [55, 166], 'و': [45, 133], 'ب': [59, 125], 'م': [43, 150],
+    'ا': [132, 136]
+  };
+  var MJ_TONGUE_POS = {
+    'm05': [296, 66], 'm06': [272, 60], 'm07': [238, 54], 'm08': [252, 84], 'm09': [200, 58],
+    'm10': [132, 74], 'm11': [152, 82], 'm12': [104, 58], 'm13': [112, 92], 'm14': [86, 72]
+  };
+
+  function mjOrganSvg() {
+    return '<g class="mj-an">' +
+      /* الجلد والوجه */
+      '<path class="mj-skin" d="M170 22 C124 22 92 46 84 84 C81 97 74 104 62 110 C54 114 48 120 44 128 C40 134 44 138 50 138 C46 144 48 150 54 152 C50 158 52 166 60 168 C52 176 54 188 66 194 C80 206 108 212 138 214 C156 216 168 218 174 224 L174 300 L262 300 C266 240 268 176 262 130 C256 78 232 34 196 24 Z"/>' +
+      '<path class="mj-nose" d="M84 84 C80 96 72 104 60 110 C54 113 50 118 48 124 C47 128 50 130 54 130 C58 126 62 124 66 124"/>' +
+      /* تجويف الأنف */
+      '<path class="mj-nasal" d="M66 92 C82 76 130 72 168 84 C182 90 186 102 176 110 C138 116 92 114 70 106 Z"/>' +
+      '<path class="mj-line" d="M74 98 C104 88 144 90 170 100 M84 108 C110 112 140 112 164 108"/>' +
+      /* الحنك */
+      '<path class="mj-palate" d="M60 120 C104 110 158 112 192 122 C202 126 206 134 202 142 C196 134 190 130 182 128 C150 122 100 122 62 130 Z"/>' +
+      /* تجويف الفم */
+      '<path class="mj-mouth" d="M60 130 C100 122 150 122 184 130 C186 140 178 148 160 150 C130 154 92 152 64 148 Z"/>' +
       /* اللسان */
-      '<path class="mj-shape mj-tongue" d="M80 146 C100 138 128 136 152 142 C166 146 174 154 178 164 C168 174 138 178 112 174 C92 170 82 158 80 146 Z"/>' +
-      '<path class="mj-line" d="M104 140 C104 152 106 164 112 174 M132 139 C133 152 136 166 144 175"/>' +
+      '<path class="mj-tongue" d="M58 148 C88 140 132 140 162 148 C182 154 194 164 198 176 C184 190 148 194 112 188 C84 184 64 168 58 148 Z"/>' +
+      '<path class="mj-tongue-line" d="M92 148 C96 164 104 178 118 188 M126 146 C130 162 138 178 152 190 M160 150 C166 160 172 170 178 182"/>' +
+      /* الأسنان */
+      '<path class="mj-teeth" d="M60 124 h9 v14 h-9 z M60 150 h9 v14 h-9 z"/>' +
       /* الشفتان */
-      '<path class="mj-shape" d="M58 150 C66 144 74 146 78 152 C72 156 64 156 58 154 Z"/>' +
-      '<path class="mj-shape" d="M58 170 C66 164 74 166 78 172 C72 178 62 176 58 174 Z"/>' +
-      /* الحلق: البلعوم */
-      '<path class="mj-shape" d="M166 112 C178 120 184 150 182 188 C181 204 172 206 168 194 C164 164 162 136 166 112 Z"/>' +
-      '<path class="mj-shape" d="M176 134 C180 140 180 148 177 154 C174 148 174 140 176 134 Z"/>' +
-      /* الحنجرة والقصبة */
-      '<path class="mj-line" d="M172 192 C176 198 180 200 184 198 M174 204 C176 214 176 232 174 248 M186 200 C188 216 188 234 186 248"/>' +
-      '</g>' +
-      '<g class="mj-lead">' +
-      '<path d="M128 70 L124 84"/><path d="M252 168 L180 166"/>' +
-      '<path d="M150 232 L138 180"/><path d="M52 196 L64 174"/><path d="M252 212 L182 200"/>' +
-      '</g>' +
-      '<g class="mj-labels">' +
-      '<text x="128" y="64">الخيشوم</text>' +
-      '<text x="266" y="164">الحلق</text>' +
-      '<text x="150" y="240">اللسان</text>' +
-      '<text x="46" y="200">الشفتان</text>' +
-      '<text x="266" y="210">الحنجرة</text>' +
+      '<path class="mj-lip" d="M38 128 C50 120 64 122 70 134 C62 142 48 140 38 134 Z"/>' +
+      '<path class="mj-lip" d="M38 158 C50 148 64 150 70 162 C60 172 46 170 38 164 Z"/>' +
+      /* البلعوم والحنجرة */
+      '<path class="mj-throat" d="M192 128 C206 140 212 176 208 226 C206 246 192 248 186 232 C180 196 182 158 186 130 Z"/>' +
+      '<path class="mj-trachea" d="M186 236 C196 240 206 240 210 236 L212 300 L184 300 Z"/>' +
+      '<path class="mj-line" d="M188 248 h22 M188 262 h22 M188 276 h22"/>' +
       '</g>';
   }
 
+  function mjLettersSvg(d, sel) {
+    var out = '<g class="mj-letters">';
+    var seen = {};
+    d.makharij.forEach(function (m) {
+      m.letters.forEach(function (l) {
+        var pos = MJ_LET_POS[l];
+        if (!pos) return;
+        var on = (sel.m === m.id) ? ' on' : '';
+        var area = m.area;
+        out += '<g class="mj-let a-' + area + on + '" data-m="' + m.id + '" data-l="' + l + '" role="button" tabindex="0">' +
+          '<circle cx="' + pos[0] + '" cy="' + pos[1] + '" r="6.8"/>' +
+          '<text x="' + pos[0] + '" y="' + (pos[1] + 3.1) + '">' + l + '</text></g>';
+        seen[l] = 1;
+      });
+    });
+    /* حرفا المد في الجوف */
+    out += '<g class="mj-let a-jawf' + (sel.area === 'jawf' ? ' on' : '') + '" data-m="m01" role="button" tabindex="0">' +
+      '<circle cx="132" cy="136" r="8.4"/><text x="132" y="139" style="font-size:6.4px">ا و ي</text></g>';
+    /* الغنة في الخيشوم */
+    out += '<g class="mj-let a-khayshum' + (sel.area === 'khayshum' ? ' on' : '') + '" data-m="m17" role="button" tabindex="0">' +
+      '<circle cx="122" cy="98" r="8.4"/><text x="122" y="101" style="font-size:6.4px">ن م</text></g>';
+    out += '</g>';
+    return out;
+  }
+
   function mjSvg(d, sel) {
-    var html = '<svg class="mj-svg" viewBox="20 36 320 220" role="img" aria-label="مقطع جانبي لآلة النطق ومخارج الحروف">';
-    html += mjArt();
-    var paths = {
-      khayshum: 'M78 96 C92 84 124 82 152 92 C162 96 166 104 160 110 C130 112 96 110 80 106 Z',
-      halq: 'M166 112 C178 120 184 150 182 188 C181 204 172 206 168 194 C164 164 162 136 166 112 Z',
-      lisan: 'M80 146 C100 138 128 136 152 142 C166 146 174 154 178 164 C168 174 138 178 112 174 C92 170 82 158 80 146 Z',
-      jawf: 'M76 118 C110 112 146 112 168 120 L172 132 C140 140 104 142 78 140 Z',
-      shafatan: 'M58 150 C66 144 74 146 78 152 C72 156 64 156 58 154 Z M58 170 C66 164 74 166 78 172 C72 178 62 176 58 174 Z'
+    var html = '<svg class="mj-svg" viewBox="10 14 270 292" role="img" aria-label="مقطع جانبي لآلة النطق وعليه مخارج الحروف">';
+    html += mjOrganSvg();
+    var areas = {
+      jawf: 'M60 130 C100 122 150 122 184 130 C186 140 178 148 160 150 C130 154 92 152 64 148 Z',
+      khayshum: 'M66 92 C82 76 130 72 168 84 C182 90 186 102 176 110 C138 116 92 114 70 106 Z',
+      lisan: 'M58 148 C88 140 132 140 162 148 C182 154 194 164 198 176 C184 190 148 194 112 188 C84 184 64 168 58 148 Z',
+      halq: 'M192 128 C206 140 212 176 208 226 C206 246 192 248 186 232 C180 196 182 158 186 130 Z',
+      shafatan: 'M40 130 C50 122 62 124 68 134 C60 140 48 138 40 134 Z M40 156 C50 148 62 150 68 160 C58 168 46 166 40 161 Z'
     };
     d.areas.forEach(function (a) {
       html += '<path class="mj-area' + (sel.area === a.id ? ' on' : '') + '" data-area="' + a.id +
-        '" d="' + paths[a.id] + '" role="button" tabindex="0" aria-label="' + esc(a.name) + '"/>';
+        '" d="' + areas[a.id] + '" role="button" tabindex="0" aria-label="' + esc(a.name) + '"/>';
     });
+    html += mjLettersSvg(d, sel);
+    html += '<g class="mj-labels">' +
+      '<text x="122" y="62">الخيشوم</text>' +
+      '<text x="238" y="190">الحلق</text>' +
+      '<text x="120" y="212">اللسان</text>' +
+      '<text x="26" y="176">الشفتان</text>' +
+      '</g>';
+    html += '</svg>';
+    return html;
+  }
+
+  function mjTongueSvg(d, sel) {
+    var html = '<svg class="mj-svg mj-svg-tongue" viewBox="14 18 306 118" role="img" aria-label="مخارج اللسان العشرة">';
+    html += '<path class="mj-tongue-shape" d="M24 74 C60 44 150 34 236 44 C276 49 300 60 306 74 C300 90 274 100 236 104 C150 112 60 104 24 84 Z"/>';
+    html += '<path class="mj-tongue-line" d="M80 46 C84 66 88 86 96 102 M140 38 C142 60 146 84 152 106 M200 42 C202 62 206 84 212 100"/>';
     var i = 0;
     d.makharij.forEach(function (m) {
-      if (m.area !== sel.area) return;
+      if (m.area !== 'lisan') return;
       i++;
-      html += '<g class="mj-dot' + (sel.m === m.id ? ' on' : '') + '" data-m="' + m.id + '">' +
-        '<circle cx="' + m.dot[0] + '" cy="' + m.dot[1] + '" r="5.6"/>' +
-        '<text x="' + m.dot[0] + '" y="' + (m.dot[1] + 2.2) + '">' + ar(i) + '</text></g>';
+      var p = MJ_TONGUE_POS[m.id] || [0, 0];
+      var on = (sel.m === m.id) ? ' on' : '';
+      html += '<g class="mj-tdot' + on + '" data-m="' + m.id + '" role="button" tabindex="0">' +
+        '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="8"/>' +
+        '<text x="' + p[0] + '" y="' + (p[1] + 3) + '">' + ar(i) + '</text></g>';
     });
+    html += '<text class="mj-panel-cap" x="168" y="126">مخارج اللسان</text>';
     html += '</svg>';
     return html;
   }
@@ -1346,7 +1393,9 @@
     html += '</div>';
 
     html += '<div class="mj-stage">' + mjSvg(d, mjSel) + '</div>';
+    html += '<div class="mj-ghunna">الغنّة لا تكون إلا في حرفَي النون والميم — مخرجها الخيشوم</div>';
     html += '<div class="mj-stage-cap">' + esc(area.name) + ' — ' + esc(area.sub) + '</div>';
+    html += '<div class="mj-panel">' + mjTongueSvg(d, mjSel) + '</div>';
 
     html += '<div class="mj-list">';
     list.forEach(function (m, i) {
@@ -1422,9 +1471,19 @@
         renderMakharij();
       });
     });
-    $$('.mj-dot').forEach(function (g) {
-      g.addEventListener('click', function () {
-        mjSel.m = g.dataset.m; mjSel.l = null;
+    $$('.mj-let').forEach(function (g) {
+      g.addEventListener('click', function (e) {
+        e.stopPropagation();
+        mjSel.m = g.dataset.m;
+        mjSel.l = g.dataset.l || null;
+        if (g.dataset.l) { mjSel.area = (d.letters[g.dataset.l] ? d.makharij.filter(function (m) { return m.id === g.dataset.m; })[0].area : mjSel.area); }
+        renderMakharij();
+      });
+    });
+    $$('.mj-tdot').forEach(function (g) {
+      g.addEventListener('click', function (e) {
+        e.stopPropagation();
+        mjSel.m = g.dataset.m; mjSel.l = null; mjSel.area = 'lisan';
         renderMakharij();
       });
     });

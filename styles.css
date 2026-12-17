@@ -660,6 +660,20 @@ body[data-theme="night"] .qz-primary { color: #0c1113; }
 .qz-quiet { min-height: 40px; border: 0; background: transparent; color: var(--muted); font-family: inherit; font-size: 13.5px; cursor: pointer; }
 
 /* ===== مخارج الحروف وصفاتها ===== */
+:root {
+  --mj-skin: #f2dcc0; --mj-skin-line: #c9a97a;
+  --mj-nasal: #e07a76; --mj-palate: #e6c46c; --mj-mouth: #f6d7d2;
+  --mj-tongue: #d95a54; --mj-tongue-line: #b1443f;
+  --mj-lip: #e08f8f; --mj-throat: #5b7fb3; --mj-trachea: #dfe6ee; --mj-teeth: #fff8e7;
+  --mj-label: #6b5740;
+}
+body[data-theme="night"] {
+  --mj-skin: #3a3229; --mj-skin-line: #6d5b45;
+  --mj-nasal: #7d3a38; --mj-palate: #6d5a2c; --mj-mouth: #4a2f2e;
+  --mj-tongue: #7d2f2c; --mj-tongue-line: #5e2320;
+  --mj-lip: #7a4a4a; --mj-throat: #2c3f5c; --mj-trachea: #2a3238; --mj-teeth: #cfc7b4;
+  --mj-label: #a99e8b;
+}
 .mj-tabs { margin: 0 0 10px; }
 .mj-stage { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; padding: 10px 8px 4px; box-shadow: var(--shadow); }
 .mj-svg { width: 100%; height: auto; display: block; direction: ltr; }
@@ -761,3 +775,42 @@ body[data-theme="night"] .mj-dot.on text { fill: #0c1113; }
 .un-h { font-size: 12px; color: var(--gold); margin: 0 0 6px; }
 .un-h span { color: var(--muted); font-size: 11px; }
 .un-row { margin-bottom: 6px; }
+
+.mj-stage { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; padding: 6px 6px 0; box-shadow: var(--shadow); }
+.mj-svg { width: 100%; height: auto; display: block; direction: ltr; }
+.mj-skin { fill: var(--mj-skin); stroke: var(--mj-skin-line); stroke-width: 1.4; }
+.mj-nose { fill: var(--mj-skin); stroke: var(--mj-skin-line); stroke-width: 1.4; }
+.mj-nasal { fill: var(--mj-nasal); stroke: color-mix(in srgb, var(--mj-nasal) 60%, #000); stroke-width: .8; }
+.mj-palate { fill: var(--mj-palate); stroke: color-mix(in srgb, var(--mj-palate) 55%, #000); stroke-width: .8; }
+.mj-mouth { fill: var(--mj-mouth); }
+.mj-tongue, .mj-tongue-shape { fill: var(--mj-tongue); stroke: var(--mj-tongue-line); stroke-width: 1; }
+.mj-tongue-line { fill: none; stroke: color-mix(in srgb, var(--mj-tongue-line) 70%, transparent); stroke-width: .9; }
+.mj-teeth { fill: var(--mj-teeth); stroke: #b9ac93; stroke-width: .7; }
+.mj-lip { fill: var(--mj-lip); stroke: color-mix(in srgb, var(--mj-lip) 55%, #000); stroke-width: .7; }
+.mj-throat { fill: var(--mj-throat); stroke: color-mix(in srgb, var(--mj-throat) 60%, #000); stroke-width: .9; }
+.mj-trachea { fill: var(--mj-trachea); stroke: color-mix(in srgb, var(--mj-trachea) 50%, #000); stroke-width: .8; }
+.mj-an .mj-line { fill: none; stroke: rgba(0,0,0,.22); stroke-width: .9; }
+body[data-theme="night"] .mj-an .mj-line { stroke: rgba(255,255,255,.18); }
+.mj-area { fill: transparent; stroke: transparent; stroke-width: 3; cursor: pointer; }
+.mj-area.on { stroke: #fff; stroke-dasharray: 4 3; }
+body[data-theme="night"] .mj-area.on { stroke: #e7e1cf; }
+.mj-let { cursor: pointer; }
+.mj-let circle { stroke: #fff; stroke-width: 1.1; }
+.mj-let text { font-family: var(--qfont); font-size: 8px; fill: #fff; text-anchor: middle; font-weight: 700; }
+.mj-let.a-halq circle { fill: #35558c; }
+.mj-let.a-lisan circle { fill: #a33a35; }
+.mj-let.a-shafatan circle { fill: #b4652f; }
+.mj-let.a-khayshum circle { fill: #6d4b9c; }
+.mj-let.a-jawf circle { fill: #2f7d6a; }
+.mj-let.on circle { stroke: var(--gold); stroke-width: 2.6; }
+.mj-labels text { fill: var(--mj-label); font-size: 10px; text-anchor: middle; font-family: inherit; font-weight: 600; }
+.mj-ghunna { text-align: center; font-size: 11px; color: var(--muted); margin: 8px 4px 2px; line-height: 1.7; }
+.mj-panel { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 6px; margin-top: 10px; box-shadow: var(--shadow); }
+.mj-tdot { cursor: pointer; }
+.mj-tdot circle { fill: var(--card); stroke: var(--mj-tongue-line); stroke-width: 1.4; }
+.mj-tdot text { fill: var(--mj-tongue-line); font-size: 7.4px; text-anchor: middle; font-family: inherit; font-weight: 700; }
+.mj-tdot.on circle { fill: var(--accent); stroke: var(--accent); }
+.mj-tdot.on text { fill: #fff; }
+body[data-theme="night"] .mj-tdot.on text { fill: #0c1113; }
+.mj-panel-cap { fill: var(--mj-label); font-size: 10px; font-family: inherit; font-weight: 600; text-anchor: middle; }
+.mj-stage-cap { text-align: center; font-size: 12px; color: var(--muted); margin: 8px 0 10px; }
