@@ -441,6 +441,49 @@
     setTimeout(fixRubLines, 30);
   }
 
+
+  /* ===== مواضع السجدة ===== */
+  var SAJDA = null;
+  function sajdaData() {
+    if (!SAJDA) SAJDA = { places: [] };
+    return SAJDA;
+  }
+  function openSajda(s, ay) {
+    var nm = state.index && state.index.surahs.filter(function (x) { return x.n === s; })[0];
+    var ay2 = null;
+    if (state.surah && state.surah.n === s) ay2 = ayahByNum(ay);
+    var pg = ay2 ? ay2.p : null;
+    openSheet('<h3>موضع سجدة</h3>' +
+      '<div class="section-sub">سورة ' + esc(nm ? nm.name : '') + ' — آية ' + ar(ay) + (pg ? ' · صفحة ' + ar(pg) : '') + '</div>' +
+      '<div class="sajda-card"><span class="sajda-glyph">\u06E9</span>' +
+      '<div><div class="sajda-t">علامة السجدة في المصحف</div>' +
+      '<div class="sajda-s">هذا الرمز من نص المصحف المطبوع نفسه (حفص عن عاصم، الموافق لطبعة مجمع الملك فهد)، وهو في خمسة عشر موضعًا في القرآن.</div></div></div>' +
+      '<div class="dua-src">لا يحكم التطبيق في وصف السجدة بأنها واجبة أو مستحبة، لأن ذلك يختلف بين المذاهب؛ يعرض الموضع وعلامته فقط.</div>' +
+      '<button class="ghost-btn" id="sajda-go" style="width:100%;margin-top:10px">افتح الآية في المصحف</button>');
+    var b = $('#sajda-go');
+    if (b) b.addEventListener('click', function () { closeSheet(); setTimeout(function () { openSurah(s, ay); }, 180); });
+  }
+  function renderSajda() {
+    var box = $('#list-sajda'); if (!box) return;
+    var places = sajdaData().places;
+    box.innerHTML = '';
+    places.forEach(function (p, i) {
+      var nm = state.index.surahs.filter(function (x) { return x.n === p.s; })[0];
+      var b = document.createElement('button');
+      b.className = 'row';
+      b.innerHTML = '<span class="num">' + ar(i + 1) + '</span><span class="name">السجدة ' + ar(i + 1) +
+        '</span><span class="meta">' + esc(nm ? nm.name : '') + ' · آية ' + ar(p.a) + ' · صفحة ' + ar(p.p) + '</span>';
+      b.addEventListener('click', function () { openSurah(p.s, p.a); });
+      box.appendChild(b);
+    });
+  }
+  function loadSajda(cb) {
+    if (SAJDA) { cb(); return; }
+    fetch('data/sajda.json').then(function (r) { return r.json(); }).then(function (d) {
+      SAJDA = d; cb();
+    }).catch(function () { SAJDA = { places: [] }; cb(); });
+  }
+
   function buildAyah(a, sn) {
     var wrap = document.createElement('span');
     wrap.className = 'ayah';
@@ -459,8 +502,6 @@
         '<rect class="rub-star" x="10" y="10" width="24" height="24" transform="rotate(45 22 22)"/>' +
         '<circle class="rub-ring" cx="22" cy="22" r="14.5"/></svg>' +
         '<span class="rub-txt"><i>ربع</i><b>' + ar(q.n) + '</b></span>';
-        '<path class="rub-star" d="M22.00 2.60 L27.68 8.28 L35.72 8.28 L35.72 16.32 L41.40 22.00 L35.72 27.68 L35.72 35.72 L27.68 35.72 L22.00 41.40 L16.32 35.72 L8.28 35.72 L8.28 27.68 L2.60 22.00 L8.28 16.32 L8.28 8.28 L16.32 8.28 Z"/></svg>' +
-        '<span class="rub-txt">' + ar(q.n) + '</span>';
       lead = document.createElement('span');
       lead.className = 'rub-lead';
       lead.appendChild(rm);
@@ -489,7 +530,7 @@
         k++;
       }
       if (cursor < w.length) html += esc(w.slice(cursor));
-      wEl.innerHTML = html || esc(w);
+      wEl.innerHTML = (html || esc(w)).replace(/\u06E9/g, '<span class="sajda-mark" role="button" tabindex="0">\u06E9</span>');
       var ruleSet = [];
       Array.prototype.forEach.call(wEl.querySelectorAll('.tj'), function (sp) {
         var cls = (sp.className || '').split(/\s+/).filter(function (x) { return x.indexOf('tj-') === 0; })[0];
@@ -2116,6 +2157,13 @@
         var qq = state.quarters.filter(function (x) { return x.n === +rm.dataset.rub; })[0];
         if (qq) { openRubInfo(qq); return; }
       }
+      var sj = e.target.closest('.sajda-mark');
+      if (sj) {
+        var aw = sj.closest('.word');
+        var ac = sj.closest('.ayah');
+        openSajda(state.surah ? state.surah.n : 0, ac ? +ac.dataset.a : (aw ? +aw.dataset.a : 0));
+        return;
+      }
       var w = e.target.closest('.word');
       if (!w) return;
       if (state.settings.tajweed && w.dataset.tj) { openTajweedRule(w); return; }
@@ -2177,8 +2225,10 @@
         $('#list-surah').hidden = tab !== 'surah';
         $('#list-juz').hidden = tab !== 'juz';
         if ($('#list-rub')) $('#list-rub').hidden = tab !== 'rub';
+        if ($('#list-sajda')) $('#list-sajda').hidden = tab !== 'sajda';
         $('#surah-search-wrap').hidden = tab !== 'surah';
         $('#page-jump').hidden = tab !== 'page';
+        if (tab === 'sajda') loadSajda(renderSajda);
       });
     });
     $('#surah-search').addEventListener('input', function (e) { renderSurahs(e.target.value); });
@@ -2211,7 +2261,7 @@
     }, { passive: true });
     pb.addEventListener('click', function (e) {
       if (pinchBusy()) return;
-      if (e.target.closest('.word') || e.target.closest('.ayah-num')) return;
+      if (e.target.closest('.word') || e.target.closest('.ayah-num') || e.target.closest('.sajda-mark')) return;
       var r = pb.getBoundingClientRect();
       var x = e.clientX - r.left;
       if (!r.width) return;
