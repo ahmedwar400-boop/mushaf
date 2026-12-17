@@ -88,7 +88,7 @@ body {
 
 /* ---------- views ---------- */
 .view { max-width: 720px; margin: 0 auto; padding: 12px 14px 96px; }
-#view-read { padding: 6px 8px 84px; }
+#view-read { padding: 6px 8px calc(16px + env(safe-area-inset-bottom)); }
 .view[hidden] { display: none; }
 
 /* ---------- home ---------- */
