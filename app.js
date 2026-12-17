@@ -739,9 +739,14 @@
     setTopbarMushaf(jz, pg, nm2);
     /* v225: نحفظ الآية الظاهرة نفسها — مش أول السورة — عشان الرجوع من تاب أو بعد قفل التطبيق يرجّع لنفس الموضع */
     var curA = +cur.dataset.a, curS = +sn;
-    if (curA && curS && (!state.last || state.last.s !== curS || state.last.a !== curA)) {
-      savePos(curS, curA, pg ? +pg : null);
-      renderResume();
+    if (curA && curS && !state.restoring) {
+      /* v243: نحفظ الآية + إزاحة البكسل جوه الصفحة، عشان الرجوع يبقى لنفس المكان بالظبط */
+      var off = Math.round(cur.getBoundingClientRect().top - 64);
+      if (!state.last || state.last.s !== curS || state.last.a !== curA || Math.abs((state.last.off || 0) - off) > 24) {
+        savePos(curS, curA, pg ? +pg : null);
+        if (state.last) { state.last.off = off; write('last', state.last); }
+        renderResume();
+      }
     }
   }
   function bindHeadSync() {
@@ -4770,15 +4775,16 @@
         var keep = resumePos();
         state.restoreUntil = Date.now() + 1500;
         setView('read');
-        if (keep && keep.s) {
-          if (!state.surah || state.surah.n !== keep.s) openSurah(keep.s, keep.a || 1);
-          else if (keep.a) scrollToAyah(keep.a, false);
-        }
+        restoreTo(keep);
       }
       else { setView(v); }
       histGuard = false;
     });
 
+    /* أي تفاعل حقيقي من المستخدم ينهي وضع الاسترجاع (فما بعدها الحفظ شغال عادي) */
+    ['touchstart', 'pointerdown', 'wheel', 'keydown'].forEach(function (evt) {
+      window.addEventListener(evt, function () { endRestoring(); }, { passive: true, capture: true });
+    });
     /* أي لمس أو تمرير من المستخدم ينهي فترة الكتم */
     ['pointerdown', 'touchstart', 'wheel'].forEach(function (evt) {
       window.addEventListener(evt, function () { bootQuiet = false; }, { passive: true });
@@ -5149,12 +5155,36 @@
     return state.last;
   }
 
+  /* v243: استرجاع موحّد — بيستخدمه تاب المصحف وزرار الرجوع وفتح التطبيق */
+  function restoreTo(pos) {
+    if (!pos || !pos.s) return;
+    state.restoring = true;
+    /* لازم نفتح شاشة القراءة الأول — كانت بتفضل على الرئيسية لو السورة متحمّلة قبل كده */
+    setView('read');
+    if (!state.surah || state.surah.n !== pos.s) openSurah(pos.s, pos.a || 1);
+    else scrollToAyah(pos.a || 1, false);
+    [80, 250, 600, 1200, 2000, 3000].forEach(function (ms) {
+      setTimeout(function () { applyRestoreOffset(pos); }, ms);
+    });
+    /* الاسترجاع بينتهي لوحده بعد آخر محاولة، أو فورًا مع أي لمسة من المستخدم */
+    setTimeout(function () { endRestoring(); }, 3400);
+  }
+  function applyRestoreOffset(pos) {
+    if (!state.restoring) return;
+    var el = document.getElementById('a' + (pos.a || 1));
+    if (!el) return;
+    var want = (typeof pos.off === 'number') ? pos.off : 0;
+    var y = Math.round(el.getBoundingClientRect().top + window.scrollY - 64 - want);
+    if (Math.abs(window.scrollY - y) > 3) window.scrollTo(0, Math.max(0, y));
+  }
+  function endRestoring() { state.restoring = false; }
+
   function openMushafTab() {
     var pos = resumePos();
     state.restoreUntil = Date.now() + 1500;
     if (state.settings.viewer === 'image') { openPageViewer(read('lastImgPage', 1) || 1); return; }
     if (!pos || !pos.s) { openIndex(); return; }
-    if (state.settings.mode === 'scroll') { openSurah(pos.s, pos.a || 1); return; }
+    if (state.settings.mode === 'scroll') { restoreTo(pos); return; }
     var lp = read('lastPage', null);
     if (lp) { openPage(+lp); return; }
     openPageAt(pos.s, pos.a || 1);
@@ -5495,7 +5525,7 @@
       var rp = resumePos();
       if (rp && rp.s && !params0.get('s') && !params0.get('home')) {
         if (state.settings.viewer === 'image') openPageViewer(read('lastImgPage', 1) || 1);
-        else if (state.settings.mode === 'scroll') openSurah(rp.s, rp.a || 1);
+        else if (state.settings.mode === 'scroll') restoreTo(rp);
         else openPageAt(rp.s, rp.a || 1);
       }
       var q = new URLSearchParams(location.search);
