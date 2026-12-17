@@ -1003,6 +1003,11 @@
       '<span id="fs-val">' + s.fs + '</span></div>' +
       '<div class="hint">أو كبّر وصغّر بإصبعين على نص المصحف في شاشة القراءة.</div>' +
       '<div class="fs-preview" id="fs-preview">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div></div>';
+    html += '<div class="setting-block"><h4>طريقة القراءة</h4><div class="chips" id="set-mode">' +
+      [['scroll', 'تمرير رأسي'], ['hpage', 'تقليب أفقي'], ['vpage', 'تقليب رأسي']].map(function (x) {
+        return '<button class="chip' + (s.mode === x[0] ? ' active' : '') + '" data-mode="' + x[0] + '">' + x[1] + '</button>';
+      }).join('') + '</div>' +
+      '<div class="hint">التقليب: الصفحة تتبع إصبعك وتستقر عند الإفلات. التمرير: النص يتنقّل بلا صفحات.</div></div>';
     html += '<div class="setting-block"><h4>خلفية الورق</h4><div class="swatches">' +
       ['cream|كريمي', 'sepia|بيج', 'green|أخضر', 'night|ليلي'].map(function (x) {
         var k = x.split('|')[0], l = x.split('|')[1];
@@ -1118,6 +1123,12 @@
     });
     $('#chk-tajweed').addEventListener('change', function (e) {
       applyTajweed(e.target.checked);
+    });
+    $$('#set-mode .chip').forEach(function (b) {
+      b.addEventListener('click', function () {
+        $$('#set-mode .chip').forEach(function (x) { x.classList.toggle('active', x === b); });
+        setMode(b.dataset.mode);
+      });
     });
     $('#btn-tj-legend').addEventListener('click', openTajweedLegend);
     var chkLeg = $('#chk-tj-legend');
