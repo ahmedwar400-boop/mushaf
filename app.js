@@ -3523,12 +3523,20 @@
 
   /* ---------- فهرس المصحف ---------- */
   /* تبويب المصحف: يرجّعه للصفحة اللي كان عليها، مش للفهرس */
+  function resumePos() {
+    /* لو فيه ختمة شغالة، موضعها هو آخر مكان وقف فيه — مش state.last القديم */
+    var k = state.activeKhatma ? khatmaById(state.activeKhatma) : null;
+    if (k && k.pos && k.pos.s) return { s: k.pos.s, a: k.pos.a || 1 };
+    return state.last;
+  }
+
   function openMushafTab() {
-    if (!state.last || !state.last.s) { openIndex(); return; }
-    if (state.settings.mode === 'scroll') { openSurah(state.last.s, state.last.a); return; }
+    var pos = resumePos();
+    if (!pos || !pos.s) { openIndex(); return; }
+    if (state.settings.mode === 'scroll') { openSurah(pos.s, pos.a || 1); return; }
     var lp = read('lastPage', null);
     if (lp) { openPage(+lp); return; }
-    openPageAt(state.last.s, state.last.a);
+    openPageAt(pos.s, pos.a || 1);
   }
 
   function openIndex() {
@@ -3857,9 +3865,10 @@
     loadIndex().then(function () {
       if (state.last) renderResume();
       var params0 = new URLSearchParams(location.search);
-      if (state.last && state.last.s && !params0.get('s') && !params0.get('home')) {
-        if (state.settings.mode === 'scroll') openSurah(state.last.s, state.last.a);
-        else openPageAt(state.last.s, state.last.a);
+      var rp = resumePos();
+      if (rp && rp.s && !params0.get('s') && !params0.get('home')) {
+        if (state.settings.mode === 'scroll') openSurah(rp.s, rp.a || 1);
+        else openPageAt(rp.s, rp.a || 1);
       }
       var q = new URLSearchParams(location.search);
       if (q.get('mode') && ['scroll', 'hpage', 'vpage'].indexOf(q.get('mode')) >= 0) {
