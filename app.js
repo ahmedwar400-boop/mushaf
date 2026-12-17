@@ -2364,7 +2364,9 @@
   }
 
   function openAzkarIndex() {
-    var html = '<h3>أبواب حصن المسلم</h3>' +
+    var html = '<h3>فهرس الأذكار</h3>' +
+      '<button class="btn-line" id="az-add" type="button" style="margin-bottom:10px">+ إضافة ذكر من عندي</button>' +
+      '<div class="hint" style="margin-bottom:10px">الذكر اللي بتضيفه بيتحفظ في «أذكاري» لوحده، ومش من حصن المسلم.</div>' +
       '<input id="az-search" type="search" placeholder="ابحث في الأبواب" style="width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:15px">' +
       '<div id="az-list" style="margin-top:12px"></div>' +
       '<div class="dua-src">«حصن المسلم من أذكار الكتاب والسنة» — د. سعيد بن علي بن وهف القحطاني.</div>';
@@ -2384,6 +2386,8 @@
     }
     paint('');
     $('#az-search').addEventListener('input', function (e) { paint(e.target.value.trim()); });
+    var azAdd = $('#az-add');
+    if (azAdd) azAdd.addEventListener('click', function () { openMyForm(-1); });
   }
 
   function azkarReset() {
@@ -2619,10 +2623,9 @@
         '<span class="name az-snip">' + esc(it.text.length > 60 ? it.text.slice(0, 60) + '…' : it.text) + '</span>' +
         '<span class="meta">' + (it.count ? (done >= it.count ? 'تم ✓' : done + ' / ' + it.count) : done + ' · مفتوح') + '</span></button>' +
         starBtnHtml('my:' + it.id) +
-        '<button class="mini-btn" type="button" data-edit="' + idx + '">تعديل</button>' +
         '<button class="mini-btn danger" type="button" data-del="' + idx + '">حذف</button></div>';
     });
-    html += '<button class="btn-line" id="my-add" type="button" style="margin-top:12px">+ إضافة ذكر</button>';
+    html += '<div class="hint" style="margin-top:10px">الإضافة من فهرس الأذكار: «+ إضافة ذكر من عندي».</div>';
     openSheet(html);
     $$('#sheet-body [data-open]').forEach(function (b) {
       b.addEventListener('click', function () { var i = +b.dataset.open; closeSheet(); setTimeout(function () { openMyDhikr(i); }, 180); });
@@ -2650,8 +2653,6 @@
         openMyList();
       });
     });
-    var add = $('#my-add');
-    if (add) add.addEventListener('click', function () { openMyForm(-1); });
   }
 
   function openMyForm(idx) {
@@ -2820,7 +2821,6 @@
       sb.textContent = on ? '★' : '☆';
       sb.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
-    on('#btn-add-dhikr', function () { openMyForm(-1); });
     (function () {
       var host = $('#view-dhikr');
       var px = 0, py = 0, pt = 0, moved = false, scrolled = false;
