@@ -694,6 +694,8 @@
       while (ri < ranges.length && ranges[ri][1] <= wStart) ri++;
       var html = '', cursor = 0, k = ri;
       while (k < ranges.length && ranges[k][0] < wEnd) {
+        /* الحكم بيتسند للكلمة اللي فيها الحرف صاحب الحكم (بداية المدى)، مش للكلمة اللي بعدها */
+        if (ranges[k][0] < wStart) { k++; continue; }
         var s = Math.max(ranges[k][0], wStart) - wStart;
         var e = Math.min(ranges[k][1], wEnd) - wStart;
         if (e > s) {
@@ -707,7 +709,13 @@
             kcls = MADD_CLASS[whyKey] || kcls;
             whyAttr = ' data-why="' + whyKey + '"';
           }
-          html += '<span class="tj tj-' + kcls + '" data-rk="' + rk + '"' + whyAttr + '>' + esc(w.slice(s, e)) + '</span>';
+          /* هل المدى فيه الحرف صاحب الحكم (نون/ميم/تنوين) ولا هو الحرف المتأثر بس؟ */
+          var seg = a.t.slice(ranges[k][0], ranges[k][1]);
+          var gch = '';
+          for (var gi = 0; gi < seg.length; gi++) { if (!isMarkCh(seg[gi])) { gch = seg[gi]; break; } }
+          var gov = (gch === '\u0646' || gch === '\u0645') ||
+            seg.indexOf('\u064B') >= 0 || seg.indexOf('\u064C') >= 0 || seg.indexOf('\u064D') >= 0;
+          html += '<span class="tj tj-' + kcls + '" data-rk="' + rk + '" data-gov="' + (gov ? 1 : 0) + '"' + whyAttr + '>' + esc(w.slice(s, e)) + '</span>';
           cursor = e;
         }
         k++;
@@ -717,9 +725,22 @@
       var ruleSet = [];
       Array.prototype.forEach.call(wEl.querySelectorAll('.tj'), function (sp) {
         var cls = (sp.className || '').split(/\s+/).filter(function (x) { return x.indexOf('tj-') === 0; })[0];
-        if (cls) { var key = sp.dataset.rk || cls.slice(3); if (ruleSet.indexOf(key) < 0) ruleSet.push(key); }
+        if (!cls) return;
+        var key = sp.dataset.rk || cls.slice(3);
+        /* أحكام النون والميم: تتسند للكلمة اللي فيها الحرف صاحب الحكم بس */
+        var family = /^(ikhafa|idgham|iqlab|ghunnah)/.test(key);
+        if (family && sp.dataset.gov === '0') return;
+        if (ruleSet.indexOf(key) < 0) ruleSet.push(key);
       });
       if (ruleSet.length) wEl.dataset.tj = ruleSet.join(' ');
+      /* الحكم واقع على حدود كلمتين؟ نذكر الكلمة التالية */
+      if (ruleSet.length) {
+        var crosses = false;
+        ranges.forEach(function (r) {
+          if (r[0] >= wStart && r[0] < wEnd && r[1] > wEnd) crosses = true;
+        });
+        if (crosses && words[i + 1]) wEl.dataset.tjn = words[i + 1].replace(/[\u064B-\u0652\u0670\u06D6-\u06ED]/g, '');
+      }
       wrap.appendChild(wEl);
       wrap.appendChild(document.createTextNode(' '));
     });
@@ -899,7 +920,7 @@
     return null;
   }
 
-  function openWord(sn, ayahNum, wordIdx, tjKeys) {
+  function openWord(sn, ayahNum, wordIdx, tjKeys, nextWord) {
     if (!sn) return;
     surahData(sn).then(function (d) {
       var a = (d.ayahs || []).filter(function (x) { return x.n === ayahNum; })[0];
@@ -931,7 +952,8 @@
         html += '<div class="rule-box">';
         rules.forEach(function (r) {
           if (!RULES[r]) return;
-          html += '<div><b>' + RULES[r][0] + '</b> — ' + RULES[r][1] + '</div>';
+          html += '<div><b>' + RULES[r][0] + '</b> — ' + RULES[r][1] +
+            (nextWord ? ' <span class="wq-sm-desc">(مع الكلمة التالية: ' + esc(nextWord) + ')</span>' : '') + '</div>';
         });
         html += '</div>';
       }
@@ -3483,7 +3505,7 @@
       var w = e.target.closest('.word');
       if (!w) return;
       /* ضغطة = شاشة الكلمة (معناها + حكمها لو عليها حكم)، ضغطة مطوّلة = شرح الحكم التفصيلي */
-      openWord(+w.dataset.s, +w.dataset.a, +w.dataset.w, (w.dataset.tj || '').split(' ').filter(Boolean));
+      openWord(+w.dataset.s, +w.dataset.a, +w.dataset.w, (w.dataset.tj || '').split(' ').filter(Boolean), w.dataset.tjn || '');
     });
 
     $('#mushaf').addEventListener('click', function (e) {
