@@ -980,6 +980,7 @@ body[data-theme="night"] .qir-who { color: #7fd2bb; }
 #mode-seg, #mode-seg[hidden] { display: none !important; }
 
 /* ---------- الإعدادات كدرج جانبي (يمين) ---------- */
+.sheet.drawer .sheet-grip { display: none; }
 .sheet.drawer {
   top: 0; bottom: 0; right: 0; left: auto;
   width: 86%; max-width: 392px;
