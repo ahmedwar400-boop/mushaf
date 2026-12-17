@@ -4220,6 +4220,8 @@
     $('#btn-settings').addEventListener('click', openSettings);
     var sh0 = $('#btn-settings-home');
     if (sh0) sh0.addEventListener('click', openSettings);
+    var i2 = $('#btn-go-index2');
+    if (i2) i2.addEventListener('click', function () { var b = $('#btn-go-index'); if (b) b.click(); });
     var tjBtn = $('#btn-tj');
     if (tjBtn) {
       tjBtn.classList.toggle('active', !!state.settings.tajweed);
