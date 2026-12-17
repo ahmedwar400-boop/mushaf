@@ -3647,7 +3647,7 @@
     openSheet('<h3>حديث ' + ar(it.number) + '</h3>' +
       '<div class="section-sub">' + esc(it.book) + (hadSectionAr(it.section) ? ' · ' + esc(hadSectionAr(it.section)) : '') + '</div>' +
       '<div class="ztext" style="font-size:17px;line-height:2.1;margin-top:8px">' + esc(it.text) + '</div>' +
-      '<div class="dua-src">المصدر: بيانات fawazahmed0/hadith-api — ' + esc(it.book) + '، رقم ' + ar(it.number) + ' كما في المجموعة.</div>');
+      '<div class="dua-src">المصدر: بيانات أحاديث عربية مفتوحة (رخصة ملك عام) — ' + esc(it.book) + '، رقم ' + ar(it.number) + ' كما في المجموعة.</div>');
   }
   function openHadith() {
     var d = state.hadith;
@@ -3665,7 +3665,7 @@
       ' حديثًا: الصحيحان والأربعون النووية والقدسية، بالنص ورقم الحديث</div>' +
       '<div class="search-wrap"><input id="had-search" type="search" placeholder="ابحث في نص الحديث" autocomplete="off"></div>' +
       '<div id="had-list"></div>' +
-      '<div class="dua-src">المصدر: بيانات fawazahmed0/hadith-api — نسختا البخاري ومسلم بالعربية، والأرقام أرقام المجموعة نفسها. النص منسوخ كما هو دون تغيير.</div>');
+      '<div class="dua-src">المصدر: بيانات أحاديث عربية مفتوحة (رخصة ملك عام) — نسختا البخاري ومسلم بالعربية، والأرقام أرقام المجموعة نفسها. النص منسوخ كما هو دون تغيير.</div>');
     renderHadithList('');
     var inp = $('#had-search');
     if (inp) inp.addEventListener('input', function () { renderHadithList(inp.value); });
