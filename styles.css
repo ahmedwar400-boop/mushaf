@@ -975,3 +975,6 @@ body[data-theme="night"] .qir-who { color: #7fd2bb; }
 
 #btn-tj.active { color: var(--accent); }
 #btn-tj.active svg { filter: none; }
+
+/* شريط أوضاع القراءة انتقل للإعدادات — مخفي تمامًا حتى لو كان display:flex */
+#mode-seg, #mode-seg[hidden] { display: none !important; }
