@@ -713,8 +713,11 @@
           var seg = a.t.slice(ranges[k][0], ranges[k][1]);
           var gch = '';
           for (var gi = 0; gi < seg.length; gi++) { if (!isMarkCh(seg[gi])) { gch = seg[gi]; break; } }
-          var gov = (gch === '\u0646' || gch === '\u0645') ||
-            seg.indexOf('\u064B') >= 0 || seg.indexOf('\u064C') >= 0 || seg.indexOf('\u064D') >= 0;
+          var hasTanw = seg.indexOf('\u064B') >= 0 || seg.indexOf('\u064C') >= 0 || seg.indexOf('\u064D') >= 0;
+          var gov;
+          if (kcls === 'ikhafa_shafawi' || kcls === 'idgham_shafawi') gov = (gch === '\u0645');
+          else if (kcls === 'ghunnah') gov = (gch === '\u0646' || gch === '\u0645');
+          else gov = (gch === '\u0646') || hasTanw;
           html += '<span class="tj tj-' + kcls + '" data-rk="' + rk + '" data-gov="' + (gov ? 1 : 0) + '"' + whyAttr + '>' + esc(w.slice(s, e)) + '</span>';
           cursor = e;
         }
