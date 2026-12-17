@@ -2474,6 +2474,72 @@
     return html;
   }
 
+  /* شيت مستقل لكل حرف ولكل رقم مخرج */
+  function mjRefLine() {
+    return 'المصدر: «المقدمة الجزرية» لابن الجزري وشرحها، و«التمهيد» و«النشر» له — باب مخارج الحروف.';
+  }
+  function mjLetterSheet(letter) {
+    var d = state.makharij;
+    var L = d && d.letters[letter];
+    if (!L) return;
+    var mk = d.makharij.filter(function (m) { return m.id === L.m; })[0] || { title: '', desc: '', bayt: null, area: '' };
+    var area = d.areas.filter(function (a) { return a.id === mk.area; })[0];
+    var sur = state.index && state.index.surahs[L.ex.s - 1];
+    var html = '<div class="sheet-head"><h3>حرف ' + esc(L.name) + '</h3>' +
+      '<button class="drawer-x" id="mj-x" aria-label="إغلاق">×</button></div>';
+    html += '<div class="mj-card">' +
+      '<div class="mj-card-head"><span class="mj-big">' + L.l + '</span>' +
+      '<div><div class="mj-card-title">' + esc(L.name) + '</div>' +
+      '<div class="mj-card-sub">' + esc(area ? area.name + ' — ' + mk.title : mk.title) + '</div></div></div>' +
+      '<div class="tj-line"><b>المخرج:</b> ' + esc(mk.desc) + '</div>' +
+      '<div class="tj-line"><b>صفته:</b> ' + L.sifat.map(function (x) { return esc(x); }).join('، ') + '</div>' +
+      '<div class="mj-ex"><div class="mj-ex-head"><span>مثال من القرآن</span>' +
+      '<button class="mj-play" id="mj-play" aria-label="اسمع المثال">▶</button></div>' +
+      '<div class="mushaf mj-ex-text">' + esc(L.ex.text) + '</div>' +
+      '<div class="mj-ex-ref">' + (sur ? 'سورة ' + esc(sur.name) + ' — آية ' + ar(L.ex.a) : 'آية ' + ar(L.ex.a)) + '</div></div>';
+    if (L.mist && L.mist.length) {
+      html += '<div class="mj-mist"><div class="mj-mist-title">الأخطاء الشائعة</div><ul>' +
+        L.mist.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></div>';
+    }
+    if (mk.bayt) {
+      html += '<div class="mj-bayt"><span>الجزرية، بيت ' + ar(mk.bayt.n) + '</span><p>' +
+        esc(mk.bayt.s) + ' &nbsp;…&nbsp; ' + esc(mk.bayt.a) + '</p></div>';
+    }
+    html += '<div class="dua-src">' + esc(mjRefLine()) + '</div></div>';
+    openSheet(html);
+    var x = $('#mj-x');
+    if (x) x.addEventListener('click', closeSheet);
+    var pb = $('#mj-play');
+    if (pb) pb.addEventListener('click', function () { mjPlay(L.ex.s, L.ex.a); });
+  }
+  function mjMakhrajSheet(id) {
+    var d = state.makharij;
+    var mk = d && d.makharij.filter(function (m) { return m.id === id; })[0];
+    if (!mk) return;
+    var area = d.areas.filter(function (a) { return a.id === mk.area; })[0];
+    var n = d.makharij.filter(function (m) { return m.area === mk.area; }).map(function (m) { return m.id; }).indexOf(mk.id) + 1;
+    var html = '<div class="sheet-head"><h3>' + esc(mk.title) + '</h3>' +
+      '<button class="drawer-x" id="mj-x" aria-label="إغلاق">×</button></div>' +
+      '<div class="section-sub">' + esc(area ? area.name + ' — ' + area.sub : '') + '</div>' +
+      '<div class="mj-card"><div class="mj-card-head"><span class="mj-no mj-no-big">' + ar(n) + '</span>' +
+      '<div><div class="mj-card-title">' + esc(mk.title) + '</div>' +
+      '<div class="mj-card-sub">' + (mk.letters.length === 1 ? 'حرف واحد' : (mk.letters.length === 2 ? 'حرفان' : (mk.letters.length <= 10 ? ar(mk.letters.length) + ' حروف' : ar(mk.letters.length) + ' حرفًا'))) + '</div></div></div>' +
+      '<div class="tj-line"><b>المخرج:</b> ' + esc(mk.desc) + '</div>' +
+      '<div class="mj-label">حروف هذا المخرج — اضغط على حرف للتفصيل</div><div class="chips mj-letters" id="mj-sheet-letters">' +
+      mk.letters.map(function (l) { return '<button class="mj-lbtn" data-l="' + l + '">' + l + '</button>'; }).join('') + '</div>';
+    if (mk.bayt) {
+      html += '<div class="mj-bayt"><span>الجزرية، بيت ' + ar(mk.bayt.n) + '</span><p>' +
+        esc(mk.bayt.s) + ' &nbsp;…&nbsp; ' + esc(mk.bayt.a) + '</p></div>';
+    }
+    html += '<div class="dua-src">' + esc(mjRefLine()) + '</div></div>';
+    openSheet(html);
+    var x = $('#mj-x');
+    if (x) x.addEventListener('click', closeSheet);
+    $$('#mj-sheet-letters .mj-lbtn').forEach(function (b) {
+      b.addEventListener('click', function () { mjLetterSheet(b.dataset.l); });
+    });
+  }
+
   function renderMakharij() {
     var d = state.makharij, box = $('#makharij-body');
     var area = d.areas.filter(function (a) { return a.id === mjSel.area; })[0] || d.areas[0];
@@ -2571,20 +2637,18 @@
         renderMakharij();
       });
     });
+    /* الضغط على حرف أو رقم مخرج بيفتح شيت مستقل بالتفصيل */
     $$('.mj-let').forEach(function (g) {
       g.addEventListener('click', function (e) {
         e.stopPropagation();
-        mjSel.m = g.dataset.m;
-        mjSel.l = g.dataset.l || null;
-        if (g.dataset.l) { mjSel.area = (d.letters[g.dataset.l] ? d.makharij.filter(function (m) { return m.id === g.dataset.m; })[0].area : mjSel.area); }
-        renderMakharij();
+        if (g.dataset.l) { mjLetterSheet(g.dataset.l); return; }
+        mjMakhrajSheet(g.dataset.m);
       });
     });
     $$('.mj-tdot').forEach(function (g) {
       g.addEventListener('click', function (e) {
         e.stopPropagation();
-        mjSel.m = g.dataset.m; mjSel.l = null; mjSel.area = 'lisan';
-        renderMakharij();
+        mjMakhrajSheet(g.dataset.m);
       });
     });
     $$('.mj-row').forEach(function (b) {
@@ -2594,12 +2658,7 @@
       });
     });
     $$('.mj-lbtn').forEach(function (b) {
-      b.addEventListener('click', function () {
-        mjSel.l = b.dataset.l;
-        renderMakharij();
-        var card = document.querySelector('.mj-card');
-        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      });
+      b.addEventListener('click', function () { mjLetterSheet(b.dataset.l); });
     });
     var pb = $('#mj-play');
     if (pb) pb.addEventListener('click', function () { mjPlay(selL.ex.s, selL.ex.a); });
