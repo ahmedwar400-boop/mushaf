@@ -747,10 +747,35 @@
       if (v && !v.hidden) syncReadHead();
     }, 500);
   }
+  /* v224: في وضع قراءة النص، لو المستخدم في آخر السورة وسحب لفوق → السورة اللي بعدها فورًا */
+  var surahContinueBound = false;
+  function bindSurahContinue() {
+    if (surahContinueBound) return;
+    surahContinueBound = true;
+    var host = document.getElementById('view-read');
+    if (!host) return;
+    var sy = null;
+    host.addEventListener('touchstart', function (e) {
+      sy = (e.touches && e.touches.length === 1) ? e.touches[0].clientY : null;
+    }, { passive: true });
+    host.addEventListener('touchend', function (e) {
+      if (sy === null || !e.changedTouches || !e.changedTouches.length) return;
+      var dy = e.changedTouches[0].clientY - sy; sy = null;
+      if (dy > -60) return;
+      if (document.body.classList.contains('pgmode')) return;
+      var atBottom = (window.scrollY + window.innerHeight) >= (document.documentElement.scrollHeight - 16);
+      if (!atBottom) return;
+      var n = state.surah ? state.surah.n : 0;
+      if (!n || n >= 114) return;
+      openSurah(n + 1, 1);
+      window.scrollTo(0, 0);
+    }, { passive: true });
+  }
   function renderMushaf(data, targetAyah) {
     var box = $('#mushaf');
     box.innerHTML = '';
     bindHeadSync();
+    bindSurahContinue();
     setTimeout(syncReadHead, 80);
     for (var _s = 1; _s <= 10; _s++) setTimeout(syncReadHead, 200 * _s);
     $('#read-surah-name').textContent = 'سورة ' + data.name;
@@ -765,11 +790,7 @@
       box.appendChild(b);
     }
     data.ayahs.forEach(function (a) { box.appendChild(buildAyah(a, data.n)); });
-    var end = document.createElement('div');
-    end.className = 'end-card';
-    end.innerHTML = '<div class="end-title">بلغت آخر سورة ' + esc(data.name) + '</div>' +
-      '<button class="ghost-btn" data-end="khatma">جدول الختمة</button>';
-    box.appendChild(end);
+    /* v224: كارت نهاية السورة اتشال — القراءة تكمّل للسورة اللي بعدها بالسحب */
     var pbS = $('#btn-prev-surah'), nbS = $('#btn-next-surah');
     if (pbS) pbS.disabled = data.n <= 1;
     if (nbS) nbS.disabled = data.n >= 114;
@@ -2834,6 +2855,7 @@
       '<button class="btn-line" id="pg-go">اذهب</button></div>';
     var img = $('#pgimg');
     loadPageImage(n, img);
+    attachPageMap(n, img, box.querySelector('.pgwrap'));
     preloadPage(n + 1);
     if (n > 1) preloadPage(n - 1);
     var go = function (k, dir) { renderPageView(k, dir); window.scrollTo(0, 0); };
@@ -2852,6 +2874,7 @@
         sx = null; sy = null;
         if (dt > 900) return;                        /* سحب بطيء جدًا = مش تقليب */
         var ax = Math.abs(dx), ay = Math.abs(dy);
+        if (ax >= 10 || ay >= 10) state.pgSwipedAt = Date.now();   /* أي سحب يمنع فتح كلمة بالغلط */
         if (ax >= 60 && ax > ay * 1.4) {             /* سحب أفقي */
           if (dx > 0 && n < 604) go(n + 1, 1);       /* لليمين → التالية */
           else if (dx < 0 && n > 1) go(n - 1, -1);   /* للشمال → السابقة */
@@ -2973,6 +2996,79 @@
   }
 
   /* مزامنة العنوان العلوي مع صفحة الصور المعروضة */
+
+  /* ---------- طبقة الكلمات فوق صور الصفحات: ضغطة على الكلمة تفتح معناها وحكمها ---------- */
+  /* نعيد استخدام نفس منطق بناء الكلمة في وضع النص (buildAyah) عشان الأحكام تطلع متطابقة */
+  function wordRuleKeys(a, sn, wi) {
+    var was = state.settings.tajweed;
+    state.settings.tajweed = true;
+    var el;
+    try { el = buildAyah(a, sn); } finally { state.settings.tajweed = was; }
+    var ws = el.querySelectorAll('.word');
+    var w = ws[wi];
+    if (!w) return { tj: [], tjn: '' };
+    return { tj: (w.dataset.tj || '').split(' ').filter(Boolean), tjn: w.dataset.tjn || '' };
+  }
+  /* خطاف تدقيق: أحكام كلمة من رقم السورة والآية وترتيب الكلمة (0-based) */
+  window.__wr = function (sn, an, wi) {
+    return surahData(sn).then(function (d) {
+      var ay = (d.ayahs || []).filter(function (x) { return x.n === an; })[0];
+      if (!ay) return 'no-ayah';
+      var k = wordRuleKeys(ay, sn, wi);
+      return JSON.stringify({ word: (ay.t || '').split(' ')[wi], tj: k.tj, tjn: k.tjn ? 'yes' : '' });
+    });
+  };
+  function attachPageMap(n, img, wrap) {
+    if (!img || !wrap) return;
+    var layer = document.createElement('div');
+    layer.className = 'pgmap';
+    wrap.appendChild(layer);
+    var boxes = null;
+    var draw = function () {
+      if (!boxes) return;
+      var iw = img.naturalWidth, ih = img.naturalHeight;
+      if (!iw || !ih) return;
+      var wr = wrap.getBoundingClientRect(), ir = img.getBoundingClientRect();
+      if (!ir.width || !ir.height) return;
+      var sc = Math.min(ir.width / iw, ir.height / ih);
+      var offX = (ir.width - iw * sc) / 2, offY = (ir.height - ih * sc) / 2;
+      layer.style.left = Math.round(ir.left - wr.left) + 'px';
+      layer.style.top = Math.round(ir.top - wr.top) + 'px';
+      layer.style.width = Math.round(ir.width) + 'px';
+      layer.style.height = Math.round(ir.height) + 'px';
+      var html = '';
+      for (var i = 0; i < boxes.length; i++) {
+        var b = boxes[i];
+        if (!b || !b[0]) continue;                      /* 0 = علامة زخرفية مش كلمة */
+        html += '<button class="pgtap" data-s="' + b[0] + '" data-a="' + b[1] + '" data-w="' + b[2] + '"' +
+          ' style="left:' + (offX + b[3] * sc).toFixed(1) + 'px;top:' + (offY + b[4] * sc).toFixed(1) +
+          'px;width:' + (b[5] * sc).toFixed(1) + 'px;height:' + (b[6] * sc).toFixed(1) + 'px"' +
+          ' aria-label="كلمة ' + b[2] + ' من الآية ' + b[1] + '"></button>';
+      }
+      layer.innerHTML = html;
+    };
+    fetch('data/pg/' + n + '.json').then(function (r) { return r.json(); }).then(function (d) {
+      boxes = d; draw();
+    }).catch(function () { });
+    if (img.complete) setTimeout(draw, 30); else img.addEventListener('load', draw);
+    /* الصورة بتتحمّل من الكاش بعد لحظة، ومقاسها بيتغيّر — نعيد الرسم مع كل تغيّر مقاس */
+    if (window.ResizeObserver) { try { new ResizeObserver(function () { draw(); }).observe(img); } catch (e) { } }
+    [150, 500, 1200, 2400].forEach(function (ms) { setTimeout(draw, ms); });
+    window.addEventListener('resize', function () { setTimeout(draw, 120); });
+    window.addEventListener('orientationchange', function () { setTimeout(draw, 250); });
+    layer.addEventListener('click', function (e) {
+      var t = e.target.closest('.pgtap');
+      if (!t) return;
+      if (Date.now() - (state.pgSwipedAt || 0) < 350) return;   /* كان سحب تقليب مش ضغطة */
+      var sn = +t.dataset.s, an = +t.dataset.a, wi = +t.dataset.w - 1;
+      surahData(sn).then(function (d) {
+        var ay = (d.ayahs || []).filter(function (x) { return x.n === an; })[0];
+        if (!ay) return;
+        var k = wordRuleKeys(ay, sn, wi);
+        openWord(sn, an, wi, k.tj, k.tjn);
+      });
+    });
+  }
 
   /* ---------- عنوان الشريط العلوي: الجزء يمين، الصفحة وسط، السورة شمال ---------- */
   function setTopbarMushaf(jz, pg, names) {

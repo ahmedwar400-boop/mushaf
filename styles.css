@@ -1433,3 +1433,10 @@ body[data-view="read"] #btn-bmk { display: grid; }
 .bmk-save-t b { font-size: 14px; font-weight: 700; }
 .bmk-save-t span { font-size: 12px; color: var(--muted); }
 #sheet-body [data-bmk-del] { white-space: nowrap; min-width: 48px; font-size: 12.5px; }
+
+/* ---------- طبقة الكلمات فوق صور صفحات المصحف ---------- */
+.pgwrap { position: relative; }
+.pgmap { position: absolute; pointer-events: none; }
+.pgmap .pgtap { position: absolute; pointer-events: auto; background: transparent; border: 0; padding: 0;
+  border-radius: 6px; -webkit-tap-highlight-color: transparent; touch-action: none; }
+.pgmap .pgtap:active { background: rgba(176, 141, 52, .22); }
