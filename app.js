@@ -446,7 +446,8 @@
         if (!el) return;
         var r = el.getBoundingClientRect();
         if (i === tries.length - 1 || r.top < 80 || r.top > window.innerHeight * 0.7) {
-          el.scrollIntoView({ block: 'center' });
+          /* v226: نحط الآية تحت الشريط العلوي مباشرة (مش في نص الشاشة) عشان الموضع المحفوظ يرجّع لنفس الآية */
+          window.scrollTo(0, Math.max(0, Math.round(r.top + window.scrollY - 64)));
           if (highlight) {
             el.classList.add('hl');
             setTimeout(function () { el.classList.remove('hl'); }, 2400);
@@ -731,6 +732,12 @@
     var nm2 = (sn && state.index && state.index.surahs && state.index.surahs[+sn - 1]) ? state.index.surahs[+sn - 1].name : '';
     if (pg) state.headPage = +pg;
     setTopbarMushaf(jz, pg, nm2);
+    /* v225: نحفظ الآية الظاهرة نفسها — مش أول السورة — عشان الرجوع من تاب أو بعد قفل التطبيق يرجّع لنفس الموضع */
+    var curA = +cur.dataset.a, curS = +sn;
+    if (curA && curS && (!state.last || state.last.s !== curS || state.last.a !== curA)) {
+      savePos(curS, curA, pg ? +pg : null);
+      renderResume();
+    }
   }
   function bindHeadSync() {
     if (headSyncBound) return;
