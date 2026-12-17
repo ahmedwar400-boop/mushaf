@@ -3990,6 +3990,15 @@
 
     try { history.replaceState({ v: 'home' }, ''); } catch (e) { }
     window.addEventListener('popstate', function (e) {
+      /* الرجوع الأول يقفل الشيت/البطاقة المفتوحة، وبعدها يرجع للصفحة اللي قبلها */
+      var shEl = $('#sheet');
+      if (shEl && !shEl.hidden) {
+        closeSheet();
+        histGuard = true;
+        try { history.pushState({ v: state.view }, ''); } catch (err) { }
+        histGuard = false;
+        return;
+      }
       histGuard = true;
       var v = (e.state && e.state.v) || 'home';
       if (v === 'home' && state.view === 'quiz' && state.quizBack && state.quizBack.s) {
