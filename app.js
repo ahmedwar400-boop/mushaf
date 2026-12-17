@@ -441,6 +441,27 @@
   }
 
 
+
+  /* قائمة الصفحات 604 */
+  function renderPages() {
+    var box = $('#list-page');
+    if (!box || !state.index || box.dataset.done) return;
+    var html = '';
+    state.index.pages.forEach(function (pg) {
+      var su = state.index.surahs[pg.s - 1];
+      html += '<button class="row" data-p="' + pg.p + '" data-s="' + pg.s + '" data-a="' + pg.a + '">' +
+        '<span class="num">' + ar(pg.p) + '</span>' +
+        '<span class="name">صفحة ' + ar(pg.p) + '</span>' +
+        '<span class="meta">' + esc(su ? su.name : '') + '</span></button>';
+    });
+    box.innerHTML = html;
+    box.dataset.done = '1';
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('.row'); if (!b) return;
+      openPageAt(+b.dataset.s, +b.dataset.a);
+    });
+  }
+
   /* رأس الصفحة في وضع التمرير: الجزء والصفحة يتبعان أعلى آية ظاهرة */
   function updateScrollMeta() {
     if (state.view !== 'read') return;
@@ -2496,6 +2517,7 @@
         $('#list-juz').hidden = tab !== 'juz';
         if ($('#list-rub')) $('#list-rub').hidden = tab !== 'rub';
         if ($('#list-sajda')) $('#list-sajda').hidden = tab !== 'sajda';
+        if ($('#list-page')) { $('#list-page').hidden = tab !== 'page'; if (tab === 'page') renderPages(); }
         $('#surah-search-wrap').hidden = tab !== 'surah';
         $('#page-jump').hidden = tab !== 'page';
         if (tab === 'sajda') loadSajda(renderSajda);
