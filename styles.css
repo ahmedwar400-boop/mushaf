@@ -894,6 +894,9 @@ body.tj-legend-on #view-read { padding-bottom: 108px; }
 .wt-chips { display: flex; flex-wrap: wrap; gap: 7px; }
 .wt-word { font-family: var(--qfont); font-size: 19px; padding: 5px 11px; border-radius: 11px;
   border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+/* كلمة ليها معنى مسجّل: لون هادي + نقطة تحت (مش لون لوحده) */
+.wt-word.has-m { color: #a9761a; border-color: color-mix(in srgb, #c9a227 55%, var(--line)); }
+body[data-theme="night"] .wt-word.has-m { color: #e8c179; border-color: rgba(200, 165, 85, .55); }
 .wt-word.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--card)); }
 .wt-mean { margin-top: 12px; padding: 11px 13px; border-radius: 12px; background: var(--paper); border: 1px solid var(--line);
   font-size: 14px; line-height: 1.9; min-height: 56px;

@@ -1003,7 +1003,8 @@
       '<button data-tab="tafsir">التفسير الميسر</button></div>' +
       '<div id="tab-words"><div class="wt-chips">';
     words.forEach(function (w, i) {
-      html += '<button class="wt-word" data-w="' + i + '">' + esc(w) + '</button>';
+      /* الكلمة اللي ليها معنى مسجّل بتاخد لون + نقطة، واللي ملهاش معنى تفضل بلون النص */
+      html += '<button class="wt-word' + (mean[i] ? ' has-m' : '') + '" data-w="' + i + '">' + esc(w) + '</button>';
     });
     html += '</div><div class="wt-mean" id="wt-mean"></div>' +
       '<div class="dua-src">معاني الكلمات من «السراج في بيان غريب القرآن» — وتُعرض للكلمة اللي تدوس عليها.</div></div>' +
