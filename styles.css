@@ -972,3 +972,6 @@ body[data-theme="night"] .qir-who { color: #7fd2bb; }
 #plate-sheet .sheet-bayt { font-size: 12.5px; color: var(--muted); margin-top: 8px; line-height: 1.8; }
 
 .basmala-line { display: block; width: 100%; text-align: center; margin: 0 0 .45em; }
+
+#btn-tj.active { color: var(--accent); }
+#btn-tj.active svg { filter: none; }

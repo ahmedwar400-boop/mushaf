@@ -50,7 +50,7 @@
   var state = {
     index: null,
     surah: null,
-    settings: Object.assign({ fs: 30, theme: 'cream', tajweed: false, dst: 'auto', method: 'egypt', reciter: 'husary', font: 'hafs', layout: 'calm', mode: 'scroll', counter: true, tjLegend: true, adhkarReminder: false, remMorning: '06:30', remEvening: '18:00' }, read('settings', {})),
+    settings: Object.assign({ fs: 30, theme: 'cream', tajweed: true, dst: 'auto', method: 'egypt', reciter: 'husary', font: 'hafs', layout: 'calm', mode: 'scroll', counter: true, tjLegend: true, adhkarReminder: false, remMorning: '06:30', remEvening: '18:00' }, read('settings', {})),
     last: read('last', null),
     loc: read('loc', { lat: 30.4647, lng: 31.1848, name: 'بنها، القليوبية' }),
     view: 'home',
@@ -103,6 +103,19 @@
 
   /* مفاتيح ألوان التجويد تحت الصفحة — اختيارية ومحفوظة */
   var TJ_KEYS = ['ghunnah', 'ikhafa', 'idgham_ghunnah', 'iqlab', 'qalaqah', 'madda_normal', 'madda_necessary', 'ham_wasl', 'laam_shamsiyah'];
+
+  function applyTajweed(on) {
+    state.settings.tajweed = !!on;
+    write('settings', state.settings);
+    var b = $('#btn-tj');
+    if (b) { b.classList.toggle('active', state.settings.tajweed); b.setAttribute('aria-pressed', state.settings.tajweed ? 'true' : 'false'); }
+    var chk = $('#chk-tajweed');
+    if (chk) chk.checked = state.settings.tajweed;
+    if (state.settings.mode === 'scroll') { if (state.surah) renderMushaf(state.surah); }
+    else if (state.page) { openPage(state.page); }
+    renderTjLegend();
+  }
+
   function renderTjLegend() {
     var el = $('#tj-legend');
     if (!el) return;
@@ -1104,9 +1117,7 @@
       });
     });
     $('#chk-tajweed').addEventListener('change', function (e) {
-      state.settings.tajweed = e.target.checked;
-      write('settings', state.settings);
-      if (state.surah) renderMushaf(state.surah);
+      applyTajweed(e.target.checked);
     });
     $('#btn-tj-legend').addEventListener('click', openTajweedLegend);
     var chkLeg = $('#chk-tj-legend');
@@ -2533,6 +2544,12 @@
     $$('[data-seal]').forEach(function (el) { el.innerHTML = sealCompact(22); });
     $('#overlay').addEventListener('click', closeSheet);
     $('#btn-settings').addEventListener('click', openSettings);
+    var tjBtn = $('#btn-tj');
+    if (tjBtn) {
+      tjBtn.classList.toggle('active', !!state.settings.tajweed);
+      tjBtn.setAttribute('aria-pressed', state.settings.tajweed ? 'true' : 'false');
+      tjBtn.addEventListener('click', function () { applyTajweed(!state.settings.tajweed); });
+    }
     bindPinch();
     $('#btn-index').addEventListener('click', openIndex);
     $('#btn-back').addEventListener('click', function () { setView('home'); });
