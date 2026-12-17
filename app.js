@@ -1034,6 +1034,69 @@
     openSheet(html);
   }
 
+  /* ---------- نسخة احتياطية (تصدير/استيراد) ---------- */
+  function backupObj() {
+    var o = { app: 'mushaf', v: 1, at: new Date().toISOString(), data: {} };
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('mushaf.') === 0) o.data[k] = localStorage.getItem(k);
+      }
+    } catch (e) { }
+    return o;
+  }
+  function backupName() {
+    var d = new Date();
+    function p2(x) { return (x < 10 ? '0' : '') + x; }
+    return 'mushaf-backup-' + d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + '-' + p2(d.getHours()) + p2(d.getMinutes()) + '.json';
+  }
+  function bkStatus(msg) {
+    var el = $('#bk-status');
+    if (el) el.textContent = msg;
+  }
+  function downloadBackup(blob, name) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); if (a.parentNode) a.parentNode.removeChild(a); }, 1500);
+    bkStatus('نزلت النسخة في مجلد التنزيلات (Download).');
+  }
+  function doExport() {
+    var blob = new Blob([JSON.stringify(backupObj(), null, 2)], { type: 'application/json' });
+    var name = backupName();
+    if (window.showSaveFilePicker) {
+      window.showSaveFilePicker({
+        suggestedName: name,
+        types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }]
+      }).then(function (h) { return h.createWritable(); })
+        .then(function (w) { return w.write(blob).then(function () { return w.close(); }); })
+        .then(function () { bkStatus('تم حفظ النسخة في المكان اللي اخترته.'); })
+        .catch(function (err) {
+          if (err && (err.name === 'AbortError' || err.name === 'NotAllowedError')) { bkStatus('اتلغى الحفظ.'); return; }
+          downloadBackup(blob, name);
+        });
+      return;
+    }
+    downloadBackup(blob, name);
+  }
+  function applyBackup(txt) {
+    var o;
+    try { o = JSON.parse(txt); } catch (e) { bkStatus('الملف مش نسخة صحيحة (JSON غير سليم).'); return; }
+    if (!o || o.app !== 'mushaf' || !o.data || typeof o.data !== 'object') {
+      bkStatus('الملف مش نسخة احتياطية من التطبيق ده.');
+      return;
+    }
+    var keys = Object.keys(o.data), n = 0;
+    keys.forEach(function (k) {
+      if (k.indexOf('mushaf.') !== 0) return;
+      try { localStorage.setItem(k, o.data[k]); n++; } catch (e) { }
+    });
+    bkStatus('تم استيراد ' + ar(n) + ' مفتاح. جارٍ إعادة التشغيل…');
+    setTimeout(function () { location.reload(); }, 700);
+  }
+
   /* ---------- settings sheet ---------- */
   function openTajweedLegend() {
     var html = '<h3>دليل ألوان التجويد</h3><div class="section-sub">الأحكام المستخدمة في التلوين — والتلوين مقتبس من بيانات التجويد في quran.com (حفص)</div>';
@@ -1215,6 +1278,12 @@
       '<label>الصباح <input type="time" id="rem-morning" value="' + s.remMorning + '"></label>' +
       '<label>المساء <input type="time" id="rem-evening" value="' + s.remEvening + '"></label></div>' +
       '<div class="hint">التذكير بييجي والتطبيق مفتوح أو لما تفتحه بعد الميعاد، وبيطلب إذن الإشعارات أول مرة.</div></div>';
+    html += '<div class="setting-block"><h4>نسخة احتياطية</h4>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+      '<button class="btn-line" id="btn-export" style="flex:1;min-width:130px">تصدير نسخة (JSON)</button>' +
+      '<button class="btn-line" id="btn-import" style="flex:1;min-width:130px">استيراد نسخة</button></div>' +
+      '<input type="file" id="file-import" accept="application/json,.json" hidden>' +
+      '<div class="hint" id="bk-status">النسخة بتشمل: موضع القراءة، الختمات وأسماءها وتقدمها، الأذكار والمفضلة، والإعدادات. الاحتياطي بيحفظ في ملف على الجهاز (مجلد التنزيلات) عشان يفضل لو اتمسحت بيانات المتصفح.</div></div>';
     html += '<div class="setting-block"><h4>بدون إنترنت</h4>' +
       '<button class="btn-line" id="btn-offline">تحميل المصحف كامل للاستخدام بدون نت</button>' +
       '<div class="hint" id="offline-status">المصحف بيتحمّل سورة سورة وأنت بتقرأ، وبيتخزن على جهازك.</div></div>';
@@ -1323,6 +1392,21 @@
       write('settings', state.settings);
       renderTjLegend();
     });
+    var bex = $('#btn-export'), bim = $('#btn-import'), bfile = $('#file-import');
+    if (bex) bex.addEventListener('click', doExport);
+    if (bim && bfile) {
+      bim.addEventListener('click', function () { bfile.click(); });
+      bfile.addEventListener('change', function () {
+        var f = bfile.files && bfile.files[0];
+        if (!f) return;
+        var fr = new FileReader();
+        fr.onload = function () {
+          if (window.confirm('هيتم استبدال البيانات الحالية بالنسخة المستوردة. تكمل؟')) applyBackup(String(fr.result || ''));
+          bfile.value = '';
+        };
+        fr.readAsText(f);
+      });
+    }
     $('#btn-offline').addEventListener('click', downloadAll);
   }
 
@@ -4061,6 +4145,14 @@
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').catch(function () { });
     }
+    /* نطلب تخزين دائم من المتصفح عشان الكاش ومواضع القراءة ما يتمسحوش تلقائيًا */
+    try {
+      if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persisted().then(function (yes) {
+          if (!yes) navigator.storage.persist().catch(function () { });
+        }).catch(function () { });
+      }
+    } catch (e) { }
     scheduleAdhkar();
     adhkarCatchUp();
     applyModeUI(state.settings.mode || 'scroll');

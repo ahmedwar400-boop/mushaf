@@ -1,9 +1,12 @@
 /* الذكر الحكيم — service worker */
-var VERSION = 'mushaf-v124';
+var VERSION = 'mushaf-v126';
 var SHELL = [
-  './', 'index.html', 'styles.css?v=97', 'app.js?v=97', 'prayer.js?v=97',
-  'manifest.webmanifest', 'data/index.json', 'data/duas.json', 'data/daily.json', 'data/plate-letters.json', 'data/makharij.json', 'data/azkar.json', 'data/hadith.json', 'data/mutun.json', 'data/ghazawat.json', 'data/search-ayah.json',
-  'fonts/UthmanicHafs.woff2', 'fonts/AmiriQuran.woff2', 'fonts/NotoNaskhArabic.woff2', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'img/makharij-plate.svg'
+  './', 'index.html', 'styles.css', 'app.js', 'prayer.js',
+  'manifest.webmanifest', 'data/index.json', 'data/quarters.json', 'data/sajda.json',
+  'data/duas.json', 'data/daily.json', 'data/plate-letters.json', 'data/makharij.json',
+  'data/azkar.json', 'data/hadith.json', 'data/mutun.json', 'data/ghazawat.json', 'data/search-ayah.json',
+  'fonts/UthmanicHafs.woff2', 'fonts/AmiriQuran.woff2', 'fonts/NotoNaskhArabic.woff2',
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'img/makharij-plate.svg'
 ];
 
 self.addEventListener('install', function (e) {
@@ -12,10 +15,33 @@ self.addEventListener('install', function (e) {
   }).then(function () { return self.skipWaiting(); }));
 });
 
+/* تحميل سور القرآن كلها في الخلفية مرة واحدة، عشان النص والتلوين يشتغلوا أوفلاين من أول مرة */
+function precacheSurahs() {
+  return caches.open(VERSION).then(function (c) {
+    return c.match('data/s/114.json').then(function (hit) {
+      if (hit) return;
+      var i = 1;
+      function step() {
+        if (i > 114) return Promise.resolve();
+        var n = i++;
+        return c.match('data/s/' + n + '.json').then(function (has) {
+          if (has) return;
+          return fetch('data/s/' + n + '.json').then(function (r) {
+            if (r && r.ok) return c.put('data/s/' + n + '.json', r);
+          }).catch(function () { });
+        }).then(step);
+      }
+      return step();
+    });
+  });
+}
+
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k !== VERSION; }).map(function (k) { return caches.delete(k); }));
-  }).then(function () { return self.clients.claim(); }));
+    return Promise.all(keys.filter(function (k) { return k !== VERSION && k !== 'mushaf-tafsir-v1'; }).map(function (k) { return caches.delete(k); }));
+  }).then(function () { return self.clients.claim(); }).then(function () {
+    precacheSurahs().catch(function () { });
+  }));
 });
 
 self.addEventListener('fetch', function (e) {
