@@ -2444,7 +2444,7 @@
   }
   function renderGhazawat() {
     var d = state.ghazawat, box = $('#ghazawat-body');
-    var html = '<div class="home-hero" style="padding:6px 0 10px"><div class="seal-orn">' + sealFull() + '</div><h1>غزوات الرسول ﷺ</h1>' +
+    var html = '<div class="home-hero" style="padding:6px 0 10px"><div class="seal-orn">' + sealFull() + '</div>' +
       '<p>اضغط على أيقونة الغزوة لعرض تفاصيلها</p></div>';
     html += '<div class="gzw-grid">';
     d.items.forEach(function (g) {
