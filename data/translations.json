@@ -1,0 +1,17 @@
+[
+ {"id":20,"lang":"en","langAr":"الإنجليزية","name":"Saheeh International","dir":"ltr"},
+ {"id":19,"lang":"en","langAr":"الإنجليزية","name":"Pickthall","dir":"ltr"},
+ {"id":22,"lang":"en","langAr":"الإنجليزية","name":"Yusuf Ali","dir":"ltr"},
+ {"id":31,"lang":"fr","langAr":"الفرنسية","name":"Muhammad Hamidullah","dir":"ltr"},
+ {"id":27,"lang":"de","langAr":"الألمانية","name":"Bubenheim & Nadeem","dir":"ltr"},
+ {"id":83,"lang":"es","langAr":"الإسبانية","name":"Sheikh Isa Garcia","dir":"ltr"},
+ {"id":77,"lang":"tr","langAr":"التركية","name":"Diyanet İşleri","dir":"ltr"},
+ {"id":234,"lang":"ur","langAr":"الأوردو","name":"فتح محمد جالندري","dir":"rtl"},
+ {"id":97,"lang":"ur","langAr":"الأوردو","name":"تفهيم القرآن — المودودي","dir":"rtl"},
+ {"id":134,"lang":"id","langAr":"الإندونيسية","name":"King Fahad Quran Complex","dir":"ltr"},
+ {"id":45,"lang":"ru","langAr":"الروسية","name":"Elmir Kuliev","dir":"ltr"},
+ {"id":161,"lang":"bn","langAr":"البنغالية","name":"তাইসিরুল কুরআন","dir":"ltr"},
+ {"id":56,"lang":"zh","langAr":"الصينية","name":"Ma Jian","dir":"ltr"},
+ {"id":39,"lang":"ms","langAr":"الماليزية","name":"Abdullah Basmeih","dir":"ltr"},
+ {"id":29,"lang":"fa","langAr":"الفارسية","name":"حسين طاجي كال داري","dir":"rtl"}
+]

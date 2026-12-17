@@ -50,7 +50,7 @@
   var state = {
     index: null,
     surah: null,
-    settings: Object.assign({ fs: 30, theme: 'cream', tajweed: true, tjTap: true, dst: 'auto', method: 'egypt', reciter: 'husary', font: 'hafs', layout: 'calm', mode: 'scroll', counter: true, tjLegend: true, adhkarReminder: false, remMorning: '06:30', remEvening: '18:00' }, read('settings', {})),
+    settings: Object.assign({ fs: 30, theme: 'cream', tajweed: true, tjTap: true, dst: 'auto', method: 'egypt', reciter: 'husary', font: 'hafs', layout: 'calm', mode: 'scroll', counter: true, trans: 0, tjLegend: true, adhkarReminder: false, remMorning: '06:30', remEvening: '18:00' }, read('settings', {})),
     last: read('last', null),
     loc: read('loc', { lat: 30.4647, lng: 31.1848, name: 'بنها، القليوبية' }),
     view: 'home',
@@ -555,6 +555,10 @@
   }
 
   function renderMushaf(data, targetAyah) {
+    if (state.settings.trans && !TRANS_LIST) {
+      loadTransList().then(function () { if (state.view === 'read') renderMushaf(state.surah, null); });
+      return;
+    }
     var box = $('#mushaf');
     box.innerHTML = '';
     $('#read-surah-name').textContent = 'سورة ' + data.name;
@@ -568,7 +572,19 @@
       b.textContent = state.index.bismillah;
       box.appendChild(b);
     }
-    data.ayahs.forEach(function (a) { box.appendChild(buildAyah(a, data.n)); });
+    var trI = transInfo();
+    data.ayahs.forEach(function (a) {
+      box.appendChild(buildAyah(a, data.n));
+      if (trI) {
+        var tdiv = document.createElement('div');
+        tdiv.className = 'tr-ayah';
+        tdiv.id = 'tr' + a.n;
+        tdiv.dir = trI.dir || 'ltr';
+        tdiv.textContent = '…';
+        box.appendChild(tdiv);
+      }
+    });
+    if (trI) fillTranslations(data);
     var end = document.createElement('div');
     end.className = 'end-card';
     end.innerHTML = '<div class="end-title">بلغت آخر سورة ' + esc(data.name) + '</div>' +
@@ -579,6 +595,75 @@
     setTimeout(fixRubLines, 30);
   }
 
+
+  /* ---------- ترجمات معاني القرآن (تحميل عند الطلب + كاش) ---------- */
+  var TRANS_LIST = null, TR_CACHE = 'mushaf-tr-v1', TR_MEM = {};
+  function transInfo() {
+    if (!state.settings.trans) return null;
+    var l = TRANS_LIST || [];
+    for (var i = 0; i < l.length; i++) { if (l[i].id === state.settings.trans) return l[i]; }
+    return null;
+  }
+  function loadTransList() {
+    if (TRANS_LIST) return Promise.resolve(TRANS_LIST);
+    return fetch('data/translations.json').then(function (r) { return r.json(); }).then(function (d) {
+      TRANS_LIST = d || []; return TRANS_LIST;
+    }).catch(function () { TRANS_LIST = []; return TRANS_LIST; });
+  }
+  function cleanTr(s) {
+    return String(s || '').replace(/<sup[\s\S]*?<\/sup>/g, '').replace(/<[^>]+>/g, '')
+      .replace(/\s+/g, ' ').trim();
+  }
+  function trUrl(id, n) { return 'https://api.quran.com/api/v4/quran/translations/' + id + '?chapter_number=' + n; }
+  function loadSurahTr(id, n) {
+    var memKey = id + ':' + n;
+    if (TR_MEM[memKey]) return Promise.resolve(TR_MEM[memKey]);
+    var url = trUrl(id, n);
+    var fromCache = (window.caches && caches.open(TR_CACHE))
+      ? caches.open(TR_CACHE).then(function (c) { return c.match(url); }).catch(function () { return null; })
+      : Promise.resolve(null);
+    return fromCache.then(function (hit) {
+      if (hit) return hit.json();
+      return fetch(url).then(function (r) {
+        if (!r.ok) throw new Error('tr ' + r.status);
+        var copy = r.clone();
+        if (window.caches) caches.open(TR_CACHE).then(function (c) { c.put(url, copy); }).catch(function () { });
+        return r.json();
+      });
+    }).then(function (j) {
+      var arr = (j.translations || []).map(function (t) { return cleanTr(t.text); });
+      TR_MEM[memKey] = arr;
+      return arr;
+    }).catch(function () { return null; });
+  }
+  function fillTranslations(data) {
+    var info = transInfo();
+    if (!info) return;
+    loadSurahTr(info.id, data.n).then(function (arr) {
+      if (!arr || !arr.length) {
+        var first = document.querySelector('#mushaf .tr-ayah');
+        if (first) first.textContent = 'الترجمة مش متاحة دلوقتي — اتأكد من الإنترنت وحاول تاني.';
+        return;
+      }
+      data.ayahs.forEach(function (a, i) {
+        var el = document.getElementById('tr' + a.n);
+        if (el) el.textContent = arr[i] || '';
+      });
+    });
+  }
+  function rerenderRead() {
+    if (state.view !== 'read' || !state.surah) return;
+    var keep = currentAyahNum();
+    renderMushaf(state.surah, null);
+    if (keep) setTimeout(function () { scrollToAyah(keep, false); }, 80);
+  }
+  function currentAyahNum() {
+    var els = $$('#mushaf .ayah');
+    for (var i = 0; i < els.length; i++) {
+      if (els[i].getBoundingClientRect().bottom > 120) return +els[i].dataset.a;
+    }
+    return null;
+  }
 
   /* ===== مواضع السجدة ===== */
   var SAJDA = null;
@@ -859,9 +944,23 @@
     html += '</div><div class="wt-mean" id="wt-mean"></div>' +
       '<div class="dua-src">معاني الكلمات من «السراج في بيان غريب القرآن» — وتُعرض للكلمة اللي تدوس عليها.</div></div>' +
       '<div id="tab-tafsir" hidden><div class="tafsir-text">' + esc(a.tf || 'لا يوجد تفسير مسجّل لهذه الآية.') + '</div>' +
-      '<div class="src">المصدر: التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف.</div></div>' +
+      '<div class="src">المصدر: التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف.</div>' +
+      '<div id="ayah-tr"></div></div>' +
       '<button class="btn-line" id="act-play" style="margin-top:12px">استمع للآية — ' + esc(r.name) + '</button>';
     openSheet(html);
+    /* ترجمة الآية في الكارت لو فيه ترجمة مختارة */
+    (function () {
+      var info = transInfo();
+      var box = $('#ayah-tr');
+      if (!info || !box) return;
+      box.innerHTML = '<div class="tr-in-card-h">الترجمة — ' + esc(info.langAr + ': ' + info.name) + '</div>' +
+        '<div class="tr-in-card" id="tr-in-card" dir="' + (info.dir || 'ltr') + '">…</div>';
+      loadSurahTr(info.id, state.surah.n).then(function (arr) {
+        var el = $('#tr-in-card');
+        if (!el) return;
+        el.textContent = (arr && arr[a.n - 1]) ? arr[a.n - 1] : 'الترجمة مش متاحة دلوقتي.';
+      });
+    })();
 
     var showMean = function (i) {
       var box = $('#wt-mean');
@@ -1124,6 +1223,9 @@
       '<span id="fs-val">' + s.fs + '</span></div>' +
       '<div class="hint">أو كبّر وصغّر بإصبعين على نص المصحف في شاشة القراءة.</div>' +
       '<div class="fs-preview" id="fs-preview">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div></div>';
+    html += '<div class="setting-block"><h4>ترجمة معاني القرآن</h4>' +
+      '<select id="sel-trans"><option value="0">بدون ترجمة — النص العثماني والتفسير الميسر</option></select>' +
+      '<div class="hint">الترجمة تتحمّل وقت فتح السورة، مش جزء من التطبيق، وبعد أول فتح تفضل محفوظة للاستخدام بدون نت. النص العثماني والتلوين ما بيتغيّرش.</div></div>';
     html += '<div class="setting-block"><h4>خلفية الورق</h4><div class="swatches">' +
       ['cream|كريمي', 'sepia|بيج', 'green|أخضر', 'night|ليلي'].map(function (x) {
         var k = x.split('|')[0], l = x.split('|')[1];
@@ -1244,6 +1346,31 @@
       write('settings', state.settings);
     });
     $('#btn-tj-legend').addEventListener('click', openTajweedLegend);
+    var selTr = $('#sel-trans');
+    if (selTr) {
+      loadTransList().then(function (list) {
+        var byLang = {}, order = [];
+        list.forEach(function (t) {
+          if (!byLang[t.langAr]) { byLang[t.langAr] = []; order.push(t.langAr); }
+          byLang[t.langAr].push(t);
+        });
+        var opts = '<option value="0">بدون ترجمة — النص العثماني والتفسير الميسر</option>';
+        order.forEach(function (lg) {
+          opts += '<optgroup label="' + esc(lg) + '">';
+          byLang[lg].forEach(function (t) {
+            opts += '<option value="' + t.id + '">' + esc(t.langAr + ' — ' + t.name) + '</option>';
+          });
+          opts += '</optgroup>';
+        });
+        selTr.innerHTML = opts;
+        selTr.value = String(state.settings.trans || 0);
+      });
+      selTr.addEventListener('change', function (e) {
+        state.settings.trans = +e.target.value || 0;
+        write('settings', state.settings);
+        loadTransList().then(function () { rerenderRead(); });
+      });
+    }
     var brd = $('#btn-rules-doc');
     if (brd) brd.addEventListener('click', openRulesDoc);
     var chkLeg = $('#chk-tj-legend');
