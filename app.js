@@ -608,19 +608,9 @@
     wrap.dataset.a = a.n;
     wrap.dataset.j = a.j;
     wrap.dataset.p = a.p;
-    var q = state.qmap && sn ? state.qmap[sn + ':' + a.n] : null;
-    var lead = null;
-    if (q) {
-      var rm = document.createElement('span');
-      rm.className = 'rub-mark';
-      rm.dataset.rub = q.n;
-      rm.setAttribute('role', 'button');
-      rm.setAttribute('tabindex', '0');
-      rm.innerHTML = '<span class="rub-glyph" aria-hidden="true">۞</span>';
-      lead = document.createElement('span');
-      lead.className = 'rub-lead';
-      lead.appendChild(rm);
-    }
+    /* علامة الربع: النص نفسه فيه ۞ — نستخدمه هو كهدف للضغط، من غير ما نضيف رمز تاني */
+    var nextQ = state.qmap && sn ? state.qmap[sn + ':' + (a.n + 1)] : null;
+    var rubAssigned = false;
     var words = a.t.split(' ');
     var offsets = [], pos = 0;
     words.forEach(function (w) { offsets.push(pos); pos += w.length + 1; });
@@ -631,6 +621,13 @@
       wEl.className = 'word';
       wEl.dataset.w = i;
       wEl.dataset.a = a.n;
+      if (nextQ && !rubAssigned && w.indexOf('\u06DE') >= 0) {
+        rubAssigned = true;
+        wEl.classList.add('rub-mark');
+        wEl.dataset.rub = nextQ.n;
+        wEl.setAttribute('role', 'button');
+        wEl.setAttribute('tabindex', '0');
+      }
       var wStart = offsets[i], wEnd = wStart + w.length;
       while (ri < ranges.length && ranges[ri][1] <= wStart) ri++;
       var html = '', cursor = 0, k = ri;
@@ -652,14 +649,8 @@
         if (cls) { var key = cls.slice(3); if (ruleSet.indexOf(key) < 0) ruleSet.push(key); }
       });
       if (ruleSet.length) wEl.dataset.tj = ruleSet.join(' ');
-      if (lead && i < 1) {
-        lead.appendChild(wEl);
-        lead.appendChild(document.createTextNode(' '));
-        wrap.appendChild(lead);
-      } else {
-        wrap.appendChild(wEl);
-        wrap.appendChild(document.createTextNode(' '));
-      }
+      wrap.appendChild(wEl);
+      wrap.appendChild(document.createTextNode(' '));
     });
     var num = document.createElement('span');
     num.className = 'ayah-num';

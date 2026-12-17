@@ -894,17 +894,8 @@ body.tj-legend-on #view-read { padding-bottom: 108px; }
 .mj-let.mj-tip text { font-size: 7.8px; }
 
 /* ===== علامة الربع — ۞ كما في المصاحف المطبوعة، في السطر نفسه ===== */
-.rub-mark {
-  position: relative; display: inline-flex; align-items: center; justify-content: center;
-  width: auto; height: auto; margin: 0 .1em; vertical-align: middle;
-  cursor: pointer; user-select: none; color: var(--rub); transform: translateY(-.02em);
-}
-.rub-mark .rub-glyph {
-  font-family: var(--qfont), "Segoe UI", Tahoma, "Noto Naskh Arabic", serif;
-  font-size: .78em; line-height: 1; display: block;
-}
-.rub-mark:active .rub-glyph { opacity: .55; }
-.rub-mark::after { content: ''; position: absolute; inset: -8px; border-radius: 50%; }
+.rub-mark { position: relative; cursor: pointer; }
+.rub-mark:active { opacity: .6; }
 .rub-n { border-color: var(--accent) !important; color: var(--accent) !important; }
 .rub-hizb { font-style: normal; font-size: 11.5px; color: var(--muted); }
 .rub-card { display: flex; align-items: center; gap: 14px; padding: 14px; margin-top: 10px;
