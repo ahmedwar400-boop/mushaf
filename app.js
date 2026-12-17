@@ -4423,6 +4423,7 @@
     on('#btn-hadith', openHadith);
     on('#btn-mutun', function () { openMutun(); });
     on('#btn-waqf', openWaqf);
+    on('#btn-tajweed-settings', openSettings);
     on('#btn-makharij', openMakharij);
     var mjBody = $('#makharij-body');
     if (mjBody) mjBody.addEventListener('click', function (e) { if (e.target.closest('#btn-plate')) openPlate(); });
