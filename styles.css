@@ -978,3 +978,23 @@ body[data-theme="night"] .qir-who { color: #7fd2bb; }
 
 /* شريط أوضاع القراءة انتقل للإعدادات — مخفي تمامًا حتى لو كان display:flex */
 #mode-seg, #mode-seg[hidden] { display: none !important; }
+
+/* ---------- الإعدادات كدرج جانبي (يمين) ---------- */
+.sheet.drawer {
+  top: 0; bottom: 0; right: 0; left: auto;
+  width: 86%; max-width: 392px;
+  max-height: none; height: 100%;
+  border-radius: 0; border-top: none;
+  border-inline-start: 1px solid var(--line);
+  padding: calc(10px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+  box-shadow: -12px 0 40px rgba(0, 0, 0, .28);
+  animation: slideIn .24s ease;
+  overflow-y: auto; overscroll-behavior: contain;
+}
+@keyframes slideIn { from { transform: translateX(100%); } to { transform: none; } }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 12px; }
+.drawer-head h3 { margin: 0; }
+.drawer-x { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 20px; line-height: 1; font-family: inherit; cursor: pointer; }
+.tj-key { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 10px 0 8px; font-size: 12.5px; color: var(--ink); }
+.tj-key .tj-legend-i { display: inline-flex; align-items: center; gap: 4px; }
+.tj-key .tj-legend-i i { font-style: normal; font-size: 13px; line-height: 1; }

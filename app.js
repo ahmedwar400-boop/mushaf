@@ -854,15 +854,18 @@
   }
 
   /* ---------- sheet ---------- */
-  function openSheet(html) {
+  function openSheet(html, opts) {
+    var sh = $('#sheet');
+    sh.classList.toggle('drawer', !!(opts && opts.drawer));
     $('#sheet-body').innerHTML = html;
-    $('#sheet').hidden = false;
+    sh.hidden = false;
     $('#overlay').hidden = false;
     document.body.style.overflow = 'hidden';
     var t = $('#sheet-body [data-tafsir]');
     if (t) t.addEventListener('click', function () { closeSheet(); setTimeout(function () { openTafsir(+t.dataset.tafsir); }, 180); });
   }
   function closeSheet() {
+    $('#sheet').classList.remove('drawer');
     $('#sheet').hidden = true;
     $('#overlay').hidden = true;
     document.body.style.overflow = '';
@@ -997,7 +1000,17 @@
 
   function openSettings() {
     var s = state.settings;
-    var html = '<h3>الإعدادات</h3>';
+    var html = '<div class="drawer-head"><h3>الإعدادات</h3><button class="drawer-x" id="drawer-x" aria-label="إغلاق">×</button></div>';
+    html += '<div class="setting-block" id="blk-tajweed"><h4>تلوين التجويد</h4>' +
+      '<div class="toggle-row"><span>تلوين أحكام التجويد</span>' +
+      '<label class="switch"><input type="checkbox" id="chk-tajweed"' + (s.tajweed ? ' checked' : '') + '><span class="track"></span></label></div>' +
+      '<div class="tj-key">' + Object.keys(RULES).map(function (k) {
+        return '<span class="tj-legend-i"><i class="tj-' + k + '">■</i>' + RULES[k][0] + '</span>';
+      }).join('') + '</div>' +
+      '<div class="hint">لما تدوس على كلمة ملوّنة يظهر الحكم مع معناها.</div>' +
+      '<button class="btn-line" id="btn-tj-legend">دليل ألوان التجويد</button>' +
+      '<div class="toggle-row" style="margin-top:12px"><span>مفاتيح الألوان تحت الصفحة</span>' +
+      '<label class="switch"><input type="checkbox" id="chk-tj-legend"' + (s.tjLegend !== false ? ' checked' : '') + '><span class="track"></span></label></div></div>';
     html += '<div class="setting-block"><h4>حجم الخط</h4><div class="fs-row">' +
       '<input type="range" id="rng-fs" min="' + FS_MIN + '" max="' + FS_MAX + '" step="' + FS_STEP + '" value="' + s.fs + '">' +
       '<span id="fs-val">' + s.fs + '</span></div>' +
@@ -1007,7 +1020,7 @@
       [['scroll', 'تمرير رأسي'], ['hpage', 'تقليب أفقي'], ['vpage', 'تقليب رأسي']].map(function (x) {
         return '<button class="chip' + (s.mode === x[0] ? ' active' : '') + '" data-mode="' + x[0] + '">' + x[1] + '</button>';
       }).join('') + '</div>' +
-      '<div class="hint">التقليب: الصفحة تتبع إصبعك وتستقر عند الإفلات. التمرير: النص يتنقّل بلا صفحات.</div></div>';
+      '<div class="hint">التقليب: الصفحة تتبع إصبعك وتستقر عند الإفلات، أو دوس على طرف الشاشة. التمرير: النص يتنقّل بلا صفحات. الموضع بيتحفظ في كل الأوضاع.</div></div>';
     html += '<div class="setting-block"><h4>خلفية الورق</h4><div class="swatches">' +
       ['cream|كريمي', 'sepia|بيج', 'green|أخضر', 'night|ليلي'].map(function (x) {
         var k = x.split('|')[0], l = x.split('|')[1];
@@ -1023,18 +1036,6 @@
       '<label class="switch"><input type="checkbox" id="chk-cont"' + (s.cont !== false ? ' checked' : '') + '><span class="track"></span></label></div><select id="sel-reciter" style="width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:15px">' +
       RECITERS.map(function (r) { return '<option value="' + r.id + '"' + (s.reciter === r.id ? ' selected' : '') + '>' + r.name + '</option>'; }).join('') +
       '</select><div class="hint">الصوت بيتحمّل من الإنترنت وقت التشغيل، والآيات اللي سمعتها بتتخزن للتشغيل بدون نت.</div></div>';
-    html += '<div class="setting-block"><h4>التجويد</h4>' +
-      '<div class="toggle-row"><span>تلوين أحكام التجويد</span>' +
-      '<label class="switch"><input type="checkbox" id="chk-tajweed"' + (s.tajweed ? ' checked' : '') + '><span class="track"></span></label></div>' +
-      '<div class="hint">لما تدوس على كلمة ملوّنة يظهر الحكم مع معناها.</div>' +
-      '<button class="btn-line" id="btn-tj-legend">دليل ألوان التجويد</button>' +
-      '<div class="toggle-row" style="margin-top:12px"><span>مفاتيح الألوان تحت الصفحة</span>' +
-      '<label class="switch"><input type="checkbox" id="chk-tj-legend"' + (s.tjLegend !== false ? ' checked' : '') + '><span class="track"></span></label></div></div>';
-    html += '<div class="setting-block"><h4>وضع القراءة</h4><div class="chips" id="chips-mode">' +
-      [['scroll', 'تمرير رأسي'], ['hpage', 'تقليب أفقي'], ['vpage', 'تقليب رأسي']].map(function (x) {
-        return '<button class="chip' + ((s.mode || 'scroll') === x[0] ? ' active' : '') + '" data-mode="' + x[0] + '">' + x[1] + '</button>';
-      }).join('') + '</div>' +
-      '<div class="hint">في التقليب: اسحب بإيدك في اتجاه القراءة، أو دوس على طرف الشاشة. الموضع بيتحفظ في كل الأوضاع.</div></div>';
     html += '<div class="setting-block"><h4>الأذكار</h4>' +
       '<div class="toggle-row"><span>عدّاد التكرار جوه الأذكار</span>' +
       '<label class="switch"><input type="checkbox" id="chk-counter"' + (s.counter !== false ? ' checked' : '') + '><span class="track"></span></label></div>' +
@@ -1054,7 +1055,9 @@
       '<b>معاني الكلمات:</b> السراج في بيان غريب القرآن — د. محمد بن عبد العزيز الخضيري، مكتبة الملك فهد الوطنية.<br>' +
       '<b>التجويد:</b> تلوين أحكام التجويد من بيانات quran.com.<br>' +
       '<b>الخط:</b> Uthmanic Hafs (KFGQPC).</div></div>';
-    openSheet(html);
+    openSheet(html, { drawer: true });
+    var dx = $('#drawer-x');
+    if (dx) dx.addEventListener('click', closeSheet);
 
     var rng = $('#rng-fs');
     rng.addEventListener('input', function () {
