@@ -687,7 +687,7 @@
   /* شرح أحكام التجويد عند الضغط على الكلمة — الأبيات من المقدمة الجزرية */
   var JZ = 'المقدمة الجزرية لابن الجزري';
   var TJ_INFO = {
-    ghunnah: { name: 'غنّة', cause: 'نون أو ميم مشدّدة', plain: 'صوت يخرج من الخيشوم بمقدار حركتين، ولا يكون إلا في النون والميم.',
+    ghunnah: { name: 'غنّة', cause: 'نون أو ميم مشدّدة، والتشديد يوجب إظهار الغنّة حركتين', plain: 'صوت يخرج من الخيشوم بمقدار حركتين، ولا يكون إلا في النون والميم.',
       verse: 'وأظهر الغنة من نون ... ومن ميم إذا ما شددا وأخفين', src: JZ + ' — باب الغنة' },
     ikhafa: { name: 'إخفاء', cause: 'نون ساكنة أو تنوين بعده حرف من حروف الإخفاء الخمسة عشر',
       plain: 'لا تُظهر النون ولا تُدغم، بل تُخفى مع بقاء الغنة حركتين.',
@@ -729,7 +729,7 @@
       plain: 'تُنطق إذا بدأت بها، وتسقط إذا وصلتها بما قبلها.' },
     laam_shamsiyah: { name: 'لام شمسية', cause: 'ال التعريف قبل حرف شمسي',
       plain: 'تُدغم اللام في الحرف الشمسي فلا تُنطق، ويُشدّد الحرف بعدها.' },
-    slnt: { name: 'حرف لا يُنطق', cause: 'حرف زائد في الرسم',
+    slnt: { name: 'حرف لا يُنطق', cause: 'حرف مكتوب في رسم المصحف ولا يُنطق',
       plain: 'مكتوب في المصحف ولا يُنطق، مثل الألف في «أنا» عند الوصل.' }
   };
 
@@ -744,8 +744,14 @@
       (letters.length ? ' — على: «' + esc(letters.join('، ')) + '»' : '') + '</div>';
     keys.forEach(function (k) {
       var info = TJ_INFO[k] || { name: (RULES[k] && RULES[k][0]) || k, plain: (RULES[k] && RULES[k][1]) || '' };
+      var onLetters = [];
+      w.querySelectorAll('.tj').forEach(function (sp) {
+        var c = (sp.className || '').split(/\s+/).filter(function (x) { return x.indexOf('tj-') === 0; })[0];
+        if (c && c.slice(3) === k) onLetters.push(sp.textContent);
+      });
       html += '<div class="tj-card"><div class="tj-card-h"><span class="legend-swatch tj-' + k + '">■</span><b>' + esc(info.name) + '</b></div>';
-      if (info.cause) html += '<div class="tj-line"><b>السبب:</b> ' + esc(info.cause) + '</div>';
+      if (onLetters.length) html += '<div class="tj-line"><b>الحرف:</b> «' + esc(onLetters.join('»، «')) + '»</div>';
+      html += '<div class="tj-line"><b>السبب:</b> ' + esc(info.cause || 'شرح الحكم في كتب التجويد') + '</div>';
       if (info.plain) html += '<div class="tj-line">' + esc(info.plain) + '</div>';
       if (info.verse) html += '<div class="mj-bayt"><span>' + esc(info.src || JZ) + '</span><p>' + esc(info.verse) + '</p></div>';
       html += '</div>';
