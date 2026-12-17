@@ -2803,6 +2803,27 @@
   /* ---------- wiring ---------- */
   function wire() {
     $('#player-stop').addEventListener('click', stopAudio);
+    /* ضغطة طويلة على كلمة ملوّنة = معنى الكلمة (الضغطة العادية = الحكم التجويدى فقط) */
+    (function () {
+      var host = $('#mushaf'), t = null, sx = 0, sy = 0, longDone = false;
+      host.addEventListener('pointerdown', function (e) {
+        var w = e.target.closest ? e.target.closest('.word[data-tj]') : null;
+        if (!w) return;
+        sx = e.clientX; sy = e.clientY; longDone = false;
+        t = setTimeout(function () {
+          t = null; longDone = true;
+          openWord(+w.dataset.a, +w.dataset.w);
+        }, 650);
+      });
+      host.addEventListener('pointermove', function (e) {
+        if (!t) return;
+        if (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10) { clearTimeout(t); t = null; }
+      });
+      var cancel = function () { if (t) { clearTimeout(t); t = null; } };
+      host.addEventListener('pointerup', cancel);
+      host.addEventListener('pointercancel', cancel);
+    })();
+
     $('#mushaf').addEventListener('click', function (e) {
       var num = e.target.closest('.ayah-num');
       if (num) { openAyahActions(+num.dataset.a); return; }
