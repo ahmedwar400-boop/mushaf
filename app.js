@@ -596,8 +596,9 @@
       'ولم يثبت عن النبي ﷺ دعاء مخصوص للختم، لكن السلف استحبّوا الدعاء عنده؛ كان أنس بن مالك رضي الله عنه إذا أراد الختم جمع أهله ودعا.</div>' +
       '<div class="dua-src">هذه صفحة بعد المصحف، وليست صفحة منه: العدد يبقى ٦٠٤.</div>';
     box.innerHTML = html;
-    $('#btn-prev-surah').disabled = false;
-    $('#btn-next-surah').disabled = true;
+    var pbK = $('#btn-prev-surah'), nbK = $('#btn-next-surah');
+    if (pbK) pbK.disabled = false;
+    if (nbK) nbK.disabled = true;
     window.scrollTo(0, 0);
   }
 
@@ -756,8 +757,9 @@
     end.innerHTML = '<div class="end-title">بلغت آخر سورة ' + esc(data.name) + '</div>' +
       '<button class="ghost-btn" data-end="khatma">جدول الختمة</button>';
     box.appendChild(end);
-    $('#btn-prev-surah').disabled = data.n <= 1;
-    $('#btn-next-surah').disabled = data.n >= 114;
+    var pbS = $('#btn-prev-surah'), nbS = $('#btn-next-surah');
+    if (pbS) pbS.disabled = data.n <= 1;
+    if (nbS) nbS.disabled = data.n >= 114;
     setTimeout(fixRubLines, 30);
   }
 
@@ -4340,8 +4342,8 @@
     $('#resume-card').addEventListener('click', function () {
       if (state.last) openSurah(state.last.s, state.last.a);
     });
-    $('#btn-prev-surah').addEventListener('click', function () { navStep(-1); });
-    $('#btn-next-surah').addEventListener('click', function () { navStep(1); });
+    on('#btn-prev-surah', function () { navStep(-1); });
+    on('#btn-next-surah', function () { navStep(1); });
 
     $$('#index-tabs .seg').forEach(function (b) {
       b.addEventListener('click', function () {
