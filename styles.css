@@ -1546,3 +1546,7 @@ body[data-theme="night"] .qz-goto { color: #d9b45a; }
   #view-quiz .qz-ayah.qz-long { font-size: calc(var(--fs) * .4) !important; }
   #view-quiz .qz-ayah.qz-xlong { font-size: calc(var(--fs) * .34) !important; }
 }
+/* v259: ممنوع أي قص — لو المحتوى أطول من الشاشة (شاشات قصيرة جدًا) الصفحة تتسكرول بدل ما تقص */
+#view-quiz .qz-run { height: auto !important; min-height: calc(100dvh - 152px); overflow: visible !important; }
+#view-quiz .qz-frame { overflow: visible !important; }
+#view-quiz .qz-ayah-wrap { overflow: visible !important; }
