@@ -557,15 +557,48 @@
     if (!a) return;
     if (a._sn && state.surahCache && state.surahCache[a._sn]) state.surah = state.surahCache[a._sn];
     var r = reciterObj();
-    var html = '<div class="word-card">' +
-      '<div class="word-big" style="font-size:26px;line-height:2">' + esc(a.t) + '</div>' +
-      '<div class="ref">سورة ' + esc(state.surah.name) + ' · آية ' + ar(a.n) + '</div>' +
-      '<button class="btn-primary" id="act-play">استمع للآية — ' + r.name + '</button>' +
-      '<button class="btn-line" id="act-tafsir">التفسير الميسر</button>' +
-      '</div>';
+    var words = a.t.split(' ');
+    var mean = [];
+    words.forEach(function (w, i) {
+      var m = null;
+      (a.m || []).forEach(function (x) { if (i >= x[0] && i <= x[1] && !m) m = x[2]; });
+      mean.push(m);
+    });
+    var html = '<h3>سورة ' + esc(state.surah.name) + ' · آية ' + ar(a.n) + '</h3>' +
+      '<div class="ayah-text">' + esc(a.t) + '</div>' +
+      '<div class="ayah-tabs" id="ayah-tabs">' +
+      '<button class="active" data-tab="words">معاني الكلمات</button>' +
+      '<button data-tab="tafsir">التفسير الميسر</button></div>' +
+      '<div id="tab-words"><div class="wt-chips">';
+    words.forEach(function (w, i) {
+      html += '<button class="wt-word' + (i === 0 ? ' on' : '') + '" data-w="' + i + '">' + esc(w) + '</button>';
+    });
+    html += '</div><div class="wt-mean" id="wt-mean"></div>' +
+      '<div class="dua-src">معاني الكلمات من «السراج في بيان غريب القرآن» — وتُعرض للكلمة اللي تدوس عليها.</div></div>' +
+      '<div id="tab-tafsir" hidden><div class="tafsir-text">' + esc(a.tf || 'لا يوجد تفسير مسجّل لهذه الآية.') + '</div>' +
+      '<div class="src">المصدر: التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف.</div></div>' +
+      '<button class="btn-line" id="act-play" style="margin-top:12px">استمع للآية — ' + esc(r.name) + '</button>';
     openSheet(html);
+
+    var showMean = function (i) {
+      var box = $('#wt-mean');
+      if (!box) return;
+      box.innerHTML = mean[i] ? '<b>' + esc(words[i]) + '</b><span>' + esc(mean[i]) + '</span>'
+        : '<b>' + esc(words[i]) + '</b><span class="wt-none">مفيش معنى مسجّل للكلمة دي.</span>';
+      $$('#tab-words .wt-word').forEach(function (b) { b.classList.toggle('on', +b.dataset.w === i); });
+    };
+    showMean(0);
+    $$('#tab-words .wt-word').forEach(function (b) {
+      b.addEventListener('click', function () { showMean(+b.dataset.w); });
+    });
+    $$('#ayah-tabs button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        $$('#ayah-tabs button').forEach(function (x) { x.classList.toggle('active', x === b); });
+        $('#tab-words').hidden = b.dataset.tab !== 'words';
+        $('#tab-tafsir').hidden = b.dataset.tab !== 'tafsir';
+      });
+    });
     $('#act-play').addEventListener('click', function () { closeSheet(); setTimeout(function () { playAyah(state.surah.n, n); }, 150); });
-    $('#act-tafsir').addEventListener('click', function () { closeSheet(); setTimeout(function () { openTafsir(n); }, 150); });
   }
 
   function openTafsir(n) {
