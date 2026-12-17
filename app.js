@@ -953,7 +953,8 @@
       /* علامة وقف على الكلمة دي؟ نعرض معناها من قسم الوقف والابتداء */
       var wq = waqfOf(w);
       if (wq) {
-        html += '<div class="wq-inline"><span class="wq-sym wq-sym-sm"><span class="wq-base">\u0640</span>' + esc(wq.sym) + '</span>' +
+        var wqIdx = (state.waqf && state.waqf.marks) ? state.waqf.marks.findIndex(function (x) { return x.sym === wq.sym; }) : -1;
+        html += '<div class="wq-inline"><span class="wq-sym wq-sym-sm" title="' + esc(wq.sym) + '"><span class="wq-ico wq-ico-sm" data-i="' + (wqIdx < 0 ? 0 : wqIdx) + '"></span></span>' +
           '<span><b>' + esc(wq.label) + '</b> — ' + esc(wq.name) + '<br><span class="wq-sm-desc">' + esc(wq.desc) + '</span></span></div>';
       }
       if (rules.length) {
@@ -2410,11 +2411,10 @@
     var box = $('#waqf-body'), d = state.waqf;
     if (!box || !d) return;
     var html = '';
-    d.marks.forEach(function (m) {
+    d.marks.forEach(function (m, mi) {
       html += '<div class="wq-card">' +
-        '<div class="wq-top"><span class="wq-sym"><span class="wq-base">\u0640</span>' + esc(m.sym) + '</span>' +
-        '<span class="wq-label">' + esc(m.label) + '</span></div>' +
-        '<div class="wq-name">' + esc(m.name) + '</div>' +
+        '<div class="wq-top"><span class="wq-sym" title="' + esc(m.sym) + '"><span class="wq-ico" data-i="' + mi + '"></span></span>' +
+        '<span class="wq-name wq-name-top">' + esc(m.name) + '</span></div>' +
         '<div class="wq-desc">' + esc(m.desc) + '</div>';
       if (m.ex) {
         html += '<div class="wq-ex">مثال: سورة ' + esc(m.ex.name) + ' · آية ' + ar(m.ex.a) +

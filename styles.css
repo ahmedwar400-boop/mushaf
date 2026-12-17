@@ -1201,12 +1201,24 @@ body[data-theme="night"] .pgwrap { background: #0f1416; }
 /* ===== قسم الوقف والابتداء ===== */
 .wq-card { border: 1px solid var(--line); border-radius: 14px; background: var(--card); padding: 12px 14px; margin: 10px 0; }
 .wq-top { display: flex; align-items: center; gap: 12px; }
-.wq-sym { display: inline-flex; align-items: flex-end; justify-content: center; min-width: 62px; height: 62px; padding-bottom: 6px; border-radius: 12px;
+.wq-sym { display: inline-flex; align-items: center; justify-content: center; min-width: 62px; height: 62px; border-radius: 12px;
   background: color-mix(in srgb, var(--gold) 9%, var(--card)); border: 1px solid color-mix(in srgb, var(--gold) 38%, transparent);
   font-family: var(--qfont, "QuranHafs"), "Traditional Arabic", serif; font-size: 34px; line-height: 1; color: var(--ink); }
-.wq-base { color: color-mix(in srgb, var(--ink) 32%, transparent); }
+.wq-ico { display: block; width: 30px; height: 30px; background: currentColor;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-position: center; mask-position: center;
+  -webkit-mask-size: contain; mask-size: contain; }
+.wq-ico-sm { width: 22px; height: 22px; }
+.wq-ico[data-i="0"] { -webkit-mask-image: url(data/wq/w0.png); mask-image: url(data/wq/w0.png); }
+.wq-ico[data-i="1"] { -webkit-mask-image: url(data/wq/w1.png); mask-image: url(data/wq/w1.png); }
+.wq-ico[data-i="2"] { -webkit-mask-image: url(data/wq/w2.png); mask-image: url(data/wq/w2.png); }
+.wq-ico[data-i="3"] { -webkit-mask-image: url(data/wq/w3.png); mask-image: url(data/wq/w3.png); }
+.wq-ico[data-i="4"] { -webkit-mask-image: url(data/wq/w4.png); mask-image: url(data/wq/w4.png); }
+.wq-ico[data-i="5"] { -webkit-mask-image: url(data/wq/w5.png); mask-image: url(data/wq/w5.png); }
+body[data-theme="night"] .btn-line, body[data-theme="night"] .wq-ex .btn-line { color: var(--ink); border-color: var(--line); }
 .wq-label { font-size: 15px; font-weight: 700; }
 .wq-name { font-size: 14px; color: var(--accent); margin-top: 4px; font-weight: 600; }
+.wq-name-top { font-size: 15.5px; margin-top: 0; }
 .wq-desc { font-size: 13.5px; color: var(--ink); line-height: 1.9; margin-top: 4px; }
 .wq-ex { font-size: 13px; color: var(--muted); margin-top: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .wq-ex .btn-line { padding: 5px 10px; font-size: 12px; }
@@ -1214,5 +1226,5 @@ body[data-theme="night"] .pgwrap { background: #0f1416; }
 
 .wq-inline { display: flex; gap: 10px; align-items: center; margin: 10px 0 2px; padding: 9px 11px; border-radius: 12px;
   background: color-mix(in srgb, var(--gold) 8%, var(--card)); border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent); font-size: 13.5px; }
-.wq-sym-sm { min-width: 44px; height: 44px; font-size: 24px; padding-bottom: 4px; }
+.wq-sym-sm { min-width: 40px; height: 40px; }
 .wq-sm-desc { color: var(--muted); font-size: 12.5px; }
