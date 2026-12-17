@@ -1043,6 +1043,9 @@
       box.innerHTML = mean[i] ? '<b>' + esc(words[i]) + '</b><span>' + esc(mean[i]) + '</span>'
         : '<b>' + esc(words[i]) + '</b><span class="wt-none">مفيش معنى مسجّل للكلمة دي في السراج.</span>';
       $$('#tab-words .wt-word').forEach(function (b) { b.classList.toggle('on', +b.dataset.w === i); });
+      /* الكلمة المختارة تفضل ظاهرة فوق صندوق المعنى */
+      var on = $('#tab-words .wt-word.on');
+      if (on && on.scrollIntoView) { try { on.scrollIntoView({ block: 'nearest' }); } catch (e) { } }
     };
     var mb = $('#wt-mean');
     if (mb) mb.innerHTML = '<span class="wt-none">دوس على أي كلمة من كلمات الآية يطلعلك معناها من «السراج في بيان غريب القرآن».</span>';
