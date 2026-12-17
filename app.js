@@ -178,7 +178,10 @@
       if (el) el.hidden = (name !== v);
     });
     $$('#tabbar .tab').forEach(function (t) {
-      t.classList.toggle('active', t.dataset.go === v || (v === 'read' && t.dataset.go === 'home') || (v === 'index' && t.dataset.go === 'fihris'));
+      t.classList.toggle('active',
+        v === 'index' ? t.dataset.go === 'fihris'
+          : v === 'read' ? t.dataset.go === 'index'
+            : t.dataset.go === v);
     });
     $('#btn-back').hidden = (v !== 'read');
     /* صفحة فهرس المصحف نظيفة: بدون أيقونة التجويد وبدون زر الفهرس */
@@ -1342,6 +1345,7 @@
     if (!p) {
       box.innerHTML = '<div class="khatma-card"><h3>ابدأ ختمة</h3>' +
         '<div class="khatma-line">اختار عدد الأيام اللي تحبها — والمصحف (٦٠٤ صفحات) بيتقسّم عليها.</div>' +
+        '<input id="plan-name" type="text" class="k-input" placeholder="اسم الختمة (اختياري)" autocomplete="off" style="width:100%;margin-bottom:8px">' +
         '<div class="plan-controls">' +
         '<input type="number" id="plan-days" min="1" max="365" value="30" inputmode="numeric">' +
         '<span class="plan-unit">يوم</span></div>' +
@@ -1377,7 +1381,10 @@
       }
       num.addEventListener('input', function () { setDays(+num.value || 1, 'num'); });
       rng.addEventListener('input', function () { setDays(+rng.value, 'rng'); });
-      $('#plan-start').addEventListener('click', function () { startPlan(Math.max(1, Math.min(365, +num.value || 1))); });
+      $('#plan-start').addEventListener('click', function () {
+        var nm = ($('#plan-name') && $('#plan-name').value || '').trim();
+        startPlan(Math.max(1, Math.min(365, +num.value || 1)), nm);
+      });
       syncPreview();
       paintChips(+num.value || 30);
       $('#khatma-days').innerHTML = '';
@@ -1388,7 +1395,7 @@
     var ref = pageRef(st.startPage);
     var expected = Math.floor(st.total * st.dayIdx / p.days);
     var behind = expected - p.readPages;
-    var html = '<div class="khatma-card"><h3>ورد اليوم</h3>';
+    var html = '<div class="khatma-card"><h3>ورد اليوم · ' + esc(p.name || 'ختمتي') + '</h3>';
     html += '<div class="khatma-line">اليوم <b>' + ar(st.dayIdx + 1) + '</b> من <b>' + ar(p.days) + '</b> · ' +
       'صفحة <b>' + ar(st.startPage) + '</b> إلى <b>' + ar(st.endPage) + '</b>' +
       (ref ? ' · يبدأ من سورة <b>' + esc(ref.name) + '</b> آية ' + ar(ref.a) : '') + '</div>';
@@ -1405,7 +1412,11 @@
       '<span class="plan-unit">عدد الأيام</span>' +
       '<input type="number" id="plan-days-edit" min="1" max="365" value="' + p.days + '" inputmode="numeric">' +
       '</div>';
-    html += '<button class="btn-line" id="btn-reset-plan">ابدأ ختمة جديدة</button>';
+    html += '<div class="plan-controls" style="margin-top:10px">' +
+      '<span class="plan-unit">اسم الختمة</span>' +
+      '<input type="text" id="plan-name-edit" class="k-input" value="' + esc(p.name || 'ختمتي') + '" style="flex:1">' +
+      '</div>';
+    html += '<button class="btn-line" id="btn-reset-plan">حذف الختمة</button>';
     html += '</div>';
     box.innerHTML = html;
 
@@ -1423,7 +1434,14 @@
       write('khatma', p);
       renderKhatma();
     });
+    var ne = $('#plan-name-edit');
+    if (ne) ne.addEventListener('change', function (e) {
+      p.name = (e.target.value || '').trim() || 'ختمتي';
+      write('khatma', p);
+      renderKhatma();
+    });
     $('#btn-reset-plan').addEventListener('click', function () {
+      if (!confirm('تحذف الختمة وتقدمها؟ مش هينفع ترجع.')) return;
       state.khatma = null; write('khatma', null); renderKhatma();
     });
 
@@ -1456,8 +1474,8 @@
     });
   }
 
-  function startPlan(days) {
-    state.khatma = { start: todayKey(), days: days, readPages: 0 };
+  function startPlan(days, name) {
+    state.khatma = { start: todayKey(), days: days, readPages: 0, name: (name || 'ختمتي') };
     write('khatma', state.khatma);
     renderKhatma();
   }
