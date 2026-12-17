@@ -3622,6 +3622,14 @@
     if (/[\u0600-\u06FF]/.test(k)) return s;   /* عربي أصلًا */
     return HAD_SECTIONS[k] || '';
   }
+  /* نص الحديث للعرض: أقواس عربية «» بدل اللاتينية، ومنع وقوع علامة الترقيم في سطر لوحدها */
+  function hadText(t) {
+    var s = String(t || '');
+    var open = true;
+    s = s.replace(/"/g, function () { open = !open; return open ? '»' : '«'; });
+    s = s.replace(/\s+([.،؛:!?])/g, '\u00A0$1');
+    return s;
+  }
   function hadithItems(q) {
     var d = state.hadith;
     if (!d) return [];
@@ -3644,7 +3652,7 @@
     var html = '<div class="qir-meta">' + ar(items.length) + ' حديث</div>';
     items.slice(0, 60).forEach(function (it, i) {
       html += '<div class="dua-item had-hit" data-h="' + items.indexOf(it) + '" role="button" tabindex="0">' +
-        '<div class="ztext" style="font-size:15.5px">' + esc(it.text) + '</div>' +
+        '<div class="ztext" style="font-size:15.5px">' + esc(hadText(it.text)) + '</div>' +
         '<div class="dref"><span>' + esc(it.book) + ' · حديث ' + ar(it.number) + (hadSectionAr(it.section) ? ' · ' + esc(hadSectionAr(it.section)) : '') + '</span></div></div>';
     });
     if (items.length > 60) html += '<div class="qir-meta">بيان أول ' + ar(60) + ' من ' + ar(items.length) + ' — ضيّق البحث</div>';
@@ -3659,7 +3667,7 @@
   function openHadithOne(it) {
     openSheet('<h3>حديث ' + ar(it.number) + '</h3>' +
       '<div class="section-sub">' + esc(it.book) + (hadSectionAr(it.section) ? ' · ' + esc(hadSectionAr(it.section)) : '') + '</div>' +
-      '<div class="ztext" style="font-size:17px;line-height:2.1;margin-top:8px">' + esc(it.text) + '</div>' +
+      '<div class="ztext" style="font-size:17px;line-height:2.1;margin-top:8px">' + esc(hadText(it.text)) + '</div>' +
       '<div class="dua-src">المصدر: بيانات أحاديث عربية مفتوحة (رخصة ملك عام) — ' + esc(it.book) + '، رقم ' + ar(it.number) + ' كما في المجموعة.</div>');
   }
   function openHadith() {
@@ -3831,7 +3839,7 @@
         '<div class="had-tabs"><button class="htab" id="hb-back">رجوع للفهرس</button></div>';
       if (!items.length) html += '<p class="about">مفيش أحاديث في الكتاب ده في النسخة المحمّلة.</p>';
       items.forEach(function (it) {
-        html += '<div class="dua-item"><div class="ztext" style="font-size:15.5px">' + esc(it.t) + '</div>' +
+        html += '<div class="dua-item"><div class="ztext" style="font-size:15.5px">' + esc(hadText(it.t)) + '</div>' +
           '<div class="dref"><span>' + HAD_TITLE[which] + ' · حديث ' + ar(it.n) + '</span></div></div>';
       });
       html += '<div class="dua-src">المصدر: بيانات أحاديث عربية مفتوحة (رخصة ملك عام) — ' + HAD_TITLE[which] + '، الترقيم كما في المجموعة.</div>';
