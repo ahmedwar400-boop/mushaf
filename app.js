@@ -806,18 +806,28 @@
     var host = document.getElementById('view-read');
     if (!host) return;
     var sy = null, sMoved = false;
-    host.addEventListener('touchstart', function (e) {
+    /* v253: نسمع على مستوى الصفحة كلها — في السور القصيرة المساحة تحت النص فاضية،
+       فالسحب فيها كان بيضيع تمامًا (elementFromPoint = none) */
+    var surface = document;
+    var ignore = function (t) {
+      return !!(t && t.closest && t.closest('#tabbar, #sheet, #overlay, header, .topbar-actions'));
+    };
+    var inRead = function () {
+      return document.body.dataset.view === 'read' && !document.body.classList.contains('pgmode');
+    };
+    surface.addEventListener('touchstart', function (e) {
+      if (ignore(e.target)) { sy = null; return; }
       sy = (e.touches && e.touches.length === 1) ? e.touches[0].clientY : null;
       sMoved = false;
     }, { passive: true });
-    host.addEventListener('touchmove', function (e) {
+    surface.addEventListener('touchmove', function (e) {
       if (sy !== null && e.touches && e.touches.length === 1 && Math.abs(e.touches[0].clientY - sy) > 12) sMoved = true;
     }, { passive: true });
-    host.addEventListener('touchend', function (e) {
+    surface.addEventListener('touchend', function (e) {
       if (sy === null || !e.changedTouches || !e.changedTouches.length) return;
       var dy = e.changedTouches[0].clientY - sy; sy = null;
       if (dy > -40 || !sMoved) return;                    /* لازم سحب حقيقي لفوق */
-      if (document.body.classList.contains('pgmode')) return;
+      if (!inRead()) return;
       if (!nearSurahEnd(220)) return;                     /* قريب من آخر السورة (مش لازم يكون ملزوق في الآخر) */
       goNextSurah();
     }, { passive: true });
@@ -5617,7 +5627,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 252;
+  var APP_V = 253;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {

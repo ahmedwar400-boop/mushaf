@@ -1492,3 +1492,6 @@ body[data-view="tajweed"] #tabbar { display: flex; }
 #tab-tj.on { color: var(--accent); }
 #tab-tj svg { width: 19px; height: 19px; }
 #tabbar .tab span { white-space: nowrap; }
+
+/* ---------- v253: شاشة القراءة تاخد ارتفاع الشاشة عشان السحب في المساحة الفاضية يشتغل ---------- */
+body[data-view="read"] #view-read { min-height: calc(100vh - 70px); }
