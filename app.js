@@ -927,7 +927,7 @@
         if (ruleSet.indexOf(key) < 0) ruleSet.push(key);
       });
       /* «فيها وجهان»: تعليم الكلمة وتلوينها */
-      var fk = faceynOf(sn, a.n, i);
+      var fk = state.settings.faceyn === false ? '' : faceynOf(sn, a.n, i);
       if (fk) { wEl.classList.add('tj-faceyn'); ruleSet.push('faceyn'); wEl.dataset.fk = fk; }
       if (ruleSet.length) wEl.dataset.tj = ruleSet.join(' ');
       /* الحكم واقع على حدود كلمتين؟ نذكر الكلمة التالية في وصف الشريحة */
@@ -1568,8 +1568,8 @@
   function openSettings() {
     var s = state.settings;
     var html = '<div class="drawer-head"><h3>الإعدادات</h3><button class="drawer-x" id="drawer-x" aria-label="إغلاق">×</button></div>';
-    html += '<div class="set-tabs" id="set-tabs"><button class="set-tab active" data-stab="gen" type="button">عام</button><button class="set-tab" data-stab="tj" type="button">إعدادات التجويد</button></div>';
-    html += '<div id="set-tj" hidden><div class="setting-block" id="blk-tajweed"><h4 class="tj-h4"><span class="tj-ic"><svg viewBox="0 0 24 24"><rect x="3.6" y="5" width="16.8" height="3.4" rx="1.7" fill="var(--tj-ghunnah)" stroke="none"/><rect x="3.6" y="10.3" width="16.8" height="3.4" rx="1.7" fill="var(--tj-iqlab)" stroke="none"/><rect x="3.6" y="15.6" width="16.8" height="3.4" rx="1.7" fill="var(--tj-idgham)" stroke="none"/></svg></span>تلوين التجويد</h4>' +
+    /* v234: قسم «عام» اتنقل للرئيسية — الإعدادات بقت لإعدادات التجويد بس */
+    html += '<div id="set-tj"><div class="setting-block" id="blk-tajweed"><h4 class="tj-h4"><span class="tj-ic"><svg viewBox="0 0 24 24"><rect x="3.6" y="5" width="16.8" height="3.4" rx="1.7" fill="var(--tj-ghunnah)" stroke="none"/><rect x="3.6" y="10.3" width="16.8" height="3.4" rx="1.7" fill="var(--tj-iqlab)" stroke="none"/><rect x="3.6" y="15.6" width="16.8" height="3.4" rx="1.7" fill="var(--tj-idgham)" stroke="none"/></svg></span>تلوين التجويد</h4>' +
       '<div class="toggle-row"><span>تلوين أحكام التجويد</span>' +
       '<label class="switch"><input type="checkbox" id="chk-tajweed"' + (s.tajweed ? ' checked' : '') + '><span class="track"></span></label></div>' +
       '<div class="tj-key">' + Object.keys(RULES).map(function (k) {
@@ -1583,9 +1583,72 @@
       '<button class="btn-line" id="btn-rules-doc" style="margin-top:8px">أحكام التجويد والمقادير</button>' +
       '<div class="toggle-row" style="margin-top:12px"><span>مفاتيح الألوان تحت الصفحة</span>' +
       '<label class="switch"><input type="checkbox" id="chk-tj-legend"' + (s.tjLegend !== false ? ' checked' : '') + '><span class="track"></span></label></div>' +
+      '<div class="toggle-row" style="margin-top:12px"><span>تلوين الكلمات اللي فيها وجهان (فِرْق، مِصْر، الْقِطْر…)</span>' +
+      '<label class="switch"><input type="checkbox" id="chk-faceyn"' + (s.faceyn !== false ? ' checked' : '') + '><span class="track"></span></label></div>' +
       '<div class="toggle-row" style="margin-top:12px"><span>الحكم التجويدى عند الضغط على الكلمة</span>' +
       '<label class="switch"><input type="checkbox" id="chk-tjtap"' + (s.tjTap !== false ? ' checked' : '') + '><span class="track"></span></label></div>' +
       '<div class="hint">لو قفلته، الضغط على الكلمة مش هيفتح الحكم التجويدى خالص. الضغط التانى على نفس الكلمة بيقفل الحكم.</div></div></div>';
+    openSheet(html, { drawer: true });
+    var dx = $('#drawer-x');
+    if (dx) dx.addEventListener('click', closeSheet);
+
+    $('#chk-tajweed').addEventListener('change', function (e) {
+      applyTajweed(e.target.checked);
+    });
+    var chkTf = $('#chk-tafkhim');
+    if (chkTf) chkTf.addEventListener('change', function (e) {
+      state.settings.tafkhim = e.target.checked;
+      write('settings', state.settings);
+      if (state.settings.mode === 'scroll') { if (state.surah) renderMushaf(state.surah); }
+      else if (state.page) { openPage(state.page); }
+    });
+    var chkFk = $('#chk-faceyn');
+    if (chkFk) chkFk.addEventListener('change', function (e) {
+      state.settings.faceyn = e.target.checked;
+      write('settings', state.settings);
+      if (state.settings.mode === 'scroll' && state.surah) renderMushaf(state.surah, null);
+      else if (state.page) openPage(state.page);
+    });
+    var chkTjTap = $('#chk-tjtap');
+    if (chkTjTap) chkTjTap.addEventListener('change', function (e) {
+      state.settings.tjTap = e.target.checked;
+      write('settings', state.settings);
+    });
+    $('#btn-tj-legend').addEventListener('click', openTajweedLegend);
+    var selTf = $('#sel-tafsir');
+    if (selTf) selTf.addEventListener('change', function (e) {
+      state.settings.tafsir = e.target.value;
+      write('settings', state.settings);
+    });
+    var brd = $('#btn-rules-doc');
+    if (brd) brd.addEventListener('click', openRulesDoc);
+    var chkLeg = $('#chk-tj-legend');
+    if (chkLeg) chkLeg.addEventListener('change', function (e) {
+      state.settings.tjLegend = e.target.checked;
+      write('settings', state.settings);
+      renderTjLegend();
+    });
+
+
+  }
+
+
+  /* ---------- قسم «عام» (اتنقل من الإعدادات للرئيسية في v234) ---------- */
+  var GEN_ROWS = [
+    { id: 'fs', t: 'حجم الخط', s: 'كبّر وصغّر · وإصبعين على نص المصحف' },
+    { id: 'tafsir', t: 'مصدر التفسير', s: 'التفسير الميسر وغيره' },
+    { id: 'theme', t: 'خلفية الورق', s: 'كريمي · بيج · أخضر · ليلي · ورق المصحف' },
+    { id: 'font', t: 'نوع الخط', s: 'خطوط المصحف المتاحة' },
+    { id: 'layout', t: 'نمط الطباعة والعرض', s: 'الشكل وطريقة القراءة' },
+    { id: 'reciter', t: 'القارئ', s: 'التشغيل المتتابع والصوت' },
+    { id: 'adhkar', t: 'الأذكار', s: 'العدّاد وتذكير الصباح والمساء' },
+    { id: 'backup', t: 'نسخة احتياطية', s: 'تصدير واستيراد البيانات' },
+    { id: 'offline', t: 'بدون إنترنت', s: 'تحميل المصحف كامل' },
+    { id: 'about', t: 'عن التطبيق', s: 'المصادر والتراخيص' }
+  ];
+  function genAllHtml() {
+    var s = state.settings;
+    var html = '';
     html += '<div id="set-gen"><div class="setting-block"><h4>حجم الخط</h4><div class="fs-row">' +
       '<input type="range" id="rng-fs" min="' + FS_MIN + '" max="' + FS_MAX + '" step="' + FS_STEP + '" value="' + s.fs + '">' +
       '<span id="fs-val">' + s.fs + '</span></div>' +
@@ -1643,17 +1706,22 @@
       '<b>التجويد:</b> تلوين أحكام التجويد من بيانات quran.com.<br>' +
       '<b>الخط:</b> Uthmanic Hafs (KFGQPC).</div></div>';
     html += '</div>';
-    openSheet(html, { drawer: true });
-    var dx = $('#drawer-x');
-    if (dx) dx.addEventListener('click', closeSheet);
-
-    $$('#set-tabs .set-tab').forEach(function (b) {
-      b.addEventListener('click', function () {
-        $$('#set-tabs .set-tab').forEach(function (x) { x.classList.toggle('active', x === b); });
-        $('#set-gen').hidden = b.dataset.stab !== 'gen';
-        $('#set-tj').hidden = b.dataset.stab !== 'tj';
-      });
-    });
+    return html;
+  }
+  function genBlockHtml(id) {
+    var ORDER = ['fs', 'tafsir', 'theme', 'font', 'layout', 'reciter', 'adhkar', 'backup', 'offline', 'about'];
+    var i = ORDER.indexOf(id);
+    if (i < 0) return genAllHtml();
+    var parts = genAllHtml().split('<div class="setting-block">');
+    var blocks = parts.slice(1).map(function (x) { return '<div class="setting-block">' + x; });
+    return blocks[i] || genAllHtml();
+  }
+  function openGenBlock(id) {
+    var row = GEN_ROWS.filter(function (r) { return r.id === id; })[0];
+    openSheet('<h3>' + esc(row ? row.t : 'عام') + '</h3>' + genBlockHtml(id), { drawer: true });
+    wireGen();
+  }
+  function wireGen() {
     var rng = $('#rng-fs');
     rng.addEventListener('input', function () {
       state.settings.fs = +rng.value;
@@ -1669,7 +1737,7 @@
         write('settings', state.settings);
       });
     });
-    $('#sel-font').addEventListener('change', function (e) {
+    var __g_sel_font = $('#sel-font'); if (__g_sel_font) __g_sel_font.addEventListener('change', function (e) {
       state.settings.font = e.target.value;
       write('settings', state.settings);
       applySettings();
@@ -1692,12 +1760,12 @@
         applySettings();
       });
     });
-    $('#sel-reciter').addEventListener('change', function (e) {
+    var __g_sel_reciter = $('#sel-reciter'); if (__g_sel_reciter) __g_sel_reciter.addEventListener('change', function (e) {
       state.settings.reciter = e.target.value;
       write('settings', state.settings);
       if (playing) { var p2 = playing; stopAudio(); playAyah(p2.s, p2.a); }
     });
-    $('#chk-cont').addEventListener('change', function (e) {
+    var __g_chk_cont = $('#chk-cont'); if (__g_chk_cont) __g_chk_cont.addEventListener('change', function (e) {
       state.settings.cont = e.target.checked;
       write('settings', state.settings);
     });
@@ -1708,11 +1776,11 @@
         closeSheet();
       });
     });
-    $('#chk-counter').addEventListener('change', function (e) {
+    var __g_chk_counter = $('#chk-counter'); if (__g_chk_counter) __g_chk_counter.addEventListener('change', function (e) {
       state.settings.counter = e.target.checked;
       write('settings', state.settings);
     });
-    $('#chk-rem').addEventListener('change', function (e) {
+    var __g_chk_rem = $('#chk-rem'); if (__g_chk_rem) __g_chk_rem.addEventListener('change', function (e) {
       state.settings.adhkarReminder = e.target.checked;
       write('settings', state.settings);
       $('#rem-times').hidden = !e.target.checked;
@@ -1722,41 +1790,14 @@
       scheduleAdhkar();
     });
     ['rem-morning', 'rem-evening'].forEach(function (id) {
-      $('#' + id).addEventListener('change', function (e) {
+      var __el = $('#' + id); if (!__el) return;
+      __el.addEventListener('change', function (e) {
         state.settings[id === 'rem-morning' ? 'remMorning' : 'remEvening'] = e.target.value || state.settings[id === 'rem-morning' ? 'remMorning' : 'remEvening'];
         write('settings', state.settings);
         scheduleAdhkar();
       });
     });
-    $('#chk-tajweed').addEventListener('change', function (e) {
-      applyTajweed(e.target.checked);
-    });
-    var chkTf = $('#chk-tafkhim');
-    if (chkTf) chkTf.addEventListener('change', function (e) {
-      state.settings.tafkhim = e.target.checked;
-      write('settings', state.settings);
-      if (state.settings.mode === 'scroll') { if (state.surah) renderMushaf(state.surah); }
-      else if (state.page) { openPage(state.page); }
-    });
-    var chkTjTap = $('#chk-tjtap');
-    if (chkTjTap) chkTjTap.addEventListener('change', function (e) {
-      state.settings.tjTap = e.target.checked;
-      write('settings', state.settings);
-    });
-    $('#btn-tj-legend').addEventListener('click', openTajweedLegend);
-    var selTf = $('#sel-tafsir');
-    if (selTf) selTf.addEventListener('change', function (e) {
-      state.settings.tafsir = e.target.value;
-      write('settings', state.settings);
-    });
-    var brd = $('#btn-rules-doc');
-    if (brd) brd.addEventListener('click', openRulesDoc);
-    var chkLeg = $('#chk-tj-legend');
-    if (chkLeg) chkLeg.addEventListener('change', function (e) {
-      state.settings.tjLegend = e.target.checked;
-      write('settings', state.settings);
-      renderTjLegend();
-    });
+
     var bex = $('#btn-export'), bim = $('#btn-import'), bfile = $('#file-import');
     if (bex) bex.addEventListener('click', doExport);
     if (bim && bfile) {
@@ -1772,7 +1813,19 @@
         fr.readAsText(f);
       });
     }
-    $('#btn-offline').addEventListener('click', downloadAll);
+    var __g_btn_offline = $('#btn-offline'); if (__g_btn_offline) __g_btn_offline.addEventListener('click', downloadAll);  }
+  function renderGenRows() {
+    var box = $('#hub-gen');
+    if (!box) return;
+    box.innerHTML = GEN_ROWS.map(function (r) {
+      return '<button class="row" data-gen="' + r.id + '">' +
+        '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M4 12h4M16 12h4M12 4v4M12 16v4"/></svg>' +
+        '<span class="row-t"><b>' + esc(r.t) + '</b><span>' + esc(r.s) + '</span></span>' +
+        '<span class="row-c">‹</span></button>';
+    }).join('');
+    $$('#hub-gen [data-gen]').forEach(function (b) {
+      b.addEventListener('click', function () { openGenBlock(b.dataset.gen); });
+    });
   }
 
   function downloadAll() {
@@ -5408,6 +5461,7 @@
     wire();
     setView('home');
     renderBmkSub();
+    renderGenRows();
     fetch('data/waqf.json').then(function (r) { return r.json(); }).then(function (d) { state.waqf = d; }).catch(function () { });
     fetch('data/faceyn.json').then(function (r) { return r.json(); }).then(function (d) { state.faceyn = d; FACEYN = null; }).catch(function () { });
     loadIndex().then(function () {
