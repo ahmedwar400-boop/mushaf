@@ -847,7 +847,7 @@
       });
       if (ruleSet.length) wEl.dataset.tj = ruleSet.join(' ');
       /* الحكم واقع على حدود كلمتين؟ نذكر الكلمة التالية في وصف الشريحة */
-      if (ruleSet.length && words[i + 1]) {
+      if (words[i + 1]) {
         var lastCh = '';
         for (var lc = w.length - 1; lc >= 0; lc--) { if (!isMarkCh(w[lc])) { lastCh = w[lc]; break; } }
         var endsNun = (lastCh === '\u0646' || lastCh === '\u0645') || /[\u064B-\u064D\u08F0-\u08F2]/.test(w);
