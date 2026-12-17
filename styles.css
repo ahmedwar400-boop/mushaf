@@ -1373,3 +1373,6 @@ body[data-theme="night"] .tf { color: #e0bb78; }
 .pgwrap.pg-in-r { animation: pgInR .22s ease-out; }
 .pgwrap.pg-in-l { animation: pgInL .22s ease-out; }
 @media (prefers-reduced-motion: reduce) { .pgwrap.pg-in-r, .pgwrap.pg-in-l { animation: none; } }
+
+/* إخفاء تنقّل السور السابقة/التالية (طلب المستخدم) — العناصر باقية في DOM بس مش ظاهرة */
+.read-nav, .read-nav[hidden] { display: none !important; }
