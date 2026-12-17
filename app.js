@@ -857,7 +857,8 @@
         /* حرف مد في آخر الكلمة + همزة قطع في أول الكلمة اللي بعدها = مد منفصل بين كلمتين */
         var endsMadd = (lastCh === '\u0627' || lastCh === '\u0648' || lastCh === '\u064A' || lastCh === '\u0649' || lastCh === '\u0670');
         var HAMZA = '\u0621\u0623\u0625\u0624\u0626\u0622';
-        if (firstNext && ((endsNun && CROSS.indexOf(firstNext) >= 0) || (endsMadd && HAMZA.indexOf(firstNext) >= 0))) {
+        var HALQ2 = '\u0621\u0623\u0625\u0624\u0626\u0622\u0647\u0639\u062D\u063A\u062E';
+        if (firstNext && ((endsNun && (CROSS.indexOf(firstNext) >= 0 || HALQ2.indexOf(firstNext) >= 0)) || (endsMadd && HAMZA.indexOf(firstNext) >= 0))) {
           /* نعرض الكلمة التالية بتشكيلها كما هي في النص، ونشيل علامات الوقف فقط */
           wEl.dataset.tjn = nx.replace(/[\u06D6-\u06ED]/g, '');
         }
