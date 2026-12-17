@@ -924,6 +924,9 @@
         if (family && sp.dataset.gov === '0') return;
         if (ruleSet.indexOf(key) < 0) ruleSet.push(key);
       });
+      /* «فيها وجهان»: تعليم الكلمة وتلوينها */
+      var fk = faceynOf(sn, a.n, i);
+      if (fk) { wEl.classList.add('tj-faceyn'); ruleSet.push('faceyn'); wEl.dataset.fk = fk; }
       if (ruleSet.length) wEl.dataset.tj = ruleSet.join(' ');
       /* الحكم واقع على حدود كلمتين؟ نذكر الكلمة التالية في وصف الشريحة */
       if (words[i + 1]) {
@@ -1158,6 +1161,13 @@
         var wqIdx = (state.waqf && state.waqf.marks) ? state.waqf.marks.findIndex(function (x) { return x.sym === wq.sym; }) : -1;
         html += '<div class="wq-inline"><span class="wq-sym wq-sym-sm" title="' + esc(wq.sym) + '"><span class="wq-ico wq-ico-sm" data-i="' + (wqIdx < 0 ? 0 : wqIdx) + '"></span></span>' +
           '<span><b>' + esc(wq.name) + '</b><br><span class="wq-sm-desc">' + esc(wq.desc) + '</span></span></div>';
+      }
+      var fk2 = faceynOf(sn, ayahNum, wordIdx);
+      if (fk2 && FACEYN_DOC[fk2]) {
+        var fd = FACEYN_DOC[fk2];
+        html += '<div class="wq-inline faceyn-box"><span class="faceyn-mark">۞</span><span><b>فيها وجهان — ' +
+          esc(fd.t) + '</b><br><span class="wq-sm-desc">' + esc(fd.d) + '</span><br>' +
+          '<span class="wq-sm-desc">' + esc(fd.p) + '</span></span></div>';
       }
       if (rules.length) {
         html += '<div class="rule-box">';
@@ -3004,6 +3014,26 @@
 
   /* مزامنة العنوان العلوي مع صفحة الصور المعروضة */
 
+  /* ---------- «فيها وجهان»: مواضع جواز الترقيق والتفخيم ---------- */
+  /* المواضع من درس «جواز الوجهين في الراء» (hafs.io) — أمثلته: فِرْق، مِصْر، الْقِطْر، يَسْر، فَأَسْرِ */
+  var FACEYN = null;
+  function faceynMap() {
+    if (FACEYN) return FACEYN;
+    FACEYN = {};
+    (state.faceyn || []).forEach(function (x) { FACEYN[x.s + ':' + x.a + ':' + x.w] = x.k; });
+    return FACEYN;
+  }
+  function faceynOf(sn, an, wi) {
+    var m = faceynMap();
+    return m[sn + ':' + an + ':' + wi] || '';
+  }
+  var FACEYN_DOC = {
+    'فرق': { t: 'فِرْقٍ', d: 'الراء ساكنة قبلها كسرة أصلية، وبعدها في الكلمة حرف استعلاء مكسور (الطاء في «كَٱلطَّوْدِ») — فاجتمع سبب الترقيق وسبب التفخيم.', p: 'الترقيق أولى وصلاً، والتفخيم أولى وقفًا؛ ومن رقّق وصلاً استوى له الوجهان وقفًا إلا إن وقف بالروم فيتعيّن الترقيق.' },
+    'مصر': { t: 'مِصْرَ', d: 'الراء بعد كسرة، والكلمة ليست فيها حروف استعلاء تمنع الترقيق، فاجتمع السببان.', p: 'التفخيم أولى فيها.' },
+    'قطر': { t: 'ٱلْقِطْرِ', d: 'الراء مكسورة وصلاً بعد طاء ساكنة قبلها كسرة، ففيها سببان.', p: 'الترقيق أولى فيها.' },
+    'يسر': { t: 'يَسْرِ', d: 'الراء ساكنة لأجل الوقف قبلها ساكن ليس من حروف العلة ولا الاستعلاء وقبله فتح، وهي مكسورة في الوصل.', p: 'الترقيق أولى.' },
+    'اسر': { t: 'فَأَسْرِ', d: 'الراء ساكنة لأجل الوقف قبلها ساكن ليس من حروف العلة ولا الاستعلاء وقبله فتح، وهي مكسورة في الوصل.', p: 'الترقيق أولى.' }
+  };
   /* ---------- طبقة الكلمات فوق صور الصفحات: ضغطة على الكلمة تفتح معناها وحكمها ---------- */
   /* نعيد استخدام نفس منطق بناء الكلمة في وضع النص (buildAyah) عشان الأحكام تطلع متطابقة */
   function wordRuleKeys(a, sn, wi) {
@@ -5362,6 +5392,7 @@
     setView('home');
     renderBmkSub();
     fetch('data/waqf.json').then(function (r) { return r.json(); }).then(function (d) { state.waqf = d; }).catch(function () { });
+    fetch('data/faceyn.json').then(function (r) { return r.json(); }).then(function (d) { state.faceyn = d; FACEYN = null; }).catch(function () { });
     loadIndex().then(function () {
       if (state.last) renderResume();
       var params0 = new URLSearchParams(location.search);
