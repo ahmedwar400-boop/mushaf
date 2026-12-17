@@ -295,6 +295,25 @@
   }
 
   /* ---------- mushaf ---------- */
+  /* التمرير لآية معيّنة مع إعادة محاولة بعد ما الخطوط والتخطيط يستقروا */
+  function scrollToAyah(n, highlight) {
+    var tries = [60, 300, 800, 1500];
+    tries.forEach(function (ms, i) {
+      setTimeout(function () {
+        var el = document.getElementById('a' + n);
+        if (!el) return;
+        var r = el.getBoundingClientRect();
+        if (i === tries.length - 1 || r.top < 80 || r.top > window.innerHeight * 0.7) {
+          el.scrollIntoView({ block: 'center' });
+          if (highlight) {
+            el.classList.add('hl');
+            setTimeout(function () { el.classList.remove('hl'); }, 2400);
+          }
+        }
+      }, ms);
+    });
+  }
+
   function openSurah(n, ayah) {
     if (state.settings.mode && state.settings.mode !== 'scroll' && state.index) {
       openPageAt(n, ayah || 1);
@@ -309,16 +328,7 @@
       state.surah = data;
       renderMushaf(data, ayah);
       setView('read');
-      if (ayah) {
-        setTimeout(function () {
-          var el = document.getElementById('a' + ayah);
-          if (el) {
-            el.scrollIntoView({ block: 'center' });
-            el.classList.add('hl');
-            setTimeout(function () { el.classList.remove('hl'); }, 2400);
-          }
-        }, 60);
-      }
+      if (ayah) scrollToAyah(ayah, true);
     }).catch(function () {
       openSheet('<h3>مش قادر أحمّل السورة</h3><p class="about">اتأكد إن فيه إنترنت، أو نزّل المصحف كامل من الإعدادات للاستخدام بدون نت.</p>');
     });
