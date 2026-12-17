@@ -2727,13 +2727,37 @@
     return j ? j.n : null;
   }
   /* أسماء السور اللي ليها نص في الصفحة: السورة المستمرة + اللي بادئة فيها */
+  /* آخر صفحة لكل سورة، محسوبة من مواضع بدايات السور في المصحف (مش بحدس) */
+  var SURAH_END_PAGE = null;
+  function surahEndPages() {
+    if (SURAH_END_PAGE) return SURAH_END_PAGE;
+    var S = state.index && state.index.surahs, P = state.index && state.index.pages;
+    if (!S || !P) return {};
+    var firstPageOfSurah = {};
+    S.forEach(function (s) { firstPageOfSurah[s.n] = s.page; });
+    var end = {};
+    S.forEach(function (s, i) {
+      var next = S[i + 1];
+      if (!next) { end[s.n] = P[P.length - 1].p; return; }
+      var q = next.page;
+      var startAyahOnQ = P.filter(function (x) { return x.p === q; })[0];
+      /* لو الصفحة q بتبدأ بالسورة اللي بعدها من أول آية، فالسورة دي خلصت على q-1 */
+      end[s.n] = (startAyahOnQ && startAyahOnQ.s === next.n && startAyahOnQ.a === 1) ? (q - 1) : q;
+    });
+    SURAH_END_PAGE = end;
+    return end;
+  }
   function pageSurahNames(n) {
     var S = state.index && state.index.surahs;
     if (!S) return [];
-    var names = [], carry = null;
-    for (var i = 0; i < S.length; i++) { if (S[i].page <= n) carry = S[i]; }
-    if (carry && carry.page < n) names.push(carry.name);
-    for (var k = 0; k < S.length; k++) { if (S[k].page === n) names.push(S[k].name); }
+    var ends = surahEndPages(), names = [];
+    S.forEach(function (s) { if (ends[s.n] === n && s.page < n) names.push(s.name); });
+    S.forEach(function (s) { if (s.page === n) names.push(s.name); });
+    if (!names.length) {
+      var carry = null;
+      S.forEach(function (s) { if (s.page <= n) carry = s; });
+      if (carry) names.push(carry.name);
+    }
     return names;
   }
 
