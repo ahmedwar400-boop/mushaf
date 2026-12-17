@@ -150,7 +150,11 @@
     return el;
   }
 
+  var histGuard = false;
   function setView(v) {
+    if (!histGuard && v !== state.view && v !== 'home') {
+      try { history.pushState({ v: v }, ''); } catch (e) { }
+    }
     state.view = v;
     document.body.dataset.view = v;
     ['home', 'index', 'search', 'read', 'prayer', 'khatma', 'azkar', 'daily', 'plate', 'mutun', 'makharij', 'ghazawat', 'quiz'].forEach(function (name) {
@@ -2671,6 +2675,16 @@
       computePrayer(); renderClock();
     });
     $('#btn-locate').addEventListener('click', locate);
+
+    try { history.replaceState({ v: 'home' }, ''); } catch (e) { }
+    window.addEventListener('popstate', function (e) {
+      histGuard = true;
+      var v = (e.state && e.state.v) || 'home';
+      if (v === 'home') { setView('home'); }
+      else if (v === 'index') { openIndex(); }
+      else { setView(v); }
+      histGuard = false;
+    });
 
     window.addEventListener('scroll', function () {
       clearTimeout(saveTimer);
