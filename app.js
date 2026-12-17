@@ -50,7 +50,7 @@
   var state = {
     index: null,
     surah: null,
-    settings: Object.assign({ fs: 30, theme: 'cream', tajweed: true, dst: 'auto', method: 'egypt', reciter: 'husary', font: 'hafs', layout: 'calm', mode: 'scroll', counter: true, tjLegend: true, adhkarReminder: false, remMorning: '06:30', remEvening: '18:00' }, read('settings', {})),
+    settings: Object.assign({ fs: 30, theme: 'cream', tajweed: true, tjTap: true, dst: 'auto', method: 'egypt', reciter: 'husary', font: 'hafs', layout: 'calm', mode: 'scroll', counter: true, tjLegend: true, adhkarReminder: false, remMorning: '06:30', remEvening: '18:00' }, read('settings', {})),
     last: read('last', null),
     loc: read('loc', { lat: 30.4647, lng: 31.1848, name: 'بنها، القليوبية' }),
     view: 'home',
@@ -744,6 +744,9 @@
   };
 
   function openTajweedRule(w) {
+    var wid = (w.dataset.a || '') + ':' + (w.dataset.w || '');
+    if (state.tjWord === wid && !$('#sheet').hidden) { state.tjWord = null; closeSheet(); return; }
+    state.tjWord = wid;
     var keys = (w.dataset.tj || '').split(' ').filter(Boolean);
     var letters = [];
     w.querySelectorAll('.tj').forEach(function (sp) { letters.push(sp.textContent); });
@@ -1011,7 +1014,10 @@
       '<div class="hint">لما تدوس على كلمة ملوّنة يظهر الحكم مع معناها.</div>' +
       '<button class="btn-line" id="btn-tj-legend">دليل ألوان التجويد</button>' +
       '<div class="toggle-row" style="margin-top:12px"><span>مفاتيح الألوان تحت الصفحة</span>' +
-      '<label class="switch"><input type="checkbox" id="chk-tj-legend"' + (s.tjLegend !== false ? ' checked' : '') + '><span class="track"></span></label></div></div>';
+      '<label class="switch"><input type="checkbox" id="chk-tj-legend"' + (s.tjLegend !== false ? ' checked' : '') + '><span class="track"></span></label></div>' +
+      '<div class="toggle-row" style="margin-top:12px"><span>الحكم التجويدى عند الضغط على الكلمة</span>' +
+      '<label class="switch"><input type="checkbox" id="chk-tjtap"' + (s.tjTap !== false ? ' checked' : '') + '><span class="track"></span></label></div>' +
+      '<div class="hint">لو قفلته، الضغط على الكلمة مش هيفتح الحكم التجويدى خالص. الضغط التانى على نفس الكلمة بيقفل الحكم.</div></div>';
     html += '<div class="setting-block"><h4>حجم الخط</h4><div class="fs-row">' +
       '<input type="range" id="rng-fs" min="' + FS_MIN + '" max="' + FS_MAX + '" step="' + FS_STEP + '" value="' + s.fs + '">' +
       '<span id="fs-val">' + s.fs + '</span></div>' +
@@ -1133,6 +1139,11 @@
         $$('#set-mode .chip').forEach(function (x) { x.classList.toggle('active', x === b); });
         setMode(b.dataset.mode);
       });
+    });
+    var chkTjTap = $('#chk-tjtap');
+    if (chkTjTap) chkTjTap.addEventListener('change', function (e) {
+      state.settings.tjTap = e.target.checked;
+      write('settings', state.settings);
     });
     $('#btn-tj-legend').addEventListener('click', openTajweedLegend);
     var chkLeg = $('#chk-tj-legend');
@@ -2791,7 +2802,7 @@
       }
       var w = e.target.closest('.word');
       if (!w) return;
-      if (state.settings.tajweed && w.dataset.tj) { openTajweedRule(w); return; }
+      if (state.settings.tajweed && state.settings.tjTap !== false && w.dataset.tj) { openTajweedRule(w); return; }
       openWord(+w.dataset.a, +w.dataset.w);
     });
 
