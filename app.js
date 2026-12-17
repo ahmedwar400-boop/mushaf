@@ -2437,15 +2437,19 @@
   function myCounts() { var o = read('myCounts', {}); return o && typeof o === 'object' ? o : {}; }
 
   function openDhikr(i, j) {
+    if (autoAdvanceTimer) { clearTimeout(autoAdvanceTimer); autoAdvanceTimer = null; }
     state.dhikr = { cat: i, idx: j, mine: false };
     setView('dhikr');
     renderDhikr();
   }
   function openMyDhikr(idx) {
+    if (autoAdvanceTimer) { clearTimeout(autoAdvanceTimer); autoAdvanceTimer = null; }
     state.dhikr = { mine: true, idx: idx };
     setView('dhikr');
     renderDhikr();
   }
+
+  var autoAdvanceTimer = null;
 
   function dhikrEntry() {
     var d = state.dhikr;
@@ -2524,9 +2528,15 @@
     renderDhikr();
     var btn = $('#dh-count');
     if (btn) { btn.classList.remove('pulse'); void btn.offsetWidth; btn.classList.add('pulse'); }
+    /* خلص الذكر؟ نقلب على اللي بعده — إلا لو العدّاد مفتوح أو إحنا في آخر ذكر */
+    if (e.count && done + 1 >= e.count && state.dhikr.idx < e.total - 1) {
+      if (autoAdvanceTimer) clearTimeout(autoAdvanceTimer);
+      autoAdvanceTimer = setTimeout(function () { autoAdvanceTimer = null; dhikrStep(1); }, 800);
+    }
   }
 
   function dhikrStep(step) {
+    if (autoAdvanceTimer) { clearTimeout(autoAdvanceTimer); autoAdvanceTimer = null; }
     var e = dhikrEntry();
     if (!e) return;
     var j = state.dhikr.idx + step;
