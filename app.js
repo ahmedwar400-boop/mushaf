@@ -736,13 +736,18 @@
         if (ruleSet.indexOf(key) < 0) ruleSet.push(key);
       });
       if (ruleSet.length) wEl.dataset.tj = ruleSet.join(' ');
-      /* الحكم واقع على حدود كلمتين؟ نذكر الكلمة التالية */
-      if (ruleSet.length) {
-        var crosses = false;
-        ranges.forEach(function (r) {
-          if (r[0] >= wStart && r[0] < wEnd && r[1] > wEnd) crosses = true;
-        });
-        if (crosses && words[i + 1]) wEl.dataset.tjn = words[i + 1].replace(/[\u064B-\u0652\u0670\u06D6-\u06ED]/g, '');
+      /* الحكم واقع على حدود كلمتين؟ نذكر الكلمة التالية في وصف الشريحة */
+      if (ruleSet.length && words[i + 1]) {
+        var lastCh = '';
+        for (var lc = w.length - 1; lc >= 0; lc--) { if (!isMarkCh(w[lc])) { lastCh = w[lc]; break; } }
+        var endsNun = (lastCh === '\u0646' || lastCh === '\u0645') ||
+          w.indexOf('\u064B') >= 0 || w.indexOf('\u064C') >= 0 || w.indexOf('\u064D') >= 0;
+        var nx = words[i + 1], firstNext = '';
+        for (var fn = 0; fn < nx.length; fn++) { if (!isMarkCh(nx[fn])) { firstNext = nx[fn]; break; } }
+        var CROSS = '\u064A\u0646\u0645\u0648\u0644\u0631\u0628\u0635\u0630\u062B\u0643\u062C\u0634\u0642\u0633\u062F\u0637\u0632\u0641\u062A\u0636\u0638';
+        if (endsNun && firstNext && CROSS.indexOf(firstNext) >= 0) {
+          wEl.dataset.tjn = nx.replace(/[\u064B-\u0652\u0670\u06D6-\u06ED]/g, '');
+        }
       }
       wrap.appendChild(wEl);
       wrap.appendChild(document.createTextNode(' '));
