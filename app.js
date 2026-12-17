@@ -2812,8 +2812,7 @@
     box.innerHTML =
       '<div class="pgbar">' +
       '<button class="pg-btn" id="pg-prev" aria-label="الصفحة السابقة">‹</button>' +
-      '<div class="pg-meta"><b>صفحة ' + ar(n) + ' من ' + ar(604) + '</b>' +
-      '<span>' + (sn ? 'سورة ' + esc(sn) : '') + (jz ? ' · الجزء ' + ar(jz) : '') + '</span></div>' +
+      '<div class="pg-meta"><b>صفحة ' + ar(n) + ' من ' + ar(604) + '</b></div>' +
       '<button class="pg-btn" id="pg-next" aria-label="الصفحة التالية">›</button>' +
       '</div>' +
       '<div class="pgwrap"><img id="pgimg" class="pgimg" alt="صفحة ' + ar(n) + ' من مصحف المدينة"></div>' +
