@@ -2860,7 +2860,7 @@
         if (!e.changedTouches || !e.changedTouches.length) return;
         var dx = e.changedTouches[0].clientX - px, dy = e.changedTouches[0].clientY - py;
         if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx)) return;
-        dhikrStep(dx > 0 ? -1 : 1);                                        // سحب أفقي = التالي/السابق
+        dhikrStep(dx > 0 ? 1 : -1);                                        // سحب لليمين = التالي، لليسار = السابق
       }, { passive: true });
     })();
     on('#btn-go-prayer', openPrayer);
