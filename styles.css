@@ -1069,3 +1069,8 @@ body[data-theme="night"] .qir-who { color: #7fd2bb; }
 .set-tabs { display: flex; gap: 6px; margin: 0 0 12px; }
 .set-tab { flex: 1; padding: 8px 10px; border-radius: 11px; border: 1px solid var(--line); background: var(--card); color: var(--muted); font-family: inherit; font-size: 13px; cursor: pointer; }
 .set-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+
+/* شرائح أيام الختمة: نفس خامة بعض بالظبط */
+#plan-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; }
+#plan-chips .chip { min-width: 46px; text-align: center; }
+.plan-controls input[type=number] { height: 40px; }

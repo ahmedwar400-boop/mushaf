@@ -1347,28 +1347,39 @@
         '<span class="plan-unit">يوم</span></div>' +
         '<input type="range" id="plan-range" min="1" max="365" value="30" class="plan-range">' +
         '<div class="khatma-line" id="plan-preview"></div>' +
-        '<div class="chips" id="plan-chips">' +
-        [7, 15, 30, 60, 90].map(function (d) { return '<button class="chip" data-days="' + d + '">' + ar(d) + '</button>'; }).join('') +
-        '</div>' +
+        '<div class="chips" id="plan-chips"></div>' +
         '<button class="btn-primary" id="plan-start" style="margin-top:10px">ابدأ الختمة</button></div>';
       var num = $('#plan-days'), rng = $('#plan-range');
       function syncPreview() {
         var d = Math.max(1, Math.min(365, +num.value || 1));
         $('#plan-preview').textContent = 'يعني حوالي ' + ar(Math.ceil(604 / d)) + ' صفحة في اليوم';
       }
+      var PRESETS = [5, 7, 15, 30, 60, 90];
+      function paintChips(d) {
+        var box = $('#plan-chips');
+        if (!box) return;
+        var list = PRESETS.slice();
+        if (list.indexOf(d) < 0) list.push(d);        /* أي عدد يكتبه يظهر كشريحة زي الباقي */
+        list.sort(function (x, y) { return x - y; });
+        box.innerHTML = list.map(function (v) {
+          return '<button class="chip' + (v === d ? ' active' : '') + '" data-days="' + v + '">' + ar(v) + '</button>';
+        }).join('');
+        $$('#plan-chips .chip').forEach(function (b) {
+          b.addEventListener('click', function () { setDays(+b.dataset.days); });
+        });
+      }
       function setDays(d, from) {
         d = Math.max(1, Math.min(365, d));
         if (from !== 'num') num.value = d;
         if (from !== 'rng') rng.value = d;
         syncPreview();
+        paintChips(d);
       }
       num.addEventListener('input', function () { setDays(+num.value || 1, 'num'); });
       rng.addEventListener('input', function () { setDays(+rng.value, 'rng'); });
-      $$('#plan-chips .chip').forEach(function (b) {
-        b.addEventListener('click', function () { setDays(+b.dataset.days); });
-      });
       $('#plan-start').addEventListener('click', function () { startPlan(Math.max(1, Math.min(365, +num.value || 1))); });
       syncPreview();
+      paintChips(+num.value || 30);
       $('#khatma-days').innerHTML = '';
       return;
     }
