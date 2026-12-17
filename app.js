@@ -2423,7 +2423,7 @@
     setView('ghazawat');
     if (state.ghazawat) { renderGhazawat(); return; }
     $('#ghazawat-body').innerHTML = '<div class="about">جارٍ التحميل…</div>';
-    fetch('data/ghazawat.json').then(function (r) { return r.json(); }).then(function (d) {
+    fetch('data/ghazawat.json?v=179').then(function (r) { return r.json(); }).then(function (d) {
       state.ghazawat = d; renderGhazawat();
     }).catch(function () { $('#ghazawat-body').innerHTML = '<div class="about">محتاج إنترنت أول مرة.</div>'; });
   }
@@ -3654,7 +3654,7 @@
     if (!d) {
       openSheet('<h3>الأحاديث</h3><p class="about">جارٍ التحميل…</p>');
       Promise.all([fetch('data/hadith.json').then(function (r) { return r.json(); }),
-        fetch('data/hadith-extra.json').then(function (r) { return r.json(); }).catch(function () { return { items: [] }; })
+        fetch('data/hadith-extra.json?v=179').then(function (r) { return r.json(); }).catch(function () { return { items: [] }; })
       ]).then(function (rs) {
         var dd = rs[0]; dd.items = dd.items.concat(rs[1].items || []);
         state.hadith = dd; openHadith();
@@ -4483,11 +4483,11 @@
   function unLoad() {
     var jobs = [];
     if (!state.hadith) jobs.push(Promise.all([fetch('data/hadith.json').then(function (r) { return r.json(); }),
-      fetch('data/hadith-extra.json').then(function (r) { return r.json(); }).catch(function () { return { items: [] }; })
+      fetch('data/hadith-extra.json?v=179').then(function (r) { return r.json(); }).catch(function () { return { items: [] }; })
     ]).then(function (rs) { rs[0].items = rs[0].items.concat(rs[1].items || []); state.hadith = rs[0]; }));
     if (!state.duas) jobs.push(fetch('data/duas.json').then(function (r) { return r.json(); }).then(function (d) { state.duas = d; }));
     if (!state.azkar) jobs.push(fetch('data/azkar.json').then(function (r) { return r.json(); }).then(function (d) { state.azkar = d; }));
-    if (!state.ghazawat) jobs.push(fetch('data/ghazawat.json').then(function (r) { return r.json(); }).then(function (d) { state.ghazawat = d; }));
+    if (!state.ghazawat) jobs.push(fetch('data/ghazawat.json?v=179').then(function (r) { return r.json(); }).then(function (d) { state.ghazawat = d; }));
     jobs.push(loadAyahIndex());
     return Promise.all(jobs);
   }
