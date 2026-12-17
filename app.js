@@ -50,7 +50,7 @@
   var state = {
     index: null,
     surah: null,
-    settings: Object.assign({ fs: 30, theme: 'cream', tajweed: true, tjTap: true, dst: 'auto', method: 'egypt', reciter: 'husary', font: 'hafs', layout: 'calm', mode: 'scroll', counter: true, tjLegend: true, adhkarReminder: false, remMorning: '06:30', remEvening: '18:00' }, read('settings', {})),
+    settings: Object.assign({ fs: 30, theme: 'cream', tajweed: true, tjTap: true, dst: 'auto', method: 'egypt', reciter: 'husary', font: 'hafs', layout: 'calm', mode: 'scroll', counter: true, tafsir: 'moyassar', tjLegend: true, adhkarReminder: false, remMorning: '06:30', remEvening: '18:00' }, read('settings', {})),
     last: read('last', null),
     loc: read('loc', { lat: 30.4647, lng: 31.1848, name: 'بنها، القليوبية' }),
     view: 'home',
@@ -757,6 +757,42 @@
     return state.surah.ayahs.filter(function (a) { return a.n === n; })[0];
   }
 
+  /* ---------- مصادر التفسير (تحميل عند الطلب + كاش) ---------- */
+  var TAFSIR_SRC = [
+    { key: 'moyassar', name: 'التفسير الميسر', author: 'مجمع الملك فهد لطباعة المصحف الشريف', local: true },
+    { key: 'tabari', name: 'جامع البيان', author: 'الإمام محمد بن جرير الطبري', slug: 'ar-tafsir-al-tabari' },
+    { key: 'ibnkathir', name: 'تفسير القرآن العظيم', author: 'الحافظ ابن كثير', slug: 'ar-tafsir-ibn-kathir' },
+    { key: 'saadi', name: 'تيسير الكريم الرحمن', author: 'الشيخ عبد الرحمن بن ناصر السعدي', slug: 'ar-tafsir-as-saadi' }
+  ];
+  var TF_CACHE = 'mushaf-tafsir-v1', TF_MEM = {};
+  function tfByKey(k) {
+    for (var i = 0; i < TAFSIR_SRC.length; i++) { if (TAFSIR_SRC[i].key === k) return TAFSIR_SRC[i]; }
+    return TAFSIR_SRC[0];
+  }
+  function loadAyahTafsir(key, sn, an, localText) {
+    var src = tfByKey(key);
+    if (src.local) return Promise.resolve(localText || '');
+    var memKey = src.key + ':' + sn + ':' + an;
+    if (TF_MEM[memKey]) return Promise.resolve(TF_MEM[memKey]);
+    var url = 'https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/' + src.slug + '/' + sn + '/' + an + '.json';
+    var fromCache = (window.caches && caches.open(TF_CACHE))
+      ? caches.open(TF_CACHE).then(function (c) { return c.match(url); }).catch(function () { return null; })
+      : Promise.resolve(null);
+    return fromCache.then(function (hit) {
+      if (hit) return hit.json();
+      return fetch(url).then(function (r) {
+        if (!r.ok) throw new Error('tf ' + r.status);
+        var copy = r.clone();
+        if (window.caches) caches.open(TF_CACHE).then(function (c) { c.put(url, copy); }).catch(function () { });
+        return r.json();
+      });
+    }).then(function (j) {
+      var t = String(j.text || '').replace(/<[^>]+>/g, '').trim();
+      TF_MEM[memKey] = t;
+      return t;
+    }).catch(function () { return null; });
+  }
+
   /* ---------- word / tafsir sheets ---------- */
   function wordRules(a, wordIdx) {
     var words = a.t.split(' ');
@@ -858,10 +894,34 @@
     });
     html += '</div><div class="wt-mean" id="wt-mean"></div>' +
       '<div class="dua-src">معاني الكلمات من «السراج في بيان غريب القرآن» — وتُعرض للكلمة اللي تدوس عليها.</div></div>' +
-      '<div id="tab-tafsir" hidden><div class="tafsir-text">' + esc(a.tf || 'لا يوجد تفسير مسجّل لهذه الآية.') + '</div>' +
-      '<div class="src">المصدر: التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف.</div></div>' +
+      '<div id="tab-tafsir" hidden><div class="ayah-tabs tf-chips" id="tf-chips">' +
+      TAFSIR_SRC.map(function (t) {
+        return '<button type="button" data-tf="' + t.key + '"' + (t.key === (state.settings.tafsir || 'moyassar') ? ' class="active"' : '') + '>' + esc(t.name) + '</button>';
+      }).join('') + '</div>' +
+      '<div class="tafsir-text" id="tf-text">…</div>' +
+      '<div class="src" id="tf-src"></div></div>' +
       '<button class="btn-line" id="act-play" style="margin-top:12px">استمع للآية — ' + esc(r.name) + '</button>';
     openSheet(html);
+
+    /* تفسير الآية من المصدر المختار، مع إمكانية التبديل بين المصادر */
+    (function () {
+      var show = function (key) {
+        var src = tfByKey(key);
+        $$('#tf-chips button').forEach(function (b) { b.classList.toggle('active', b.dataset.tf === key); });
+        var box = $('#tf-text'), lbl = $('#tf-src');
+        if (box) box.textContent = '…';
+        if (lbl) lbl.textContent = 'المصدر: ' + src.name + ' — ' + src.author;
+        loadAyahTafsir(key, state.surah.n, a.n, a.tf).then(function (t) {
+          var b2 = $('#tf-text');
+          if (!b2) return;
+          b2.textContent = t ? t : 'النص مش متاح دلوقتي — اتأكد من الإنترنت وحاول تاني.';
+        });
+      };
+      $$('#tf-chips button').forEach(function (b) {
+        b.addEventListener('click', function () { show(b.dataset.tf); });
+      });
+      show(state.settings.tafsir || 'moyassar');
+    })();
 
     var showMean = function (i) {
       var box = $('#wt-mean');
@@ -1124,6 +1184,12 @@
       '<span id="fs-val">' + s.fs + '</span></div>' +
       '<div class="hint">أو كبّر وصغّر بإصبعين على نص المصحف في شاشة القراءة.</div>' +
       '<div class="fs-preview" id="fs-preview">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div></div>';
+    html += '<div class="setting-block"><h4>مصدر التفسير</h4>' +
+      '<select id="sel-tafsir">' + TAFSIR_SRC.map(function (t) {
+        return '<option value="' + t.key + '"' + ((state.settings.tafsir || 'moyassar') === t.key ? ' selected' : '') + '>' +
+          esc(t.name + ' — ' + t.author) + '</option>';
+      }).join('') + '</select>' +
+      '<div class="hint">التفسير يتحمّل وقت فتح الآية، وبعد أول فتح يفضل محفوظ للاستخدام بدون نت. والنص منقول من المصدر نفسه زي ما هو.</div></div>';
     html += '<div class="setting-block"><h4>خلفية الورق</h4><div class="swatches">' +
       ['cream|كريمي', 'sepia|بيج', 'green|أخضر', 'night|ليلي'].map(function (x) {
         var k = x.split('|')[0], l = x.split('|')[1];
@@ -1244,6 +1310,11 @@
       write('settings', state.settings);
     });
     $('#btn-tj-legend').addEventListener('click', openTajweedLegend);
+    var selTf = $('#sel-tafsir');
+    if (selTf) selTf.addEventListener('change', function (e) {
+      state.settings.tafsir = e.target.value;
+      write('settings', state.settings);
+    });
     var brd = $('#btn-rules-doc');
     if (brd) brd.addEventListener('click', openRulesDoc);
     var chkLeg = $('#chk-tj-legend');
