@@ -3193,7 +3193,7 @@
       khatmaSave();
       return;
     }
-    state.last = { s: s, a: a };
+    state.last = { s: s, a: a, p: page || (state.page || null) };
     write('last', state.last);
   }
   function setMode2(m) {
@@ -3370,6 +3370,11 @@
     setView('home');
     loadIndex().then(function () {
       if (state.last) renderResume();
+      var params0 = new URLSearchParams(location.search);
+      if (state.last && state.last.s && !params0.get('s') && !params0.get('home')) {
+        if (state.settings.mode === 'scroll') openSurah(state.last.s, state.last.a);
+        else openPageAt(state.last.s, state.last.a);
+      }
       var q = new URLSearchParams(location.search);
       if (q.get('mode') && ['scroll', 'hpage', 'vpage'].indexOf(q.get('mode')) >= 0) {
         state.settings.mode = q.get('mode');
