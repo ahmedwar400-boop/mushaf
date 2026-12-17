@@ -494,7 +494,7 @@ body[data-theme="night"] { --ok: #6fbf9f; --okbg: rgba(111, 191, 159, .16); --no
 .qz-opt { display: block; width: 100%; text-align: right; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 13px 14px; margin-bottom: 8px; font-family: inherit; font-size: 15.5px; color: var(--ink); line-height: 1.9; transition: background .15s, border-color .15s; }
 .qz-opt.mushaf { font-family: var(--qfont); font-size: calc(var(--fs) * .58); line-height: 2.1; }
 .qz-opt.ok { border-color: var(--ok); background: var(--okbg); font-weight: 600; }
-.qz-opt.no { border-color: var(--no); background: var(--nobg); text-decoration: line-through; }
+.qz-opt.no { border-color: var(--no); background: var(--nobg); text-decoration: none; }
 .qz-ref { font-size: 12.5px; color: var(--muted); margin: 12px 0 4px; }
 .qz-open { margin-top: 4px; }
 
@@ -1444,9 +1444,9 @@ body[data-view="read"] #btn-bmk { display: grid; }
 /* ---------- تلوين إجابة الاختبار: الصح أخضر والغلط أحمر (v227) ---------- */
 /* قاعدة #qz-opts كانت بتتغلب على .qz-opt.ok/.no فالألوان ما كانتش بتظهر */
 #qz-opts .qz-opt.ok { border-color: var(--ok); background: var(--okbg); color: var(--ok); font-weight: 700; }
-#qz-opts .qz-opt.no { border-color: var(--no); background: var(--nobg); color: var(--no); text-decoration: line-through; }
+#qz-opts .qz-opt.no { border-color: var(--no); background: var(--nobg); color: var(--no); text-decoration: none; }
 #qz-opts .qz-opt.ok::after { content: ' ✓'; font-weight: 700; }
-#qz-opts .qz-opt.no::after { content: ' ✕'; font-weight: 700; }
+#qz-opts .qz-opt.no.picked::after { content: ' ✕'; font-weight: 700; }
 .qz-opts-meaning .qz-opt.ok { border-color: var(--ok); background: var(--okbg); color: var(--ok); }
 .qz-opts-meaning .qz-opt.no { border-color: var(--no); background: var(--nobg); color: var(--no); }
 

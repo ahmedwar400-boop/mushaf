@@ -4986,11 +4986,15 @@
     }
     write('quizStats', state.quizStats);
     write('quizMistakes', state.quizMistakes);
+    /* v230: كل الإجابات الغلط تتلوّن أحمر بعد الإجابة، والصح أخضر — ومن غير شطب */
     $$('#qz-opts .qz-opt').forEach(function (b) {
       var i = +b.dataset.i;
       b.disabled = true;
       if (i === q.c) b.classList.add('ok');
-      else if (i === pick) b.classList.add('no');
+      else {
+        b.classList.add('no');
+        if (i === pick) b.classList.add('picked');
+      }
     });
     var sur = state.index.surahs[q.s - 1];
     var ref = (q.t === 'order' || q.t === 'count') ? ('الجزء ' + ar(q.j)) :
