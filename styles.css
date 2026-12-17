@@ -7,21 +7,21 @@
   --radius: 16px;
   --gold: #a8842f;
   --accent: #1f6b57;
-  --ayah: #96412f;
+  --ayah: #16324f;
   --shadow: 0 6px 20px rgba(30, 25, 15, .10);
 }
 
 body[data-theme="cream"] {
   --bg: #f3ecdc; --paper: #fbf6ea; --ink: #241f18; --muted: #7d6c52;
-  --line: #e4d8bf; --gold: #a8842f; --accent: #1f6b57; --ayah: #8a5a14; --ayah-fill: #f1e3c6; --rub: #1f6b57; --card: #fffaf0;
+  --line: #e4d8bf; --gold: #a8842f; --accent: #1f6b57; --ayah: #16324f; --ayah-fill: #f1e3c6; --rub: #1f6b57; --card: #fffaf0;
 }
 body[data-theme="sepia"] {
   --bg: #ecdcbf; --paper: #f5e7cd; --ink: #2b2014; --muted: #7c6647;
-  --line: #dcc9a5; --gold: #9c7727; --accent: #6b4a24; --ayah: #7d4f10; --ayah-fill: #ecd8b2; --rub: #1b6b56; --card: #f7ecd6;
+  --line: #dcc9a5; --gold: #9c7727; --accent: #6b4a24; --ayah: #16324f; --ayah-fill: #ecd8b2; --rub: #1b6b56; --card: #f7ecd6;
 }
 body[data-theme="green"] {
   --bg: #dfe9db; --paper: #eaf2e6; --ink: #1d2a1c; --muted: #5f7361;
-  --line: #cfdccb; --gold: #8e7327; --accent: #20614a; --ayah: #785310; --ayah-fill: #dfe8d2; --rub: #20614a; --card: #f1f7ee;
+  --line: #cfdccb; --gold: #8e7327; --accent: #20614a; --ayah: #16324f; --ayah-fill: #dfe8d2; --rub: #20614a; --card: #f1f7ee;
 }
 body[data-theme="night"] {
   --bg: #0e1315; --paper: #141a1d; --ink: #e7e1cf; --muted: #8d968f;
@@ -166,9 +166,10 @@ body[data-theme="night"] .seg.active { color: #0c1113; }
 .word:active { background: color-mix(in srgb, var(--accent) 18%, transparent); }
 .ayah-num {
   display: inline-flex; align-items: center; justify-content: center; position: relative;
-  font-family: var(--qfont); font-size: .46em; font-weight: 400; line-height: 1;
+  font-family: "Segoe UI", Tahoma, sans-serif; font-size: .52em; font-weight: 700; line-height: 1;
+  letter-spacing: .01em;
   min-width: 3.3em; height: 3.3em; padding: 0 .1em; margin: 0 .3em;
-  border: 1px solid color-mix(in srgb, var(--ayah) 55%, transparent); border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--ayah) 65%, transparent); border-radius: 50%;
   color: var(--ayah); background: var(--ayah-fill);
   box-shadow: inset 0 0 0 .3em var(--ayah-fill),
               inset 0 0 0 calc(.3em + 1px) color-mix(in srgb, var(--ayah) 30%, transparent);
