@@ -656,7 +656,12 @@
         var e = Math.min(ranges[k][1], wEnd) - wStart;
         if (e > s) {
           if (s > cursor) html += esc(w.slice(cursor, s));
-          html += '<span class="tj tj-' + CLS[ranges[k][2]] + '">' + esc(w.slice(s, e)) + '</span>';
+          var kcls = CLS[ranges[k][2]];
+          var whyAttr = '';
+          if (kcls && kcls.indexOf('madda') === 0) {
+            whyAttr = ' data-why="' + maddWhy(a.t, ranges[k][0], ranges[k][1], wStart, wEnd, i, words) + '"';
+          }
+          html += '<span class="tj tj-' + kcls + '"' + whyAttr + '>' + esc(w.slice(s, e)) + '</span>';
           cursor = e;
         }
         k++;
@@ -680,6 +685,60 @@
     if (state.surah && state.surah.n === 1 && a.n === 1) wrap.classList.add('basmala-line');
     return wrap;
   }
+
+
+  /* ---------- تصنيف المد من موضعه في الآية، لا من تسمية بيانات التلوين ---------- */
+  var HAMZAS = 'أإآؤئء';
+  function isMarkCh(ch) {
+    var c = ch.charCodeAt(0);
+    return (c >= 0x064B && c <= 0x065F) || c === 0x0670 || (c >= 0x06D6 && c <= 0x06ED);
+  }
+  function maddWhy(t, s, e, wStart, wEnd, wordIdx, words) {
+    var ch = '', q;
+    for (q = s; q < e; q++) { if (!isMarkCh(t[q])) { ch = t[q]; break; } }
+    /* بدل: همزة قبل حرف المد داخل الكلمة */
+    var p = s - 1, prev = '', prevMarks = '';
+    while (p >= wStart && isMarkCh(t[p])) p--;
+    if (p >= wStart) {
+      prev = t[p];
+      var m = p + 1;
+      while (m < s && isMarkCh(t[m])) { prevMarks += t[m]; m++; }
+    }
+    if (HAMZAS.indexOf(prev) >= 0) return 'badal';
+    var isLin = (ch === 'و' || ch === 'ي') && prevMarks.indexOf('\u064E') >= 0;
+    var i = e;
+    while (i < t.length && isMarkCh(t[i])) i++;
+    if (i < t.length && t[i] !== ' ') {
+      if (HAMZAS.indexOf(t[i]) >= 0) return 'muttasil';
+      var j = i, mk = '';
+      while (j < t.length && isMarkCh(t[j])) { mk += t[j]; j++; }
+      if (mk.indexOf('\u0651') >= 0 || mk.indexOf('\u0652') >= 0) return 'lazim';
+      return 'tabiei';
+    }
+    var j2 = i + 1;
+    while (j2 < t.length && isMarkCh(t[j2])) j2++;
+    if (j2 < t.length && HAMZAS.indexOf(t[j2]) >= 0) return 'munfasil';
+    if (wordIdx === words.length - 1) return isLin ? 'lin' : 'arid';
+    return 'tabiei';
+  }
+
+  /* شرح كل نوع مد بحسب موضعه */
+  var WHY_INFO = {
+    tabiei: { name: 'مدّ طبيعي', cause: 'حرف مدّ ليس بعده همز ولا سكون', plain: 'يُمدّ حركتين فقط.',
+      examples: 'قال، يقول، قيل', ref: 'أوقاف — المد والقصر · تحفة الأطفال' },
+    badal: { name: 'مدّ بدل', cause: 'همزة قبل حرف المد في الكلمة نفسها', plain: 'يُمدّ حركتين عند حفص كالمد الطبيعي.',
+      examples: 'آمنوا، إيمانًا، أوتوا', ref: 'الوجيز في علم التجويد ص30 · هداية القاري' },
+    muttasil: { name: 'مدّ واجب (متصل)', cause: 'حرف مدّ بعده همز في الكلمة نفسها', plain: 'أربع أو خمس حركات وصلاً ووقفًا، ولا يجوز قصره، وست وقفًا على الهمزة المتطرفة.',
+      examples: 'السماء، جاء، سوء، استحياء', ref: 'إسلام ويب — فتوى 49979 · أوقاف · هداية القاري' },
+    munfasil: { name: 'مدّ جائز (منفصل)', cause: 'حرف مدّ في آخر الكلمة، والهمز في أول الكلمة التالية', plain: 'أربع أو خمس عند حفص (والمقدَّم أربع)، ويجوز القصر حركتين من طريق النشر.',
+      examples: 'بما أنزل، يا أيها', ref: 'إسلام ويب — فتوى 49979 · هداية القاري' },
+    arid: { name: 'مدّ عارض للسكون', cause: 'حرف مدّ في آخر الكلمة الموقوف عليها، سكن لأجل الوقف', plain: 'حركتان أو أربع أو ست عند الوقف، وإذا وُصل رجع طبيعيًّا حركتين.',
+      examples: 'الرحيم، نستعين', ref: 'الوجيز في علم التجويد ص30 · أوقاف' },
+    lazim: { name: 'مدّ لازم', cause: 'حرف مدّ بعده سكون أصلي ثابت وصلاً ووقفًا', plain: 'ست حركات.',
+      examples: 'الضالين، الم', ref: 'أوقاف — المد والقصر · الجزرية' },
+    lin: { name: 'مدّ لين', cause: 'واو أو ياء ساكنة مفتوح ما قبلها في آخر الكلمة الموقوف عليها', plain: 'لا مدّ فيها وصلاً، وعند الوقف حركتان أو أربع أو ست.',
+      examples: 'خوف، بيت، شيء', ref: 'إسلام ويب — فتوى 71008 · هداية القاري' }
+  };
 
   function ayahByNum(n) {
     if (!state.surah) return null;
@@ -759,20 +818,25 @@
     var wid = (w.dataset.a || '') + ':' + (w.dataset.w || '');
     if (state.tjWord === wid && !$('#sheet').hidden) { state.tjWord = null; closeSheet(); return; }
     state.tjWord = wid;
-    var keys = (w.dataset.tj || '').split(' ').filter(Boolean);
     var letters = [];
     w.querySelectorAll('.tj').forEach(function (sp) { letters.push(sp.textContent); });
     var html = '<h3>الحكم التجويدى</h3><div class="section-sub">في كلمة «' + esc(w.textContent) + '»' +
       (letters.length ? ' — على: «' + esc(letters.join('، ')) + '»' : '') + '</div>';
-    keys.forEach(function (k) {
-      var info = TJ_INFO[k] || { name: (RULES[k] && RULES[k][0]) || k, plain: (RULES[k] && RULES[k][1]) || '' };
-      var onLetters = [];
-      w.querySelectorAll('.tj').forEach(function (sp) {
-        var c = (sp.className || '').split(/\s+/).filter(function (x) { return x.indexOf('tj-') === 0; })[0];
-        if (c && c.slice(3) === k) onLetters.push(sp.textContent);
-      });
-      html += '<div class="tj-card"><div class="tj-card-h"><span class="legend-swatch tj-' + k + '">■</span><b>' + esc(info.name) + '</b></div>';
-      if (onLetters.length) html += '<div class="tj-line"><b>الحرف:</b> «' + esc(onLetters.join('»، «')) + '»</div>';
+    var seen = [], items = [];
+    w.querySelectorAll('.tj').forEach(function (sp) {
+      var cls = (sp.className || '').split(/\s+/).filter(function (x) { return x.indexOf('tj-') === 0; })[0];
+      if (!cls) return;
+      var key = cls.slice(3), why = sp.getAttribute('data-why');
+      var id = why ? 'why:' + why : 'key:' + key;
+      if (seen.indexOf(id) >= 0) return;
+      seen.push(id);
+      items.push({ key: key, why: why, letter: sp.textContent });
+    });
+    items.forEach(function (it) {
+      var info = (it.why && WHY_INFO[it.why]) || TJ_INFO[it.key] || { name: (RULES[it.key] && RULES[it.key][0]) || it.key, plain: (RULES[it.key] && RULES[it.key][1]) || '' };
+      var swatch = it.why ? 'tj-madda_normal' : it.key;
+      html += '<div class="tj-card"><div class="tj-card-h"><span class="legend-swatch tj-' + swatch + '">■</span><b>' + esc(info.name) + '</b></div>';
+      html += '<div class="tj-line"><b>الحرف:</b> «' + esc(it.letter) + '»</div>';
       html += '<div class="tj-line"><b>السبب:</b> ' + esc(info.cause || 'شرح الحكم في كتب التجويد') + '</div>';
       if (info.plain) html += '<div class="tj-line">' + esc(info.plain) + '</div>';
       if (info.examples) html += '<div class="tj-line"><b>أمثلة:</b> ' + esc(info.examples) + '</div>';
@@ -780,7 +844,7 @@
       if (info.verse) html += '<div class="mj-bayt"><span>' + esc(info.src || JZ) + '</span><p>' + esc(info.verse) + '</p></div>';
       html += '</div>';
     });
-    html += '<div class="dua-src">الأبيات من ' + JZ + ' — والنصّ منقول كما هو، والتلوين من بيانات التجويد في quran.com (حفص).</div>';
+    html += '<div class="dua-src">تصنيف المد محسوب من موضع الكلمة في الآية. والأبيات من ' + JZ + ' — والتلوين من بيانات التجويد في quran.com (حفص).</div>';
     openSheet(html);
   }
 
