@@ -2390,15 +2390,22 @@
   }
 
   /* ---------- ghazawat ---------- */
+  /* خاتم النبوة: نقش «محمد رسول الله» على ثلاثة أسطر كما ورد في الوصف */
   function sealFull() {
-    return '<svg class="seal" viewBox="0 0 120 120" role="img" aria-label="ختم النبي ﷺ">' +
-      '<ellipse cx="60" cy="60" rx="53" ry="57" fill="none" stroke="currentColor" stroke-width="2.5"/>' +
-      '<ellipse cx="60" cy="60" rx="47" ry="51" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 4"/>' +
-      '<ellipse cx="60" cy="60" rx="37" ry="41" fill="none" stroke="currentColor" stroke-width="1.5"/>' +
-      '<text x="60" y="52" text-anchor="middle" font-family="NotoNaskh, serif" font-size="19" fill="currentColor">محمد</text>' +
-      '<text x="60" y="69" text-anchor="middle" font-family="NotoNaskh, serif" font-size="13.5" fill="currentColor">رسول</text>' +
-      '<text x="60" y="88" text-anchor="middle" font-family="NotoNaskh, serif" font-size="19" fill="currentColor">الله</text>' +
-      '</svg>';
+    return '<svg class="seal" viewBox="0 0 120 120" role="img" aria-label="خاتم النبي ﷺ: محمد رسول الله">' +
+      '<defs><filter id="inkj" x="-10%" y="-10%" width="120%" height="120%">' +
+      '<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/>' +
+      '<feDisplacementMap in="SourceGraphic" in2="n" scale="1.1" xChannelSelector="R" yChannelSelector="G"/>' +
+      '</filter></defs>' +
+      '<g filter="url(#inkj)" fill="none" stroke="currentColor">' +
+      '<ellipse cx="60" cy="60" rx="54" ry="56" stroke-width="3.6"/>' +
+      '<ellipse cx="60" cy="60" rx="46" ry="48" stroke-width="0.9" opacity=".75"/>' +
+      '</g>' +
+      '<g fill="currentColor" font-family="NotoNaskh, serif" font-weight="700" text-anchor="middle">' +
+      '<text x="60" y="46" font-size="21" letter-spacing="0.5">محمد</text>' +
+      '<text x="60" y="66" font-size="12.5" letter-spacing="1.2">رسول</text>' +
+      '<text x="60" y="90" font-size="21" letter-spacing="0.5">الله</text>' +
+      '</g></svg>';
   }
 
   function sealCompact(size) {
@@ -2421,36 +2428,53 @@
     }).catch(function () { $('#ghazawat-body').innerHTML = '<div class="about">محتاج إنترنت أول مرة.</div>'; });
   }
 
+  /* رمز بسيط لكل غزوة — شكل يدل عليها بدل أيقونة واحدة متكررة */
+  function gzwGlyph(id) {
+    var s = '<svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">';
+    if (id === 'khandaq') {
+      s += '<path d="M4 20h40"/><path d="M4 20l4 12h32l4-12"/><path d="M12 32v6M20 32v6M28 32v6M36 32v6"/>';
+    } else if (id === 'khaybar') {
+      s += '<path d="M8 40V18h6v-6h6v6h8v-6h6v6h6v22z"/><path d="M20 40V28h8v12"/><path d="M4 40h40"/>';
+    } else if (id === 'qurayza') {
+      s += '<path d="M6 40V26l8-7 8 7v14z"/><path d="M26 40V24l7-6 7 6v16"/><path d="M4 40h40"/><path d="M14 34h4M30 33h5"/>';
+    } else {
+      s += '<circle cx="24" cy="24" r="14"/><path d="M24 14v20M16 24h16"/>';
+    }
+    return s + '</svg>';
+  }
   function renderGhazawat() {
     var d = state.ghazawat, box = $('#ghazawat-body');
     var html = '<div class="home-hero" style="padding:6px 0 10px"><div class="seal-orn">' + sealFull() + '</div><h1>غزوات الرسول ﷺ</h1>' +
-      '<p>مرتبة زمنيًا — نسخة أولى</p></div>';
-    // timeline
-    html += '<div class="timeline">';
+      '<p>اضغط على أيقونة الغزوة لعرض تفاصيلها</p></div>';
+    html += '<div class="gzw-grid">';
     d.items.forEach(function (g) {
-      html += '<button class="tl-item" data-g="' + g.id + '">' + sealCompact(16) +
-        '<span class="tl-year">' + esc(g.hijri) + '</span><span class="tl-name">' + esc(g.name) + '</span></button>';
+      html += '<button class="gzw-tile" data-g="' + esc(g.id) + '">' +
+        '<span class="gzw-ico">' + gzwGlyph(g.id) + '</span>' +
+        '<span class="gzw-name">' + esc(g.name) + '</span>' +
+        '<span class="gzw-date">' + esc(g.hijri) + '</span></button>';
     });
     html += '</div>';
-    d.items.forEach(function (g) {
-      html += '<div class="gcard" id="g-' + g.id + '"><h3>' + esc(g.name) + '</h3>' +
-        '<div class="grow"><b>التاريخ:</b> ' + esc(g.hijri) + ' <span class="muted">(' + esc(g.greg) + ')</span></div>' +
-        '<div class="grow"><b>المكان:</b> ' + esc(g.place) + '</div>' +
-        '<div class="grow"><b>القائد:</b> ' + esc(g.leader) + '</div>' +
-        '<div class="grow"><b>السبب:</b> ' + esc(g.reason) + '</div>' +
-        '<div class="grow"><b>العدد:</b> ' + esc(g.numbers) + '</div>' +
-        '<div class="grow"><b>النتيجة:</b> ' + esc(g.outcome) + '</div>' +
-        (g.quote ? '<div class="gquote">«' + esc(g.quote) + '»</div>' : '') +
-        '<div class="dua-src">' + esc(g.source) + '</div></div>';
-    });
     html += '<div class="dua-src">' + esc(d.source_note) + '</div>';
     box.innerHTML = html;
-    $$('#ghazawat-body .tl-item').forEach(function (b) {
+    $$('#ghazawat-body .gzw-tile').forEach(function (b) {
       b.addEventListener('click', function () {
-        var el = document.getElementById('g-' + b.dataset.g);
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        var g = d.items.filter(function (x) { return x.id === b.dataset.g; })[0];
+        if (g) openGhazwa(g);
       });
     });
+  }
+  function openGhazwa(g) {
+    openSheet('<h3>' + esc(g.name) + '</h3>' +
+      '<div class="section-sub">' + esc(g.hijri) + ' <span class="muted">(' + esc(g.greg) + ')</span></div>' +
+      '<div class="gcard gcard-sheet">' +
+      '<div class="grow"><b>التاريخ:</b> ' + esc(g.hijri) + ' <span class="muted">(' + esc(g.greg) + ')</span></div>' +
+      '<div class="grow"><b>المكان:</b> ' + esc(g.place) + '</div>' +
+      '<div class="grow"><b>القائد:</b> ' + esc(g.leader) + '</div>' +
+      '<div class="grow"><b>السبب:</b> ' + esc(g.reason) + '</div>' +
+      '<div class="grow"><b>العدد:</b> ' + esc(g.numbers) + '</div>' +
+      '<div class="grow"><b>النتيجة:</b> ' + esc(g.outcome) + '</div>' +
+      (g.quote ? '<div class="gquote">«' + esc(g.quote) + '»</div>' : '') +
+      '<div class="dua-src">' + esc(g.source) + '</div></div>');
   }
 
   /* ---------- mutun (tajweed poems) ---------- */
@@ -3540,6 +3564,52 @@
     openSheet(html);
   }
 
+  /* أبواب الصحيحين في البيانات بالإنجليزي — نعرض العربي بس، وأي باب مش معروف ميتعرضش */
+  var HAD_SECTIONS = {
+    'revelation': 'الوحي',
+    'belief': 'الإيمان',
+    "virtues of the qur'an": 'فضائل القرآن',
+    'the book of faith': 'كتاب الإيمان',
+    'the book of purification': 'كتاب الطهارة',
+    'the book of zakat': 'كتاب الزكاة',
+    'the book pertaining to the remembrance of allah, supplication, repentance and seeking forgiveness': 'كتاب الذكر والدعاء والتوبة والاستغفار',
+    'the book of prayers': 'كتاب الصلاة',
+    'the book of fasting': 'كتاب الصوم',
+    'the book of marriage': 'كتاب النكاح',
+    'the book of virtues': 'كتاب الفضائل',
+    'the book of knowledge': 'كتاب العلم',
+    'the book of janaiz': 'كتاب الجنائز',
+    'the book of pilgrimage': 'كتاب الحج',
+    'the book of jihad and expedition': 'كتاب الجهاد والسير',
+    'the book of drinks': 'كتاب الأشربة',
+    'the book of manumission': 'كتاب العتق',
+    'the book of sales': 'كتاب البيوع',
+    'the book of wasaya': 'كتاب الوصايا',
+    'the book of gifts': 'كتاب الهبة',
+    'the book of witnesses': 'كتاب الشهادات',
+    'the book of peacemaking': 'كتاب الصلح',
+    'the book of conditions': 'كتاب الشروط',
+    'the book of wasiyya': 'كتاب الوصية',
+    'the book of oaths': 'كتاب الأيمان',
+    'the book of shares of inheritance': 'كتاب الفرائض',
+    'the book of prescribed punishments': 'كتاب الحدود',
+    'the book of jihad': 'كتاب الجهاد',
+    'the book of commentary on the quran': 'كتاب التفسير',
+    'the book of repentance': 'كتاب التوبة',
+    'the book of the merits of the companions': 'كتاب فضائل الصحابة',
+    'the book of the virtues of the prophet': 'كتاب فضائل النبي ﷺ',
+    'the book of destiny': 'كتاب القدر',
+    'the book of paradise': 'كتاب الجنة',
+    'the book of tribulations': 'كتاب الفتن',
+    'the book of zuhd': 'كتاب الزهد',
+    'the book of dreams': 'كتاب الرؤيا'
+  };
+  function hadSectionAr(s) {
+    if (!s) return '';
+    var k = String(s).trim().toLowerCase();
+    if (/[\u0600-\u06FF]/.test(k)) return s;   /* عربي أصلًا */
+    return HAD_SECTIONS[k] || '';
+  }
   function hadithItems(q) {
     var d = state.hadith;
     if (!d) return [];
@@ -3563,7 +3633,7 @@
     items.slice(0, 60).forEach(function (it, i) {
       html += '<div class="dua-item had-hit" data-h="' + items.indexOf(it) + '" role="button" tabindex="0">' +
         '<div class="ztext" style="font-size:15.5px">' + esc(it.text) + '</div>' +
-        '<div class="dref"><span>' + esc(it.book) + ' · حديث ' + ar(it.number) + (it.section ? ' · ' + esc(it.section) : '') + '</span></div></div>';
+        '<div class="dref"><span>' + esc(it.book) + ' · حديث ' + ar(it.number) + (hadSectionAr(it.section) ? ' · ' + esc(hadSectionAr(it.section)) : '') + '</span></div></div>';
     });
     if (items.length > 60) html += '<div class="qir-meta">بيان أول ' + ar(60) + ' من ' + ar(items.length) + ' — ضيّق البحث</div>';
     box.innerHTML = html;
@@ -3576,7 +3646,7 @@
   }
   function openHadithOne(it) {
     openSheet('<h3>حديث ' + ar(it.number) + '</h3>' +
-      '<div class="section-sub">' + esc(it.book) + (it.section ? ' · ' + esc(it.section) : '') + '</div>' +
+      '<div class="section-sub">' + esc(it.book) + (hadSectionAr(it.section) ? ' · ' + esc(hadSectionAr(it.section)) : '') + '</div>' +
       '<div class="ztext" style="font-size:17px;line-height:2.1;margin-top:8px">' + esc(it.text) + '</div>' +
       '<div class="dua-src">المصدر: بيانات fawazahmed0/hadith-api — ' + esc(it.book) + '، رقم ' + ar(it.number) + ' كما في المجموعة.</div>');
   }
