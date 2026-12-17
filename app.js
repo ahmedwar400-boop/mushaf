@@ -571,7 +571,7 @@
       '<button data-tab="tafsir">التفسير الميسر</button></div>' +
       '<div id="tab-words"><div class="wt-chips">';
     words.forEach(function (w, i) {
-      html += '<button class="wt-word' + (i === 0 ? ' on' : '') + '" data-w="' + i + '">' + esc(w) + '</button>';
+      html += '<button class="wt-word" data-w="' + i + '">' + esc(w) + '</button>';
     });
     html += '</div><div class="wt-mean" id="wt-mean"></div>' +
       '<div class="dua-src">معاني الكلمات من «السراج في بيان غريب القرآن» — وتُعرض للكلمة اللي تدوس عليها.</div></div>' +
@@ -584,10 +584,11 @@
       var box = $('#wt-mean');
       if (!box) return;
       box.innerHTML = mean[i] ? '<b>' + esc(words[i]) + '</b><span>' + esc(mean[i]) + '</span>'
-        : '<b>' + esc(words[i]) + '</b><span class="wt-none">مفيش معنى مسجّل للكلمة دي.</span>';
+        : '<b>' + esc(words[i]) + '</b><span class="wt-none">مفيش معنى مسجّل للكلمة دي في السراج.</span>';
       $$('#tab-words .wt-word').forEach(function (b) { b.classList.toggle('on', +b.dataset.w === i); });
     };
-    showMean(0);
+    var mb = $('#wt-mean');
+    if (mb) mb.innerHTML = '<span class="wt-none">دوس على أي كلمة من كلمات الآية يطلعلك معناها من «السراج في بيان غريب القرآن».</span>';
     $$('#tab-words .wt-word').forEach(function (b) {
       b.addEventListener('click', function () { showMean(+b.dataset.w); });
     });
@@ -1528,9 +1529,9 @@
     'ء': [218, 244], 'ه': [218, 228], 'ع': [216, 212], 'ح': [216, 196], 'غ': [216, 180], 'خ': [218, 166],
     'ق': [194, 174], 'ك': [182, 178], 'ج': [166, 170], 'ش': [152, 166], 'ي': [138, 172],
     'ض': [184, 192], 'ل': [124, 172], 'ن': [112, 168], 'ر': [104, 182],
-    'ظ': [96, 147], 'ذ': [82, 147], 'ث': [68, 147],
-    'ط': [96, 130], 'د': [82, 130], 'ت': [68, 130],
-    'ص': [96, 166], 'ز': [82, 166], 'س': [68, 166],
+    'ظ': [97, 148], 'ذ': [82, 148], 'ث': [67, 148],
+    'ط': [97, 127], 'د': [82, 127], 'ت': [67, 127],
+    'ص': [97, 169], 'ز': [82, 169], 'س': [67, 169],
     'ف': [58, 182], 'و': [34, 158], 'ب': [40, 140], 'م': [40, 176],
     'ا': [206, 148]
   };
@@ -1593,9 +1594,11 @@
         if (!pos) return;
         var on = (sel.m === m.id) ? ' on' : '';
         var area = m.area;
-        out += '<g class="mj-let a-' + area + on + '" data-m="' + m.id + '" data-l="' + l + '" role="button" tabindex="0">' +
-          '<circle cx="' + pos[0] + '" cy="' + pos[1] + '" r="6.6"/>' +
-          '<text x="' + pos[0] + '" y="' + (pos[1] + 3.1) + '">' + l + '</text></g>';
+        var tip = 'ظذثطدتصزس'.indexOf(l) >= 0;
+        var rr = tip ? 5.5 : 6.6;
+        out += '<g class="mj-let a-' + area + on + (tip ? ' mj-tip' : '') + '" data-m="' + m.id + '" data-l="' + l + '" role="button" tabindex="0">' +
+          '<circle cx="' + pos[0] + '" cy="' + pos[1] + '" r="' + rr + '"/>' +
+          '<text x="' + pos[0] + '" y="' + (pos[1] + (tip ? 2.7 : 3.1)) + '">' + l + '</text></g>';
       });
     });
     /* حرفا المد في الجوف */
