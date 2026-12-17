@@ -107,7 +107,12 @@
     var el = $('#tj-legend');
     if (!el) return;
     var s = state.settings;
-    if (!s.tajweed || s.tjLegend === false) { el.hidden = true; el.innerHTML = ''; return; }
+    if (!s.tajweed || s.tjLegend === false) {
+      el.hidden = true; el.innerHTML = '';
+      document.body.classList.remove('tj-legend-on');
+      return;
+    }
+    document.body.classList.add('tj-legend-on');
     var html = '<span class="tj-legend-t">مفاتيح الألوان</span>';
     TJ_KEYS.forEach(function (k) {
       if (!RULES[k]) return;
