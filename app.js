@@ -377,7 +377,7 @@
     var names = [];
     ayahs.forEach(function (a) { if (names.indexOf(a._sname) < 0) names.push(a._sname); });
     var jTxt = (first.j === last.j) ? ('الجزء ' + ar(first.j)) : ('الجزء ' + ar(first.j) + ' · ' + ar(last.j));
-    box.innerHTML = '<div class="pg-head"><span>صفحة ' + ar(p) + ' من 604</span><span>' + jTxt + '</span><span>' + esc(names.join(' · ')) + '</span></div>';
+    box.innerHTML = '<div class="pg-head"><span>' + ar(p) + '</span><span>' + jTxt + '</span><span>' + esc(names.join(' · ')) + '</span></div>';
     var curS = null;
     ayahs.forEach(function (a) {
       if (a._sn !== curS) {
