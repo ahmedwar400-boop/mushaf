@@ -2825,7 +2825,7 @@
       var v = +($('#pg-input') || {}).value;
       if (v >= 1 && v <= 604) go(v);
     });
-    /* سحب بالإصبع أو بالماوس: سحب للشمال = التالية، سحب لليمين = السابقة */
+    /* سحب بالإصبع أو بالماوس: سحب لليمين = التالية، سحب للشمال = السابقة */
     var sx = null, sy = null, st = 0, moved = false;
     var wrap = box.querySelector('.pgwrap');
     if (wrap) {
@@ -2837,8 +2837,8 @@
         if (dt > 900) return;                       /* سحب بطيء جدًا = مش تقليب */
         if (Math.abs(dx) < 60) return;              /* عتبة: السحب القصير ميتنفذش */
         if (Math.abs(dx) < Math.abs(dy) * 1.4) return; /* سحب رأسي أكتر منه أفقي */
-        if (dx < 0 && n < 604) go(n + 1, 1);        /* للشمال → التالية */
-        else if (dx > 0 && n > 1) go(n - 1, -1);    /* لليمين → السابقة */
+        if (dx > 0 && n < 604) go(n + 1, 1);        /* لليمين → التالية */
+        else if (dx < 0 && n > 1) go(n - 1, -1);    /* للشمال → السابقة */
       };
       if (window.PointerEvent) {
         wrap.addEventListener('pointerdown', function (e) {
