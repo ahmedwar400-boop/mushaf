@@ -1339,8 +1339,13 @@ body[data-theme="night"] .tf { color: #e0bb78; }
 .hb-note { font-size: 12px; color: var(--muted); margin-top: 8px; }
 
 /* عنوان الشريط العلوي في وضع القراءة: الجزء يمين · الصفحة وسط · السورة شمال */
-#topbar-title.tb-mushaf { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex: 1 1 auto; min-width: 0; font-size: 13px; font-weight: 700; }
-#topbar-title.tb-mushaf .tb-juz { color: var(--muted); font-size: 12px; flex: 0 0 auto; white-space: nowrap; }
-#topbar-title.tb-mushaf .tb-pg { color: var(--gold); font-size: 12.5px; flex: 0 0 auto; white-space: nowrap; }
-#topbar-title.tb-mushaf .tb-surah { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: end; }
+#topbar-title.tb-mushaf { display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  flex: 1 1 auto; min-width: 0; font-size: 13px; font-weight: 700; }
+#topbar-title.tb-mushaf > span + span { position: relative; padding-inline-start: 11px; }
+#topbar-title.tb-mushaf > span + span::before { content: "·"; position: absolute; inset-inline-start: 2px; color: var(--line);
+  font-weight: 400; font-size: 13px; top: 0; }
+#topbar-title.tb-mushaf .tb-juz { color: var(--muted); font-size: 11.5px; font-weight: 500; flex: 0 0 auto; white-space: nowrap; }
+#topbar-title.tb-mushaf .tb-surah { flex: 1 1 auto; min-width: 0; font-size: 12.5px; font-weight: 600; color: var(--ink);
+  text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#topbar-title.tb-mushaf .tb-pg { color: var(--gold); font-size: 14.5px; font-weight: 800; flex: 0 0 auto; white-space: nowrap; }
 .read-head { display: none !important; }

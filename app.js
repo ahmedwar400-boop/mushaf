@@ -2851,13 +2851,17 @@
   /* ---------- عنوان الشريط العلوي: الجزء يمين، الصفحة وسط، السورة شمال ---------- */
   function setTopbarMushaf(jz, pg, names) {
     var t = $('#topbar-title'); if (!t) return;
-    var key = (jz || '') + '|' + (pg || '') + '|' + (names || '');
+    var two = state.settings.tbTwo !== false;
+    var label = names || '';
+    if (!two && label.indexOf(' · ') > 0) label = label.split(' · ')[0];
+    var key = (jz || '') + '|' + (pg || '') + '|' + label + '|' + (two ? 2 : 1);
     if (t.dataset.k === key) return;
     t.dataset.k = key;
     t.classList.add('tb-mushaf');
-    t.innerHTML = '<span class="tb-juz">' + (jz ? 'الجزء ' + ar(jz) : '') + '</span>' +
-      '<span class="tb-pg">' + (pg ? 'صفحة ' + ar(pg) : '') + '</span>' +
-      '<span class="tb-surah">' + (names ? 'سورة ' + esc(names) : '') + '</span>';
+    t.innerHTML =
+      '<span class="tb-juz">' + (jz ? 'الجزء ' + ar(jz) : '') + '</span>' +
+      '<span class="tb-surah">' + (label ? 'سورة ' + esc(label) : '') + '</span>' +
+      '<span class="tb-pg">' + (pg ? 'صفحة ' + ar(pg) : '') + '</span>';
   }
   function clearTopbarMushaf() {
     var t = $('#topbar-title'); if (!t) return;
