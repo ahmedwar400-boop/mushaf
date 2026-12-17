@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="الذكر الحكيم">
-<link rel="stylesheet" href="styles.css?v=236">
+<link rel="stylesheet" href="styles.css?v=237">
 </head>
 <body data-theme="cream" data-view="home">
 
@@ -119,31 +119,11 @@
     </button>
   </div>
 
-  <div class="hub-sec">إعدادات التجويد</div>
+  <div class="hub-sec">القرآن والتجويد</div>
   <div class="hub-rows">
-    <button class="row" id="btn-tajweed-settings">
-      <svg viewBox="0 0 24 24"><rect x="3.6" y="5" width="16.8" height="3.4" rx="1.7"/><rect x="3.6" y="10.3" width="16.8" height="3.4" rx="1.7"/><rect x="3.6" y="15.6" width="16.8" height="3.4" rx="1.7"/></svg>
-      <span class="row-t"><b>إعدادات التجويد</b><span>التلوين والتفخيم والأحكام ومفاتيح الألوان</span></span>
-      <span class="row-c">‹</span>
-    </button>
-    <button class="row" id="btn-makharij">
-      <svg viewBox="0 0 24 24"><path d="M4 12c3-4 13-4 16 0-3 4-13 4-16 0z"/><path d="M8 12h8"/></svg>
-      <span class="row-t"><b>مخارج الحروف</b><span>رسم تفاعلي · 17 مخرجًا</span></span>
-      <span class="row-c">‹</span>
-    </button>
-    <button class="row" id="btn-waqf">
-      <svg viewBox="0 0 24 24"><path d="M4 15c4-1 6-6 8-9 2 3 4 8 8 9"/><path d="M6 19h12"/></svg>
-      <span class="row-t"><b>الوقف والابتداء</b><span>علامات الوقف ومعانيها</span></span>
-      <span class="row-c">‹</span>
-    </button>
-    <button class="row" id="btn-mutun">
-      <svg viewBox="0 0 24 24"><path d="M6 4h12v16H6z"/><path d="M9 8h6M9 12h6"/></svg>
-      <span class="row-t"><b>متون التجويد</b><span>تحفة الأطفال والجزرية</span></span>
-      <span class="row-c">‹</span>
-    </button>
-    <button class="row" id="btn-qiraat">
-      <svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/><circle cx="19" cy="18" r="2.2"/></svg>
-      <span class="row-t"><b>اختلاف القراءات</b><span>الكلمة · القراءة · أصحابها</span></span>
+    <button class="row" id="btn-go-tajweed">
+      <svg viewBox="0 0 24 24"><path d="M4 7c3-2 5-2 8 0 3-2 5-2 8 0v11c-3-2-5-2-8 0-3-2-5-2-8 0z"/><path d="M12 7v11"/></svg>
+      <span class="row-t"><b>علم التجويد</b><span>المخارج والوقف والمتون والقراءات والإعدادات</span></span>
       <span class="row-c">‹</span>
     </button>
   </div>
@@ -222,6 +202,63 @@
   <div id="mushaf" class="mushaf" dir="rtl"></div>
   <div id="pageview" class="pageview" hidden></div>
   <div id="tj-legend" class="tj-legend" hidden></div>
+</main>
+
+
+<main id="view-tajweed" class="view" hidden>
+  <div class="home-top">
+    <button class="ht-ico" id="btn-tj-back" aria-label="رجوع">
+      <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+    <div class="ht-title">علم التجويد</div>
+  </div>
+
+  <button class="gold-banner" id="btn-tj-settings">
+    <span class="gb-orn">۞</span>
+    <span class="gb-text">
+      <b>إعدادات التجويد</b>
+      <span>التلوين والتفخيم والأحكام ومفاتيح الألوان</span>
+    </span>
+    <span class="gb-arrow">‹</span>
+  </button>
+
+  <div class="hub-sec">أحكام وأدلة</div>
+  <div class="hub-rows">
+    <button class="row" id="btn-tj-legend2">
+      <svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="2.6"/><circle cx="16" cy="9" r="2.6"/><circle cx="12" cy="16" r="2.6"/></svg>
+      <span class="row-t"><b>دليل ألوان التجويد</b><span>لون كل حكم ومعناه</span></span>
+      <span class="row-c">‹</span>
+    </button>
+    <button class="row" id="btn-tj-rules">
+      <svg viewBox="0 0 24 24"><path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+      <span class="row-t"><b>أحكام التجويد والمقادير</b><span>الشرح والمقادير بالمصادر</span></span>
+      <span class="row-c">‹</span>
+    </button>
+  </div>
+
+  <div class="hub-sec">المخارج والوقف والمتون</div>
+  <div class="hub-rows">
+    <button class="row" id="btn-makharij">
+      <svg viewBox="0 0 24 24"><path d="M4 12c3-4 13-4 16 0-3 4-13 4-16 0z"/><path d="M8 12h8"/></svg>
+      <span class="row-t"><b>مخارج الحروف</b><span>رسم تفاعلي · 17 مخرجًا</span></span>
+      <span class="row-c">‹</span>
+    </button>
+    <button class="row" id="btn-waqf">
+      <svg viewBox="0 0 24 24"><path d="M4 15c4-1 6-6 8-9 2 3 4 8 8 9"/><path d="M6 19h12"/></svg>
+      <span class="row-t"><b>الوقف والابتداء</b><span>علامات الوقف ومعانيها</span></span>
+      <span class="row-c">‹</span>
+    </button>
+    <button class="row" id="btn-mutun">
+      <svg viewBox="0 0 24 24"><path d="M6 4h12v16H6z"/><path d="M9 8h6M9 12h6"/></svg>
+      <span class="row-t"><b>متون التجويد</b><span>تحفة الأطفال والجزرية</span></span>
+      <span class="row-c">‹</span>
+    </button>
+    <button class="row" id="btn-qiraat">
+      <svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/><circle cx="19" cy="18" r="2.2"/></svg>
+      <span class="row-t"><b>اختلاف القراءات</b><span>الكلمة · القراءة · أصحابها</span></span>
+      <span class="row-c">‹</span>
+    </button>
+  </div>
 </main>
 
 <main id="view-khatma" class="view" hidden>
@@ -406,6 +443,6 @@
 </section>
 
 <script src="prayer.js?v=29"></script>
-<script src="app.js?v=236"></script>
+<script src="app.js?v=237"></script>
 </body>
 </html>

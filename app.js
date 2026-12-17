@@ -296,7 +296,7 @@
     }
     state.view = v;
     document.body.dataset.view = v;
-    ['home', 'index', 'search', 'read', 'prayer', 'khatma', 'azkar', 'dhikr', 'daily', 'plate', 'mutun', 'makharij', 'ghazawat', 'quiz', 'waqf'].forEach(function (name) {
+    ['home', 'tajweed', 'index', 'search', 'read', 'prayer', 'khatma', 'azkar', 'dhikr', 'daily', 'plate', 'mutun', 'makharij', 'ghazawat', 'quiz', 'waqf'].forEach(function (name) {
       var el = $('#view-' + name);
       if (el) el.hidden = (name !== v);
     });
@@ -322,7 +322,7 @@
     var bi = $('#btn-index'), bt = $('#btn-tj');
     if (bi) bi.hidden = true;
     if (bt) bt.hidden = cleanIndex;
-    var TITLES = { dhikr: 'الأذكار', index: 'فهرس المصحف', search: 'بحث', prayer: 'مواقيت الصلاة', khatma: 'الورد والختمة', azkar: 'الأذكار', daily: 'رسائل الأدعية', plate: 'لوحة المخارج', waqf: 'الوقف والابتداء', mutun: 'متون التجويد', makharij: 'مخارج الحروف وصفاتها', ghazawat: 'غزوات الرسول ﷺ', quiz: 'اختبار الحفظ' };
+    var TITLES = { tajweed: 'علم التجويد', dhikr: 'الأذكار', index: 'فهرس المصحف', search: 'بحث', prayer: 'مواقيت الصلاة', khatma: 'الورد والختمة', azkar: 'الأذكار', daily: 'رسائل الأدعية', plate: 'لوحة المخارج', waqf: 'الوقف والابتداء', mutun: 'متون التجويد', makharij: 'مخارج الحروف وصفاتها', ghazawat: 'غزوات الرسول ﷺ', quiz: 'اختبار الحفظ' };
     var tbT = $('#topbar-title');
     if (v === 'read') {
       /* v217: الشريط العلوي في وضع قراءة النص يحمل الجزء/السورة/الصفحة زي وضع صور الصفحات */
@@ -4423,7 +4423,11 @@
     on('#btn-hadith', openHadith);
     on('#btn-mutun', function () { openMutun(); });
     on('#btn-waqf', openWaqf);
-    on('#btn-tajweed-settings', openSettings);
+    on('#btn-go-tajweed', function () { setView('tajweed'); });
+    on('#btn-tj-back', function () { setView('home'); });
+    on('#btn-tj-settings', openSettings);
+    on('#btn-tj-legend2', openTajweedLegend);
+    on('#btn-tj-rules', openRulesDoc);
     on('#btn-makharij', openMakharij);
     var mjBody = $('#makharij-body');
     if (mjBody) mjBody.addEventListener('click', function (e) { if (e.target.closest('#btn-plate')) openPlate(); });

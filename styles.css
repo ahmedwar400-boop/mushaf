@@ -1482,3 +1482,7 @@ body[data-view="read"] #btn-bmk { display: grid; }
 .word-card .rule-box { word-spacing: normal; letter-spacing: 0; text-align: start; }
 .word-card .faceyn-box { text-align: start; word-spacing: normal; letter-spacing: 0; }
 .word-card .faceyn-box .wq-sm-desc { line-height: 1.85; }
+
+/* ---------- صفحة «علم التجويد» بنفس روح الرئيسية (v237) ---------- */
+body[data-view="tajweed"] #topbar { display: none; }
+body[data-view="tajweed"] #tabbar { display: flex; }
