@@ -2603,6 +2603,7 @@
     /* قرار الاتجاه: المسافة والسرعة معًا.
        فوق/تحت: نقلة سريعة (flick) أو الصفحة واصلة آخرها = تقليب، وسحب بطيء = تمرير عادي.
        يمين/شمال: المسافة وحدها. */
+    var dragging = false;
     function swDecide(dx, dy, v) {
       var adx = Math.abs(dx), ady = Math.abs(dy);
       var flick = v >= SW_V;
@@ -2619,31 +2620,65 @@
       var dt = Math.max(1, (window.performance && performance.now ? performance.now() : Date.now()) - t0.t);
       return Math.sqrt(dx * dx + dy * dy) / dt;
     }
+    /* السحب التفاعلي: الصفحة تتبع الإصبع وتستقر عند الإفلات */
+    function pageAxis() { return state.settings.mode === 'vpage' ? 'y' : 'x'; }
+    function dragReset(animate) {
+      pb.style.transition = animate ? 'transform .18s ease-out' : 'none';
+      pb.style.transform = '';
+      if (animate) setTimeout(function () { pb.style.transition = ''; }, 200);
+    }
     pb.addEventListener('touchstart', function (e) {
       if (e.touches.length > 1 || swBusy() || state.settings.mode === 'scroll') { t0 = null; return; }
       var t = e.changedTouches[0];
       t0 = { x: t.clientX, y: t.clientY, t: (window.performance && performance.now ? performance.now() : Date.now()) };
-      swFired = false;
+      swFired = false; dragging = false;
+      pb.style.transition = 'none';
     }, { passive: true });
     pb.addEventListener('touchmove', function (e) {
       if (!t0 || swFired) return;
-      if (e.touches.length > 1 || swBusy()) { t0 = null; return; }
+      if (e.touches.length > 1 || swBusy()) { t0 = null; dragging = false; dragReset(true); return; }
       var t = e.touches[0];
       var dx = t.clientX - t0.x, dy = t.clientY - t0.y;
-      var dir = swDecide(dx, dy, swVel(dx, dy));
-      if (dir) {
-        swFired = true; t0 = null;
-        if (e.cancelable) e.preventDefault();   /* نمنع التمرير الطبيعي لما نقرر نقلب */
-        turnPage(dir);
+      var ax = pageAxis();
+      var d = ax === 'x' ? dx : dy;
+      var cross = ax === 'x' ? dy : dx;
+      if (!dragging && Math.abs(d) > 10 && Math.abs(d) > Math.abs(cross)) {
+        dragging = true;
+        if (e.cancelable) e.preventDefault();
+      }
+      if (dragging) {
+        if (e.cancelable) e.preventDefault();
+        var lim = (ax === 'x' ? pb.clientWidth : pb.clientHeight) || 300;
+        var eased = d * (1 - Math.min(0.55, Math.abs(d) / (lim * 2.6)));
+        pb.style.transform = ax === 'x' ? ('translateX(' + eased + 'px)') : ('translateY(' + eased + 'px)');
       }
     }, { passive: false });
     pb.addEventListener('touchend', function (e) {
-      if (!t0 || swFired || swBusy()) { t0 = null; return; }
+      if (!t0 || swFired || swBusy()) { t0 = null; dragging = false; dragReset(true); return; }
       var t = e.changedTouches[0];
       var dx = t.clientX - t0.x, dy = t.clientY - t0.y;
-      var dir = swDecide(dx, dy, swVel(dx, dy));
-      if (dir) { swFired = true; turnPage(dir); }
+      var ax = pageAxis();
+      var d = ax === 'x' ? dx : dy;
+      var lim = (ax === 'x' ? pb.clientWidth : pb.clientHeight) || 300;
+      var fast = swVel(dx, dy) >= 0.35;
+      var dir = 0;
+      if (dragging && (Math.abs(d) > lim * 0.22 || (fast && Math.abs(d) > 24))) dir = d < 0 ? 1 : -1;
       t0 = null;
+      if (dir) {
+        swFired = true;
+        pb.style.transition = 'transform .18s ease-out';
+        var out = (ax === 'x' ? 'translateX(' : 'translateY(') + (dir > 0 ? -1 : 1) * (lim + 40) + 'px)';
+        pb.style.transform = out;
+        setTimeout(function () {
+          turnPage(dir);
+          pb.style.transition = 'none';
+          pb.style.transform = '';
+          setTimeout(function () { pb.style.transition = ''; }, 30);
+        }, 180);
+      } else {
+        dragging = false;
+        dragReset(true);
+      }
     }, { passive: true });
     pb.addEventListener('click', function (e) {
       if (pinchBusy()) return;
