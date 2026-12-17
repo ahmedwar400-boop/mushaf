@@ -4854,6 +4854,12 @@
       }
       histGuard = true;
       var v = (e.state && e.state.v) || 'home';
+      if (v === 'quiz' && e.state && e.state.run && state.quizRun) {
+        /* v256: رجوع من المصحف للسؤال — نفس السؤال ونفس الحالة (DOM لسه موجود) */
+        setView('quiz');
+        histGuard = false;
+        return;
+      }
       if (state.view === 'quiz' && state.quizRun) {
         /* v255: رجوع أثناء اختبار شغال → صفحة الأسئلة (خطوة جوّه التطبيق، مش خروج ولا مصحف) */
         state.quizRun = null;
@@ -5059,6 +5065,9 @@
           '<div class="qz-ayah" id="qz-stem">' + (blank ? qzStemBlank(q) : qzStem(q.q)) + '</div>' +
           (blank ? '<div class="qz-ref-chip">سورة ' + esc(state.index.surahs[q.s - 1].name) +
             ' — آية ' + ar(q.a) + ' — الجزء ' + ar(q.j) + '</div>' : '') +
+          (q.t === 'meaning' && state.index ? '<button class="qz-ref-chip qz-goto" id="qz-goto" data-s="' + q.s +
+            '" data-a="' + q.a + '">سورة ' + esc(state.index.surahs[q.s - 1].name) +
+            ' — آية ' + ar(q.a) + ' ‹ اعرضها في المصحف</button>' : '') +
         '</div>' +
         '<div id="qz-opts"' + (q.t === 'meaning' ? ' class="qz-opts-meaning"' : '') + '></div>' +
         (blank ? '<div class="qz-tip">اضغط على الفراغ لإظهار الكلمة</div>' : '') +
@@ -5066,6 +5075,11 @@
       '<div class="qz-actions" id="qz-after"></div>' +
     '</div>';
     box.innerHTML = html;
+    var goBtn = $('#qz-goto');
+    if (goBtn) goBtn.addEventListener('click', function () {
+      /* v256: نعرض الآية في المصحف — الرجوع بيرجع لنفس السؤال بنفس حالته */
+      try { openSurah(+goBtn.dataset.s, +goBtn.dataset.a); } catch (e) { }
+    });
     var qbBtn = $('#qz-back');
     if (qbBtn) qbBtn.addEventListener('click', function () {
       /* v254: الرجوع من السؤال يرجع لصفحة الأسئلة، مش لبره التطبيق */
@@ -5647,7 +5661,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 255;
+  var APP_V = 256;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {

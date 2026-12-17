@@ -1501,3 +1501,9 @@ body[data-view="read"] #view-read { min-height: calc(100vh - 70px); }
 .qz-start { background: var(--start-btn-bg) !important; color: var(--start-btn-fg) !important;
   border-color: var(--start-btn-bg) !important; font-weight: 700; }
 .qz-start:active { filter: brightness(1.12); }
+
+/* ---------- v256: شريحة «السورة — الآية» تحت كلمة سؤال المعنى ---------- */
+.qz-goto { cursor: pointer; font-family: inherit; color: var(--accent); border-color: color-mix(in srgb, var(--accent) 34%, var(--line));
+  background: var(--card); display: inline-flex; align-items: center; gap: 6px; }
+.qz-goto:active { transform: translateY(1px); }
+body[data-theme="night"] .qz-goto { color: #d9b45a; }
