@@ -1058,8 +1058,6 @@
       html += '<div class="word-big' + (nextWord ? ' word-big2' : '') + '">' + esc(w) + (nextWord ? ' ' + esc(nextWord) : '') + '</div>';
       if (meaning) {
         html += '<div class="meaning">' + esc(meaning) + '</div>';
-      } else {
-        html += '<div class="no-meaning">مفيش معنى مسجّل للكلمة دي في كتاب «السراج في بيان غريب القرآن» — يمكنك تشوف تفسير الآية.</div>';
       }
       html += '<div class="ref">سورة ' + esc(d.name) + ' · آية ' + ar(a.n) + '</div>';
       /* علامة وقف على الكلمة دي؟ نعرض معناها من قسم الوقف والابتداء */
