@@ -2458,6 +2458,19 @@
   }
 
   var autoAdvanceTimer = null;
+  var dhikrPinching = false;
+
+  function dhikrFs() {
+    var v = +state.settings.dhikrFs;
+    return (v >= 15 && v <= 32) ? v : 19;
+  }
+  function applyDhikrFs(v) {
+    if (typeof v === 'number') { state.settings.dhikrFs = v; write('settings', state.settings); }
+    var fs = dhikrFs();
+    var t = $('#dh-text'); if (t) t.style.fontSize = fs + 'px';
+    var r = $('#dh-fs'); if (r && +r.value !== fs) r.value = fs;
+    var lab = $('#dh-fs-val'); if (lab) lab.textContent = fs;
+  }
 
   function dhikrEntry() {
     var d = state.dhikr;
@@ -2525,6 +2538,7 @@
     }
     $('#dh-prev').disabled = state.dhikr.idx === 0;
     $('#dh-next').disabled = state.dhikr.idx >= e.total - 1;
+    applyDhikrFs();
   }
 
   function bumpDhikr() {
@@ -2640,10 +2654,9 @@
       html += '<div class="my-az-row"><button class="row az-row" type="button" data-open="' + idx + '">' +
         '<span class="name az-snip">' + esc(it.text.length > 60 ? it.text.slice(0, 60) + '…' : it.text) + '</span>' +
         '<span class="meta">' + (it.count ? (done >= it.count ? 'تم ✓' : ar(done) + ' من ' + ar(it.count)) : ar(done) + ' · مفتوح') + '</span></button>' +
-        starBtnHtml('my:' + it.id) +
-        '<button class="mini-btn danger" type="button" data-del="' + idx + '">حذف</button></div>';
+        starBtnHtml('my:' + it.id) + '</div>';
     });
-    html += '<div class="hint" style="margin-top:10px">الإضافة من فهرس الأذكار: «+ إضافة ذكر من عندي».</div>';
+    html += '<div class="hint" style="margin-top:10px">الإضافة من فهرس الأذكار: «+ إضافة ذكر من عندي». وللحذف: ضغطة طويلة على الذكر.</div>';
     openSheet(html);
     $$('#sheet-body [data-open]').forEach(function (b) {
       b.addEventListener('click', function () { var i = +b.dataset.open; closeSheet(); setTimeout(function () { openMyDhikr(i); }, 180); });
@@ -2659,17 +2672,34 @@
     $$('#sheet-body [data-edit]').forEach(function (b) {
       b.addEventListener('click', function () { openMyForm(+b.dataset.edit); });
     });
-    $$('#sheet-body [data-del]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var i = +b.dataset.del;
-        var l = myAdhkar();
-        var id = l[i] && l[i].id;
-        if (!confirm('أحذف الذكر ده؟')) return;
-        l.splice(i, 1);
-        saveMyAdhkar(l);
-        if (id) { var o = myCounts(); delete o[id]; write('myCounts', o); }
-        openMyList();
+    /* حذف بدون زر ظاهر: ضغطة طويلة على الصف */
+    $$('#sheet-body [data-open]').forEach(function (b) {
+      var t = null, moved = false, sx = 0, sy = 0;
+      var start = function (e) {
+        var pt = e.touches ? e.touches[0] : e;
+        sx = pt.clientX; sy = pt.clientY; moved = false;
+        t = setTimeout(function () {
+          t = null;
+          if (moved) return;
+          var i = +b.dataset.open;
+          var l = myAdhkar();
+          var id = l[i] && l[i].id;
+          if (!id) return;
+          if (!confirm('أحذف الذكر ده؟')) return;
+          l.splice(i, 1);
+          saveMyAdhkar(l);
+          var o = myCounts(); delete o[id]; write('myCounts', o);
+          openMyList();
+        }, 650);
+      };
+      var cancel = function () { if (t) { clearTimeout(t); t = null; } };
+      b.addEventListener('pointerdown', start);
+      b.addEventListener('pointermove', function (e) {
+        if (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10) { moved = true; cancel(); }
       });
+      b.addEventListener('pointerup', cancel);
+      b.addEventListener('pointercancel', cancel);
+      b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     });
   }
 
@@ -2830,6 +2860,28 @@
     on('#dh-list', function () { if (state.dhikr && state.dhikr.mine) openMyList(); else if (state.dhikr) openAzkarCat(state.dhikr.cat); });
     on('#dh-cat', function () { if (state.dhikr && state.dhikr.mine) openMyList(); else if (state.dhikr) openAzkarCat(state.dhikr.cat); });
     on('#btn-my-azkar', openMyList);
+    (function () {
+      var rng = $('#dh-fs');
+      if (rng) rng.addEventListener('input', function (e) { applyDhikrFs(+e.target.value); });
+      var host = $('#view-dhikr');
+      if (!host) return;
+      var d0 = 0, fs0 = 0;
+      host.addEventListener('touchstart', function (e) {
+        if (e.touches.length === 2) {
+          dhikrPinching = true; d0 = touchDist(e.touches) || 1; fs0 = dhikrFs();
+        }
+      }, { passive: true });
+      host.addEventListener('touchmove', function (e) {
+        if (dhikrPinching && e.touches.length === 2) {
+          var d = touchDist(e.touches);
+          var v = Math.round(fs0 * (d / d0));
+          applyDhikrFs(Math.max(15, Math.min(32, v)));
+        }
+      }, { passive: true });
+      host.addEventListener('touchend', function (e) {
+        if (dhikrPinching && e.touches.length === 0) setTimeout(function () { dhikrPinching = false; }, 250);
+      }, { passive: true });
+    })();
     on('#btn-add-dhikr', function () { openMyForm(-1); });
     on('#btn-fav', openFavList);
     on('#dh-star', function () {
@@ -2866,6 +2918,7 @@
         px = e.touches[0].clientX; py = e.touches[0].clientY; moved = false;
       }, { passive: true });
       host.addEventListener('touchend', function (e) {
+        if (dhikrPinching) return;
         if (!e.changedTouches || !e.changedTouches.length) return;
         var dx = e.changedTouches[0].clientX - px, dy = e.changedTouches[0].clientY - py;
         if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx)) return;
