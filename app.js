@@ -371,6 +371,7 @@
     savePos(first._sn, first.n, p);
     renderResume();
     window.scrollTo(0, 0);
+    setTimeout(fixRubLines, 30);
   }
 
   function turnPage(dir) {
@@ -398,6 +399,22 @@
     else openPageAt(pos.s, pos.a);
   }
 
+  /* لو وقعت علامة الربع آخر السطر، ننزّلها لبداية السطر اللي بعده */
+  function fixRubLines() {
+    Array.prototype.forEach.call(document.querySelectorAll('.rub-mark'), function (m) {
+      if (m.dataset.fixed) return;
+      var lead = m.parentElement;
+      var next = lead.nextElementSibling;
+      if (!next || !next.classList || !next.classList.contains('word')) return;
+      var lr = lead.getBoundingClientRect(), nr = next.getBoundingClientRect();
+      if (!lr.width || !nr.width) return;
+      if (Math.abs((lr.top + lr.bottom) / 2 - (nr.top + nr.bottom) / 2) > 24) {
+        m.dataset.fixed = '1';
+        lead.parentNode.insertBefore(document.createElement('br'), lead);
+      }
+    });
+  }
+
   function renderMushaf(data, targetAyah) {
     var box = $('#mushaf');
     box.innerHTML = '';
@@ -421,6 +438,7 @@
     box.appendChild(end);
     $('#btn-prev-surah').disabled = data.n <= 1;
     $('#btn-next-surah').disabled = data.n >= 114;
+    setTimeout(fixRubLines, 30);
   }
 
   function buildAyah(a, sn) {
@@ -429,14 +447,21 @@
     wrap.id = 'a' + a.n;
     wrap.dataset.a = a.n;
     var q = state.qmap && sn ? state.qmap[sn + ':' + a.n] : null;
+    var lead = null;
     if (q) {
       var rm = document.createElement('span');
       rm.className = 'rub-mark';
       rm.dataset.rub = q.n;
       rm.setAttribute('role', 'button');
       rm.setAttribute('tabindex', '0');
-      rm.innerHTML = '<i>ربع</i><b>' + ar(q.n) + '</b>';
-      wrap.appendChild(rm);
+      rm.innerHTML = '<svg class="rub-svg" viewBox="0 0 44 44" aria-hidden="true">' +
+        '<rect class="rub-star" x="10" y="10" width="24" height="24"/>' +
+        '<rect class="rub-star" x="10" y="10" width="24" height="24" transform="rotate(45 22 22)"/>' +
+        '<circle class="rub-ring" cx="22" cy="22" r="14.5"/></svg>' +
+        '<span class="rub-txt"><i>ربع</i><b>' + ar(q.n) + '</b></span>';
+      lead = document.createElement('span');
+      lead.className = 'rub-lead';
+      lead.appendChild(rm);
     }
     var words = a.t.split(' ');
     var offsets = [], pos = 0;
@@ -469,8 +494,14 @@
         if (cls) { var key = cls.slice(3); if (ruleSet.indexOf(key) < 0) ruleSet.push(key); }
       });
       if (ruleSet.length) wEl.dataset.tj = ruleSet.join(' ');
-      wrap.appendChild(wEl);
-      wrap.appendChild(document.createTextNode(' '));
+      if (lead && i < 1) {
+        lead.appendChild(wEl);
+        lead.appendChild(document.createTextNode(' '));
+        wrap.appendChild(lead);
+      } else {
+        wrap.appendChild(wEl);
+        wrap.appendChild(document.createTextNode(' '));
+      }
     });
     var num = document.createElement('span');
     num.className = 'ayah-num';

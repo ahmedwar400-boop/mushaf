@@ -891,25 +891,32 @@ body.tj-legend-on #view-read { padding-bottom: 108px; }
 
 .mj-let.mj-tip text { font-size: 7.8px; }
 
-/* ===== علامة الربع — لون وهوية مختلفة عن ميدالية رقم الآية ===== */
+/* ===== علامة الربع — نجمة مزخرفة بالتيال، قطعة واحدة مدمجة في السطر ===== */
 .rub-mark {
-  display: inline-flex; align-items: baseline; gap: .35em;
-  font-family: var(--qfont); font-size: .42em; line-height: 1;
-  padding: .38em .7em .3em; margin: 0 .5em;
-  border: 1px solid color-mix(in srgb, var(--accent) 62%, transparent);
-  border-radius: 999px; color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 8%, var(--paper));
-  vertical-align: middle; cursor: pointer; user-select: none; white-space: nowrap;
-  transform: translateY(-.06em);
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: min(1.45em, 46px); height: min(1.45em, 46px);
+  margin: 0 .18em; vertical-align: middle; cursor: pointer; user-select: none;
+  color: var(--accent); transform: translateY(-.02em);
 }
-.rub-mark i { font-style: normal; }
-.rub-mark b { font-family: "Segoe UI", Tahoma, sans-serif; font-size: .82em; font-weight: 600; opacity: .9; }
-.rub-mark:active { background: color-mix(in srgb, var(--accent) 18%, var(--paper)); }
-body[data-theme="night"] .rub-mark { color: #7fd2bb; border-color: color-mix(in srgb, #7fd2bb 55%, transparent);
-  background: color-mix(in srgb, #7fd2bb 10%, var(--paper)); }
+.rub-mark .rub-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rub-mark .rub-star { fill: color-mix(in srgb, var(--accent) 7%, var(--paper));
+  stroke: color-mix(in srgb, var(--accent) 70%, transparent); stroke-width: 1.1; }
+.rub-mark .rub-ring { fill: none; stroke: color-mix(in srgb, var(--accent) 40%, transparent); stroke-width: .8; }
+.rub-mark .rub-txt { position: relative; display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.rub-mark .rub-txt i { font-family: var(--qfont); font-style: normal; font-size: clamp(8px, .26em, 14px); }
+.rub-mark .rub-txt b { font-family: "Segoe UI", Tahoma, sans-serif; font-size: clamp(7px, .2em, 11px);
+  font-weight: 600; opacity: .85; margin-top: .12em; }
+.rub-mark:active .rub-star { fill: color-mix(in srgb, var(--accent) 20%, var(--paper)); }
+.rub-mark::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; }
+body[data-theme="night"] .rub-mark { color: #7fd2bb; }
+body[data-theme="night"] .rub-mark .rub-star { fill: color-mix(in srgb, #7fd2bb 10%, var(--paper));
+  stroke: color-mix(in srgb, #7fd2bb 62%, transparent); }
+body[data-theme="night"] .rub-mark .rub-ring { stroke: color-mix(in srgb, #7fd2bb 36%, transparent); }
 .rub-n { border-color: var(--accent) !important; color: var(--accent) !important; }
 .rub-hizb { font-style: normal; font-size: 11.5px; color: var(--muted); }
 .rub-card { display: flex; align-items: center; gap: 14px; padding: 14px; margin-top: 10px;
   border: 1px solid var(--line); border-radius: 14px; background: var(--card); font-size: 14px; }
 .rub-card-n { width: 54px; height: 54px; flex: none; display: grid; place-items: center; border-radius: 50%;
   border: 1px solid var(--accent); color: var(--accent); font-size: 18px; font-weight: 600; }
+
+.rub-lead { white-space: nowrap; }
