@@ -2409,7 +2409,7 @@
       var snip = it.text.length > 64 ? it.text.slice(0, 64) + '…' : it.text;
       html += '<div class="my-az-row"><button class="row az-row" type="button" data-j="' + j + '">' +
         '<span class="name az-snip">' + esc(snip) + '</span>' +
-        '<span class="meta">' + (done >= it.count ? 'تم ✓' : ar(j + 1) + ' / ' + ar(cat.items.length)) + '</span></button>' +
+        '<span class="meta">' + (done >= it.count ? 'تم ✓' : ar(j + 1) + ' من ' + ar(cat.items.length)) + '</span></button>' +
         starBtnHtml(i + ':' + j) + '</div>';
     });
     html += '<div class="dua-src">المصدر: «حصن المسلم من أذكار الكتاب والسنة» — د. سعيد بن علي بن وهف القحطاني.</div>';
@@ -2591,7 +2591,7 @@
       var snip = e.text.length > 60 ? e.text.slice(0, 60) + '…' : e.text;
       html += '<div class="my-az-row"><button class="row az-row" type="button" data-fav="' + esc(k) + '">' +
         '<span class="name az-snip">' + esc(snip) + '</span>' +
-        '<span class="meta">' + esc(e.mine ? 'أذكاري' : e.title) + (e.count ? ' · ' + (done >= e.count ? 'تم ✓' : done + ' / ' + e.count) : ' · ' + done) + '</span></button>' +
+        '<span class="meta">' + esc(e.mine ? 'أذكاري' : e.title) + (e.count ? ' · ' + (done >= e.count ? 'تم ✓' : ar(done) + ' من ' + ar(e.count)) : ' · ' + ar(done) + ' مفتوح') + '</span></button>' +
         '<button class="mini-btn" type="button" data-unstar="' + esc(k) + '">★</button></div>';
     });
     if (!shown) html += '<div class="about">مفيش أذكار معلّمة. دوس النجمة جنب أي ذكر.</div>';
@@ -2631,7 +2631,7 @@
       var done = myCounts()[it.id] || 0;
       html += '<div class="my-az-row"><button class="row az-row" type="button" data-open="' + idx + '">' +
         '<span class="name az-snip">' + esc(it.text.length > 60 ? it.text.slice(0, 60) + '…' : it.text) + '</span>' +
-        '<span class="meta">' + (it.count ? (done >= it.count ? 'تم ✓' : done + ' / ' + it.count) : done + ' · مفتوح') + '</span></button>' +
+        '<span class="meta">' + (it.count ? (done >= it.count ? 'تم ✓' : ar(done) + ' من ' + ar(it.count)) : ar(done) + ' · مفتوح') + '</span></button>' +
         starBtnHtml('my:' + it.id) +
         '<button class="mini-btn danger" type="button" data-del="' + idx + '">حذف</button></div>';
     });
