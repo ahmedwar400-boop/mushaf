@@ -732,7 +732,8 @@
     var box = $('#mushaf');
     box.innerHTML = '';
     bindHeadSync();
-    setTimeout(syncReadHead, 80); setTimeout(syncReadHead, 400); setTimeout(syncReadHead, 900);
+    setTimeout(syncReadHead, 80);
+    for (var _s = 1; _s <= 10; _s++) setTimeout(syncReadHead, 200 * _s);
     $('#read-surah-name').textContent = 'سورة ' + data.name;
     var first = data.ayahs[0];
     var lastA = data.ayahs[data.ayahs.length - 1];
