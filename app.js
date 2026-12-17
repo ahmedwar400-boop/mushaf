@@ -2851,10 +2851,10 @@
   /* ---------- عنوان الشريط العلوي: الجزء يمين، الصفحة وسط، السورة شمال ---------- */
   function setTopbarMushaf(jz, pg, names) {
     var t = $('#topbar-title'); if (!t) return;
-    var two = state.settings.tbTwo !== false;
     var label = names || '';
-    if (!two && label.indexOf(' · ') > 0) label = label.split(' · ')[0];
-    var key = (jz || '') + '|' + (pg || '') + '|' + label + '|' + (two ? 2 : 1);
+    /* القاعدة المتفق عليها: اسم سورة أول آية في الصفحة فقط (مش اسمين) */
+    if (label.indexOf(' · ') > 0) label = label.split(' · ')[0];
+    var key = (jz || '') + '|' + (pg || '') + '|' + label;
     if (t.dataset.k === key) return;
     t.dataset.k = key;
     t.classList.add('tb-mushaf');
