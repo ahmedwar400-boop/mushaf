@@ -2262,21 +2262,65 @@
     $$('#mode-seg button').forEach(function (b) {
       b.addEventListener('click', function () { setMode(b.dataset.mode); });
     });
+    /* السحب: لفوق (الأساسي) ولليمين = الصفحة التالية، ولتحت وللشمال = السابقة */
     var pb = $('#page-body');
-    var t0 = null;
+    var t0 = null, swFired = false;
+    var SW_UP = 24, SW_OTHER = 34, SW_V = 0.45;   /* لفوق أخفّ عتبة، وهو الأساسي */
+    function swScrollable(dir) {
+      var y = window.scrollY || document.documentElement.scrollTop || 0;
+      var max = Math.max(0, (document.documentElement.scrollHeight || 0) - window.innerHeight);
+      return dir > 0 ? (y < max - 4) : (y > 4);
+    }
+    function swBusy() {
+      if (pinchBusy()) return true;
+      if (document.body.classList.contains('pinching')) return true;
+      var sel = window.getSelection && window.getSelection();
+      if (sel && String(sel).length) return true;
+      return false;
+    }
+    /* قرار الاتجاه: المسافة والسرعة معًا.
+       فوق/تحت: نقلة سريعة (flick) أو الصفحة واصلة آخرها = تقليب، وسحب بطيء = تمرير عادي.
+       يمين/شمال: المسافة وحدها. */
+    function swDecide(dx, dy, v) {
+      var adx = Math.abs(dx), ady = Math.abs(dy);
+      var flick = v >= SW_V;
+      if (ady >= adx) {
+        if (dy <= -SW_UP && (flick || !swScrollable(1))) return 1;      /* فوق → التالية */
+        if (dy >= SW_OTHER && (flick || !swScrollable(-1))) return -1;  /* تحت → السابقة */
+        return 0;
+      }
+      if (dx >= SW_OTHER) return 1;    /* يمين → التالية */
+      if (dx <= -SW_OTHER) return -1;  /* شمال → السابقة */
+      return 0;
+    }
+    function swVel(dx, dy) {
+      var dt = Math.max(1, (window.performance && performance.now ? performance.now() : Date.now()) - t0.t);
+      return Math.sqrt(dx * dx + dy * dy) / dt;
+    }
     pb.addEventListener('touchstart', function (e) {
-      if (e.touches.length > 1 || pinchBusy()) { t0 = null; return; }
+      if (e.touches.length > 1 || swBusy() || state.settings.mode === 'scroll') { t0 = null; return; }
       var t = e.changedTouches[0];
-      t0 = { x: t.clientX, y: t.clientY };
+      t0 = { x: t.clientX, y: t.clientY, t: (window.performance && performance.now ? performance.now() : Date.now()) };
+      swFired = false;
     }, { passive: true });
+    pb.addEventListener('touchmove', function (e) {
+      if (!t0 || swFired) return;
+      if (e.touches.length > 1 || swBusy()) { t0 = null; return; }
+      var t = e.touches[0];
+      var dx = t.clientX - t0.x, dy = t.clientY - t0.y;
+      var dir = swDecide(dx, dy, swVel(dx, dy));
+      if (dir) {
+        swFired = true; t0 = null;
+        if (e.cancelable) e.preventDefault();   /* نمنع التمرير الطبيعي لما نقرر نقلب */
+        turnPage(dir);
+      }
+    }, { passive: false });
     pb.addEventListener('touchend', function (e) {
-      if (pinchBusy()) { t0 = null; return; }
-      if (!t0) return;
+      if (!t0 || swFired || swBusy()) { t0 = null; return; }
       var t = e.changedTouches[0];
       var dx = t.clientX - t0.x, dy = t.clientY - t0.y;
-      var horiz = state.settings.mode === 'hpage';
-      if (horiz && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) turnPage(dx < 0 ? 1 : -1);
-      else if (!horiz && Math.abs(dy) > 45 && Math.abs(dy) > Math.abs(dx)) turnPage(dy < 0 ? 1 : -1);
+      var dir = swDecide(dx, dy, swVel(dx, dy));
+      if (dir) { swFired = true; turnPage(dir); }
       t0 = null;
     }, { passive: true });
     pb.addEventListener('click', function (e) {
