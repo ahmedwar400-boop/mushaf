@@ -4218,6 +4218,8 @@
     $$('[data-seal]').forEach(function (el) { el.innerHTML = sealCompact(22); });
     $('#overlay').addEventListener('click', closeSheet);
     $('#btn-settings').addEventListener('click', openSettings);
+    var sh0 = $('#btn-settings-home');
+    if (sh0) sh0.addEventListener('click', openSettings);
     var tjBtn = $('#btn-tj');
     if (tjBtn) {
       tjBtn.classList.toggle('active', !!state.settings.tajweed);
