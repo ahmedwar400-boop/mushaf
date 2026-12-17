@@ -2825,7 +2825,7 @@
       var v = +($('#pg-input') || {}).value;
       if (v >= 1 && v <= 604) go(v);
     });
-    /* سحب بالإصبع أو بالماوس: سحب لليمين = التالية، سحب للشمال = السابقة */
+    /* سحب بالإصبع أو بالماوس: يمين/لتحت = التالية، شمال/لفوق = السابقة */
     var sx = null, sy = null, st = 0, moved = false;
     var wrap = box.querySelector('.pgwrap');
     if (wrap) {
@@ -2834,11 +2834,15 @@
         if (sx === null) return;
         var dx = x - sx, dy = y - sy, dt = Date.now() - st;
         sx = null; sy = null;
-        if (dt > 900) return;                       /* سحب بطيء جدًا = مش تقليب */
-        if (Math.abs(dx) < 60) return;              /* عتبة: السحب القصير ميتنفذش */
-        if (Math.abs(dx) < Math.abs(dy) * 1.4) return; /* سحب رأسي أكتر منه أفقي */
-        if (dx > 0 && n < 604) go(n + 1, 1);        /* لليمين → التالية */
-        else if (dx < 0 && n > 1) go(n - 1, -1);    /* للشمال → السابقة */
+        if (dt > 900) return;                        /* سحب بطيء جدًا = مش تقليب */
+        var ax = Math.abs(dx), ay = Math.abs(dy);
+        if (ax >= 60 && ax > ay * 1.4) {             /* سحب أفقي */
+          if (dx > 0 && n < 604) go(n + 1, 1);       /* لليمين → التالية */
+          else if (dx < 0 && n > 1) go(n - 1, -1);   /* للشمال → السابقة */
+        } else if (ay >= 60 && ay > ax * 1.4) {      /* سحب رأسي */
+          if (dy > 0 && n < 604) go(n + 1, 1);       /* لتحت → التالية */
+          else if (dy < 0 && n > 1) go(n - 1, -1);   /* لفوق → السابقة */
+        }
       };
       if (window.PointerEvent) {
         wrap.addEventListener('pointerdown', function (e) {
