@@ -1123,9 +1123,9 @@ body[data-layout="page"][data-view="read"] #mushaf::after { content: none; }
 body[data-theme="mushaf"] .ayah-num,
 body[data-layout="page"] .ayah-num {
   border: 0; box-shadow: none; background-color: transparent;
-  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%238a7434' stroke-width='1.15'%3E%3Ccircle cx='20' cy='20' r='18.4'/%3E%3Cellipse cx='20' cy='8.4' rx='3.0' ry='6.2' transform='rotate(0 20 20)'/%3E%3Cellipse cx='20' cy='8.4' rx='3.0' ry='6.2' transform='rotate(45 20 20)'/%3E%3Cellipse cx='20' cy='8.4' rx='3.0' ry='6.2' transform='rotate(90 20 20)'/%3E%3Cellipse cx='20' cy='8.4' rx='3.0' ry='6.2' transform='rotate(135 20 20)'/%3E%3Cellipse cx='20' cy='8.4' rx='3.0' ry='6.2' transform='rotate(180 20 20)'/%3E%3Cellipse cx='20' cy='8.4' rx='3.0' ry='6.2' transform='rotate(225 20 20)'/%3E%3Cellipse cx='20' cy='8.4' rx='3.0' ry='6.2' transform='rotate(270 20 20)'/%3E%3Cellipse cx='20' cy='8.4' rx='3.0' ry='6.2' transform='rotate(315 20 20)'/%3E%3Ccircle cx='20' cy='20' r='12.6'/%3E%3C/g%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%234a4030' stroke-width='1.2'%3E%3Ccircle cx='20' cy='20' r='18.4'/%3E%3Cellipse cx='20' cy='8.4' rx='3.0' ry='6.2' transform='rotate(0 20 20)'/%3E%3Cellipse cx='20' cy='8.4' rx='3.0' ry='6.2' transform='rotate(45 20 20)'/%3E%3Cellipse cx='20' cy='8.4' rx='3.0' ry='6.2' transform='rotate(90 20 20)'/%3E%3Cellipse cx='20' cy='8.4' rx='3.0' ry='6.2' transform='rotate(135 20 20)'/%3E%3Cellipse cx='20' cy='8.4' rx='3.0' ry='6.2' transform='rotate(180 20 20)'/%3E%3Cellipse cx='20' cy='8.4' rx='3.0' ry='6.2' transform='rotate(225 20 20)'/%3E%3Cellipse cx='20' cy='8.4' rx='3.0' ry='6.2' transform='rotate(270 20 20)'/%3E%3Cellipse cx='20' cy='8.4' rx='3.0' ry='6.2' transform='rotate(315 20 20)'/%3E%3Ccircle cx='20' cy='20' r='12.6'/%3E%3C/g%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: center; background-size: 100% 100%;
-  min-width: 2.15em; height: 2.15em; padding: 0;
+  min-width: 1.95em; height: 1.95em; padding: 0;
   color: var(--ayah); font-size: .46em; font-weight: 700;
 }
 /* اسم السورة في أول الصفحة: زي ترويسة المطبوع */
