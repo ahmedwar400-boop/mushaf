@@ -1,5 +1,5 @@
 /* الذكر الحكيم — service worker */
-var VERSION = 'mushaf-v262';
+var VERSION = 'mushaf-v263';
 var SHELL = [
   './', 'index.html', 'styles.css', 'app.js', 'prayer.js',
   'manifest.webmanifest', 'version.json', 'data/index.json', 'data/quarters.json', 'data/sajda.json',
@@ -64,7 +64,7 @@ self.addEventListener('fetch', function (e) {
 
   /* شبكة أولًا للكود نفسه حتى يوصل التحديث فورًا، والكاش بديل عند انقطاع النت */
   var fresh = /(?:^|\/)(index\.html|app\.js|styles\.css|prayer\.js|sw\.js|version\.json|manifest\.webmanifest)$/.test(url.pathname) || req.mode === 'navigate' ||
-    /\/data\/(ghazawat|hadith|hadith-extra|duas|azkar|daily)\.json$/.test(url.pathname);
+    /\/data\/(ghazawat|hadith|hadith-extra|duas|azkar|daily|quiz|quiz-meaning|faceyn|waqf)\.json$/.test(url.pathname);
   if (fresh) {
     e.respondWith(
       fetch(req, { cache: 'no-store' }).then(function (res) {
