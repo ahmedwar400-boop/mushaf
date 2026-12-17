@@ -700,14 +700,48 @@
     if (meta.textContent !== txt) meta.textContent = txt;
   }
 
+
+  /* ---------- هامش المصحف: الجزء ورقم الصفحة يتابعان أعلى آية ظاهرة أثناء التمرير ---------- */
+  var headSyncBound = false;
+  function syncReadHead() {
+    var head = $('#read-head'); if (!head || head.offsetParent === null) return;
+    if (document.body.classList.contains('pgmode')) return;
+    var ayahs = $$('#mushaf .ayah');
+    if (!ayahs.length) return;
+    var top = head.getBoundingClientRect().bottom + 4, cur = null;
+    for (var i = 0; i < ayahs.length; i++) {
+      var r = ayahs[i].getBoundingClientRect();
+      if (r.bottom > top) { cur = ayahs[i]; break; }
+    }
+    if (!cur) cur = ayahs[ayahs.length - 1];
+    var jz = cur.dataset.j, pg = cur.dataset.p, sn = cur.dataset.s;
+    var meta = $('#read-surah-meta'), pn = $('#read-page-num'), nm = $('#read-surah-name');
+    if (meta && jz && meta.textContent !== ('الجزء ' + ar(jz))) meta.textContent = 'الجزء ' + ar(jz);
+    if (pn && pg && pn.textContent !== ('صفحة ' + ar(pg))) pn.textContent = 'صفحة ' + ar(pg);
+    if (nm && sn && state.index && state.index.surahs && state.index.surahs[+sn - 1]) {
+      var want = 'سورة ' + state.index.surahs[+sn - 1].name;
+      if (nm.textContent !== want) nm.textContent = want;
+    }
+  }
+  function bindHeadSync() {
+    if (headSyncBound) return;
+    headSyncBound = true;
+    var ticking = false;
+    window.addEventListener('scroll', function () {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(function () { ticking = false; syncReadHead(); });
+    }, { passive: true });
+  }
   function renderMushaf(data, targetAyah) {
     var box = $('#mushaf');
     box.innerHTML = '';
+    bindHeadSync();
     $('#read-surah-name').textContent = 'سورة ' + data.name;
     var first = data.ayahs[0];
     var lastA = data.ayahs[data.ayahs.length - 1];
-    $('#read-surah-meta').textContent = 'الجزء ' + ar(first.j) + ' · صفحة ' + ar(first.p) +
-      (lastA.p !== first.p ? ' – ' + ar(lastA.p) : '');
+    $('#read-surah-meta').textContent = 'الجزء ' + ar(first.j);
+    var pn0 = $('#read-page-num'); if (pn0) pn0.textContent = 'صفحة ' + ar(first.p);
     if (data.n !== 1 && data.n !== 9 && state.index.bismillah) {
       var b = document.createElement('div');
       b.className = 'bismillah';
