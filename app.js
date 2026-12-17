@@ -2830,6 +2830,10 @@
     if (hdMeta) hdMeta.textContent = (jz ? 'الجزء ' + ar(jz) + ' · ' : '') + 'صفحة ' + ar(n);
   }
 
+  /* خطاف تدقيق: يعرض نص الهامش لصفحة معيّنة بدون تنقّل (يُستخدم في اختبار المطابقة) */
+  window.__mh = function (n) { syncPageHead(n); var h = $('#read-head'); return h ? h.innerText.replace(/\n/g, ' | ') : ''; };
+  window.__mhText = function () { syncReadHead(); var h = $('#read-head'); return h ? h.innerText.replace(/\n/g, ' | ') : ''; };
+
   function openPageViewer(n) {
     setView('read');
     document.body.classList.add('pgmode');
