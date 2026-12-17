@@ -1550,3 +1550,9 @@ body[data-theme="night"] .qz-goto { color: #d9b45a; }
 #view-quiz .qz-run { height: auto !important; min-height: calc(100dvh - 152px); overflow: visible !important; }
 #view-quiz .qz-frame { overflow: visible !important; }
 #view-quiz .qz-ayah-wrap { overflow: visible !important; }
+/* v260: على الشاشات القصيرة: الكلمة/الآية كاملة فوق، والاختيارات هي اللي بتتسكرول، والأزرار ثابتة تحت */
+@media (max-height: 700px) {
+  #view-quiz .qz-frame { overflow: hidden !important; }
+  #view-quiz .qz-ayah-wrap { flex: none !important; overflow: visible !important; max-height: 38%; }
+  #view-quiz #qz-opts { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+}
