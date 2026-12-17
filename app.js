@@ -889,6 +889,16 @@
     openSheet(html);
   }
 
+  /* علامة الوقف اللي على الكلمة، من بيانات قسم الوقف */
+  function waqfOf(word) {
+    if (!word || !state.waqf || !state.waqf.marks) return null;
+    for (var i = 0; i < state.waqf.marks.length; i++) {
+      var m = state.waqf.marks[i];
+      if (m.sym && word.indexOf(m.sym) >= 0) return m;
+    }
+    return null;
+  }
+
   function openWord(sn, ayahNum, wordIdx, tjKeys) {
     if (!sn) return;
     surahData(sn).then(function (d) {
@@ -911,6 +921,12 @@
         html += '<div class="no-meaning">مفيش معنى مسجّل للكلمة دي في كتاب «السراج في بيان غريب القرآن» — يمكنك تشوف تفسير الآية.</div>';
       }
       html += '<div class="ref">سورة ' + esc(d.name) + ' · آية ' + ar(a.n) + '</div>';
+      /* علامة وقف على الكلمة دي؟ نعرض معناها من قسم الوقف والابتداء */
+      var wq = waqfOf(w);
+      if (wq) {
+        html += '<div class="wq-inline"><span class="wq-sym wq-sym-sm"><span class="wq-base">\u0640</span>' + esc(wq.sym) + '</span>' +
+          '<span><b>' + esc(wq.label) + '</b> — ' + esc(wq.name) + '<br><span class="wq-sm-desc">' + esc(wq.desc) + '</span></span></div>';
+      }
       if (rules.length) {
         html += '<div class="rule-box">';
         rules.forEach(function (r) {
@@ -2362,7 +2378,7 @@
     var html = '';
     d.marks.forEach(function (m) {
       html += '<div class="wq-card">' +
-        '<div class="wq-top"><span class="wq-sym">\u25CC' + esc(m.sym) + '</span>' +
+        '<div class="wq-top"><span class="wq-sym"><span class="wq-base">\u0640</span>' + esc(m.sym) + '</span>' +
         '<span class="wq-label">' + esc(m.label) + '</span></div>' +
         '<div class="wq-name">' + esc(m.name) + '</div>' +
         '<div class="wq-desc">' + esc(m.desc) + '</div>';
@@ -2371,7 +2387,7 @@
           ' — «' + esc(m.ex.word) + '» ' +
           '<button class="btn-line wq-go" data-s="' + m.ex.s + '" data-a="' + m.ex.a + '">اذهب للآية</button></div>';
       } else {
-        html += '<div class="wq-ex wq-none">هذه العلامة مش مطبوعة في نص الطبعة اللي بنستخدمها، فمفيش مثال ليها في المصحف هنا.</div>';
+        html += '<div class="wq-ex wq-none">العلامة «لا» مش مطبوعة في مصحف المدينة اللي بنستخدمه، فمفيش مثال ليها في النص هنا. وحكمها: الوصل واجب إلا عند الضرورة.</div>';
       }
       html += '</div>';
     });
@@ -4454,6 +4470,7 @@
     applySettings();
     wire();
     setView('home');
+    fetch('data/waqf.json').then(function (r) { return r.json(); }).then(function (d) { state.waqf = d; }).catch(function () { });
     loadIndex().then(function () {
       if (state.last) renderResume();
       var params0 = new URLSearchParams(location.search);

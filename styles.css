@@ -1193,12 +1193,18 @@ body[data-theme="night"] .pgwrap { background: #0f1416; }
 /* ===== قسم الوقف والابتداء ===== */
 .wq-card { border: 1px solid var(--line); border-radius: 14px; background: var(--card); padding: 12px 14px; margin: 10px 0; }
 .wq-top { display: flex; align-items: center; gap: 12px; }
-.wq-sym { display: inline-flex; align-items: center; justify-content: center; min-width: 62px; height: 62px; border-radius: 12px;
-  background: color-mix(in srgb, var(--gold) 10%, var(--card)); border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
-  font-family: "Segoe UI", Tahoma, sans-serif; font-size: 40px; line-height: 1; color: var(--ink); }
+.wq-sym { display: inline-flex; align-items: flex-end; justify-content: center; min-width: 62px; height: 62px; padding-bottom: 6px; border-radius: 12px;
+  background: color-mix(in srgb, var(--gold) 9%, var(--card)); border: 1px solid color-mix(in srgb, var(--gold) 38%, transparent);
+  font-family: var(--qfont, "QuranHafs"), "Traditional Arabic", serif; font-size: 34px; line-height: 1; color: var(--ink); }
+.wq-base { color: color-mix(in srgb, var(--ink) 32%, transparent); }
 .wq-label { font-size: 15px; font-weight: 700; }
 .wq-name { font-size: 14px; color: var(--accent); margin-top: 4px; font-weight: 600; }
 .wq-desc { font-size: 13.5px; color: var(--ink); line-height: 1.9; margin-top: 4px; }
 .wq-ex { font-size: 13px; color: var(--muted); margin-top: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .wq-ex .btn-line { padding: 5px 10px; font-size: 12px; }
 .wq-none { color: var(--muted); }
+
+.wq-inline { display: flex; gap: 10px; align-items: center; margin: 10px 0 2px; padding: 9px 11px; border-radius: 12px;
+  background: color-mix(in srgb, var(--gold) 8%, var(--card)); border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent); font-size: 13.5px; }
+.wq-sym-sm { min-width: 44px; height: 44px; font-size: 24px; padding-bottom: 4px; }
+.wq-sm-desc { color: var(--muted); font-size: 12.5px; }
