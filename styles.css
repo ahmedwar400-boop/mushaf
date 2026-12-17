@@ -1486,3 +1486,9 @@ body[data-view="read"] #btn-bmk { display: grid; }
 /* ---------- صفحة «علم التجويد» بنفس روح الرئيسية (v237) ---------- */
 body[data-view="tajweed"] #topbar { display: none; }
 body[data-view="tajweed"] #tabbar { display: flex; }
+
+/* ---------- تاب التجويد في الشريط السفلي (v239) ---------- */
+#tab-tj { color: var(--muted); }
+#tab-tj.on { color: var(--accent); }
+#tab-tj svg { width: 19px; height: 19px; }
+#tabbar .tab span { white-space: nowrap; }

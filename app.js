@@ -232,6 +232,8 @@
     write('settings', state.settings);
     var b = $('#btn-tj');
     if (b) { b.classList.toggle('active', state.settings.tajweed); b.setAttribute('aria-pressed', state.settings.tajweed ? 'true' : 'false'); }
+    var tb = $('#tab-tj');
+    if (tb) { tb.classList.toggle('on', !!state.settings.tajweed); tb.setAttribute('aria-pressed', state.settings.tajweed ? 'true' : 'false'); }
     var chk = $('#chk-tajweed');
     if (chk) chk.checked = state.settings.tajweed;
     if (state.settings.mode === 'scroll') { if (state.surah) renderMushaf(state.surah); }
@@ -301,6 +303,7 @@
       if (el) el.hidden = (name !== v);
     });
     $$('#tabbar .tab').forEach(function (t) {
+      if (t.id === 'tab-tj') return;
       t.classList.toggle('active',
         v === 'index' ? t.dataset.go === 'fihris'
           : v === 'read' ? t.dataset.go === 'index'
@@ -4695,7 +4698,14 @@
     $('#page-num').addEventListener('keydown', function (e) { if (e.key === 'Enter') jumpToPage(); });
     $('#az-search').addEventListener('input', function (e) { renderAzkarList(e.target.value.trim()); });
 
+    var tabTj = $('#tab-tj');
+    if (tabTj) {
+      tabTj.addEventListener('click', function () { applyTajweed(!state.settings.tajweed); });
+      tabTj.classList.toggle('on', !!state.settings.tajweed);
+      tabTj.setAttribute('aria-pressed', state.settings.tajweed ? 'true' : 'false');
+    }
     $$('#tabbar .tab').forEach(function (t) {
+      if (t.id === 'tab-tj') return;
       t.addEventListener('click', function () {
         var go = t.dataset.go;
         if (go === 'home') { setView('home'); }
