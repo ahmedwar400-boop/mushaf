@@ -2479,11 +2479,18 @@
   function renderQiraat(q) {
     var box = $('#qir-list'); if (!box || !QIRAAT) return;
     var nq = (q || '').trim();
+    var nqNorm = normAr(nq);
     var items = QIRAAT.items.filter(function (e) {
       if (!nq) return true;
       var s = state.index.surahs.filter(function (x) { return x.n === e.s; })[0];
       var nm = s ? s.name : '';
-      return nm.indexOf(nq) >= 0 || String(e.a) === nq || (String(e.s) + ':' + e.a) === nq || nm.indexOf(nq) >= 0;
+      if (nm.indexOf(nq) >= 0 || String(e.a) === nq || (String(e.s) + ':' + e.a) === nq) return true;
+      if (!nqNorm) return false;
+      /* بحث بالكلمة: الكلمة كما في المصحف أو إحدى القراءات — بتطبيع للبحث بس */
+      return (e.i || []).some(function (g) {
+        if (normAr(g.w || '').indexOf(nqNorm) >= 0) return true;
+        return (g.r || []).some(function (r) { return normAr(r.t || '').indexOf(nqNorm) >= 0; });
+      });
     });
     QIR_FILTERED = items;
     box.innerHTML = '<div class="qir-meta">' + ar(items.length) + ' آية فيها اختلاف في القراءات</div>' +
@@ -2497,7 +2504,7 @@
     QIR_ROWS = 60;
     openSheet('<h3>اختلاف القراءات في الكلمة</h3>' +
       '<div class="section-sub">الكلمة كما وردت في المصحف، والقراءات التي قُرئت بها، ومن قرأ بكل قراءة</div>' +
-      '<div class="search-wrap"><input id="qir-search" type="search" placeholder="اكتب اسم السورة أو رقم الآية" autocomplete="off"></div>' +
+      '<div class="search-wrap"><input id="qir-search" type="search" placeholder="اكتب كلمة أو اسم السورة أو رقم الآية" autocomplete="off"></div>' +
       '<div id="qir-list" class="qir-list"><div class="qir-meta">جارٍ تحميل بيانات القراءات…</div></div>' +
       '<div class="dua-src">المصدر: الموسوعة القرآنية quranpedia.net — خدمة «القراءات» لكل آية، إصدار ' +
       esc(QIRAAT ? QIRAAT.version : '2026-12-12') + '.</div>');
@@ -3533,17 +3540,63 @@
     openSheet(html);
   }
 
-  function openHadith() {
+  function hadithItems(q) {
     var d = state.hadith;
-    if (!d) { openSheet('<h3>الأحاديث</h3><p class="about">محتاجة إنترنت أول مرة.</p>'); return; }
-    var html = '<h3>أحاديث نبوية</h3><div class="section-sub">نسخة أولى — ' + ar(d.items.length) +
-      ' حديثًا من الصحيحين، بالنص ورقم الحديث</div>';
-    d.items.forEach(function (it) {
-      html += '<div class="dua-item"><div class="ztext" style="font-size:15.5px">' + esc(it.text) + '</div>' +
+    if (!d) return [];
+    var nq = normAr(q || '');
+    if (!nq) return d.items;
+    return d.items.filter(function (it) {
+      return normAr(it.text || '').indexOf(nq) >= 0 ||
+        normAr(it.book || '').indexOf(nq) >= 0 ||
+        normAr(it.section || '').indexOf(nq) >= 0 ||
+        String(it.number) === (q || '').trim();
+    });
+  }
+  function renderHadithList(q) {
+    var box = $('#had-list'); if (!box) return;
+    var items = hadithItems(q);
+    if (!items.length) {
+      box.innerHTML = '<div class="about" style="text-align:center;padding:18px 8px">مفيش حديث فيه «' + esc(q) + '». جرّب كلمة تانية.</div>';
+      return;
+    }
+    var html = '<div class="qir-meta">' + ar(items.length) + ' حديث</div>';
+    items.slice(0, 60).forEach(function (it, i) {
+      html += '<div class="dua-item had-hit" data-h="' + items.indexOf(it) + '" role="button" tabindex="0">' +
+        '<div class="ztext" style="font-size:15.5px">' + esc(it.text) + '</div>' +
         '<div class="dref"><span>' + esc(it.book) + ' · حديث ' + ar(it.number) + (it.section ? ' · ' + esc(it.section) : '') + '</span></div></div>';
     });
-    html += '<div class="dua-src">المصدر: بيانات fawazahmed0/hadith-api — نسختا البخاري ومسلم بالعربية، والأرقام أرقام المجموعة نفسها. النص منسوخ كما هو دون تغيير.</div>';
-    openSheet(html);
+    if (items.length > 60) html += '<div class="qir-meta">بيان أول ' + ar(60) + ' من ' + ar(items.length) + ' — ضيّق البحث</div>';
+    box.innerHTML = html;
+    $$('#had-list .had-hit').forEach(function (el) {
+      el.addEventListener('click', function () {
+        var it = items[+el.dataset.h];
+        if (it) openHadithOne(it);
+      });
+    });
+  }
+  function openHadithOne(it) {
+    openSheet('<h3>حديث ' + ar(it.number) + '</h3>' +
+      '<div class="section-sub">' + esc(it.book) + (it.section ? ' · ' + esc(it.section) : '') + '</div>' +
+      '<div class="ztext" style="font-size:17px;line-height:2.1;margin-top:8px">' + esc(it.text) + '</div>' +
+      '<div class="dua-src">المصدر: بيانات fawazahmed0/hadith-api — ' + esc(it.book) + '، رقم ' + ar(it.number) + ' كما في المجموعة.</div>');
+  }
+  function openHadith() {
+    var d = state.hadith;
+    if (!d) {
+      openSheet('<h3>الأحاديث</h3><p class="about">جارٍ التحميل…</p>');
+      fetch('data/hadith.json').then(function (r) { return r.json(); }).then(function (dd) {
+        state.hadith = dd; openHadith();
+      }).catch(function () { openSheet('<h3>الأحاديث</h3><p class="about">محتاجة إنترنت أول مرة.</p>'); });
+      return;
+    }
+    openSheet('<h3>أحاديث نبوية</h3><div class="section-sub">' + ar(d.items.length) +
+      ' حديثًا من الصحيحين، بالنص ورقم الحديث</div>' +
+      '<div class="search-wrap"><input id="had-search" type="search" placeholder="ابحث في نص الحديث" autocomplete="off"></div>' +
+      '<div id="had-list"></div>' +
+      '<div class="dua-src">المصدر: بيانات fawazahmed0/hadith-api — نسختا البخاري ومسلم بالعربية، والأرقام أرقام المجموعة نفسها. النص منسوخ كما هو دون تغيير.</div>');
+    renderHadithList('');
+    var inp = $('#had-search');
+    if (inp) inp.addEventListener('input', function () { renderHadithList(inp.value); });
   }
 
   function openDuas() {

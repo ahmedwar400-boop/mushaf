@@ -1304,3 +1304,7 @@ body[data-theme="night"] .tf { color: #e0bb78; }
   #view-quiz .qz-actions { margin-top: 2px; }
   #view-quiz .qz-run { padding-bottom: 2px; }
 }
+
+/* نتائج بحث الحديث */
+.had-hit { cursor: pointer; }
+.had-hit:active { background: color-mix(in srgb, var(--gold) 10%, transparent); }
