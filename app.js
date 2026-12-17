@@ -323,7 +323,16 @@
     if (bi) bi.hidden = true;
     if (bt) bt.hidden = cleanIndex;
     var TITLES = { dhikr: 'الأذكار', index: 'فهرس المصحف', search: 'بحث', prayer: 'مواقيت الصلاة', khatma: 'الورد والختمة', azkar: 'الأذكار', daily: 'رسائل الأدعية', plate: 'لوحة المخارج', waqf: 'الوقف والابتداء', mutun: 'متون التجويد', makharij: 'مخارج الحروف وصفاتها', ghazawat: 'غزوات الرسول ﷺ', quiz: 'اختبار الحفظ' };
-    $('#topbar-title').textContent = TITLES[v] || 'الذكر الحكيم';
+    var tbT = $('#topbar-title');
+    if (v === 'read') {
+      /* v217: الشريط العلوي في وضع قراءة النص يحمل الجزء/السورة/الصفحة زي وضع صور الصفحات */
+      tbT.dataset.k = '';
+      setTimeout(syncReadHead, 40);
+    } else {
+      tbT.classList.remove('tb-mushaf');
+      tbT.dataset.k = '';
+      tbT.textContent = TITLES[v] || 'الذكر الحكيم';
+    }
     window.scrollTo(0, 0);
   }
 
@@ -705,11 +714,14 @@
   /* ---------- هامش المصحف: الجزء ورقم الصفحة يتابعان أعلى آية ظاهرة أثناء التمرير ---------- */
   var headSyncBound = false;
   function syncReadHead() {
-    var head = $('#read-head'); if (!head || head.offsetParent === null) return;
     if (document.body.classList.contains('pgmode')) return;
+    var vr = document.getElementById('view-read');
+    if (!vr || vr.hidden) return;
     var ayahs = $$('#mushaf .ayah');
     if (!ayahs.length) return;
-    var top = head.getBoundingClientRect().bottom + 4, cur = null;
+    /* المرجع هو حد الشريط العلوي نفسه (الهامش الداخلي #read-head مخفي في هذا الإصدار) */
+    var tb = document.querySelector('header#topbar') || document.querySelector('header') || $('#read-head');
+    var top = (tb ? tb.getBoundingClientRect().bottom : 0) + 4, cur = null;
     for (var i = 0; i < ayahs.length; i++) {
       var r = ayahs[i].getBoundingClientRect();
       if (r.bottom > top) { cur = ayahs[i]; break; }
@@ -717,6 +729,7 @@
     if (!cur) cur = ayahs[ayahs.length - 1];
     var jz = cur.dataset.j, pg = cur.dataset.p, sn = cur.dataset.s;
     var nm2 = (sn && state.index && state.index.surahs && state.index.surahs[+sn - 1]) ? state.index.surahs[+sn - 1].name : '';
+    if (pg) state.headPage = +pg;
     setTopbarMushaf(jz, pg, nm2);
   }
   function bindHeadSync() {
@@ -2992,9 +3005,9 @@
   }
   function openTbPicker(kind) {
     if (!state.index) return;
-    var curJuz = state.page ? juzOfPage(state.page) : (state.surah ? (state.index.pages.filter(function (x) { return x.s === state.surah.n && x.a >= 1; })[0] || {}).p : 1);
-    var curPage = state.page || 1;
-    var curPageForS = state.page || (state.surah ? state.surah.page || 1 : 1);
+    var curJuz = juzOfPage(state.page || state.headPage || (state.surah ? state.surah.page || 1 : 1));
+    var curPage = state.page || state.headPage || 1;
+    var curPageForS = state.page || state.headPage || (state.surah ? state.surah.page || 1 : 1);
     var piS = pageInfo(curPageForS);
     var curSurah = (piS && piS.s) ? piS.s : (state.surah ? state.surah.n : null);
     var html = '';
