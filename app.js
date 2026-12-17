@@ -727,6 +727,11 @@
       ticking = true;
       requestAnimationFrame(function () { ticking = false; syncReadHead(); });
     }, { passive: true });
+    /* شبكة أمان: مزامنة دورية خفيفة أثناء وجود شاشة القراءة (بعد القفز للآية أو تغيير السورة) */
+    setInterval(function () {
+      var v = document.getElementById('view-read');
+      if (v && !v.hidden) syncReadHead();
+    }, 500);
   }
   function renderMushaf(data, targetAyah) {
     var box = $('#mushaf');
