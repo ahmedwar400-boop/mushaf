@@ -370,6 +370,10 @@
     });
     savePos(first._sn, first.n, p);
     renderResume();
+    if (state.settings.mode !== 'scroll') {
+      var pb = $('#btn-prev-surah'), nb = $('#btn-next-surah');
+      if (pb && nb) { pb.disabled = p <= 1; nb.disabled = p >= 604; }
+    }
     window.scrollTo(0, 0);
     setTimeout(fixRubLines, 30);
   }
@@ -386,7 +390,27 @@
     var paged = (m !== 'scroll');
     $('#page-body').hidden = !paged;
     $('#mushaf').hidden = paged;
-    $$('.read-nav').forEach(function (x) { x.hidden = paged; });
+    /* شريط التنقّل: يقلّب صفحة في وضعي التقليب، وينتقل سورة في وضع التمرير */
+    var pb = $('#btn-prev-surah'), nb = $('#btn-next-surah');
+    if (pb && nb) {
+      pb.textContent = paged ? 'الصفحة السابقة' : 'السورة السابقة';
+      nb.textContent = paged ? 'الصفحة التالية' : 'السورة التالية';
+      pb.setAttribute('aria-label', pb.textContent);
+      nb.setAttribute('aria-label', nb.textContent);
+      pb.setAttribute('title', pb.textContent);
+      nb.setAttribute('title', nb.textContent);
+      if (paged) {
+        var cur = state.page == null ? 1 : state.page;
+        pb.disabled = cur <= 1;
+        nb.disabled = cur >= 604;
+      }
+    }
+  }
+
+  function navStep(dir) {
+    if (state.settings.mode !== 'scroll') { turnPage(dir); return; }
+    if (state.surah && dir < 0 && state.surah.n > 1) openSurah(state.surah.n - 1);
+    if (state.surah && dir > 0 && state.surah.n < 114) openSurah(state.surah.n + 1);
   }
 
   function setMode(m) {
@@ -2211,12 +2235,8 @@
     $('#resume-card').addEventListener('click', function () {
       if (state.last) openSurah(state.last.s, state.last.a);
     });
-    $('#btn-prev-surah').addEventListener('click', function () {
-      if (state.surah && state.surah.n > 1) openSurah(state.surah.n - 1);
-    });
-    $('#btn-next-surah').addEventListener('click', function () {
-      if (state.surah && state.surah.n < 114) openSurah(state.surah.n + 1);
-    });
+    $('#btn-prev-surah').addEventListener('click', function () { navStep(-1); });
+    $('#btn-next-surah').addEventListener('click', function () { navStep(1); });
 
     $$('#index-tabs .seg').forEach(function (b) {
       b.addEventListener('click', function () {
