@@ -3181,12 +3181,6 @@
     });
     html += '</select></div>';
 
-    html += '<div class="qz-label">عدد الأسئلة في الجولة</div><div class="chips" id="qz-n">';
-    [10, 20, 30, 50].forEach(function (n) {
-      html += '<button class="chip' + (f.n === n ? ' active' : '') + '" data-n="' + n + '">' + ar(n) + '</button>';
-    });
-    html += '</div>';
-
     html += '<button class="btn-line qz-start" id="qz-start"' + (pool.length ? '' : ' disabled') + '>ابدأ الاختبار</button>';
     if (mis.length) html += '<button class="btn-line qz-again" id="qz-mistakes">أعد الأسئلة الخاطئة · ' + ar(mis.length) + '</button>';
     html += '<div class="dua-src">' + esc(d.source) + '</div>';
@@ -3194,9 +3188,6 @@
 
     $$('#qz-types .chip').forEach(function (b) {
       b.addEventListener('click', function () { state.quizFilter.type = b.dataset.t; renderQuizHome(); });
-    });
-    $$('#qz-n .chip').forEach(function (b) {
-      b.addEventListener('click', function () { state.quizFilter.n = +b.dataset.n; renderQuizHome(); });
     });
     $('#qz-juz').addEventListener('change', function (e) { state.quizFilter.j = +e.target.value; renderQuizHome(); });
     $('#qz-surah').addEventListener('change', function (e) { state.quizFilter.s = +e.target.value; renderQuizHome(); });
@@ -3209,7 +3200,6 @@
     var pool = ids ? ids.map(qzFind).filter(Boolean) : quizPool().slice();
     if (!pool.length) return;
     shuffle(pool);
-    if (!ids) pool = pool.slice(0, state.quizFilter.n);
     state.quizRun = { items: pool, i: 0, right: 0, wrong: 0, answered: false, picked: -1 };
     renderQuestion();
   }
