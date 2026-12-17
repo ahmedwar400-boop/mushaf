@@ -416,6 +416,12 @@
       }
       if (cursor < w.length) html += esc(w.slice(cursor));
       wEl.innerHTML = html || esc(w);
+      var ruleSet = [];
+      Array.prototype.forEach.call(wEl.querySelectorAll('.tj'), function (sp) {
+        var cls = (sp.className || '').split(/\s+/).filter(function (x) { return x.indexOf('tj-') === 0; })[0];
+        if (cls) { var key = cls.slice(3); if (ruleSet.indexOf(key) < 0) ruleSet.push(key); }
+      });
+      if (ruleSet.length) wEl.dataset.tj = ruleSet.join(' ');
       wrap.appendChild(wEl);
       wrap.appendChild(document.createTextNode(' '));
     });
@@ -446,6 +452,73 @@
       }
     });
     return out;
+  }
+
+  /* شرح أحكام التجويد عند الضغط على الكلمة — الأبيات من المقدمة الجزرية */
+  var JZ = 'المقدمة الجزرية لابن الجزري';
+  var TJ_INFO = {
+    ghunnah: { name: 'غنّة', cause: 'نون أو ميم مشدّدة', plain: 'صوت يخرج من الخيشوم بمقدار حركتين، ولا يكون إلا في النون والميم.',
+      verse: 'وأظهر الغنة من نون ... ومن ميم إذا ما شددا وأخفين', src: JZ + ' — باب الغنة' },
+    ikhafa: { name: 'إخفاء', cause: 'نون ساكنة أو تنوين بعده حرف من حروف الإخفاء الخمسة عشر',
+      plain: 'لا تُظهر النون ولا تُدغم، بل تُخفى مع بقاء الغنة حركتين.',
+      verse: 'والقلب عند البا بغنة كذا ... إخفا لدى باقي الحروف أخذا', src: JZ + ' — باب النون الساكنة والتنوين' },
+    ikhafa_shafawi: { name: 'إخفاء شفوي', cause: 'ميم ساكنة قبل الباء',
+      plain: 'تُخفى الميم الساكنة عند الباء مع غنّة حركتين، من غير إطباق الشفتين.',
+      verse: 'الميم إن تسكن بغنة عند الباء ... على المختار من أهل الأداء', src: JZ + ' — باب الميم الساكنة' },
+    idgham_ghunnah: { name: 'إدغام بغنة', cause: 'نون ساكنة أو تنوين بعده حرف من (ي ن م و)',
+      plain: 'تُدغم النون في الحرف التالي فيصيران حرفًا واحدًا مشدّدًا مع غنّة حركتين.',
+      verse: 'وأدغمن بغنة في يومن ... إلا بكلمة كدنيا عنونوا', src: JZ + ' — باب النون الساكنة والتنوين' },
+    idgham_wo_ghunnah: { name: 'إدغام بغير غنة', cause: 'نون ساكنة أو تنوين بعده لام أو راء',
+      plain: 'تُدغم النون في اللام أو الراء إدغامًا كاملًا من غير غنّة.',
+      verse: 'فعند حرف الحلق أظهر وادغم ... في اللام والرا لا بغنة لزم', src: JZ + ' — باب النون الساكنة والتنوين' },
+    idgham_shafawi: { name: 'إدغام شفوي', cause: 'ميم ساكنة قبل ميم',
+      plain: 'تُدغم الميم الساكنة في الميم التي بعدها فتصيران ميمًا واحدة مشدّدة مع غنّة.' },
+    idgham_mutajanisayn: { name: 'إدغام متجانسين', cause: 'حرفان اتحدا مخرجًا واختلفا صفة',
+      plain: 'يُدغم الأول في الثاني لاتحاد مخرجهما، مثل الدال في التاء.' },
+    idgham_mutaqaribayn: { name: 'إدغام متقاربين', cause: 'حرفان تقاربا مخرجًا وصفة',
+      plain: 'يُدغم الأول في الثاني لتقارب مخرجهما وصفتهما، مثل اللام في الراء.' },
+    iqlab: { name: 'إقلاب', cause: 'نون ساكنة أو تنوين قبل الباء',
+      plain: 'تُقلب النون أو التنوين ميمًا مخفاة مع غنّة حركتين.',
+      verse: 'والقلب عند البا بغنة كذا ... إخفا لدى باقي الحروف أخذا', src: JZ + ' — باب النون الساكنة والتنوين' },
+    qalaqah: { name: 'قلقلة', cause: 'حرف من (ق ط ب ج د) ساكن',
+      plain: 'اضطراب الحرف عند سكونه حتى يُسمع له نبرة، وهي أقوى في الوقف.',
+      verse: 'وبينن مقلقلا إن سكنا ... وإن يكن في الوقف كان أبينا', src: JZ + ' — باب الصفات' },
+    madda_normal: { name: 'مدّ طبيعي', cause: 'حرف مدّ (ا و ي) ليس بعده همز ولا سكون',
+      plain: 'يُمدّ بمقدار حركتين، لا يزيد ولا ينقص.',
+      verse: 'والمد لازم وواجب أتى ... وجائز وهو وقصر ثبتا', src: JZ + ' — باب المد والقصر' },
+    madda_permissible: { name: 'مدّ جائز', cause: 'حرف مدّ بعده همز منفصل، أو سكون عارض عند الوقف',
+      plain: 'يجوز فيه القصر (حركتان) أو المد (أربع أو ست).',
+      verse: 'وجائز إذا أتى منفصلا ... أو عرض السكون وقفا مسجلا', src: JZ + ' — باب المد والقصر' },
+    madda_obligatory: { name: 'مدّ واجب (متصل)', cause: 'حرف مدّ بعده همز في الكلمة نفسها',
+      plain: 'يُمدّ أربع أو خمس حركات وجوبًا.',
+      verse: 'وواجب إن جاء قبل همزة ... متصلا إن جمعا بكلمة', src: JZ + ' — باب المد والقصر' },
+    madda_necessary: { name: 'مدّ لازم', cause: 'حرف مدّ بعده سكون لازم في الكلمة',
+      plain: 'يُمدّ ست حركات، وهو أطول المدود. وكلميّ مثقل إن جاء بعده حرف مشدّد.',
+      verse: 'فلازم إن جاء بعد حرف مد ... ساكن حالين وبالطول يمد', src: JZ + ' — باب المد والقصر' },
+    ham_wasl: { name: 'همزة وصل', cause: 'همزة تثبت في الابتداء وتسقط في الوصل',
+      plain: 'تُنطق إذا بدأت بها، وتسقط إذا وصلتها بما قبلها.' },
+    laam_shamsiyah: { name: 'لام شمسية', cause: 'ال التعريف قبل حرف شمسي',
+      plain: 'تُدغم اللام في الحرف الشمسي فلا تُنطق، ويُشدّد الحرف بعدها.' },
+    slnt: { name: 'حرف لا يُنطق', cause: 'حرف زائد في الرسم',
+      plain: 'مكتوب في المصحف ولا يُنطق، مثل الألف في «أنا» عند الوصل.' }
+  };
+
+  function openTajweedRule(w) {
+    var keys = (w.dataset.tj || '').split(' ').filter(Boolean);
+    var letters = [];
+    w.querySelectorAll('.tj').forEach(function (sp) { letters.push(sp.textContent); });
+    var html = '<h3>الحكم التجويدى</h3><div class="section-sub">في كلمة «' + esc(w.textContent) + '»' +
+      (letters.length ? ' — على: «' + esc(letters.join('، ')) + '»' : '') + '</div>';
+    keys.forEach(function (k) {
+      var info = TJ_INFO[k] || { name: (RULES[k] && RULES[k][0]) || k, plain: (RULES[k] && RULES[k][1]) || '' };
+      html += '<div class="tj-card"><div class="tj-card-h"><span class="legend-swatch tj-' + k + '">■</span><b>' + esc(info.name) + '</b></div>';
+      if (info.cause) html += '<div class="tj-line"><b>السبب:</b> ' + esc(info.cause) + '</div>';
+      if (info.plain) html += '<div class="tj-line">' + esc(info.plain) + '</div>';
+      if (info.verse) html += '<div class="mj-bayt"><span>' + esc(info.src || JZ) + '</span><p>' + esc(info.verse) + '</p></div>';
+      html += '</div>';
+    });
+    html += '<div class="dua-src">الأبيات من ' + JZ + ' — والنصّ منقول كما هو، والتلوين من بيانات التجويد في quran.com (حفص).</div>';
+    openSheet(html);
   }
 
   function openWord(ayahNum, wordIdx) {
@@ -1866,7 +1939,9 @@
       var num = e.target.closest('.ayah-num');
       if (num) { openAyahActions(+num.dataset.a); return; }
       var w = e.target.closest('.word');
-      if (w) openWord(+w.dataset.a, +w.dataset.w);
+      if (!w) return;
+      if (state.settings.tajweed && w.dataset.tj) { openTajweedRule(w); return; }
+      openWord(+w.dataset.a, +w.dataset.w);
     });
 
     $('#mushaf').addEventListener('click', function (e) {
