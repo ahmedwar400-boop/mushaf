@@ -2337,6 +2337,7 @@
   function openAzkar() {
     setView('azkar');
     renderMyBar();
+    renderFavBar();
     if (state.azkar) renderAzkarList('');
     else {
       $('#az-list').innerHTML = '<div class="about">جارٍ التحميل…</div>';
@@ -2402,9 +2403,10 @@
       var key = i + ':' + j;
       var done = state.azkarCounts.counts[key] || 0;
       var snip = it.text.length > 64 ? it.text.slice(0, 64) + '…' : it.text;
-      html += '<button class="row az-row" type="button" data-j="' + j + '">' +
+      html += '<div class="my-az-row"><button class="row az-row" type="button" data-j="' + j + '">' +
         '<span class="name az-snip">' + esc(snip) + '</span>' +
-        '<span class="meta">' + (done >= it.count ? 'تم ✓' : ar(j + 1) + ' / ' + ar(cat.items.length)) + '</span></button>';
+        '<span class="meta">' + (done >= it.count ? 'تم ✓' : ar(j + 1) + ' / ' + ar(cat.items.length)) + '</span></button>' +
+        starBtnHtml(i + ':' + j) + '</div>';
     });
     html += '<div class="dua-src">المصدر: «حصن المسلم من أذكار الكتاب والسنة» — د. سعيد بن علي بن وهف القحطاني.</div>';
     openSheet(html);
@@ -2413,6 +2415,14 @@
         var j = +b.dataset.j;
         closeSheet();
         setTimeout(function () { openDhikr(i, j); }, 180);
+      });
+    });
+    $$('#sheet-body [data-star]').forEach(function (b) {
+      b.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        var on = toggleStar(b.dataset.star);
+        b.textContent = on ? '★' : '☆';
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
     });
   }
@@ -2491,6 +2501,12 @@
         $('#dh-count-cap').textContent = 'باقي من ' + e.count;
       }
     }
+    var sb = $('#dh-star');
+    if (sb) {
+      var on = isStarred(e.key);
+      sb.textContent = on ? '★' : '☆';
+      sb.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
     $('#dh-prev').disabled = state.dhikr.idx === 0;
     $('#dh-next').disabled = state.dhikr.idx >= e.total - 1;
   }
@@ -2516,8 +2532,77 @@
     window.scrollTo(0, 0);
   }
 
+  /* ---------- المفضلة (النجمة) ---------- */
+  function azStars() { var o = read('azStars', {}); return o && typeof o === 'object' ? o : {}; }
+  function isStarred(k) { return !!azStars()[k]; }
+  function toggleStar(k) {
+    var o = azStars();
+    if (o[k]) delete o[k]; else o[k] = 1;
+    write('azStars', o);
+    renderFavBar();
+    return !!o[k];
+  }
+  function starBtnHtml(k) {
+    return '<button class="star-btn" type="button" data-star="' + esc(k) + '" aria-pressed="' + (isStarred(k) ? 'true' : 'false') + '">' + (isStarred(k) ? '★' : '☆') + '</button>';
+  }
+  function entryFor(key) {
+    if (key.indexOf('my:') === 0) {
+      var id = key.slice(3);
+      var list = myAdhkar();
+      var idx = list.findIndex(function (x) { return x.id === id; });
+      if (idx < 0) return null;
+      return { mine: true, idx: idx, text: list[idx].text, count: list[idx].count, key: key, title: 'أذكاري' };
+    }
+    var p = key.split(':'), ci = +p[0], ji = +p[1];
+    var cat = state.azkar && state.azkar.categories[ci];
+    if (!cat || !cat.items[ji]) return null;
+    return { mine: false, cat: ci, idx: ji, text: cat.items[ji].text, count: cat.items[ji].count, key: key, title: cat.name };
+  }
+  function renderFavBar() {
+    var b = $('#btn-fav');
+    if (!b) return;
+    var n = Object.keys(azStars()).filter(function (k) { return !!entryFor(k); }).length;
+    b.hidden = n === 0;
+    b.textContent = '★ المفضلة (' + n + ')';
+  }
+  function openFavList() {
+    var keys = Object.keys(azStars());
+    var html = '<h3>المفضلة</h3><div class="section-sub">الأذكار اللي علّمتها بنجمة — ومعاها الباب اللي جت منه، والعدّاد زي ما هو.</div>';
+    var shown = 0;
+    keys.forEach(function (k) {
+      var e = entryFor(k);
+      if (!e) return;
+      shown++;
+      var done = dhikrDone(e);
+      var snip = e.text.length > 60 ? e.text.slice(0, 60) + '…' : e.text;
+      html += '<div class="my-az-row"><button class="row az-row" type="button" data-fav="' + esc(k) + '">' +
+        '<span class="name az-snip">' + esc(snip) + '</span>' +
+        '<span class="meta">' + esc(e.mine ? 'أذكاري' : e.title) + (e.count ? ' · ' + (done >= e.count ? 'تم ✓' : done + ' / ' + e.count) : ' · ' + done) + '</span></button>' +
+        '<button class="mini-btn" type="button" data-unstar="' + esc(k) + '">★</button></div>';
+    });
+    if (!shown) html += '<div class="about">مفيش أذكار معلّمة. دوس النجمة جنب أي ذكر.</div>';
+    html += '<div class="dua-src">المصدر للأذكار المأخوذة من الكتاب: «حصن المسلم من أذكار الكتاب والسنة» — د. سعيد بن علي بن وهف القحطاني.</div>';
+    openSheet(html);
+    $$('#sheet-body [data-fav]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var e = entryFor(b.dataset.fav);
+        if (!e) return;
+        closeSheet();
+        setTimeout(function () { if (e.mine) openMyDhikr(e.idx); else openDhikr(e.cat, e.idx); }, 180);
+      });
+    });
+    $$('#sheet-body [data-unstar]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        toggleStar(b.dataset.unstar);
+        if (state.dhikr) renderDhikr();
+        openFavList();
+      });
+    });
+  }
+
   /* أذكاري: قائمة خاصة + إضافة/تعديل/حذف */
   function renderMyBar() {
+    renderFavBar();
     var b = $('#btn-my-azkar');
     if (!b) return;
     b.textContent = 'أذكاري (' + myAdhkar().length + ')';
@@ -2533,6 +2618,7 @@
       html += '<div class="my-az-row"><button class="row az-row" type="button" data-open="' + idx + '">' +
         '<span class="name az-snip">' + esc(it.text.length > 60 ? it.text.slice(0, 60) + '…' : it.text) + '</span>' +
         '<span class="meta">' + (it.count ? (done >= it.count ? 'تم ✓' : done + ' / ' + it.count) : done + ' · مفتوح') + '</span></button>' +
+        starBtnHtml('my:' + it.id) +
         '<button class="mini-btn" type="button" data-edit="' + idx + '">تعديل</button>' +
         '<button class="mini-btn danger" type="button" data-del="' + idx + '">حذف</button></div>';
     });
@@ -2540,6 +2626,14 @@
     openSheet(html);
     $$('#sheet-body [data-open]').forEach(function (b) {
       b.addEventListener('click', function () { var i = +b.dataset.open; closeSheet(); setTimeout(function () { openMyDhikr(i); }, 180); });
+    });
+    $$('#sheet-body [data-star]').forEach(function (b) {
+      b.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        var on = toggleStar(b.dataset.star);
+        b.textContent = on ? '★' : '☆';
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
     });
     $$('#sheet-body [data-edit]').forEach(function (b) {
       b.addEventListener('click', function () { openMyForm(+b.dataset.edit); });
@@ -2717,6 +2811,15 @@
     on('#dh-list', function () { if (state.dhikr && state.dhikr.mine) openMyList(); else if (state.dhikr) openAzkarCat(state.dhikr.cat); });
     on('#dh-cat', function () { if (state.dhikr && state.dhikr.mine) openMyList(); else if (state.dhikr) openAzkarCat(state.dhikr.cat); });
     on('#btn-my-azkar', openMyList);
+    on('#btn-fav', openFavList);
+    on('#dh-star', function () {
+      var e = dhikrEntry();
+      if (!e) return;
+      var on = toggleStar(e.key);
+      var sb = $('#dh-star');
+      sb.textContent = on ? '★' : '☆';
+      sb.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
     on('#btn-add-dhikr', function () { openMyForm(-1); });
     (function () {
       var host = $('#view-dhikr');
