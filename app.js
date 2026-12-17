@@ -3654,13 +3654,16 @@
     var d = state.hadith;
     if (!d) {
       openSheet('<h3>الأحاديث</h3><p class="about">جارٍ التحميل…</p>');
-      fetch('data/hadith.json').then(function (r) { return r.json(); }).then(function (dd) {
+      Promise.all([fetch('data/hadith.json').then(function (r) { return r.json(); }),
+        fetch('data/hadith-extra.json').then(function (r) { return r.json(); }).catch(function () { return { items: [] }; })
+      ]).then(function (rs) {
+        var dd = rs[0]; dd.items = dd.items.concat(rs[1].items || []);
         state.hadith = dd; openHadith();
       }).catch(function () { openSheet('<h3>الأحاديث</h3><p class="about">محتاجة إنترنت أول مرة.</p>'); });
       return;
     }
     openSheet('<h3>أحاديث نبوية</h3><div class="section-sub">' + ar(d.items.length) +
-      ' حديثًا من الصحيحين، بالنص ورقم الحديث</div>' +
+      ' حديثًا: الصحيحان والأربعون النووية والقدسية، بالنص ورقم الحديث</div>' +
       '<div class="search-wrap"><input id="had-search" type="search" placeholder="ابحث في نص الحديث" autocomplete="off"></div>' +
       '<div id="had-list"></div>' +
       '<div class="dua-src">المصدر: بيانات fawazahmed0/hadith-api — نسختا البخاري ومسلم بالعربية، والأرقام أرقام المجموعة نفسها. النص منسوخ كما هو دون تغيير.</div>');
@@ -4480,7 +4483,9 @@
 
   function unLoad() {
     var jobs = [];
-    if (!state.hadith) jobs.push(fetch('data/hadith.json').then(function (r) { return r.json(); }).then(function (d) { state.hadith = d; }));
+    if (!state.hadith) jobs.push(Promise.all([fetch('data/hadith.json').then(function (r) { return r.json(); }),
+      fetch('data/hadith-extra.json').then(function (r) { return r.json(); }).catch(function () { return { items: [] }; })
+    ]).then(function (rs) { rs[0].items = rs[0].items.concat(rs[1].items || []); state.hadith = rs[0]; }));
     if (!state.duas) jobs.push(fetch('data/duas.json').then(function (r) { return r.json(); }).then(function (d) { state.duas = d; }));
     if (!state.azkar) jobs.push(fetch('data/azkar.json').then(function (r) { return r.json(); }).then(function (d) { state.azkar = d; }));
     if (!state.ghazawat) jobs.push(fetch('data/ghazawat.json').then(function (r) { return r.json(); }).then(function (d) { state.ghazawat = d; }));
