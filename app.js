@@ -777,28 +777,59 @@
       if (v && !v.hidden) syncReadHead();
     }, 500);
   }
-  /* v224: في وضع قراءة النص، لو المستخدم في آخر السورة وسحب لفوق → السورة اللي بعدها فورًا */
+  /* v252: الانتقال للسورة التالية — سحب واحد ناعم عند آخر السورة، مع تحميل مسبق */
   var surahContinueBound = false;
+  var nextSurahPrefetched = 0;
+  function prefetchNextSurah() {
+    var n = state.surah ? state.surah.n : 0;
+    if (!n || n >= 114 || nextSurahPrefetched === n + 1) return;
+    nextSurahPrefetched = n + 1;
+    surahData(n + 1).catch(function () { nextSurahPrefetched = 0; });
+  }
+  function nearSurahEnd(px) {
+    return (window.scrollY + window.innerHeight) >= (document.documentElement.scrollHeight - (px || 160));
+  }
+  function goNextSurah() {
+    var n = state.surah ? state.surah.n : 0;
+    if (!n || n >= 114) return false;
+    /* لو السورة الجديدة متحمّلة، الانتقال فوري؛ ولو لأ بنحمّلها وننتقل */
+    var box = $('#mushaf');
+    if (box) { box.style.transition = 'opacity .12s ease'; box.style.opacity = '.35'; }
+    openSurah(n + 1, 1);
+    window.scrollTo(0, 0);
+    setTimeout(function () { if (box) { box.style.opacity = '1'; } }, 220);
+    return true;
+  }
   function bindSurahContinue() {
     if (surahContinueBound) return;
     surahContinueBound = true;
     var host = document.getElementById('view-read');
     if (!host) return;
-    var sy = null;
+    var sy = null, sMoved = false;
     host.addEventListener('touchstart', function (e) {
       sy = (e.touches && e.touches.length === 1) ? e.touches[0].clientY : null;
+      sMoved = false;
+    }, { passive: true });
+    host.addEventListener('touchmove', function (e) {
+      if (sy !== null && e.touches && e.touches.length === 1 && Math.abs(e.touches[0].clientY - sy) > 12) sMoved = true;
     }, { passive: true });
     host.addEventListener('touchend', function (e) {
       if (sy === null || !e.changedTouches || !e.changedTouches.length) return;
       var dy = e.changedTouches[0].clientY - sy; sy = null;
-      if (dy > -60) return;
+      if (dy > -40 || !sMoved) return;                    /* لازم سحب حقيقي لفوق */
       if (document.body.classList.contains('pgmode')) return;
-      var atBottom = (window.scrollY + window.innerHeight) >= (document.documentElement.scrollHeight - 16);
-      if (!atBottom) return;
-      var n = state.surah ? state.surah.n : 0;
-      if (!n || n >= 114) return;
-      openSurah(n + 1, 1);
-      window.scrollTo(0, 0);
+      if (!nearSurahEnd(220)) return;                     /* قريب من آخر السورة (مش لازم يكون ملزوق في الآخر) */
+      goNextSurah();
+    }, { passive: true });
+    /* عجلة الماوس/اللمس الدقيق: نفس السلوك عند آخر السورة */
+    host.addEventListener('wheel', function (e) {
+      if (document.body.classList.contains('pgmode')) return;
+      if (e.deltaY > 4 && nearSurahEnd(40)) goNextSurah();
+    }, { passive: true });
+    /* تحميل مسبق للسورة الجاية قبل ما نوصل للآخر */
+    window.addEventListener('scroll', function () {
+      if (document.body.classList.contains('pgmode')) return;
+      if (nearSurahEnd(1600)) prefetchNextSurah();
     }, { passive: true });
   }
   function renderMushaf(data, targetAyah) {
@@ -5586,7 +5617,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 251;
+  var APP_V = 252;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
