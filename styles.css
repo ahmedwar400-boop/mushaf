@@ -1228,3 +1228,7 @@ body[data-theme="night"] .btn-line, body[data-theme="night"] .wq-ex .btn-line { 
   background: color-mix(in srgb, var(--gold) 8%, var(--card)); border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent); font-size: 13.5px; }
 .wq-sym-sm { min-width: 40px; height: 40px; }
 .wq-sm-desc { color: var(--muted); font-size: 12.5px; }
+
+/* التفخيم: لون واحد هادي للمفخم فقط */
+.tf { color: #8a5a1a; }
+body[data-theme="night"] .tf { color: #e0bb78; }

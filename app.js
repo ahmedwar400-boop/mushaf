@@ -120,6 +120,100 @@
   /* مفاتيح ألوان التجويد تحت الصفحة — اختيارية ومحفوظة */
   var TJ_KEYS = ['ghunnah', 'ikhafa', 'idgham_ghunnah', 'iqlab', 'qalaqah', 'madda_normal', 'madda_necessary', 'ham_wasl', 'laam_shamsiyah'];
 
+
+  /* ===== التفخيم والترقيق: لون واحد للمفخم فقط، والمرقق بلون النص ===== */
+  var TF_ISTILA = '\u062E\u0635\u0636\u063A\u0637\u0642\u0638'; /* خ ص ض غ ط ق ظ */
+  var V_FATHA = '\u064E', V_DAMMA = '\u064F', V_KASRA = '\u0650', V_SUKUN = '\u0652', V_SHADDA = '\u0651';
+  function tfBase(w) { return w.replace(/[\u064B-\u0652\u0670\u0653-\u0655\u06D6-\u06ED\u0640]/g, ''); }
+  function tfVowel(w, i) {
+    for (var j = i + 1; j < w.length; j++) {
+      var c = w[j];
+      if (c === V_FATHA || c === V_DAMMA || c === V_KASRA || c === V_SUKUN) return c;
+      if (c === '\u064B' || c === '\u064C' || c === '\u064D') return c;
+      if (!isMarkCh(c)) return '';
+    }
+    return '';
+  }
+  function tfPrev(w, i) { for (var j = i - 1; j >= 0; j--) { if (!isMarkCh(w[j])) return j; } return -1; }
+  function tfNext(w, i) { for (var j = i + 1; j < w.length; j++) { if (!isMarkCh(w[j])) return j; } return -1; }
+  /* هل الحرف في الموضع i مفخم؟ (نرجع true فقط لو متأكدين؛ غير كده بلون النص) */
+  function tfIsTafkhim(w, i, prevWord) {
+    var c = w[i];
+    if (TF_ISTILA.indexOf(c) >= 0) return true;
+    if (c === '\u0631') { /* راء */
+      var v = tfVowel(w, i);
+      if (v === V_FATHA || v === V_DAMMA) return true;
+      if (v === V_KASRA) return false;
+      var p = tfPrev(w, i), pv = p < 0 ? '' : tfVowel(w, p);
+      if (pv === V_FATHA || pv === V_DAMMA) return true;
+      if (pv === V_KASRA) {
+        var n = tfNext(w, i);
+        if (n >= 0 && TF_ISTILA.indexOf(w[n]) >= 0 && tfVowel(w, n) !== V_KASRA) return true;
+        return false;
+      }
+      if (p >= 0 && pv === '') { /* راء ساكنة بعد حرف ساكن: ننظر حركة ما قبل الساكن */
+        var p2 = tfPrev(w, p), pv2 = p2 < 0 ? '' : tfVowel(w, p2);
+        if (pv2 === V_FATHA || pv2 === V_DAMMA) return true;
+      }
+      return false;
+    }
+    if (c === '\u0627' || c === '\u0670') { /* ألف المد تتبع ما قبلها */
+      var pa = tfPrev(w, i);
+      return pa >= 0 && TF_ISTILA.indexOf(w[pa]) >= 0;
+    }
+    if (c === '\u0644') { /* لام لفظ الجلالة */
+      var bare = tfBase(w);
+      if (bare === '\u0671\u0644\u0644\u0647' || bare === '\u0627\u0644\u0644\u0647' || bare === '\u0671\u0644\u0644\u0647\u0645' || bare === '\u0627\u0644\u0644\u0647\u0645') {
+        var nx = tfNext(w, i);
+        if (nx >= 0 && w.slice(i, nx).indexOf(V_SHADDA) >= 0) { /* اللام المشددة */
+          var pw = prevWord || '';
+          var pi = tfPrev(pw, pw.length);
+          var pvw = pi < 0 ? '' : tfVowel(pw, pi);
+          return pvw === V_FATHA || pvw === V_DAMMA;
+        }
+      }
+      return false;
+    }
+    return false;
+  }
+  function tfWrap(wEl, word, prevWord) {
+    if (!state.settings || !state.settings.tafkhim) return;
+    if (wEl.querySelector('.sajda-mark')) return;
+    var nodes = [], walk = function (n) {
+      for (var i = 0; i < n.childNodes.length; i++) {
+        var ch = n.childNodes[i];
+        if (ch.nodeType === 3) nodes.push(ch); else if (ch.nodeType === 1 && ch.tagName !== 'SPAN') walk(ch);
+        else if (ch.nodeType === 1) nodes.push(ch);
+      }
+    };
+    /* نلفّ داخل النصوص فقط، وأي span موجود (تلوين تجويد) نعديه زي ما هو */
+    var texts = [];
+    (function collect(n) {
+      for (var i = 0; i < n.childNodes.length; i++) {
+        var ch = n.childNodes[i];
+        if (ch.nodeType === 3) texts.push(ch);
+        else if (ch.nodeType === 1 && !/sajda-mark/.test(ch.className || '')) collect(ch);
+      }
+    })(wEl);
+    texts.forEach(function (t) {
+      var s = t.nodeValue, out = '', open = false;
+      for (var i = 0; i < s.length; i++) {
+        var c = s[i];
+        if (isMarkCh(c)) { out += c; continue; }
+        var on = tfIsTafkhim(s, i, prevWord);
+        if (on && !open) { out += '<span class="tf">'; open = true; }
+        else if (!on && open) { out += '</span>'; open = false; }
+        out += c;
+      }
+      if (open) out += '</span>';
+      if (out !== s) {
+        var sp = document.createElement('span');
+        sp.innerHTML = out;
+        t.parentNode.replaceChild(sp, t);
+      }
+    });
+  }
+
   function applyTajweed(on) {
     state.settings.tajweed = !!on;
     write('settings', state.settings);
@@ -725,6 +819,7 @@
       }
       if (cursor < w.length) html += esc(w.slice(cursor));
       wEl.innerHTML = (html || esc(w)).replace(/\u06E9/g, '<span class="sajda-mark" role="button" tabindex="0">\u06E9</span>');
+      tfWrap(wEl, w, words[i - 1]);
       var ruleSet = [];
       Array.prototype.forEach.call(wEl.querySelectorAll('.tj'), function (sp) {
         var cls = (sp.className || '').split(/\s+/).filter(function (x) { return x.indexOf('tj-') === 0; })[0];
@@ -1363,6 +1458,9 @@
       '<div class="tj-key">' + Object.keys(RULES).map(function (k) {
         return '<span class="tj-legend-i"><i class="tj-' + k + '">■</i>' + RULES[k][0] + '</span>';
       }).join('') + '</div>' +
+      '<div class="toggle-row" style="margin-top:10px"><span>تلوين التفخيم (حروف الاستعلاء والراء ولام لفظ الجلالة)</span>' +
+      '<label class="switch"><input type="checkbox" id="chk-tafkhim"' + (s.tafkhim ? ' checked' : '') + '><span class="track"></span></label></div>' +
+      '<div class="hint">لون واحد للمفخم بس، والمرقق بلون النص. الحالات اللي فيها وجهان مش بتتلوّن.</div>' +
       '<div class="hint">لما تدوس على كلمة ملوّنة يظهر الحكم مع معناها.</div>' +
       '<button class="btn-line" id="btn-tj-legend">دليل ألوان التجويد</button>' +
       '<button class="btn-line" id="btn-rules-doc" style="margin-top:8px">أحكام التجويد والمقادير</button>' +
@@ -1515,6 +1613,13 @@
     });
     $('#chk-tajweed').addEventListener('change', function (e) {
       applyTajweed(e.target.checked);
+    });
+    var chkTf = $('#chk-tafkhim');
+    if (chkTf) chkTf.addEventListener('change', function (e) {
+      state.settings.tafkhim = e.target.checked;
+      write('settings', state.settings);
+      if (state.settings.mode === 'scroll') { if (state.surah) renderMushaf(state.surah); }
+      else if (state.page) { openPage(state.page); }
     });
     var chkTjTap = $('#chk-tjtap');
     if (chkTjTap) chkTjTap.addEventListener('change', function (e) {
