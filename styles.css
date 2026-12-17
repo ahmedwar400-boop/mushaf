@@ -1468,3 +1468,17 @@ body[data-view="read"] #btn-bmk { display: grid; }
   text-wrap: pretty; hyphens: none;
 }
 #qz-opts .qz-opt { padding-inline: 14px; }
+
+/* ---------- v232: تايبوغرافي كارت الكلمة — من غير تمديد ولا مسافات واسعة ---------- */
+.word-card { word-spacing: normal; letter-spacing: 0; }
+.word-card .word-big, .word-card .word-big2 {
+  font-family: var(--qfont, "QuranHafs"), "Traditional Arabic", serif;
+  word-spacing: normal; letter-spacing: 0; text-align: center;
+  font-feature-settings: normal; font-kerning: normal;
+}
+.word-card .word-big2 { word-spacing: normal; }
+.word-card .meaning, .word-card .no-meaning { text-align: start; word-spacing: normal; letter-spacing: 0; text-wrap: pretty; }
+.word-card .ref { text-align: start; }
+.word-card .rule-box { word-spacing: normal; letter-spacing: 0; text-align: start; }
+.word-card .faceyn-box { text-align: start; word-spacing: normal; letter-spacing: 0; }
+.word-card .faceyn-box .wq-sm-desc { line-height: 1.85; }
