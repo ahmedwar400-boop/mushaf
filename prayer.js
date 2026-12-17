@@ -80,10 +80,13 @@
     return out;
   }
 
+  /* 12 ساعة بصيغة عربية: 5:12 م — أرقام غربية كما هو معتمد في التطبيق */
   function fmt(hours) {
     var total = Math.round(hours * 60);
     var h = Math.floor(total / 60) % 24, m = total % 60;
-    return pad(h) + ':' + pad(m);
+    if (h < 0) h += 24;
+    var h12 = h % 12; if (h12 === 0) h12 = 12;
+    return h12 + ':' + pad(m) + ' ' + (h < 12 ? 'ص' : 'م');
   }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
