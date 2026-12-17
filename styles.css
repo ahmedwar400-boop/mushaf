@@ -1411,3 +1411,7 @@ body:not([data-view="home"]) #btn-settings { display: none !important; }
 .row-t b { font-size: 15px; font-weight: 700; }
 .row-t span { font-size: 11.5px; color: var(--muted); }
 .row-c { color: var(--muted); font-size: 18px; }
+
+/* في الرئيسية: الهيدر الخاص بالرئيسية بدل الشريط العام (مفيش تكرار) */
+body[data-view="home"] #topbar { display: none; }
+body[data-view="home"] .view { padding-top: calc(env(safe-area-inset-top) + 8px); }
