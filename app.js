@@ -609,7 +609,7 @@
     wrap.dataset.j = a.j;
     wrap.dataset.p = a.p;
     /* علامة الربع: النص نفسه فيه ۞ — نستخدمه هو كهدف للضغط، من غير ما نضيف رمز تاني */
-    var nextQ = state.qmap && sn ? state.qmap[sn + ':' + (a.n + 1)] : null;
+    var nextQ = state.qmap && sn ? state.qmap[sn + ':' + a.n] : null;
     var rubAssigned = false;
     var words = a.t.split(' ');
     var offsets = [], pos = 0;
