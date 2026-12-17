@@ -173,8 +173,45 @@
       renderSurahs('');
       renderJuz();
       renderResume();
-      return idx;
+      return loadQuarters().then(function () { return idx; });
     });
+  }
+
+  /* أرباع القرآن: 240 رأس ربع من بيانات النص نفسه */
+  function loadQuarters() {
+    if (state.quarters) return Promise.resolve(state.quarters);
+    return fetch('data/quarters.json').then(function (r) { return r.json(); }).then(function (d) {
+      state.quarters = d.quarters || [];
+      state.qmap = {};
+      state.quarters.forEach(function (q) { state.qmap[q.s + ':' + q.a] = q; });
+      renderQuarters();
+      return state.quarters;
+    }).catch(function () { state.quarters = []; state.qmap = {}; });
+  }
+
+  function renderQuarters() {
+    var box = $('#list-rub');
+    if (!box || !state.quarters || !state.index) return;
+    box.innerHTML = '';
+    state.quarters.forEach(function (q) {
+      var s = state.index.surahs[q.s - 1];
+      var b = document.createElement('button');
+      b.className = 'row';
+      b.innerHTML = '<span class="num rub-n">' + ar(q.n) + '</span>' +
+        '<span class="name">الربع ' + ar(q.n) + ' <em class="rub-hizb">· الحزب ' + ar(Math.ceil(q.n / 4)) + '</em></span>' +
+        '<span class="meta">' + esc(s ? s.name : '') + ' · آية ' + ar(q.a) + ' · صفحة ' + ar(q.p) + '</span>';
+      b.addEventListener('click', function () { openSurah(q.s, q.a); });
+      box.appendChild(b);
+    });
+  }
+
+  function openRubInfo(q) {
+    var s = state.index.surahs[q.s - 1];
+    openSheet('<h3>بداية الربع ' + ar(q.n) + '</h3>' +
+      '<div class="section-sub">الحزب ' + ar(Math.ceil(q.n / 4)) + ' · الجزء ' + ar(q.juz) + ' · صفحة ' + ar(q.p) + '</div>' +
+      '<div class="rub-card"><div class="rub-card-n">' + ar(q.n) + '</div><div>سورة ' + esc(s ? s.name : '') +
+      ' — آية ' + ar(q.a) + '</div></div>' +
+      '<div class="dua-src">أرباع القرآن 240 ربعًا، كل جزء ثمانية أرباع، مأخوذة من بيانات النص نفسه (quranpedia.net، حفص).</div>');
   }
 
   function renderResume() {
@@ -329,7 +366,7 @@
           box.appendChild(b);
         }
       }
-      box.appendChild(buildAyah(a));
+      box.appendChild(buildAyah(a, a._sn));
     });
     savePos(first._sn, first.n, p);
     renderResume();
@@ -375,7 +412,7 @@
       b.textContent = state.index.bismillah;
       box.appendChild(b);
     }
-    data.ayahs.forEach(function (a) { box.appendChild(buildAyah(a)); });
+    data.ayahs.forEach(function (a) { box.appendChild(buildAyah(a, data.n)); });
     var end = document.createElement('div');
     end.className = 'end-card';
     end.innerHTML = '<div class="end-title">بلغت آخر سورة ' + esc(data.name) + '</div>' +
@@ -386,11 +423,21 @@
     $('#btn-next-surah').disabled = data.n >= 114;
   }
 
-  function buildAyah(a) {
+  function buildAyah(a, sn) {
     var wrap = document.createElement('span');
     wrap.className = 'ayah';
     wrap.id = 'a' + a.n;
     wrap.dataset.a = a.n;
+    var q = state.qmap && sn ? state.qmap[sn + ':' + a.n] : null;
+    if (q) {
+      var rm = document.createElement('span');
+      rm.className = 'rub-mark';
+      rm.dataset.rub = q.n;
+      rm.setAttribute('role', 'button');
+      rm.setAttribute('tabindex', '0');
+      rm.innerHTML = '<i>ربع</i><b>' + ar(q.n) + '</b>';
+      wrap.appendChild(rm);
+    }
     var words = a.t.split(' ');
     var offsets = [], pos = 0;
     words.forEach(function (w) { offsets.push(pos); pos += w.length + 1; });
@@ -1974,6 +2021,11 @@
     $('#mushaf').addEventListener('click', function (e) {
       var num = e.target.closest('.ayah-num');
       if (num) { openAyahActions(+num.dataset.a); return; }
+      var rm = e.target.closest('.rub-mark');
+      if (rm && state.qmap) {
+        var qq = state.quarters.filter(function (x) { return x.n === +rm.dataset.rub; })[0];
+        if (qq) { openRubInfo(qq); return; }
+      }
       var w = e.target.closest('.word');
       if (!w) return;
       if (state.settings.tajweed && w.dataset.tj) { openTajweedRule(w); return; }
@@ -2033,6 +2085,7 @@
         var tab = b.dataset.tab;
         $('#list-surah').hidden = tab !== 'surah';
         $('#list-juz').hidden = tab !== 'juz';
+        if ($('#list-rub')) $('#list-rub').hidden = tab !== 'rub';
         $('#surah-search-wrap').hidden = tab !== 'surah';
         $('#page-jump').hidden = tab !== 'page';
       });

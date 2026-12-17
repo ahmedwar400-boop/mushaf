@@ -890,3 +890,26 @@ body.tj-legend-on #view-read { padding-bottom: 108px; }
 .wt-none { color: var(--muted); font-size: 13px; }
 
 .mj-let.mj-tip text { font-size: 7.8px; }
+
+/* ===== علامة الربع — لون وهوية مختلفة عن ميدالية رقم الآية ===== */
+.rub-mark {
+  display: inline-flex; align-items: baseline; gap: .35em;
+  font-family: var(--qfont); font-size: .42em; line-height: 1;
+  padding: .38em .7em .3em; margin: 0 .5em;
+  border: 1px solid color-mix(in srgb, var(--accent) 62%, transparent);
+  border-radius: 999px; color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--paper));
+  vertical-align: middle; cursor: pointer; user-select: none; white-space: nowrap;
+  transform: translateY(-.06em);
+}
+.rub-mark i { font-style: normal; }
+.rub-mark b { font-family: "Segoe UI", Tahoma, sans-serif; font-size: .82em; font-weight: 600; opacity: .9; }
+.rub-mark:active { background: color-mix(in srgb, var(--accent) 18%, var(--paper)); }
+body[data-theme="night"] .rub-mark { color: #7fd2bb; border-color: color-mix(in srgb, #7fd2bb 55%, transparent);
+  background: color-mix(in srgb, #7fd2bb 10%, var(--paper)); }
+.rub-n { border-color: var(--accent) !important; color: var(--accent) !important; }
+.rub-hizb { font-style: normal; font-size: 11.5px; color: var(--muted); }
+.rub-card { display: flex; align-items: center; gap: 14px; padding: 14px; margin-top: 10px;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--card); font-size: 14px; }
+.rub-card-n { width: 54px; height: 54px; flex: none; display: grid; place-items: center; border-radius: 50%;
+  border: 1px solid var(--accent); color: var(--accent); font-size: 18px; font-weight: 600; }
