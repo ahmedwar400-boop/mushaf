@@ -66,7 +66,7 @@
   var state = {
     index: null,
     surah: null,
-    settings: Object.assign({ fs: 30, theme: 'cream', tajweed: true, tjTap: true, dst: 'auto', method: 'egypt', reciter: 'husary', font: 'hafs', layout: 'calm', mode: 'scroll', counter: true, viewer: 'text', tafsir: 'moyassar', tjLegend: true, adhkarReminder: false, remMorning: '06:30', remEvening: '18:00' }, read('settings', {})),
+    settings: Object.assign({ fs: 30, theme: 'cream', tajweed: true, tafkhim: true, tjTap: true, dst: 'auto', method: 'egypt', reciter: 'husary', font: 'hafs', layout: 'calm', mode: 'scroll', counter: true, viewer: 'text', tafsir: 'moyassar', tjLegend: true, adhkarReminder: false, remMorning: '06:30', remEvening: '18:00' }, read('settings', {})),
     last: read('last', null),
     loc: read('loc', { lat: 30.4647, lng: 31.1848, name: 'بنها، القليوبية' }),
     view: 'home',
@@ -5815,7 +5815,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 291;
+  var APP_V = 292;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
