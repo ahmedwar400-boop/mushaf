@@ -365,7 +365,7 @@
     }
     state.view = v;
     document.body.dataset.view = v;
-    ['home', 'tajweed', 'index', 'search', 'read', 'prayer', 'khatma', 'azkar', 'dhikr', 'daily', 'plate', 'mutun', 'makharij', 'ghazawat', 'quiz', 'waqf'].forEach(function (name) {
+    ['home', 'tajweed', 'index', 'search', 'read', 'prayer', 'khatma', 'azkar', 'dhikr', 'daily', 'plate', 'mutun', 'makharij', 'ghazawat', 'quiz', 'waqf', 'sources'].forEach(function (name) {
       var el = $('#view-' + name);
       if (el) el.hidden = (name !== v);
     });
@@ -392,7 +392,7 @@
     var bi = $('#btn-index'), bt = $('#btn-tj');
     if (bi) bi.hidden = true;
     if (bt) bt.hidden = cleanIndex;
-    var TITLES = { tajweed: 'علم التجويد', dhikr: 'الأذكار', index: 'فهرس المصحف', search: 'بحث', prayer: 'مواقيت الصلاة', khatma: 'الورد والختمة', azkar: 'الأذكار', daily: 'رسائل الأدعية', plate: 'لوحة المخارج', waqf: 'الوقف والابتداء', mutun: 'متون التجويد', makharij: 'مخارج الحروف وصفاتها', ghazawat: 'غزوات الرسول ﷺ', quiz: 'اختبار الحفظ' };
+    var TITLES = { tajweed: 'علم التجويد', dhikr: 'الأذكار', index: 'فهرس المصحف', search: 'بحث', prayer: 'مواقيت الصلاة', khatma: 'الورد والختمة', azkar: 'الأذكار', daily: 'رسائل الأدعية', plate: 'لوحة المخارج', waqf: 'الوقف والابتداء', mutun: 'متون التجويد', makharij: 'مخارج الحروف وصفاتها', ghazawat: 'غزوات الرسول ﷺ', quiz: 'اختبار الحفظ', sources: 'المصادر والتراخيص' };
     var tbT = $('#topbar-title');
     if (v === 'read') {
       /* v217: الشريط العلوي في وضع قراءة النص يحمل الجزء/السورة/الصفحة زي وضع صور الصفحات */
@@ -1924,12 +1924,10 @@
       '<button class="btn-line" id="btn-offline">تحميل المصحف كامل للاستخدام بدون نت</button>' +
       '<div class="hint" id="offline-status">المصحف بيتحمّل سورة سورة وأنت بتقرأ، وبيتخزن على جهازك.</div></div>';
     html += '<div class="setting-block"><h4>عن التطبيق</h4><div class="about">' +
-      '<b>نص المصحف:</b> الرسم العثماني (مصحف المدينة — حفص عن عاصم) من الموسوعة القرآنية quranpedia.net، إصدار 2026-12-16.<br>' +
-      '<b>التفسير:</b> التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف.<br>' +
-      '<b>صور صفحات المصحف:</b> مصحف المدينة (مجمع الملك فهد لطباعة المصحف الشريف) — 604 صفحة، مصدر الصور: مشروع SakinaDevGroup على GitHub (مصحف مدني، إصدار KFGQKPC V4)، والصور والخطوط ملك مجمع الملك فهد، تُستخدم كما هي دون تعديل مع ذكر المصدر.<br>' +
-      '<b>معاني الكلمات:</b> السراج في بيان غريب القرآن — د. محمد بن عبد العزيز الخضيري، مكتبة الملك فهد الوطنية.<br>' +
-      '<b>التجويد:</b> تلوين أحكام التجويد من بيانات quran.com.<br>' +
-      '<b>الخط:</b> Uthmanic Hafs (KFGQPC).</div>' +
+      '<b>نص المصحف:</b> الرسم العثماني (مصحف المدينة — حفص عن عاصم) من الموسوعة القرآنية quranpedia.net.<br>' +
+      '<b>التجويد:</b> تلوين أحكام التجويد من بيانات quran.com وTajweed Rule Corpus (Quranpedia).<br>' +
+      'كل المصادر وتراخيصها في صفحة واحدة.</div>' +
+      '<button class="btn-line" id="btn-sources-all" style="margin-top:10px">المصادر والتراخيص</button>' +
       '<div class="about" id="diag-box" style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">' + diagHtml() + '</div></div>';
     html += '</div>';
     return html;
@@ -2033,7 +2031,8 @@
         fr.readAsText(f);
       });
     }
-    var __g_btn_offline = $('#btn-offline'); if (__g_btn_offline) __g_btn_offline.addEventListener('click', downloadAll);  }
+    var __g_btn_offline = $('#btn-offline'); if (__g_btn_offline) __g_btn_offline.addEventListener('click', downloadAll);
+    var __g_src = $('#btn-sources-all'); if (__g_src) __g_src.addEventListener('click', function () { closeSheet(); openSources(); });  }
   function renderGenRows() {
     var box = $('#hub-gen');
     if (!box) return;
@@ -2857,6 +2856,40 @@
       (g.outcome ? '<div class="grow"><b>النتيجة:</b> ' + esc(g.outcome) + '</div>' : '') +
       (g.quote ? '<div class="gquote">«' + esc(g.quote) + '»</div>' : '') +
       '<div class="dua-src">' + esc(g.source) + '</div></div>');
+  }
+
+  /* ---------- صفحة المصادر والتراخيص (مستقلة) ---------- */
+  var SOURCES = [
+    ['نص المصحف', 'الرسم العثماني (مصحف المدينة — حفص عن عاصم)، من الموسوعة القرآنية quranpedia.net، إصدار 2026-12-16.', 'نُقل كما هو مع ذكر المصدر'],
+    ['التفسير الميسر', 'التفسير الميسر — مجمع الملك فهد لطباعة المصحف الشريف.', 'نُقل كما هو مع ذكر المصدر'],
+    ['صور صفحات المصحف', 'مصحف المدينة (604 صفحة) — مشروع SakinaDevGroup على GitHub، إصدار KFGQKPC V4.', 'الصور والخطوط ملك مجمع الملك فهد، تُستخدم كما هي دون تعديل مع ذكر المصدر'],
+    ['الخط', 'KFGQPC Uthmanic Hafs.', 'خط حر الاستخدام من مجمع الملك فهد'],
+    ['تلوين أحكام التجويد (6,143 آية)', 'بيانات التجويد من quran.com (حفص).', 'تُستخدم مع ذكر المصدر'],
+    ['Tajweed Rule Corpus', 'Quranpedia — حزمة quran.ws/tajwid-annotations (وسوم الأحكام للآيات اللي ملهاش بيانات عند quran.com).', 'CC BY 4.0 — Tajweed Rule Corpus, Quranpedia — https://github.com/quranpedia/tajweed-engine'],
+    ['معاني الكلمات', '«السراج في بيان غريب القرآن» — د. محمد بن عبد العزيز الخضيري، مكتبة الملك فهد الوطنية.', 'نُقلت المعاني كما هي مع ذكر المصدر'],
+    ['مفردات ألفاظ القرآن', '«المفردات في غريب القرآن» — الراغب الأصفهاني (ت 502هـ).', 'قيد التحقق — لم تُربط بالتطبيق بعد'],
+    ['متون التجويد', '«تحفة الأطفال» للجمزوري و«المقدمة الجزرية» لابن الجزري — من ويكي مصدر، مع رقم المراجعة.', 'ويكي مصدر (CC BY-SA) — النص منسوخ كما هو'],
+    ['اختلاف القراءات', 'الموسوعة القرآنية quranpedia.net — خدمة «القراءات»، إصدار 2026-12-12.', 'تُستخدم مع ذكر المصدر'],
+    ['الأحاديث', 'fawazahmed0/hadith-api — نسختا ara-bukhari و ara-muslim، بالترقيم كما في البيانات.', 'مشروع مفتوح على GitHub'],
+    ['الأذكار', '«حصن المسلم» — د. سعيد بن علي بن وهف القحطاني.', 'نُقل كما هو مع ذكر المصدر'],
+    ['الأدعية القرآنية', 'الموسوعة القرآنية quranpedia.net — موضوع «الأدعية الواردة في القرآن الكريم».', 'تُستخدم مع ذكر المصدر'],
+    ['الغزوات', '«البداية والنهاية» لابن كثير (نص منسوخ من ويكي مصدر).', 'ويكي مصدر — مع الإحالة إلى الروايات'],
+    ['الصوت', 'تلاوات من everyayah.com (الحصري، المنشاوي، عبد الباسط، السديس، الشريم، المعيقلي).', 'تُبثّ من المصدر ولا تُخزَّن على خوادمنا'],
+    ['مرجع تحقّق داخلي', '«الواضح في التجويد على مصحف برواية حفص ملون» — أ.د. محمد نعيم محمد هاني الساعي.', 'مرجع مراجعة فقط — لا يُنشر منه نص في التطبيق']
+  ];
+  function openSources() {
+    setView('sources');
+    var box = $('#sources-body');
+    if (!box) return;
+    var html = '<div class="about">كل مصدر دخل في التطبيق، وسطر الترخيص أو الإسناد الخاص بيه. لو مصدر اتغيّر أو اتشال، بيتغيّر هنا كمان.</div>';
+    html += '<div class="src-list">';
+    SOURCES.forEach(function (x) {
+      html += '<div class="src-item"><div class="src-name">' + esc(x[0]) + '</div>' +
+        '<div class="src-what">' + esc(x[1]) + '</div>' +
+        '<div class="src-lic">' + esc(x[2]) + '</div></div>';
+    });
+    html += '</div>';
+    box.innerHTML = html;
   }
 
   /* ---------- mutun (tajweed poems) ---------- */
@@ -4659,6 +4692,8 @@
     on('#btn-tj-legend2', openTajweedLegend);
 
     on('#btn-tj-rules', openRulesDoc);
+    on('#btn-sources-all', openSources);
+    on('#btn-src-back', function () { setView('home'); });
     on('#btn-makharij', openMakharij);
     var mjBody = $('#makharij-body');
     if (mjBody) mjBody.addEventListener('click', function (e) { if (e.target.closest('#btn-plate')) openPlate(); });
@@ -5815,7 +5850,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 292;
+  var APP_V = 293;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {

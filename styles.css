@@ -1645,3 +1645,10 @@ body[data-theme="night"] .qz-goto { color: #d9b45a; }
 .tf-legend { color: #8a5a1a; }
 body[data-theme="night"] .tf-legend { color: #e0bb78; }
 .tf-opt-row { margin: 4px 0 10px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+
+/* ---------- v293: صفحة المصادر والتراخيص ---------- */
+.src-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.src-item { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.src-name { font-weight: 700; color: var(--ink); font-size: 14.5px; margin-bottom: 4px; }
+.src-what { color: var(--ink); font-size: 13px; line-height: 1.8; opacity: .92; }
+.src-lic { color: var(--muted); font-size: 12px; line-height: 1.7; margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); }
