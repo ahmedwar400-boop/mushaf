@@ -3060,14 +3060,13 @@
       '<div>' + esc(t.name) + ' · أبيات ' + ar(bab.from) + '–' + ar(bab.to) + '</div></div>';
     out += '<div class="mushaf poem">';
     verses.forEach(function (v) {
-      out += '<div class="bayt"><span class="bayt-no">' + ar(v.n) + '</span>' +
-        '<span class="bayt-sadr">' + esc(v.s) + '</span><span class="bayt-ajuz">' + esc(v.a) + '</span></div>';
-      /* v295: شرح البيت بصياغتنا — واللي لسه مش مشروح بيتعلّم «قيد المراجعة» */
-      out += v.sh
-        ? '<div class="bayt-sh">' + esc(v.sh) + '</div>'
-        : '<div class="bayt-sh bayt-sh-pending">الشرح قيد المراجعة</div>';
+      /* v296: البيت نفسه قابل للضغط، ويفتح تبويب شرحه */
+      out += '<button class="bayt bayt-tap" data-bayt="' + v.n + '"><span class="bayt-no">' + ar(v.n) + '</span>' +
+        '<span class="bayt-sadr">' + esc(v.s) + '</span><span class="bayt-ajuz">' + esc(v.a) + '</span>' +
+        '<span class="bayt-chev">‹</span></button>';
     });
     out += '</div>';
+    out += '<button class="btn-line" id="mutun-babsh">شرح الباب كامل</button>';
     var prev = babIdx > 0 ? '<button data-nav="' + (babIdx - 1) + '">الباب السابق</button>' : '<button disabled>الباب السابق</button>';
     var next = babIdx < t.index.length - 1 ? '<button data-nav="' + (babIdx + 1) + '">الباب التالي</button>' : '<button disabled>الباب التالي</button>';
     out += '<div class="read-nav">' + prev + next + '</div>';
@@ -3078,7 +3077,39 @@
       b.addEventListener('click', function () { openMutun(t.id, +b.dataset.nav); });
     });
     $('#mutun-index').addEventListener('click', function () { openMutun(t.id); });
+    var bsh = $('#mutun-babsh');
+    if (bsh) bsh.addEventListener('click', function () { openBabSheet(t, bab); });
+    $$('#mutun-body .bayt-tap').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var v = t.verses.filter(function (x) { return x.n === +b.dataset.bayt; })[0];
+        if (v) openBaytSheet(t, v, bab);
+      });
+    });
     window.scrollTo(0, 0);
+  }
+
+  /* ---------- تبويبات شرح المتون: بيت واحد، أو الباب كامل ---------- */
+  function openBaytSheet(t, v, bab) {
+    var html = '<h3>شرح البيت ' + ar(v.n) + '</h3>' +
+      '<div class="section-sub">' + esc(t.name) + ' · ' + esc(bab.bab) + '</div>' +
+      '<div class="sh-bayt"><div>' + esc(v.s) + '</div><div>' + esc(v.a) + '</div></div>';
+    html += v.sh
+      ? '<div class="sh-body">' + esc(v.sh) + '</div>'
+      : '<div class="sh-body sh-pending">الشرح قيد المراجعة — لسه ما تحقّقناهوش، فمش بنكتب تخمين.</div>';
+    html += '<button class="btn-line" id="sh-bab-btn" style="margin-top:12px">شرح الباب كامل</button>';
+    openSheet(html);
+    var b = $('#sh-bab-btn');
+    if (b) b.addEventListener('click', function () { openBabSheet(t, bab); });
+  }
+  function openBabSheet(t, bab) {
+    var html = '<h3>' + esc(bab.bab) + '</h3>' +
+      '<div class="section-sub">' + esc(t.name) + ' · أبيات ' + ar(bab.from) + '–' + ar(bab.to) + '</div>';
+    if (bab.sh && bab.sh.length) {
+      html += '<div class="sh-body">' + bab.sh.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') + '</div>';
+    } else {
+      html += '<div class="sh-body sh-pending">شرح الباب قيد المراجعة — لسه ما تحقّقناهوش.</div>';
+    }
+    openSheet(html);
   }
 
   /* ---------- وضع صور صفحات المصحف (604 صفحة) ---------- */
@@ -5854,7 +5885,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 295;
+  var APP_V = 296;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
