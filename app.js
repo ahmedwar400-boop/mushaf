@@ -609,7 +609,7 @@
         curS = a._sn;
         var h = document.createElement('div');
         h.className = 'pg-surah';
-        h.textContent = 'سورة ' + a._sname;
+        h.innerHTML = surahBandHTML(a._sname);
         box.appendChild(h);
         if (a._sn !== 1 && a._sn !== 9 && a.n === 1 && state.index.bismillah) {
           var b = document.createElement('div');
@@ -884,6 +884,16 @@
       if (nearSurahEnd(1600)) prefetchNextSurah();
     }, { passive: true });
   }
+  /* v266: بانر اسم السورة بشكل صفحة المصحف المطبوعة (ميداليتين + اسم السورة) */
+  function surahBandHTML(name) {
+    var medal = '<svg class="sb-medal" viewBox="0 0 24 24" aria-hidden="true">' +
+      '<circle cx="12" cy="12" r="9.4" fill="none" stroke="currentColor" stroke-width="1"/>' +
+      '<circle cx="12" cy="12" r="5.6" fill="none" stroke="currentColor" stroke-width=".7"/>' +
+      '<path d="M12 7.1l1.15 3.75L16.9 12l-3.75 1.15L12 16.9l-1.15-3.75L7.1 12l3.75-1.15z" fill="currentColor"/>' +
+      '</svg>';
+    return '<div class="surah-band">' + medal + '<span class="sb-name">سورة ' + esc(name) + '</span>' + medal + '</div>';
+  }
+
   function renderMushaf(data, targetAyah) {
     var box = $('#mushaf');
     box.innerHTML = '';
@@ -896,6 +906,7 @@
     var lastA = data.ayahs[data.ayahs.length - 1];
     $('#read-surah-meta').textContent = 'الجزء ' + ar(first.j);
     var pn0 = $('#read-page-num'); if (pn0) pn0.textContent = 'صفحة ' + ar(first.p);
+    box.insertAdjacentHTML('beforeend', surahBandHTML(data.name));
     if (data.n !== 1 && data.n !== 9 && state.index.bismillah) {
       var b = document.createElement('div');
       b.className = 'bismillah';
@@ -5728,7 +5739,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 265;
+  var APP_V = 266;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
