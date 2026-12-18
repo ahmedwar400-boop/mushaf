@@ -175,7 +175,7 @@ body[data-theme="night"] .seg.active { color: #0c1113; }
 
 /* ===== v268: بانر السورة — صفحة مصحف مطبوعة، زخرفة وألوان ===== */
 .surah-band {
-  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 6px;
   margin: 2px 0 12px; padding: 7px 10px; border-radius: 14px;
   border: 1.5px solid #c9a227;
   background:
@@ -201,16 +201,13 @@ body[data-theme="night"] .seg.active { color: #0c1113; }
 }
 .sb-meta { flex: none; font-size: 10.5px; line-height: 1.6; color: #40607a; white-space: nowrap; }
 .sb-name {
-  flex: 1 1 auto; min-width: 0; text-align: center;
+  text-align: center;
   font-family: var(--qfont); font-size: calc(var(--fs) * .82); line-height: 1.7;
   color: #16324f; letter-spacing: .01em;
   text-shadow: 0 1px 0 rgba(255, 255, 255, .5);
 }
-.sb-orn {
-  font-family: "Segoe UI Symbol", "Noto Naskh Arabic", serif;
-  font-size: calc(var(--fs) * .92); line-height: 1; color: #a8842f;
-  flex: none; opacity: .95;
-}
+.sb-orn { width: 15px; height: 15px; flex: none; color: #b08c2e; opacity: .95; }
+.sb-center { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 9px; }
 .pg-surah { margin: 12px 0 6px; }
 .pg-surah .surah-band { margin: 0; }
 .ayah { transition: background .3s ease; border-radius: 6px; }

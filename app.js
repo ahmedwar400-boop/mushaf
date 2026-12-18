@@ -887,9 +887,18 @@
   /* v266: بانر اسم السورة بشكل صفحة المصحف المطبوعة (ميداليتين + اسم السورة) */
   function surahBandHTML(n, name, juz, page) {
     var s = (state.index && state.index.surahs && state.index.surahs[n - 1]) || null;
+    var rosette = '<svg class="sb-orn" viewBox="0 0 24 24" aria-hidden="true">' +
+      '<g fill="currentColor">' +
+      '<ellipse cx="12" cy="6.2" rx="2.1" ry="4"/><ellipse cx="12" cy="17.8" rx="2.1" ry="4"/>' +
+      '<ellipse cx="6.2" cy="12" rx="4" ry="2.1"/><ellipse cx="17.8" cy="12" rx="4" ry="2.1"/>' +
+      '<ellipse cx="7.9" cy="7.9" rx="2.5" ry="1.35" transform="rotate(-45 7.9 7.9)"/>' +
+      '<ellipse cx="16.1" cy="7.9" rx="2.5" ry="1.35" transform="rotate(45 16.1 7.9)"/>' +
+      '<ellipse cx="7.9" cy="16.1" rx="2.5" ry="1.35" transform="rotate(45 7.9 16.1)"/>' +
+      '<ellipse cx="16.1" cy="16.1" rx="2.5" ry="1.35" transform="rotate(-45 16.1 16.1)"/>' +
+      '</g><circle cx="12" cy="12" r="2.1" fill="#fffdf7"/></svg>';
     return '<div class="surah-band">' +
       (s && s.type ? '<span class="sb-type">' + esc(s.type) + '</span>' : '') +
-      '<span class="sb-name">سورة ' + esc(name) + '</span>' +
+      '<span class="sb-center">' + rosette + '<span class="sb-name">سورة ' + esc(name) + '</span>' + rosette + '</span>' +
       (s && s.ayahs ? '<span class="sb-meta">' + ar(s.ayahs) + ' آية</span>' : '') +
       '</div>';
   }
@@ -5740,7 +5749,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 272;
+  var APP_V = 274;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
