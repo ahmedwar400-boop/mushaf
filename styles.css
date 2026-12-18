@@ -496,7 +496,18 @@ body[data-theme="night"] .chip.active { color: #0c1113; }
 
 /* ---------- mutun (poems) ---------- */
 .mushaf.poem { font-family: "AmiriQuran", "QuranHafs", serif; font-size: calc(var(--fs) * .8); line-height: 2.2; }
-.bayt { display: flex; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.bayt { display: flex; gap: 10px; padding: 18px 0 20px; border-bottom: 1px solid var(--line); align-items: baseline;
+  line-height: 2.5; row-gap: 14px; }
+/* v297: مساحة تنفّس للحركات بين الشطرين وبين الأبيات على الموبايل */
+.bayt { display: grid; grid-template-columns: 20px 1fr 1fr; column-gap: 10px; align-items: start; }
+.bayt-no { padding-top: 6px; }
+@media (max-width: 480px) {
+  .mushaf.poem { font-size: calc(var(--fs) * .52); line-height: 2.1; }
+  .bayt { grid-template-columns: 20px 1fr; row-gap: 10px; padding: 14px 0 16px; }
+  .bayt-no { grid-column: 1; grid-row: 2; }
+  .bayt-sadr { grid-column: 2; grid-row: 2; }
+  .bayt-ajuz { grid-column: 2; grid-row: 3; }
+}
 .bayt:last-child { border-bottom: 0; }
 .bayt-no { color: var(--gold); font-size: 11px; font-family: "Segoe UI", sans-serif; min-width: 18px; }
 .bayt-sadr, .bayt-ajuz { flex: 1; text-align: center; }
