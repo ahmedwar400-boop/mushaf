@@ -365,7 +365,7 @@
     }
     state.view = v;
     document.body.dataset.view = v;
-    ['home', 'tajweed', 'index', 'search', 'read', 'prayer', 'khatma', 'azkar', 'dhikr', 'daily', 'plate', 'mutun', 'makharij', 'ghazawat', 'quiz', 'waqf', 'sources'].forEach(function (name) {
+    ['home', 'tajweed', 'index', 'search', 'read', 'prayer', 'khatma', 'azkar', 'dhikr', 'daily', 'plate', 'mutun', 'makharij', 'ghazawat', 'quiz', 'waqf', 'sources', 'umrah'].forEach(function (name) {
       var el = $('#view-' + name);
       if (el) el.hidden = (name !== v);
     });
@@ -392,7 +392,7 @@
     var bi = $('#btn-index'), bt = $('#btn-tj');
     if (bi) bi.hidden = true;
     if (bt) bt.hidden = cleanIndex;
-    var TITLES = { tajweed: 'علم التجويد', dhikr: 'الأذكار', index: 'فهرس المصحف', search: 'بحث', prayer: 'مواقيت الصلاة', khatma: 'الورد والختمة', azkar: 'الأذكار', daily: 'رسائل الأدعية', plate: 'لوحة المخارج', waqf: 'الوقف والابتداء', mutun: 'متون التجويد', makharij: 'مخارج الحروف وصفاتها', ghazawat: 'غزوات الرسول ﷺ', quiz: 'اختبار الحفظ', sources: 'المصادر والتراخيص' };
+    var TITLES = { tajweed: 'علم التجويد', dhikr: 'الأذكار', index: 'فهرس المصحف', search: 'بحث', prayer: 'مواقيت الصلاة', khatma: 'الورد والختمة', azkar: 'الأذكار', daily: 'رسائل الأدعية', plate: 'لوحة المخارج', waqf: 'الوقف والابتداء', mutun: 'متون التجويد', makharij: 'مخارج الحروف وصفاتها', ghazawat: 'غزوات الرسول ﷺ', quiz: 'اختبار الحفظ', sources: 'المصادر والتراخيص', umrah: 'العمرة' };
     var tbT = $('#topbar-title');
     if (v === 'read') {
       /* v217: الشريط العلوي في وضع قراءة النص يحمل الجزء/السورة/الصفحة زي وضع صور الصفحات */
@@ -2858,6 +2858,47 @@
       '<div class="dua-src">' + esc(g.source) + '</div></div>');
   }
 
+  /* ---------- قسم العمرة: أدعية المراحل + إرشادات ---------- */
+  function openUmrah() {
+    setView('umrah');
+    var box = $('#umrah-body');
+    if (!box) return;
+    var render = function (d) {
+      state.umrah = d;
+      var html = '<div class="about">أدعية وأذكار العمرة مرتبة على مراحل الرحلة، وبعدها إرشادات عملية.</div>';
+      html += '<div class="um-stages">';
+      d.stages.forEach(function (st, i) {
+        html += '<button class="row um-stage" data-st="' + i + '"><span class="num">' + ar(i + 1) + '</span>' +
+          '<span class="name">' + esc(st.name) + '</span><span class="meta">' + ar(st.items.length) + ' ذكر</span></button>';
+      });
+      html += '</div>';
+      html += '<div class="hub-sec">إرشادات</div><div class="um-guide">';
+      d.guide.forEach(function (g, i) {
+        html += '<div class="gcard"><h3>' + esc(g.t) + '</h3>' +
+          g.items.map(function (x, j) { return '<div class="grow">' + ar(j + 1) + '. ' + esc(x) + '</div>'; }).join('') + '</div>';
+      });
+      html += '</div><div class="dua-src">' + esc(d.source) + '</div>';
+      box.innerHTML = html;
+      $$('#umrah-body .um-stage').forEach(function (b) {
+        b.addEventListener('click', function () { openUmrahStage(d.stages[+b.dataset.st]); });
+      });
+    };
+    if (state.umrah) { render(state.umrah); return; }
+    box.innerHTML = '<div class="about">جارٍ التحميل…</div>';
+    fetch('data/umrah.json').then(function (r) { return r.json(); }).then(render).catch(function () {
+      box.innerHTML = '<div class="about">محتاج إنترنت أول مرة.</div>';
+    });
+  }
+  function openUmrahStage(st) {
+    var html = '<h3>' + esc(st.name) + '</h3>';
+    st.items.forEach(function (it) {
+      html += '<div class="um-item"><div class="um-t">' + esc(it.t) + '</div>' +
+        '<div class="um-d">' + esc(it.d) + '</div>' +
+        (it.r ? '<div class="um-r">' + esc(it.r) + '</div>' : '') + '</div>';
+    });
+    openSheet(html);
+  }
+
   /* ---------- صفحة المصادر والتراخيص (مستقلة) ---------- */
   var SOURCES = [
     ['نص المصحف', 'الرسم العثماني (مصحف المدينة — حفص عن عاصم)، من الموسوعة القرآنية quranpedia.net، إصدار 2026-12-16.', 'نُقل كما هو مع ذكر المصدر'],
@@ -4728,6 +4769,8 @@
 
     on('#btn-tj-rules', openRulesDoc);
     on('#btn-sources-all', openSources);
+    on('#btn-umrah', openUmrah);
+    on('#btn-umrah-back', function () { setView('home'); });
     on('#btn-src-back', function () { setView('home'); });
     on('#btn-makharij', openMakharij);
     var mjBody = $('#makharij-body');
@@ -5885,7 +5928,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 299;
+  var APP_V = 300;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {

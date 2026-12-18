@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="الذكر الحكيم">
-<link rel="stylesheet" href="styles.css?v=299">
+<link rel="stylesheet" href="styles.css?v=300">
 </head>
 <body data-theme="cream" data-view="home">
 
@@ -100,6 +100,11 @@
     <button class="row" id="btn-ghazawat">
       <svg viewBox="0 0 24 24"><path d="M6 21V4"/><path d="M6 5h11l-2.4 3.5L17 12H6"/></svg>
       <span class="row-t"><b>غزوات الرسول ﷺ</b><span>خط زمني بمصادره</span></span>
+      <span class="row-c">‹</span>
+    </button>
+    <button class="row" id="btn-umrah">
+      <svg viewBox="0 0 24 24"><path d="M12 3.5l7 4v9l-7 4-7-4v-9z"/><path d="M12 8.5l3 1.8v3.4l-3 1.8-3-1.8v-3.4z"/></svg>
+      <span class="row-t"><b>العمرة</b><span>أدعية المراحل وإرشادات المناسك</span></span>
       <span class="row-c">‹</span>
     </button>
     <button class="row" id="btn-duas">
@@ -229,6 +234,16 @@
   <div id="tj-legend" class="tj-legend" hidden></div>
 </main>
 
+
+<main id="view-umrah" class="view" hidden>
+  <div class="home-top">
+    <button class="ht-ico" id="btn-umrah-back" aria-label="رجوع">
+      <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+    <div class="ht-title">العمرة</div>
+  </div>
+  <div id="umrah-body" class="about-wrap"></div>
+</main>
 
 <main id="view-sources" class="view" hidden>
   <div class="home-top">
@@ -481,6 +496,6 @@
 </section>
 
 <script src="prayer.js?v=29"></script>
-<script src="app.js?v=299"></script>
+<script src="app.js?v=300"></script>
 </body>
 </html>

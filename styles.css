@@ -1684,3 +1684,11 @@ body[data-theme="night"] .tf-legend { color: #e0bb78; }
 .sh-body { font-size: 14px; line-height: 2; color: var(--ink); }
 .sh-body p { margin: 0 0 10px; }
 .sh-pending { color: var(--muted); }
+
+/* ---------- v300: قسم العمرة ---------- */
+.um-stages { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 16px; }
+.um-item { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
+.um-t { font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+.um-d { font-family: "QuranHafs", serif; font-size: 20px; line-height: 2; text-align: start; }
+.um-r { color: var(--muted); font-size: 12px; margin-top: 6px; }
+.um-guide .grow { font-size: 14px; line-height: 1.9; }
