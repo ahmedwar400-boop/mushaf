@@ -495,18 +495,20 @@ body[data-theme="night"] .chip.active { color: #0c1113; }
 .legend-swatch { font-size: 18px; line-height: 1.4; }
 
 /* ---------- mutun (poems) ---------- */
-.mushaf.poem { font-family: "AmiriQuran", "QuranHafs", serif; font-size: calc(var(--fs) * .8); line-height: 2.2; }
+.mushaf.poem { font-family: "QuranHafs", "AmiriQuran", serif; font-size: calc(var(--fs) * .78); line-height: 2.05; }
 .bayt { display: flex; gap: 10px; padding: 18px 0 20px; border-bottom: 1px solid var(--line); align-items: baseline;
   line-height: 2.5; row-gap: 14px; }
 /* v297: مساحة تنفّس للحركات بين الشطرين وبين الأبيات على الموبايل */
 .bayt { display: grid; grid-template-columns: 20px 1fr 1fr; column-gap: 10px; align-items: start; }
 .bayt-no { padding-top: 6px; }
 @media (max-width: 480px) {
-  .mushaf.poem { font-size: calc(var(--fs) * .52); line-height: 2.1; }
-  .bayt { grid-template-columns: 20px 1fr; row-gap: 10px; padding: 14px 0 16px; }
+  /* v299: الشطرين كانوا في عمودين 150px فالكلمات كانت بتطلع بره العمود وتتراكب فوق بعضها */
+  .mushaf.poem { font-size: calc(var(--fs) * .6); line-height: 2.2; }
+  .bayt { grid-template-columns: 20px 1fr; row-gap: 8px; padding: 14px 0 16px; }
   .bayt-no { grid-column: 1; grid-row: 2; }
   .bayt-sadr { grid-column: 2; grid-row: 2; }
   .bayt-ajuz { grid-column: 2; grid-row: 3; }
+  .bayt-sadr, .bayt-ajuz { white-space: normal; }
 }
 .bayt:last-child { border-bottom: 0; }
 .bayt-no { color: var(--gold); font-size: 11px; font-family: "Segoe UI", sans-serif; min-width: 18px; }
@@ -527,7 +529,9 @@ body[data-theme="night"] .chip.active { color: #0c1113; }
 .muted { color: var(--muted); font-size: 12.5px; }
 .gquote { margin: 10px 0 6px; padding: 10px 12px; border-inline-start: 3px solid var(--gold); background: color-mix(in srgb, var(--gold) 8%, transparent); font-size: 14px; line-height: 2; }
 .dua-src { word-break: break-word; overflow-wrap: anywhere; }
-.mushaf.poem { overflow-wrap: anywhere; }
+/* v298: الأبيات كانت بتتكسر جوّه الكلمة بسبب overflow-wrap:anywhere — الحروف كانت بتلزق في بعضها */
+.mushaf.poem { overflow-wrap: normal; word-break: normal; text-wrap: pretty; }
+.bayt-sadr, .bayt-ajuz { word-spacing: .06em; }
 
 /* ===== quiz ===== */
 :root { --ok: #1f6b57; --okbg: rgba(31, 107, 87, .12); --no: #b3261e; --nobg: rgba(179, 38, 30, .12); }
