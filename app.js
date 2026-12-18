@@ -885,25 +885,46 @@
     }, { passive: true });
   }
   /* v266: بانر اسم السورة بشكل صفحة المصحف المطبوعة (ميداليتين + اسم السورة) */
-  function surahWing(side, pill) {
-    var svg = '<svg class="sb-wing-svg' + (side === 'r' ? ' sb-mirror' : '') + '" viewBox="0 0 90 30" preserveAspectRatio="none" aria-hidden="true">' +
-      '<path d="M90 3C64 3 54 2 28 2 8 2 2 8 2 15s6 13 20 13c26 0 36-1 68-1z" fill="none" stroke="currentColor" stroke-width="1.2"/>' +
-      '<path d="M90 7C64 7 54 6 30 6" fill="none" stroke="currentColor" stroke-width=".8" opacity=".6"/>' +
-      '<path d="M90 23C64 23 54 24 30 24" fill="none" stroke="currentColor" stroke-width=".8" opacity=".6"/>' +
-      '<path d="M19 15C14.6 12.4 13.4 8.4 15.2 3.6 19 6.4 20.2 10.4 19 15z" fill="currentColor"/>' +
-      '<path d="M19 15C14.6 17.6 13.4 21.6 15.2 26.4 19 23.6 20.2 19.6 19 15z" fill="currentColor"/>' +
-      '<circle cx="6" cy="15" r="1.7" fill="currentColor"/>' +
-      '</svg>';
-    return '<span class="sb-wing">' + svg + pill + '</span>';
+  function ornVariant() {
+    var m = /[?&]orn=(\d)/.exec(location.search);
+    var v = m ? +m[1] : 1;
+    return (v >= 1 && v <= 3) ? v : 1;
+  }
+  function ornPaths() {
+    var v = ornVariant();
+    if (v === 2) {
+      return '<ellipse cx="45" cy="16" rx="31" ry="14" fill="none" stroke="currentColor" stroke-width="1.2"/>' +
+        '<ellipse cx="45" cy="16" rx="26" ry="10.5" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="1.6 3"/>' +
+        '<g fill="currentColor"><circle cx="45" cy="1.6" r="1.3"/><circle cx="45" cy="30.4" r="1.3"/>' +
+        '<circle cx="14" cy="16" r="1.3"/><circle cx="76" cy="16" r="1.3"/></g>';
+    }
+    if (v === 3) {
+      return '<g fill="none" stroke="currentColor"><path d="M0 16h90" stroke-width=".9" opacity=".55"/>' +
+        '<path d="M14.00 7.00L15.61 12.12L20.36 9.64L17.88 14.39L23.00 16.00L17.88 17.61L20.36 22.36L15.61 19.88L14.00 25.00L12.39 19.88L7.64 22.36L10.12 17.61L5.00 16.00L10.12 14.39L7.64 9.64L12.39 12.12Z" stroke-width="1"/><path d="M76.00 7.00L77.61 12.12L82.36 9.64L79.88 14.39L85.00 16.00L79.88 17.61L82.36 22.36L77.61 19.88L76.00 25.00L74.39 19.88L69.64 22.36L72.12 17.61L67.00 16.00L72.12 14.39L69.64 9.64L74.39 12.12Z" stroke-width="1"/></g>' +
+        '<g fill="currentColor"><circle cx="14" cy="16" r="1.5"/><circle cx="76" cy="16" r="1.5"/></g>';
+    }
+    return '<g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round">' +
+      '<path d="M4 27c9 0 12-5 12-11"/><path d="M86 27c-9 0-12-5-12-11"/></g>' +
+      '<g fill="currentColor">' +
+      '<path d="M22 16C14.5 13.5 11 8 12.5 1.5 19 5 22 10.5 22 16z"/>' +
+      '<path d="M22 16C15 18.5 11.5 24 13 30 19 26.5 22 21.5 22 16z"/>' +
+      '<path d="M68 16C75.5 13.5 79 8 77.5 1.5 71 5 68 10.5 68 16z"/>' +
+      '<path d="M68 16C75 18.5 78.5 24 77 30 71 26.5 68 21.5 68 16z"/>' +
+      '</g>';
+  }
+  function surahSide(side, pill) {
+    var paths = ornPaths().replace('M14.00 7.00L15.61 12.12L20.36 9.64L17.88 14.39L23.00 16.00L17.88 17.61L20.36 22.36L15.61 19.88L14.00 25.00L12.39 19.88L7.64 22.36L10.12 17.61L5.00 16.00L10.12 14.39L7.64 9.64L12.39 12.12Z', 'M14.00 7.00L15.61 12.12L20.36 9.64L17.88 14.39L23.00 16.00L17.88 17.61L20.36 22.36L15.61 19.88L14.00 25.00L12.39 19.88L7.64 22.36L10.12 17.61L5.00 16.00L10.12 14.39L7.64 9.64L12.39 12.12Z').replace('M76.00 7.00L77.61 12.12L82.36 9.64L79.88 14.39L85.00 16.00L79.88 17.61L82.36 22.36L77.61 19.88L76.00 25.00L74.39 19.88L69.64 22.36L72.12 17.61L67.00 16.00L72.12 14.39L69.64 9.64L74.39 12.12Z', 'M76.00 7.00L77.61 12.12L82.36 9.64L79.88 14.39L85.00 16.00L79.88 17.61L82.36 22.36L77.61 19.88L76.00 25.00L74.39 19.88L69.64 22.36L72.12 17.61L67.00 16.00L72.12 14.39L69.64 9.64L74.39 12.12Z');
+    var svg = '<svg class="sb-side-svg' + (side === 'r' ? ' sb-mirror' : '') + '" viewBox="0 0 90 32" preserveAspectRatio="none" aria-hidden="true">' + paths + '</svg>';
+    return '<span class="sb-side">' + svg + pill + '</span>';
   }
   function surahBandHTML(n, name, juz, page) {
     var s = (state.index && state.index.surahs && state.index.surahs[n - 1]) || null;
     var typePill = (s && s.type) ? '<span class="sb-pill">' + esc(s.type) + '</span>' : '';
     var ayahPill = (s && s.ayahs) ? '<span class="sb-pill">' + ar(s.ayahs) + ' آية</span>' : '';
     return '<div class="surah-band">' +
-      (typePill ? surahWing('r', typePill) : '') +
+      (typePill ? surahSide('r', typePill) : '') +
       '<span class="sb-cart"><span class="sb-name">سورة ' + esc(name) + '</span></span>' +
-      (ayahPill ? surahWing('l', ayahPill) : '') +
+      (ayahPill ? surahSide('l', ayahPill) : '') +
       '</div>';
   }
 
@@ -5753,7 +5774,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 286;
+  var APP_V = 287;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
