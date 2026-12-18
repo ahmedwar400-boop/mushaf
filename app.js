@@ -885,36 +885,16 @@
     }, { passive: true });
   }
   /* v266: بانر اسم السورة بشكل صفحة المصحف المطبوعة (ميداليتين + اسم السورة) */
-  function ornVariant() {
-    var m = /[?&]orn=(\d)/.exec(location.search);
-    var v = m ? +m[1] : 1;
-    return (v >= 1 && v <= 3) ? v : 1;
-  }
-  function ornPaths() {
-    var v = ornVariant();
-    if (v === 2) {
-      return '<ellipse cx="45" cy="16" rx="31" ry="14" fill="none" stroke="currentColor" stroke-width="1.2"/>' +
-        '<ellipse cx="45" cy="16" rx="26" ry="10.5" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="1.6 3"/>' +
-        '<g fill="currentColor"><circle cx="45" cy="1.6" r="1.3"/><circle cx="45" cy="30.4" r="1.3"/>' +
-        '<circle cx="14" cy="16" r="1.3"/><circle cx="76" cy="16" r="1.3"/></g>';
-    }
-    if (v === 3) {
-      return '<g fill="none" stroke="currentColor"><path d="M0 16h90" stroke-width=".9" opacity=".55"/>' +
-        '<path d="M14.00 7.00L15.61 12.12L20.36 9.64L17.88 14.39L23.00 16.00L17.88 17.61L20.36 22.36L15.61 19.88L14.00 25.00L12.39 19.88L7.64 22.36L10.12 17.61L5.00 16.00L10.12 14.39L7.64 9.64L12.39 12.12Z" stroke-width="1"/><path d="M76.00 7.00L77.61 12.12L82.36 9.64L79.88 14.39L85.00 16.00L79.88 17.61L82.36 22.36L77.61 19.88L76.00 25.00L74.39 19.88L69.64 22.36L72.12 17.61L67.00 16.00L72.12 14.39L69.64 9.64L74.39 12.12Z" stroke-width="1"/></g>' +
-        '<g fill="currentColor"><circle cx="14" cy="16" r="1.5"/><circle cx="76" cy="16" r="1.5"/></g>';
-    }
-    return '<g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round">' +
-      '<path d="M4 27c9 0 12-5 12-11"/><path d="M86 27c-9 0-12-5-12-11"/></g>' +
-      '<g fill="currentColor">' +
-      '<path d="M22 16C14.5 13.5 11 8 12.5 1.5 19 5 22 10.5 22 16z"/>' +
-      '<path d="M22 16C15 18.5 11.5 24 13 30 19 26.5 22 21.5 22 16z"/>' +
-      '<path d="M68 16C75.5 13.5 79 8 77.5 1.5 71 5 68 10.5 68 16z"/>' +
-      '<path d="M68 16C75 18.5 78.5 24 77 30 71 26.5 68 21.5 68 16z"/>' +
-      '</g>';
-  }
+  /* v288: زخرفة البانر — نجمتان ثمانيتان رقيقتان وخط شعري (اختيار المستخدم) */
   function surahSide(side, pill) {
-    var paths = ornPaths().replace('M14.00 7.00L15.61 12.12L20.36 9.64L17.88 14.39L23.00 16.00L17.88 17.61L20.36 22.36L15.61 19.88L14.00 25.00L12.39 19.88L7.64 22.36L10.12 17.61L5.00 16.00L10.12 14.39L7.64 9.64L12.39 12.12Z', 'M14.00 7.00L15.61 12.12L20.36 9.64L17.88 14.39L23.00 16.00L17.88 17.61L20.36 22.36L15.61 19.88L14.00 25.00L12.39 19.88L7.64 22.36L10.12 17.61L5.00 16.00L10.12 14.39L7.64 9.64L12.39 12.12Z').replace('M76.00 7.00L77.61 12.12L82.36 9.64L79.88 14.39L85.00 16.00L79.88 17.61L82.36 22.36L77.61 19.88L76.00 25.00L74.39 19.88L69.64 22.36L72.12 17.61L67.00 16.00L72.12 14.39L69.64 9.64L74.39 12.12Z', 'M76.00 7.00L77.61 12.12L82.36 9.64L79.88 14.39L85.00 16.00L79.88 17.61L82.36 22.36L77.61 19.88L76.00 25.00L74.39 19.88L69.64 22.36L72.12 17.61L67.00 16.00L72.12 14.39L69.64 9.64L74.39 12.12Z');
-    var svg = '<svg class="sb-side-svg' + (side === 'r' ? ' sb-mirror' : '') + '" viewBox="0 0 90 32" preserveAspectRatio="none" aria-hidden="true">' + paths + '</svg>';
+    var svg = '<svg class="sb-side-svg' + (side === 'r' ? ' sb-mirror' : '') + '" viewBox="0 0 90 32" preserveAspectRatio="none" aria-hidden="true">' +
+      '<g fill="none" stroke="currentColor">' +
+      '<path d="M0 16h90" stroke-width=".9" opacity=".55"/>' +
+      '<path d="M14.00 7.00L15.61 12.12L20.36 9.64L17.88 14.39L23.00 16.00L17.88 17.61L20.36 22.36L15.61 19.88L14.00 25.00L12.39 19.88L7.64 22.36L10.12 17.61L5.00 16.00L10.12 14.39L7.64 9.64L12.39 12.12Z" stroke-width="1"/>' +
+      '<path d="M76.00 7.00L77.61 12.12L82.36 9.64L79.88 14.39L85.00 16.00L79.88 17.61L82.36 22.36L77.61 19.88L76.00 25.00L74.39 19.88L69.64 22.36L72.12 17.61L67.00 16.00L72.12 14.39L69.64 9.64L74.39 12.12Z" stroke-width="1"/>' +
+      '</g>' +
+      '<g fill="currentColor"><circle cx="14" cy="16" r="1.5"/><circle cx="76" cy="16" r="1.5"/></g>' +
+      '</svg>';
     return '<span class="sb-side">' + svg + pill + '</span>';
   }
   function surahBandHTML(n, name, juz, page) {
@@ -5774,7 +5754,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 287;
+  var APP_V = 288;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
