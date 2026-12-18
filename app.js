@@ -115,7 +115,7 @@
     calm: { name: 'مريح', lh: 2.15, ws: '0.04em' },
     compact: { name: 'مضغوط', lh: 1.85, ws: '0.02em' },
     wide: { name: 'واسع', lh: 2.6, ws: '0.08em' },
-    page: { name: 'صفحة مصحف', lh: 2.35, ws: '0.14em' }
+    page: { name: 'صفحة مطبوعة', lh: 2.35, ws: '0.14em' }
   };
 
   /* مفاتيح ألوان التجويد تحت الصفحة — اختيارية ومحفوظة */
@@ -886,12 +886,11 @@
   }
   /* v266: بانر اسم السورة بشكل صفحة المصحف المطبوعة (ميداليتين + اسم السورة) */
   function surahBandHTML(name) {
-    var medal = '<svg class="sb-medal" viewBox="0 0 24 24" aria-hidden="true">' +
-      '<circle cx="12" cy="12" r="9.4" fill="none" stroke="currentColor" stroke-width="1"/>' +
-      '<circle cx="12" cy="12" r="5.6" fill="none" stroke="currentColor" stroke-width=".7"/>' +
-      '<path d="M12 7.1l1.15 3.75L16.9 12l-3.75 1.15L12 16.9l-1.15-3.75L7.1 12l3.75-1.15z" fill="currentColor"/>' +
-      '</svg>';
-    return '<div class="surah-band">' + medal + '<span class="sb-name">سورة ' + esc(name) + '</span>' + medal + '</div>';
+    return '<div class="surah-band">' +
+      '<span class="sb-orn" aria-hidden="true">\u06DE</span>' +
+      '<span class="sb-name">سورة ' + esc(name) + '</span>' +
+      '<span class="sb-orn" aria-hidden="true">\u06DE</span>' +
+      '</div>';
   }
 
   function renderMushaf(data, targetAyah) {
@@ -1820,7 +1819,8 @@
       '</select><div class="hint" id="font-sample" style="font-family:' + FONTS[s.font].css + ';font-size:22px;line-height:2;text-align:center;margin-top:10px">قُلْ هُوَ ٱللَّهُ أَحَدٌ ۝</div></div>';
     html += '<div class="setting-block"><h4>نمط الطباعة</h4><div class="chips">' +
       Object.keys(LAYOUTS).map(function (k) { return '<button class="chip' + (s.layout === k ? ' active' : '') + '" data-layout="' + k + '">' + LAYOUTS[k].name + '</button>'; }).join('') +
-      '</div><div class="mj-label">طريقة العرض</div><div class="chips" id="viewer-chips">' +
+      '</div><div class="hint">«صفحة مطبوعة» دي تنسيق للنص. أما «صفحات المصحف» تحت فهي صور الصفحات نفسها.</div>' +
+      '<div class="mj-label">طريقة العرض</div><div class="chips" id="viewer-chips">' +
       [['text', 'نص مع التجويد'], ['image', 'صفحات المصحف']].map(function (x) {
         return '<button class="chip' + ((s.viewer || 'text') === x[0] ? ' active' : '') + '" data-viewer="' + x[0] + '">' + x[1] + '</button>';
       }).join('') +
@@ -5739,7 +5739,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 266;
+  var APP_V = 268;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
