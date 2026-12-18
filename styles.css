@@ -1652,3 +1652,9 @@ body[data-theme="night"] .tf-legend { color: #e0bb78; }
 .src-name { font-weight: 700; color: var(--ink); font-size: 14.5px; margin-bottom: 4px; }
 .src-what { color: var(--ink); font-size: 13px; line-height: 1.8; opacity: .92; }
 .src-lic { color: var(--muted); font-size: 12px; line-height: 1.7; margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); }
+
+/* ---------- v295: شرح أبيات المتون ---------- */
+.bayt-sh { font-family: "NotoNaskh", "Segoe UI", Tahoma, Arial, sans-serif; font-size: 13.5px; line-height: 1.9;
+  color: var(--ink); background: color-mix(in srgb, var(--gold) 8%, transparent); border-inline-start: 3px solid var(--gold);
+  border-radius: 8px; padding: 8px 10px; margin: -2px 0 12px; }
+.bayt-sh-pending { color: var(--muted); background: transparent; border-inline-start-color: var(--line); font-style: normal; }

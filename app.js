@@ -3062,6 +3062,10 @@
     verses.forEach(function (v) {
       out += '<div class="bayt"><span class="bayt-no">' + ar(v.n) + '</span>' +
         '<span class="bayt-sadr">' + esc(v.s) + '</span><span class="bayt-ajuz">' + esc(v.a) + '</span></div>';
+      /* v295: شرح البيت بصياغتنا — واللي لسه مش مشروح بيتعلّم «قيد المراجعة» */
+      out += v.sh
+        ? '<div class="bayt-sh">' + esc(v.sh) + '</div>'
+        : '<div class="bayt-sh bayt-sh-pending">الشرح قيد المراجعة</div>';
     });
     out += '</div>';
     var prev = babIdx > 0 ? '<button data-nav="' + (babIdx - 1) + '">الباب السابق</button>' : '<button disabled>الباب السابق</button>';
@@ -5850,7 +5854,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 294;
+  var APP_V = 295;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
