@@ -1532,6 +1532,19 @@ body[data-view="read"] #btn-bmk { display: grid; }
 .faceyn-box { border: 1px solid rgba(123, 63, 157, .35); background: rgba(123, 63, 157, .07); border-radius: 12px; padding: 10px 12px; margin-top: 10px; }
 .faceyn-mark { color: #7b3f9d; font-size: 18px; margin-inline-end: 8px; }
 
+/* ---------- v289: حكم التفخيم والترقيق داخل بطاقة الكلمة ---------- */
+.word-card .tf-line {
+  margin-top: 10px; padding: 9px 12px; border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+  background: color-mix(in srgb, var(--gold) 7%, transparent);
+  display: flex; gap: 8px; align-items: baseline; justify-content: space-between;
+  font-family: "NotoNaskh", "Segoe UI", Tahoma, Arial, sans-serif;
+  font-size: 14px; line-height: 1.7;
+}
+.word-card .tf-k { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+.word-card .tf-v { color: var(--ink); font-weight: 600; text-align: end; }
+.word-card .tf-none .tf-v { color: var(--muted); font-weight: 400; }
+
 /* ---------- v231: خيارات الاختبار محاذاة يمين ومسافات طبيعية (مفيش تبرير ولا توسيع) ---------- */
 #qz-opts .qz-opt, .qz-opts-meaning .qz-opt {
   text-align: start; text-align-last: auto; word-spacing: normal; letter-spacing: normal;

@@ -227,6 +227,38 @@
     });
   }
 
+  /* لام لفظ الجلالة المشددة (تفخّم أو ترقّق حسب حركة ما قبلها) */
+  function tfAllahLam(word, i) {
+    var bare = tfBase(word);
+    if (bare === '\u0671\u0644\u0644\u0647' || bare === '\u0627\u0644\u0644\u0647' || bare === '\u0671\u0644\u0644\u0647\u0645' || bare === '\u0627\u0644\u0644\u0647\u0645') {
+      var nx = tfNext(word, i);
+      return nx >= 0 && word.slice(i, nx).indexOf(V_SHADDA) >= 0;
+    }
+    return false;
+  }
+  /* حكم التفخيم والترقيق للكلمة كلها — بيتعرض في بطاقة الكلمة */
+  function tfWordVerdict(word, prevWord, nextWord) {
+    var out = { taf: [], raq: [], ghun: false };
+    if (!word) return out;
+    var seen = {};
+    for (var i = 0; i < word.length; i++) {
+      var c = word[i];
+      if (isMarkCh(c)) continue;
+      var kind = '';
+      if (TF_ISTILA.indexOf(c) >= 0) kind = 't';
+      else if (c === '\u0631') kind = tfIsTafkhim(word, i, prevWord, nextWord) ? 't' : 'q';
+      else if (c === '\u0644' && tfAllahLam(word, i)) kind = tfIsTafkhim(word, i, prevWord, nextWord) ? 't' : 'q';
+      else if (c === '\u0646' && tfIsTafkhim(word, i, prevWord, nextWord)) kind = 'g';
+      if (!kind) continue;
+      if (kind === 'g') { out.ghun = true; continue; }
+      var key = c + kind;
+      if (seen[key]) continue;
+      seen[key] = 1;
+      if (kind === 't') out.taf.push(c); else out.raq.push(c);
+    }
+    return out;
+  }
+
   function applyTajweed(on) {
     state.settings.tajweed = !!on;
     write('settings', state.settings);
@@ -1308,6 +1340,17 @@
         });
         html += '</div>';
       }
+      /* v289: حكم التفخيم والترقيق في البطاقة نفسها، مع حكم التجويد (وضع النص ووضع الصفحات) */
+      var prevW = wordIdx > 0 ? (words[wordIdx - 1] || '') : '';
+      var tfv = tfWordVerdict(w, prevW, nextWord);
+      var tfBits = [];
+      if (tfv.taf.length) tfBits.push('تفخيم: ' + tfv.taf.join('، '));
+      if (tfv.raq.length) tfBits.push('ترقيق: ' + tfv.raq.join('، '));
+      if (tfv.ghun) tfBits.push('غنة مفخمة');
+      var tfTxt = fk2 ? 'فيها وجهان — التفصيل تحت' : (tfBits.length ? tfBits.join(' · ') : 'مفيش حرف مفخم ولا مرقق في الكلمة دي');
+      html += '<div class="tf-line' + (tfBits.length || fk2 ? '' : ' tf-none') + '">' +
+        '<span class="tf-k">التفخيم والترقيق</span>' +
+        '<span class="tf-v">' + esc(tfTxt) + '</span></div>';
       html += '<button class="btn-primary" data-tafsir="' + a.n + '" data-s="' + sn + '">التفسير الميسر للآية</button>';
       html += '</div>';
       openSheet(html);
@@ -5754,7 +5797,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 288;
+  var APP_V = 289;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
