@@ -194,12 +194,11 @@ body[data-theme="night"] .seg.active { color: #0c1113; }
   background-size: 12px 12px, 12px 12px, 12px 12px, 12px 12px, auto;
   background-color: #d7e9f3;
 }
-.sb-type {
+.sb-type, .sb-meta {
   flex: none; font-size: 10px; line-height: 1.55; color: #7a5a12;
   background: rgba(201, 162, 39, .2); border: 1px solid rgba(201, 162, 39, .55);
-  border-radius: 999px; padding: 0 8px;
+  border-radius: 999px; padding: 0 8px; white-space: nowrap;
 }
-.sb-meta { flex: none; font-size: 10px; line-height: 1.5; color: #40607a; white-space: nowrap; }
 .sb-name {
   text-align: center;
   font-family: var(--qfont); font-size: calc(var(--fs) * .78); line-height: 1.45;
