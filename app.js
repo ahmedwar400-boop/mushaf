@@ -288,6 +288,7 @@
       if (!RULES[k]) return;
       html += '<span class="tj-legend-i"><i class="tj-' + k + '">■</i>' + RULES[k][0] + '</span>';
     });
+    if (s.tafkhim) html += '<span class="tj-legend-i"><i class="tf-legend">■</i>المفخّم</span>';
     html += '<button class="tj-legend-x" id="tj-legend-hide">إخفاء</button>';
     el.innerHTML = html;
     el.hidden = false;
@@ -1623,12 +1624,31 @@
   /* ---------- settings sheet ---------- */
   function openTajweedLegend() {
     var html = '<h3>دليل ألوان التجويد</h3><div class="section-sub">الأحكام المستخدمة في التلوين — والتلوين مقتبس من بيانات التجويد في quran.com (حفص)</div>';
+    /* v291: تلوين التفخيم والترقيق خيار جوّه نفس قسم الألوان ده */
+    html += '<div class="toggle-row tf-opt-row"><span>تلوين التفخيم والترقيق (حروف الاستعلاء والراء ولام الجلالة)</span>' +
+      '<label class="switch"><input type="checkbox" id="chk-tafkhim-legend"' + (state.settings.tafkhim ? ' checked' : '') + '><span class="track"></span></label></div>' +
+      '<div class="legend-row"><span class="legend-swatch tf-legend">■</span>' +
+      '<span><b>المفخّم</b> — لون واحد لحروف الاستعلاء والراء المفخمة ولام لفظ الجلالة، والمرقق بلون النص</span></div>';
     Object.keys(RULES).forEach(function (k) {
       html += '<div class="legend-row"><span class="legend-swatch tj-' + k + '">■</span>' +
         '<span><b>' + RULES[k][0] + '</b> — ' + RULES[k][1] + '</span></div>';
     });
     html += '<div class="dua-src">6143 آية ملوّنة من 6236. 93 آية بدون تلوين لأن بيانات التجويد لا تضع فيها حكمًا، أو لأن تقسيم كلماتها يختلف عن نص المصحف — فسيبناها بدون ألوان بدل التخمين.</div>';
     openSheet(html);
+    var ct = $('#chk-tafkhim-legend');
+    if (ct) ct.addEventListener('change', function (e) {
+      setTafkhim(e.target.checked);
+    });
+  }
+  /* تشغيل/إيقاف تلوين التفخيم والترقيق — مستقل عن ألوان التجويد */
+  function setTafkhim(on) {
+    state.settings.tafkhim = !!on;
+    write('settings', state.settings);
+    var a = $('#chk-tafkhim'); if (a) a.checked = !!on;
+    var b = $('#chk-tafkhim-legend'); if (b) b.checked = !!on;
+    if (state.settings.mode === 'scroll') { if (state.surah) renderMushaf(state.surah); }
+    else if (state.page) { openPage(state.page); }
+    renderTjLegend();
   }
 
   /* ---------- تكبير الخط بإصبعين في شاشة القراءة ---------- */
@@ -1757,9 +1777,9 @@
       '<div class="tj-key">' + Object.keys(RULES).map(function (k) {
         return '<span class="tj-legend-i"><i class="tj-' + k + '">■</i>' + RULES[k][0] + '</span>';
       }).join('') + '</div>' +
-      '<div class="toggle-row" style="margin-top:10px"><span>تلوين التفخيم (حروف الاستعلاء والراء ولام لفظ الجلالة)</span>' +
+      '<div class="toggle-row" style="margin-top:10px"><span>تلوين التفخيم والترقيق (حروف الاستعلاء والراء ولام لفظ الجلالة)</span>' +
       '<label class="switch"><input type="checkbox" id="chk-tafkhim"' + (s.tafkhim ? ' checked' : '') + '><span class="track"></span></label></div>' +
-      '<div class="hint">لون واحد للمفخم بس، والمرقق بلون النص. الحالات اللي فيها وجهان مش بتتلوّن.</div>' +
+      '<div class="hint">خيار مستقل عن ألوان التجويد: تشغّله وتقفله لوحده، ويشتغل حتى لو ألوان التجويد مقفولة. لون واحد للمفخم بس، والمرقق بلون النص، والحالات اللي فيها وجهان مش بتتلوّن.</div>' +
       '<div class="hint">لما تدوس على كلمة ملوّنة يظهر الحكم مع معناها.</div>' +
       '<button class="btn-line" id="btn-tj-legend">دليل ألوان التجويد</button>' +
       '<button class="btn-line" id="btn-rules-doc" style="margin-top:8px">أحكام التجويد والمقادير</button>' +
@@ -1779,10 +1799,7 @@
     });
     var chkTf = $('#chk-tafkhim');
     if (chkTf) chkTf.addEventListener('change', function (e) {
-      state.settings.tafkhim = e.target.checked;
-      write('settings', state.settings);
-      if (state.settings.mode === 'scroll') { if (state.surah) renderMushaf(state.surah); }
-      else if (state.page) { openPage(state.page); }
+      setTafkhim(e.target.checked);
     });
     var chkFk = $('#chk-faceyn');
     if (chkFk) chkFk.addEventListener('change', function (e) {
@@ -4640,6 +4657,7 @@
     on('#btn-tj-back', function () { setView('home'); });
     on('#btn-tj-settings', openSettings);
     on('#btn-tj-legend2', openTajweedLegend);
+
     on('#btn-tj-rules', openRulesDoc);
     on('#btn-makharij', openMakharij);
     var mjBody = $('#makharij-body');
@@ -5797,7 +5815,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 289;
+  var APP_V = 291;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {

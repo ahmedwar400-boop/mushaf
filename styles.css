@@ -1544,6 +1544,7 @@ body[data-view="read"] #btn-bmk { display: grid; }
 .word-card .tf-k { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
 .word-card .tf-v { color: var(--ink); font-weight: 600; text-align: end; }
 .word-card .tf-none .tf-v { color: var(--muted); font-weight: 400; }
+.row-c.off { color: var(--muted); font-weight: 400; }
 
 /* ---------- v231: خيارات الاختبار محاذاة يمين ومسافات طبيعية (مفيش تبرير ولا توسيع) ---------- */
 #qz-opts .qz-opt, .qz-opts-meaning .qz-opt {
@@ -1639,3 +1640,8 @@ body[data-theme="night"] .qz-goto { color: #d9b45a; }
   #view-quiz .qz-ayah-wrap { flex: none !important; overflow: visible !important; max-height: 38%; }
   #view-quiz #qz-opts { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 }
+
+/* ---------- v291: مفتاح التفخيم والترقيق داخل قسم ألوان التجويد ---------- */
+.tf-legend { color: #8a5a1a; }
+body[data-theme="night"] .tf-legend { color: #e0bb78; }
+.tf-opt-row { margin: 4px 0 10px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
