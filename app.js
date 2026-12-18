@@ -434,9 +434,9 @@
   function renderSurahs(q) {
     var box = $('#list-surah');
     box.innerHTML = '';
-    var nq = q.trim();
+    var nq = q.trim(), nqN = normAr(nq);
     state.index.surahs.forEach(function (s) {
-      if (nq && s.name.indexOf(nq) < 0 && String(s.n).indexOf(nq) < 0) return;
+      if (nq && normAr(s.name).indexOf(nqN) < 0 && String(s.n).indexOf(nq) < 0) return;
       var b = document.createElement('button');
       b.className = 'row';
       b.innerHTML = '<span class="num">' + ar(s.n) + '</span><span class="name">' + esc(s.name) +
@@ -444,6 +444,14 @@
       b.addEventListener('click', function () { openSurah(s.n); });
       box.appendChild(b);
     });
+  }
+
+  /* v265: مربع بحث واحد — اسم/رقم سورة أو كلمة من آية، والنتايج في نفس المكان */
+  function idxSearch(raw) {
+    var q = (raw || '').trim();
+    renderSurahs(q);
+    var surahHits = document.querySelectorAll('#list-surah .row').length;
+    ayahSearch(q, surahHits);
   }
 
   function jumpToPage() {
@@ -2360,10 +2368,10 @@
       return state.ayahIndex;
     });
   }
-  function ayahSearch(q) {
+  function ayahSearch(raw, surahHits) {
     var box = $('#ayah-results');
-    q = normAr(q);
-    if (q.length < 2) { box.hidden = true; box.innerHTML = ''; return; }
+    var q = normAr(raw);
+    if (q.length < 3) { box.hidden = true; box.innerHTML = ''; return; }
     loadAyahIndex().then(function (idx) {
       var hits = [], i;
       for (i = 0; i < idx.length && hits.length < 40; i++) {
@@ -2371,10 +2379,16 @@
       }
       box.innerHTML = '';
       if (!hits.length) {
+        /* لو فيه سورة مطابقة فوق، مفيش داعي نقول «مفيش نتيجة» */
+        if (surahHits > 0) { box.hidden = true; return; }
         box.hidden = false;
         box.innerHTML = '<div class="row" style="justify-content:center;color:var(--muted)">مفيش نتيجة</div>';
         return;
       }
+      var cap = document.createElement('div');
+      cap.className = 'idx-cap';
+      cap.textContent = 'آيات فيها «' + raw.trim() + '»';
+      box.appendChild(cap);
       var surahs = {};
       state.index.surahs.forEach(function (s) { surahs[s.n] = s.name; });
       hits.forEach(function (h) {
@@ -2385,7 +2399,7 @@
           '<span class="meta">' + esc(surahs[h.s] || '') + '</span>';
         b.addEventListener('click', function () {
           box.hidden = true; box.innerHTML = '';
-          $('#ayah-search').value = '';
+          $('#idx-search').value = '';
           openSurah(h.s, h.a);
         });
         box.appendChild(b);
@@ -4283,6 +4297,7 @@
       ' حديثًا: الصحيحان والأربعون النووية والقدسية، بالنص ورقم الحديث</div>' +
       '<div class="had-tabs"><button class="htab" id="had-books">فهرس الصحيحين — باب باب</button></div>' +
       '<div class="search-wrap"><input id="had-search" type="search" placeholder="ابحث في نص الحديث" autocomplete="off"></div>' +
+      '<button id="had-general-search" class="ghost-btn" style="width:100%;margin:2px 0 12px">بحث في التفسير والأحاديث</button>' +
       '<div id="had-list"></div>' +
       '<div class="dua-src">المصدر: بيانات أحاديث عربية مفتوحة (رخصة ملك عام) — نسختا البخاري ومسلم بالعربية، والأرقام أرقام المجموعة نفسها. النص منسوخ كما هو دون تغيير.</div>');
     renderHadithList('');
@@ -4290,6 +4305,8 @@
     if (inp) inp.addEventListener('input', function () { renderHadithList(inp.value); });
     var hb = $('#had-books');
     if (hb) hb.addEventListener('click', function () { openHadBooks('bukhari'); });
+    var gs = $('#had-general-search');
+    if (gs) gs.addEventListener('click', openGeneralSearch);
   }
 
 
@@ -4692,14 +4709,12 @@
         if (tab === 'sajda') loadSajda(renderSajda);
       });
     });
-    $('#surah-search').addEventListener('input', function (e) { renderSurahs(e.target.value); });
     var asT = null;
-    $('#ayah-search').addEventListener('input', function (e) {
+    $('#idx-search').addEventListener('input', function (e) {
       clearTimeout(asT);
       var v = e.target.value;
-      asT = setTimeout(function () { ayahSearch(v); }, 220);
+      asT = setTimeout(function () { idxSearch(v); }, 200);
     });
-    $('#btn-general-search').addEventListener('click', openGeneralSearch);
     $$('#mode-seg button').forEach(function (b) {
       b.addEventListener('click', function () { setMode(b.dataset.mode); });
     });
@@ -5713,7 +5728,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 264;
+  var APP_V = 265;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
