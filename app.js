@@ -284,6 +284,39 @@
     renderTjLegend();
   }
 
+  /* ---------- v264: طريقة العرض (نص مع التجويد / صور صفحات المصحف) — من الإعدادات ومن هيدر الفهرس ---------- */
+  function syncViewerUI() {
+    var v = (state.settings.viewer === 'image') ? 'image' : 'text';
+    $$('[data-viewer]').forEach(function (b) {
+      var on = (b.dataset.viewer === v);
+      b.classList.toggle('active', on);   /* أزرار الإعدادات */
+      b.classList.toggle('sel', on);      /* كروت الفهرس */
+      if (b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function setViewerMode(mode, go) {
+    state.settings.viewer = (mode === 'image') ? 'image' : 'text';
+    write('settings', state.settings);
+    syncViewerUI();
+    if (go === false) return;
+    if (state.settings.viewer === 'image') {
+      openPageViewer(read('lastImgPage', read('lastPage', 1)) || 1);
+    } else if (state.surah) {
+      renderMushaf(state.surah, null);
+      setView('read');
+    } else if (state.last && state.last.s) {
+      openSurah(state.last.s, state.last.a || 1);
+    } else {
+      openSurah(1, 1);
+    }
+  }
+  function wireViewCards() {
+    $$('#view-cards [data-viewer]').forEach(function (b) {
+      b.addEventListener('click', function () { setViewerMode(b.dataset.viewer); });
+    });
+    syncViewerUI();
+  }
+
   /* ---------- views ---------- */
   function on(sel, fn) {
     var el = document.querySelector(sel);
@@ -1769,7 +1802,7 @@
     html += '<div class="setting-block"><h4>نمط الطباعة</h4><div class="chips">' +
       Object.keys(LAYOUTS).map(function (k) { return '<button class="chip' + (s.layout === k ? ' active' : '') + '" data-layout="' + k + '">' + LAYOUTS[k].name + '</button>'; }).join('') +
       '</div><div class="mj-label">طريقة العرض</div><div class="chips" id="viewer-chips">' +
-      [['text', 'نص مع التجويد'], ['image', 'صور صفحات المصحف']].map(function (x) {
+      [['text', 'نص مع التجويد'], ['image', 'صفحات المصحف']].map(function (x) {
         return '<button class="chip' + ((s.viewer || 'text') === x[0] ? ' active' : '') + '" data-viewer="' + x[0] + '">' + x[1] + '</button>';
       }).join('') +
       '</div></div>';
@@ -1843,13 +1876,7 @@
       $('#font-sample').style.fontFamily = (FONTS[e.target.value] || FONTS.hafs).css;
     });
     $$('.chip[data-viewer]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        state.settings.viewer = b.dataset.viewer;
-        write('settings', state.settings);
-        $$('.chip[data-viewer]').forEach(function (x) { x.classList.toggle('active', x === b); });
-        if (state.settings.viewer === 'image') { openPageViewer(read('lastImgPage', read('lastPage', 1)) || 1); }
-        else if (state.surah) { renderMushaf(state.surah, null); setView('read'); }
-      });
+      b.addEventListener('click', function () { setViewerMode(b.dataset.viewer); });
     });
     $$('.chip[data-layout]').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -5686,7 +5713,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 263;
+  var APP_V = 264;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
@@ -5706,6 +5733,7 @@
   /* ---------- boot ---------- */
   function boot() {
     applySettings();
+    wireViewCards();
     wire();
     setView('home');
     try { history.replaceState({ v: 'home' }, ''); } catch (e) { }

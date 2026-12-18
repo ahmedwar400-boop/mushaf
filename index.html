@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="الذكر الحكيم">
-<link rel="stylesheet" href="styles.css?v=263">
+<link rel="stylesheet" href="styles.css?v=264">
 </head>
 <body data-theme="cream" data-view="home">
 
@@ -133,8 +133,38 @@
 </main>
 
 <main id="view-index" class="view" hidden>
-  <div class="hub-hero" style="padding-top:2px">
+  <div class="hub-hero idx-hero" style="padding-top:2px">
     <h1 style="font-size:19px">فهرس المصحف</h1>
+    <div class="view-cards" id="view-cards" role="group" aria-label="طريقة العرض">
+      <button class="vcard" type="button" data-viewer="text" aria-pressed="false">
+        <span class="vthumb vthumb-text" aria-hidden="true">
+          <span>بِسْمِ ٱللَّهِ</span>
+          <span><em class="tj">ٱلرَّحْمَٰنِ</em></span>
+          <span>ٱلرَّحِيمِ</span>
+        </span>
+        <span class="vlabel">نص مع التجويد</span>
+      </button>
+      <button class="vcard" type="button" data-viewer="image" aria-pressed="false">
+        <span class="vthumb vthumb-img" aria-hidden="true">
+          <svg viewBox="0 0 40 56" preserveAspectRatio="none">
+            <rect x="1" y="1" width="38" height="54" rx="4" fill="#fdf8ea"/>
+            <rect x="3.5" y="3.5" width="33" height="49" rx="2.5" fill="none" stroke="#c9a227" stroke-width="1"/>
+            <rect x="6.5" y="6.5" width="27" height="43" rx="1.5" fill="none" stroke="#c9a227" stroke-width=".5" opacity=".55"/>
+            <circle cx="20" cy="9.6" r="1.5" fill="#c9a227" opacity=".8"/>
+            <g fill="#9a8a6a">
+              <rect x="11" y="15" width="18" height="1.1" rx=".55"/>
+              <rect x="11" y="19.5" width="18" height="1.1" rx=".55"/>
+              <rect x="11" y="24" width="18" height="1.1" rx=".55"/>
+              <rect x="11" y="28.5" width="18" height="1.1" rx=".55"/>
+              <rect x="11" y="33" width="18" height="1.1" rx=".55"/>
+              <rect x="11" y="37.5" width="18" height="1.1" rx=".55"/>
+              <rect x="11" y="42" width="11" height="1.1" rx=".55"/>
+            </g>
+          </svg>
+        </span>
+        <span class="vlabel">صفحات المصحف</span>
+      </button>
+    </div>
     <p>السور والأجزاء والأرباع والصفحات والسجدات — واضغط السورة لتفتحها</p>
   </div>
   <div class="index-tabs" id="index-tabs">
@@ -446,6 +476,6 @@
 </section>
 
 <script src="prayer.js?v=29"></script>
-<script src="app.js?v=263"></script>
+<script src="app.js?v=264"></script>
 </body>
 </html>
