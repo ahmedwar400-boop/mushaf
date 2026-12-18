@@ -885,14 +885,25 @@
     }, { passive: true });
   }
   /* v266: بانر اسم السورة بشكل صفحة المصحف المطبوعة (ميداليتين + اسم السورة) */
+  function surahWing(side, pill) {
+    var svg = '<svg class="sb-wing-svg' + (side === 'r' ? ' sb-mirror' : '') + '" viewBox="0 0 90 30" preserveAspectRatio="none" aria-hidden="true">' +
+      '<path d="M90 3C64 3 54 2 28 2 8 2 2 8 2 15s6 13 20 13c26 0 36-1 68-1z" fill="none" stroke="currentColor" stroke-width="1.2"/>' +
+      '<path d="M90 7C64 7 54 6 30 6" fill="none" stroke="currentColor" stroke-width=".8" opacity=".6"/>' +
+      '<path d="M90 23C64 23 54 24 30 24" fill="none" stroke="currentColor" stroke-width=".8" opacity=".6"/>' +
+      '<path d="M19 15C14.6 12.4 13.4 8.4 15.2 3.6 19 6.4 20.2 10.4 19 15z" fill="currentColor"/>' +
+      '<path d="M19 15C14.6 17.6 13.4 21.6 15.2 26.4 19 23.6 20.2 19.6 19 15z" fill="currentColor"/>' +
+      '<circle cx="6" cy="15" r="1.7" fill="currentColor"/>' +
+      '</svg>';
+    return '<span class="sb-wing">' + svg + pill + '</span>';
+  }
   function surahBandHTML(n, name, juz, page) {
     var s = (state.index && state.index.surahs && state.index.surahs[n - 1]) || null;
+    var typePill = (s && s.type) ? '<span class="sb-pill">' + esc(s.type) + '</span>' : '';
+    var ayahPill = (s && s.ayahs) ? '<span class="sb-pill">' + ar(s.ayahs) + ' آية</span>' : '';
     return '<div class="surah-band">' +
-      (s && s.type ? '<span class="sb-pill sb-type">' + esc(s.type) + '</span>' : '') +
-      '<span class="sb-vine"></span>' +
+      (typePill ? surahWing('r', typePill) : '') +
       '<span class="sb-cart"><span class="sb-name">سورة ' + esc(name) + '</span></span>' +
-      '<span class="sb-vine"></span>' +
-      (s && s.ayahs ? '<span class="sb-pill sb-meta">' + ar(s.ayahs) + ' آية</span>' : '') +
+      (ayahPill ? surahWing('l', ayahPill) : '') +
       '</div>';
   }
 
@@ -5742,7 +5753,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 283;
+  var APP_V = 285;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
