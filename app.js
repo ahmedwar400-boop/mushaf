@@ -609,7 +609,7 @@
         curS = a._sn;
         var h = document.createElement('div');
         h.className = 'pg-surah';
-        h.innerHTML = surahBandHTML(a._sname);
+        h.innerHTML = surahBandHTML(a._sn, a._sname, a.j, a.p);
         box.appendChild(h);
         if (a._sn !== 1 && a._sn !== 9 && a.n === 1 && state.index.bismillah) {
           var b = document.createElement('div');
@@ -885,11 +885,12 @@
     }, { passive: true });
   }
   /* v266: بانر اسم السورة بشكل صفحة المصحف المطبوعة (ميداليتين + اسم السورة) */
-  function surahBandHTML(name) {
+  function surahBandHTML(n, name, juz, page) {
+    var s = (state.index && state.index.surahs && state.index.surahs[n - 1]) || null;
     return '<div class="surah-band">' +
-      '<span class="sb-orn" aria-hidden="true">\u06DE</span>' +
+      (s && s.type ? '<span class="sb-type">' + esc(s.type) + '</span>' : '') +
       '<span class="sb-name">سورة ' + esc(name) + '</span>' +
-      '<span class="sb-orn" aria-hidden="true">\u06DE</span>' +
+      (s && s.ayahs ? '<span class="sb-meta">' + ar(s.ayahs) + ' آية</span>' : '') +
       '</div>';
   }
 
@@ -905,7 +906,7 @@
     var lastA = data.ayahs[data.ayahs.length - 1];
     $('#read-surah-meta').textContent = 'الجزء ' + ar(first.j);
     var pn0 = $('#read-page-num'); if (pn0) pn0.textContent = 'صفحة ' + ar(first.p);
-    box.insertAdjacentHTML('beforeend', surahBandHTML(data.name));
+    box.insertAdjacentHTML('beforeend', surahBandHTML(data.n, data.name, data.ayahs[0].j, data.ayahs[0].p));
     if (data.n !== 1 && data.n !== 9 && state.index.bismillah) {
       var b = document.createElement('div');
       b.className = 'bismillah';
@@ -5739,7 +5740,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 268;
+  var APP_V = 272;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
