@@ -1692,3 +1692,13 @@ body[data-theme="night"] .tf-legend { color: #e0bb78; }
 .um-d { font-family: "QuranHafs", serif; font-size: 20px; line-height: 2; text-align: start; }
 .um-r { color: var(--muted); font-size: 12px; margin-top: 6px; }
 .um-guide .grow { font-size: 14px; line-height: 1.9; }
+
+/* ---------- v301: فصل الشطرين على الموبايل (القاعدة دي لازم تيجي بعد قاعدة .bayt الأساسية) ---------- */
+@media (max-width: 480px) {
+  .mushaf.poem { font-size: calc(var(--fs) * .62); line-height: 2.15; }
+  .bayt { grid-template-columns: 22px 1fr; row-gap: 12px; column-gap: 12px; padding: 16px 0 18px; }
+  .bayt-no { grid-column: 1; grid-row: 2; padding-top: 8px; }
+  .bayt-sadr { grid-column: 2; grid-row: 2; }
+  .bayt-ajuz { grid-column: 2; grid-row: 3; }
+  .bayt-sadr::after { content: "❁"; display: block; color: var(--gold); font-size: 11px; line-height: 1; margin-top: 2px; }
+}
