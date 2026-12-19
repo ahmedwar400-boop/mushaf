@@ -739,6 +739,8 @@
       renderMushaf(data, ayah);
       state.skipScrollReset = true;
       setView('read');
+      state.headPin = { j: tgt.j, p: tgt.p, n: data.name, until: Date.now() + 1200 };
+      state.userScrolled = false;
       syncReadHead();
       if (ayah) scrollToAyah(ayah, true);
       else window.scrollTo(0, 0);
@@ -972,6 +974,12 @@
   var headSyncBound = false;
   function syncReadHead() {
     if (document.body.classList.contains('pgmode')) return;
+    /* v377: بعد أي انتقال، الهيدر يفضل على بيانات الهدف نفسه لحد ما المستخدم يلمس الشاشة —
+       لأن مستطيلات الآيات inline وبتتراكب فالآية السابقة ممكن تتحسب الأقرب */
+    if (state.headPin && Date.now() < state.headPin.until && !state.userScrolled) {
+      setTopbarMushaf(state.headPin.j, state.headPin.p, state.headPin.n);
+      return;
+    }
     /* v233: أثناء استرجاع الموضع بعد الرجوع ما نكتبش موضع جديد (كان بيسجّل أول السورة) */
     if (state.restoreUntil && Date.now() < state.restoreUntil) return;
     var vr = document.getElementById('view-read');
@@ -6859,7 +6867,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 376;
+  var APP_V = 377;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
