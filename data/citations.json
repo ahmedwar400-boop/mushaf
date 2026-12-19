@@ -109,15 +109,6 @@
  },
  {
   "f": "sahaba.json",
-  "id": "abbas",
-  "name": "العبّاس بن عبد المطلب",
-  "book": "الإصابة",
-  "juz": "3",
-  "page": "511",
-  "url": "https://shamela.ws/book/9767/1742"
- },
- {
-  "f": "sahaba.json",
   "id": "bilal",
   "name": "بلال بن رباح",
   "book": "أسد الغابة في معرفة الصحابة (ط الشعب)",
@@ -340,15 +331,6 @@
   "juz": "4",
   "page": "166",
   "url": "https://shamela.ws/book/9767/1909"
- },
- {
-  "f": "sahaba.json",
-  "id": "abudarda",
-  "name": "أبو الدرداء",
-  "book": "الإصابة",
-  "juz": "7",
-  "page": "104",
-  "url": "https://read.shamela.ws/book/9767/3636"
  },
  {
   "f": "sahaba.json",
@@ -685,15 +667,6 @@
  },
  {
   "f": "sahaba.json",
-  "id": "sahl",
-  "name": "سهل بن سعد الساعدي",
-  "book": "الإصابة",
-  "juz": "3",
-  "page": "167",
-  "url": "https://read.shamela.ws/book/9767/1398"
- },
- {
-  "f": "sahaba.json",
   "id": "umhabiba",
   "name": "أم حبيبة",
   "book": "الإصابة",
@@ -934,15 +907,6 @@
   "juz": "8",
   "page": "486",
   "url": "https://shamela.ws/book/9767/4399"
- },
- {
-  "f": "sahaba.json",
-  "id": "rabya",
-  "name": "الربيّع بنت معوذ",
-  "book": "الإصابة في تمييز الصحابة",
-  "juz": "8",
-  "page": "133",
-  "url": "https://shamela.ws/book/9767/4046"
  },
  {
   "f": "sahaba.json",
@@ -1189,15 +1153,6 @@
  },
  {
   "f": "sahaba.json",
-  "id": "abdurahman",
-  "name": "عبد الرحمن بن سمرة",
-  "book": "الإصابة في تمييز الصحابة",
-  "juz": "4",
-  "page": "252",
-  "url": "https://shamela.ws/book/9767/1995"
- },
- {
-  "f": "sahaba.json",
   "id": "samura",
   "name": "سَمُرة بن جُندب",
   "book": "الإصابة في تمييز الصحابة",
@@ -1369,30 +1324,12 @@
  },
  {
   "f": "qurra.json",
-  "id": "ibnamir",
-  "name": "عبد الله بن عامر الشامي",
-  "book": "غاية النهاية في طبقات القراء",
-  "juz": "2",
-  "page": "695",
-  "url": "https://shamela.ws/book/30040/688"
- },
- {
-  "f": "qurra.json",
   "id": "ibnkathir",
   "name": "عبد الله بن كثير المكي",
   "book": "غاية النهاية في طبقات القراء",
   "juz": "2",
   "page": "659",
   "url": "https://shamela.ws/book/30040/652"
- },
- {
-  "f": "qurra.json",
-  "id": "asim",
-  "name": "عاصم بن أبي النجود",
-  "book": "غاية النهاية في طبقات القراء",
-  "juz": "2",
-  "page": "530",
-  "url": "https://shamela.ws/book/30040/523"
  },
  {
   "f": "qurra.json",
@@ -1441,15 +1378,6 @@
  },
  {
   "f": "qurra.json",
-  "id": "hafs",
-  "name": "حفص بن سليمان",
-  "book": "غاية النهاية في طبقات القراء",
-  "juz": "1",
-  "page": "386",
-  "url": "https://shamela.ws/book/30040/384"
- },
- {
-  "f": "qurra.json",
   "id": "kisai",
   "name": "علي بن حمزة الكسائي",
   "book": "سير أعلام النبلاء (ط الرسالة)",
@@ -1483,15 +1411,6 @@
   "juz": "3",
   "page": "1393",
   "url": "https://shamela.ws/book/30040/1382"
- },
- {
-  "f": "qurra.json",
-  "id": "khallad",
-  "name": "خَلّاد بن خالد",
-  "book": "غاية النهاية في طبقات القراء",
-  "juz": "1",
-  "page": "414",
-  "url": "https://shamela.ws/book/30040/412"
  },
  {
   "f": "qurra.json",
@@ -1906,5 +1825,86 @@
   "juz": "3",
   "page": "2",
   "url": "https://shamela.ws/book/30097/978"
+ },
+ {
+  "f": "sahaba.json",
+  "id": "abbas",
+  "name": "العبّاس بن عبد المطلب",
+  "book": "سير أعلام النبلاء للذهبي (ط الرسالة)",
+  "juz": "2",
+  "page": "79",
+  "url": "https://shamela.ws/book/10906/2059"
+ },
+ {
+  "f": "sahaba.json",
+  "id": "abudarda",
+  "name": "أبو الدرداء",
+  "book": "سير أعلام النبلاء للذهبي (ط الرسالة)",
+  "juz": "2",
+  "page": "337",
+  "url": "https://shamela.ws/book/10906/2317"
+ },
+ {
+  "f": "sahaba.json",
+  "id": "sahl",
+  "name": "سهل بن سعد الساعدي",
+  "book": "سير أعلام النبلاء للذهبي (ط الرسالة)",
+  "juz": "3",
+  "page": "422",
+  "url": "https://shamela.ws/book/10906/3030"
+ },
+ {
+  "f": "sahaba.json",
+  "id": "rabya",
+  "name": "الربيّع بنت معوذ",
+  "book": "سير أعلام النبلاء للذهبي (ط الرسالة)",
+  "juz": "3",
+  "page": "198",
+  "url": "https://shamela.ws/book/10906/2807"
+ },
+ {
+  "f": "sahaba.json",
+  "id": "abdurahman",
+  "name": "عبد الرحمن بن سمرة",
+  "book": "سير أعلام النبلاء للذهبي (ط الرسالة)",
+  "juz": "2",
+  "page": "571",
+  "url": "https://shamela.ws/book/10906/2551"
+ },
+ {
+  "f": "qurra.json",
+  "id": "ibnamir",
+  "name": "عبد الله بن عامر الشامي",
+  "book": "سير أعلام النبلاء للذهبي (ط الرسالة)",
+  "juz": "5",
+  "page": "292",
+  "url": "https://shamela.ws/book/10906/4064"
+ },
+ {
+  "f": "qurra.json",
+  "id": "asim",
+  "name": "عاصم بن أبي النجود",
+  "book": "سير أعلام النبلاء للذهبي (ط الرسالة)",
+  "juz": "5",
+  "page": "256",
+  "url": "https://shamela.ws/book/10906/4028"
+ },
+ {
+  "f": "qurra.json",
+  "id": "hafs",
+  "name": "حفص بن سليمان",
+  "book": "تاريخ بغداد للخطيب البغدادي (ط العلمية)",
+  "juz": "8",
+  "page": "184",
+  "url": "https://shamela.ws/book/23764/3298"
+ },
+ {
+  "f": "qurra.json",
+  "id": "khallad",
+  "name": "خَلّاد بن خالد",
+  "book": "غاية النهاية في طبقات القراء لابن الجزري (ط الصحابة)",
+  "juz": "1",
+  "page": "414",
+  "url": "https://shamela.ws/book/30040/412"
  }
 ]
