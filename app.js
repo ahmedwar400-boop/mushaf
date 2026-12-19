@@ -1103,8 +1103,17 @@
     $('#read-surah-name').textContent = 'سورة ' + data.name;
     var first = data.ayahs[0];
     var lastA = data.ayahs[data.ayahs.length - 1];
-    $('#read-surah-meta').textContent = 'الجزء ' + ar(first.j);
-    var pn0 = $('#read-page-num'); if (pn0) pn0.textContent = 'صفحة ' + ar(first.p);
+    /* v371: الهيدر من الآية الهدف نفسها (مش أول آية في السورة) —
+       كان فتح الجزء اللي يبدأ وسط سورة بيعرض جزء/صفحة أول السورة */
+    var tgt = first;
+    if (targetAyah) {
+      for (var _ti = 0; _ti < data.ayahs.length; _ti++) {
+        if (data.ayahs[_ti].n === targetAyah) { tgt = data.ayahs[_ti]; break; }
+      }
+    }
+    $('#read-surah-meta').textContent = 'الجزء ' + ar(tgt.j);
+    var pn0 = $('#read-page-num'); if (pn0) pn0.textContent = 'صفحة ' + ar(tgt.p);
+    setTopbarMushaf(tgt.j, tgt.p, data.name);
     box.insertAdjacentHTML('beforeend', surahBandHTML(data.n, data.name, data.ayahs[0].j, data.ayahs[0].p));
     if (data.n !== 1 && data.n !== 9 && state.index.bismillah) {
       var b = document.createElement('div');
@@ -4202,6 +4211,22 @@
   }
 
   /* خطاف تدقيق: يعرض نص الهامش لصفحة معيّنة بدون تنقّل (يُستخدم في اختبار المطابقة) */
+  /* خطاف اختبار آلي: الانتقال لأي موضع بنفس دالة التطبيق */
+  window.__nav = function (s, a) { openSurah(s, a || 1); };
+  window.__navPos = function () {
+    var as = $$('#mushaf .ayah'); var tb = document.querySelector('header');
+    var t = tb ? tb.getBoundingClientRect().bottom : 0, first = null;
+    for (var i = 0; i < as.length; i++) { if (as[i].getBoundingClientRect().bottom > t) { first = as[i]; break; } }
+    return {
+      title: ($('#topbar-title') || {}).innerText ? $('#topbar-title').innerText.replace(/\n/g, ' ') : '',
+      surah: ($('#read-surah-name') || {}).textContent || '',
+      meta: ($('#read-surah-meta') || {}).textContent || '',
+      page: ($('#read-page-num') || {}).textContent || '',
+      firstAyah: first ? +first.dataset.a : 0,
+      bismillah: !!document.querySelector('.bismillah'),
+      ayahs: as.length, y: Math.round(window.scrollY)
+    };
+  };
   window.__mh = function (n) { syncPageHead(n); var h = $('#read-head'); return h ? h.innerText.replace(/\n/g, ' | ') : ''; };
   window.__mhText = function () { syncReadHead(); var h = $('#read-head'); return h ? h.innerText.replace(/\n/g, ' | ') : ''; };
 
@@ -6800,7 +6825,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 370;
+  var APP_V = 371;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
