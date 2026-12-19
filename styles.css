@@ -1737,3 +1737,6 @@ svg.mj-plate { display: block; width: 100%; height: auto; }
 .mj-hot:active .mj-hot-dot { fill: rgba(196,148,38,.5); }
 .mj-legend { font-size: 12px; color: var(--muted); text-align: center; margin: 0 0 10px; }
 .mj-row-area { font-style: normal; font-size: 10.5px; color: var(--muted); margin-inline-start: 4px; }
+.alink { background: none; border: 0; padding: 0 1px; margin: 0; font: inherit; color: var(--gold-ink, #7a5c14);
+  text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 2px; cursor: pointer; }
+.alink:active { opacity: .7; }

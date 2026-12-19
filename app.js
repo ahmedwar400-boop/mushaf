@@ -2915,11 +2915,11 @@
     openSheet('<h3>' + esc(p.name) + '</h3>' +
       '<div class="section-sub">' + esc(p.kunya) + '</div>' +
       '<div class="gcard gcard-sheet">' +
-      '<div class="grow"><b>النسب:</b> ' + esc(p.nasab) + '</div>' +
+      '<div class="grow"><b>النسب:</b> ' + linkifyBattle(p.nasab) + '</div>' +
       '<div class="grow"><b>الكنية واللقب:</b> ' + esc(p.kunya) + '</div>' +
-      '<div class="grow"><b>الإسلام:</b> ' + esc(p.islam) + '</div>' +
+      '<div class="grow"><b>الإسلام:</b> ' + linkifyBattle(p.islam) + '</div>' +
       (bt ? '<div class="grow"><b>الغزوات:</b> <span class="shb-gzwrap">' + bt + '</span></div>' : '') +
-      (p.battles_note ? '<div class="grow"><b>مشاركاته:</b> ' + esc(p.battles_note) + '</div>' : '') +
+      (p.battles_note ? '<div class="grow"><b>مشاركاته:</b> ' + linkifyBattle(p.battles_note) + '</div>' : '') +
       (function () {
         var fs = ((state.futuhat && state.futuhat.items) || []).filter(function (f) { return (f.sahaba || []).indexOf(p.id) >= 0; });
         if (!fs.length) return '';
@@ -2927,9 +2927,9 @@
           fs.map(function (f) { return '<button class="shb-gz shb-ft" data-f="' + esc(f.id) + '">' + esc(f.short || f.name) + '</button>'; }).join(' ') +
           '</span></div>';
       })() +
-      '<div class="grow"><b>أشهر مواقفه:</b> ' + esc(p.roles) + '</div>' +
+      '<div class="grow"><b>أشهر مواقفه:</b> ' + linkifyBattle(p.roles) + '</div>' +
       (p.narr ? '<div class="grow"><b>الرواية:</b> ' + esc(p.narr) + '</div>' : '') +
-      '<div class="grow"><b>الوفاة:</b> ' + esc(p.death) + '</div>' +
+      '<div class="grow"><b>الوفاة:</b> ' + linkifyBattle(p.death) + '</div>' +
       (p.quote ? (p.quote.indexOf('«') > -1 ? '<div class="gquote">' + esc(p.quote) + '</div>' : '<div class="grow"><b>منقبة:</b> ' + esc(p.quote) + '</div>') : '') +
       '<div class="dua-src">' + esc(p.source) + '</div></div>');
     $$('#sheet-body .shb-gz').forEach(function (b) {
@@ -2938,6 +2938,7 @@
     $$('#sheet-body .shb-ft').forEach(function (b) {
       b.addEventListener('click', function () { goFatih(b.dataset.f); });
     });
+    bindAlinks();
   }
   /* v316: الضغط على اسم الغزوة جوه بطاقة الصحابي يودّي لقسم الغزوات ويفتح تفاصيلها هناك */
   function openGhazwaFrom(id) {
@@ -2955,6 +2956,52 @@
     }).catch(function () { });
   }
 
+
+  /* v318: أي ذكر لغزوة أو فتح جوه نص سيرة يبقى لينك */
+  function escRe(x) { return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  function battleLinkList() {
+    var out = [];
+    ((state.ghazawat && state.ghazawat.items) || []).forEach(function (g) {
+      out.push({ n: g.short || g.name, k: 'g', id: g.id });
+    });
+    ((state.futuhat && state.futuhat.items) || []).forEach(function (f) {
+      out.push({ n: f.short || f.name, k: 'f', id: f.id });
+    });
+    var extra = [{ n: 'فتح مصر', k: 'f', id: 'misr' }, { n: 'فتح الشام', k: 'f', id: 'yarmouk' }];
+    extra.forEach(function (e) { out.push(e); });
+    out.sort(function (a, b) { return b.n.length - a.n.length; });
+    return out;
+  }
+  function linkifyBattle(txt) {
+    if (!txt) return '';
+    var list = battleLinkList();
+    if (!list.length) return esc(txt);
+    var map = {};
+    var parts = list.map(function (x) {
+      map[x.n] = x;
+      return x.n.split('').map(escRe).join('[\\u064B-\\u0652\\u0670]*');
+    });
+    var re = new RegExp('(' + parts.join('|') + ')', 'g');
+    return esc(txt).replace(re, function (m) {
+      var key = null;
+      for (var k in map) {
+        var t = k.split('').map(escRe).join('[\\u064B-\\u0652\\u0670]*');
+        if (new RegExp('^' + t + '$').test(m)) { key = k; break; }
+      }
+      if (!key) return m;
+      var x = map[key];
+      return '<button class="alink" data-k="' + x.k + '" data-id="' + esc(x.id) + '">' + m + '</button>';
+    });
+  }
+  function bindAlinks() {
+    $$('#sheet-body .alink').forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (b.dataset.k === 'g') openGhazwaFrom(b.dataset.id);
+        else goFatih(b.dataset.id);
+      });
+    });
+  }
   /* ---------- الفتوحات الإسلامية (v317) ---------- */
   function openFutuhat() {
     setView('futuhat');
@@ -6210,7 +6257,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 317;
+  var APP_V = 318;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
