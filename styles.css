@@ -1811,3 +1811,8 @@ svg.mj-plate { display: block; width: 100%; height: auto; }
   border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; }
 .tf-why-src { color: var(--muted); font-size: 11.5px; }
 .tf-why-title { margin: 14px 0 6px; font-weight: 700; font-size: 14px; }
+
+/* ---------- رسالة الاختيار الفاضي (v362) ---------- */
+.qz-empty { margin: 10px 0; padding: 10px 12px; border-radius: 12px; font-size: 13px; line-height: 1.8;
+  border: 1px dashed var(--line); color: var(--muted); text-align: center; }
+.qz-reset { margin-top: 8px; }

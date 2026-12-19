@@ -3403,7 +3403,7 @@
     if (state.anbiya) { renderAnbiya(); return; }
     var box = $('#anbiya-body');
     box.innerHTML = '<div class="about">جارٍ التحميل…</div>';
-    fetch('data/anbiya.json?v=361').then(function (r) { return r.json(); }).then(function (d) {
+    fetch('data/anbiya.json?v=362').then(function (r) { return r.json(); }).then(function (d) {
       state.anbiya = d; renderAnbiya();
     }).catch(function () { box.innerHTML = '<div class="about">محتاج إنترنت أول مرة.</div>'; });
   }
@@ -5897,7 +5897,8 @@
     var f = state.quizFilter;
     return state.quiz.questions.filter(function (q) {
       if (f.type && q.t !== f.type) return false;
-      if (f.grp && q.grp !== f.grp) return false;
+      /* القسم بيتطبّق على أسئلة الأقسام بس، مش على أنواع أسئلة المصحف */
+      if (f.type === 'sec' && f.grp && q.grp !== f.grp) return false;
       if (f.j && q.j !== f.j) return false;
       if (f.s && q.s !== f.s) return false;
       return true;
@@ -5921,8 +5922,10 @@
   function renderQuizHome() {
     var d = state.quiz, f = state.quizFilter, box = $('#quiz-body');
     var st = state.quizStats, mis = state.quizMistakes, pool = quizPool();
+    var mushafN = d.questions.filter(function (q) { return q.t !== 'sec'; }).length;
+    var secN = d.questions.filter(function (q) { return q.t === 'sec'; }).length;
     var html = '<div class="home-hero" style="padding:6px 0 6px"><div class="hero-orn">؟</div><h1>اختبار الحفظ</h1>' +
-      '<p>' + ar(d.count) + ' سؤالًا، كلها مولّدة من نص المصحف</p></div>';
+      '<p>' + ar(d.count) + ' سؤالًا: ' + ar(mushafN) + ' من نص المصحف و' + ar(secN) + ' من بيانات الأقسام</p></div>';
     html += '<div class="qz-stats"><div><b>' + ar(st.right) + '</b><span>إجابات صحيحة</span></div>' +
       '<div><b>' + ar(st.wrong) + '</b><span>إجابات خاطئة</span></div>' +
       '<div><b>' + ar(mis.length) + '</b><span>في قائمة الأخطاء</span></div>' +
@@ -5931,7 +5934,11 @@
     html += '<div class="qz-label">نوع السؤال</div><div class="chips" id="qz-types">' +
       '<button class="chip' + (f.type ? '' : ' active') + '" data-t="">الكل</button>';
     d.types.forEach(function (t) {
-      var n = d.questions.filter(function (q) { return q.t === t.id; }).length;
+      var n = d.questions.filter(function (q) {
+        if (q.t !== t.id) return false;
+        if (t.id === 'sec' && f.grp) return q.grp === f.grp;
+        return true;
+      }).length;
       html += '<button class="chip' + (f.type === t.id ? ' active' : '') + '" data-t="' + t.id + '">' +
         esc(t.name) + ' · ' + ar(n) + '</button>';
     });
@@ -5955,18 +5962,28 @@
     });
     html += '</select></div>';
 
-    html += '<button class="btn-line qz-start" id="qz-start"' + (pool.length ? '' : ' disabled') + '>ابدأ الاختبار</button>';
+    html += '<button class="btn-line qz-start" id="qz-start"' + (pool.length ? '' : ' disabled') + '>ابدأ الاختبار' +
+      (pool.length ? ' · ' + ar(pool.length) + ' سؤال' : '') + '</button>';
+    if (!pool.length) {
+      html += '<div class="qz-empty">مفيش أسئلة بالاختيار ده. غيّر نوع السؤال أو القسم — أو اختار «الكل».</div>';
+    }
+    html += '<button class="btn-line qz-reset" id="qz-reset">تصفير الإحصاءات وقائمة الأخطاء</button>';
     if (mis.length) html += '<button class="btn-line qz-again" id="qz-mistakes">أعد الأسئلة الخاطئة · ' + ar(mis.length) + '</button>';
     html += '<div class="dua-src">' + esc(d.source) + '</div>';
     box.innerHTML = html;
 
     $$('#qz-types .chip').forEach(function (b) {
-      b.addEventListener('click', function () { state.quizFilter.type = b.dataset.t; renderQuizHome(); });
+      b.addEventListener('click', function () {
+        state.quizFilter.type = b.dataset.t;
+        /* أنواع أسئلة المصحف مالهاش قسم — نصفّر القسم عشان مايتعارضوش */
+        if (b.dataset.t !== 'sec') state.quizFilter.grp = '';
+        renderQuizHome();
+      });
     });
     $$('#qz-groups .chip').forEach(function (b) {
       b.addEventListener('click', function () {
         state.quizFilter.grp = b.dataset.g;
-        state.quizFilter.type = b.dataset.g ? 'sec' : state.quizFilter.type;
+        state.quizFilter.type = 'sec';
         renderQuizHome();
       });
     });
@@ -5975,6 +5992,14 @@
     $('#qz-start').addEventListener('click', function () { startQuiz(); });
     var mb = $('#qz-mistakes');
     if (mb) mb.addEventListener('click', function () { startQuiz(state.quizMistakes.slice()); });
+    var rb = $('#qz-reset');
+    if (rb) rb.addEventListener('click', function () {
+      state.quizStats = { right: 0, wrong: 0 };
+      state.quizMistakes = [];
+      write('quizStats', state.quizStats);
+      write('quizMistakes', state.quizMistakes);
+      renderQuizHome();
+    });
   }
 
   /* v351: لو الاختيار «كل الأقسام» نوزّع الأسئلة على الأقسام بالتبادل بدل ما تيجي من قسم واحد */
@@ -6002,7 +6027,11 @@
     if (ids) pool = ids.map(qzFind).filter(Boolean);
     else if (!state.quizFilter.grp && state.quizFilter.type === 'sec') { pool = balancedSectionPool(54); balanced = true; }
     else pool = quizPool().slice();
-    if (!pool.length) return;
+    if (!pool.length) {
+      var eb = document.querySelector('.qz-empty');
+      if (!eb) renderQuizHome();
+      return;
+    }
     /* الأسئلة الموزّعة على الأقسام بتفضل بترتيبها بالتبادل، عشان ما تيجيش كلها من قسم واحد ورا بعض */
     if (!balanced) shuffle(pool);
     state.quizRun = { items: pool, i: 0, right: 0, wrong: 0, answered: false, picked: -1 };
@@ -6377,7 +6406,7 @@
     ]).then(function (rs) { rs[0].items = rs[0].items.concat(rs[1].items || []); state.hadith = rs[0]; }));
     if (!state.duas) jobs.push(fetch('data/duas.json').then(function (r) { return r.json(); }).then(function (d) { state.duas = d; }));
     if (!state.azkar) jobs.push(fetch('data/azkar.json').then(function (r) { return r.json(); }).then(function (d) { state.azkar = d; }));
-    if (!state.anbiya) jobs.push(fetch('data/anbiya.json?v=361').then(function (r) { return r.json(); }).then(function (d) { state.anbiya = d; }));
+    if (!state.anbiya) jobs.push(fetch('data/anbiya.json?v=362').then(function (r) { return r.json(); }).then(function (d) { state.anbiya = d; }));
     if (!state.qurra) jobs.push(fetch('data/qurra.json?v=331').then(function (r) { return r.json(); }).then(function (d) { state.qurra = d; }));
     if (!state.futuhat) jobs.push(fetch('data/futuhat.json?v=317').then(function (r) { return r.json(); }).then(function (d) { state.futuhat = d; }));
     if (!state.sahaba) jobs.push(fetch('data/sahaba.json?v=304').then(function (r) { return r.json(); }).then(function (d) { state.sahaba = d; }));
@@ -6741,7 +6770,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 361;
+  var APP_V = 362;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
