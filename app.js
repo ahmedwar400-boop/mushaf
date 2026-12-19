@@ -1096,7 +1096,12 @@
       b.textContent = state.index.bismillah;
       box.appendChild(b);
     }
-    data.ayahs.forEach(function (a) { box.appendChild(buildAyah(a, data.n)); });
+    var prevLast = '';
+    data.ayahs.forEach(function (a) {
+      box.appendChild(buildAyah(a, data.n, prevLast));
+      var pw = (a.t || '').split(' ');
+      prevLast = pw[pw.length - 1] || '';
+    });
     /* v224: كارت نهاية السورة اتشال — القراءة تكمّل للسورة اللي بعدها بالسحب */
     var pbS = $('#btn-prev-surah'), nbS = $('#btn-next-surah');
     if (pbS) pbS.disabled = data.n <= 1;
@@ -1147,7 +1152,7 @@
     }).catch(function () { SAJDA = { places: [] }; cb(); });
   }
 
-  function buildAyah(a, sn) {
+  function buildAyah(a, sn, prevLastWord) {
     var wrap = document.createElement('span');
     wrap.className = 'ayah';
     wrap.id = 'a' + a.n;
@@ -1213,7 +1218,7 @@
       }
       if (cursor < w.length) html += esc(w.slice(cursor));
       wEl.innerHTML = (html || esc(w)).replace(/\u06E9/g, '<span class="sajda-mark" role="button" tabindex="0">\u06E9</span>');
-      tfWrap(wEl, w, words[i - 1], words[i + 1]);
+      tfWrap(wEl, w, i > 0 ? words[i - 1] : (prevLastWord || ''), words[i + 1]);
       var ruleSet = [];
       Array.prototype.forEach.call(wEl.querySelectorAll('.tj'), function (sp) {
         var cls = (sp.className || '').split(/\s+/).filter(function (x) { return x.indexOf('tj-') === 0; })[0];
@@ -1479,6 +1484,12 @@
       }
       /* v289: حكم التفخيم والترقيق في البطاقة نفسها، مع حكم التجويد (وضع النص ووضع الصفحات) */
       var prevW = wordIdx > 0 ? (words[wordIdx - 1] || '') : '';
+      /* v359: أول كلمة في الآية — ناخد آخر كلمة من الآية اللي قبلها عشان حكم الراء ولام الجلالة */
+      if (!prevW) {
+        var ai = -1;
+        for (var z = 0; z < d.ayahs.length; z++) if (d.ayahs[z].n === a.n) { ai = z; break; }
+        if (ai > 0) { var pw = (d.ayahs[ai - 1].t || '').split(' '); prevW = pw[pw.length - 1] || ''; }
+      }
       var tfv = tfWordVerdict(w, prevW, nextWord);
       var tfBits = [];
       if (tfv.taf.length) tfBits.push('تفخيم: ' + tfv.taf.join('، '));
@@ -3390,7 +3401,7 @@
     if (state.anbiya) { renderAnbiya(); return; }
     var box = $('#anbiya-body');
     box.innerHTML = '<div class="about">جارٍ التحميل…</div>';
-    fetch('data/anbiya.json?v=358').then(function (r) { return r.json(); }).then(function (d) {
+    fetch('data/anbiya.json?v=359').then(function (r) { return r.json(); }).then(function (d) {
       state.anbiya = d; renderAnbiya();
     }).catch(function () { box.innerHTML = '<div class="about">محتاج إنترنت أول مرة.</div>'; });
   }
@@ -6364,7 +6375,7 @@
     ]).then(function (rs) { rs[0].items = rs[0].items.concat(rs[1].items || []); state.hadith = rs[0]; }));
     if (!state.duas) jobs.push(fetch('data/duas.json').then(function (r) { return r.json(); }).then(function (d) { state.duas = d; }));
     if (!state.azkar) jobs.push(fetch('data/azkar.json').then(function (r) { return r.json(); }).then(function (d) { state.azkar = d; }));
-    if (!state.anbiya) jobs.push(fetch('data/anbiya.json?v=358').then(function (r) { return r.json(); }).then(function (d) { state.anbiya = d; }));
+    if (!state.anbiya) jobs.push(fetch('data/anbiya.json?v=359').then(function (r) { return r.json(); }).then(function (d) { state.anbiya = d; }));
     if (!state.qurra) jobs.push(fetch('data/qurra.json?v=331').then(function (r) { return r.json(); }).then(function (d) { state.qurra = d; }));
     if (!state.futuhat) jobs.push(fetch('data/futuhat.json?v=317').then(function (r) { return r.json(); }).then(function (d) { state.futuhat = d; }));
     if (!state.sahaba) jobs.push(fetch('data/sahaba.json?v=304').then(function (r) { return r.json(); }).then(function (d) { state.sahaba = d; }));
@@ -6728,7 +6739,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 358;
+  var APP_V = 359;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
