@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="الذكر الحكيم">
-<link rel="stylesheet" href="styles.css?v=330">
+<link rel="stylesheet" href="styles.css?v=331">
 </head>
 <body data-theme="cream" data-view="home">
 
@@ -110,6 +110,11 @@
     <button class="row" id="btn-sahaba">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/><path d="M4 12h2M18 12h2"/></svg>
       <span class="row-t"><b>الصحابة والتابعون رضوان الله عليهم</b><span>سِيَر مختصرة بمصادرها</span></span>
+      <span class="row-c">‹</span>
+    </button>
+    <button class="row" id="btn-qurra">
+      <svg viewBox="0 0 24 24"><path d="M6 4h9l4 4v12H6z"/><path d="M9 9h7M9 13h7M9 17h4"/></svg>
+      <span class="row-t"><b>القرّاء والرواة</b><span>الأسانيد والطبقات بترتيب زمني</span></span>
       <span class="row-c">‹</span>
     </button>
     <button class="row" id="btn-umrah">
@@ -257,6 +262,10 @@
     <div class="ht-title">الصحابة والتابعون رضوان الله عليهم</div>
   </div>
   <div id="sahaba-body" class="about-wrap"></div>
+</main>
+
+<main id="view-qurra" class="view" hidden>
+  <div id="qurra-body"></div>
 </main>
 
 <main id="view-umrah" class="view" hidden>
@@ -519,7 +528,7 @@
   <div id="sheet-body"></div>
 </section>
 
-<script src="prayer.js?v=330"></script>
-<script src="app.js?v=330"></script>
+<script src="prayer.js?v=331"></script>
+<script src="app.js?v=331"></script>
 </body>
 </html>

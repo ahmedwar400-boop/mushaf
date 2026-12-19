@@ -1752,3 +1752,30 @@ svg.mj-plate { display: block; width: 100%; height: auto; }
 .fth-tile:active { transform: scale(.99); }
 .fth-name { font-size: 15px; font-weight: 700; }
 .fth-when { font-size: 11.5px; color: var(--muted); }
+
+/* ---------- القرّاء والرواة (v331) ---------- */
+.qr-hero { text-align: center; }
+.qr-orn { font-size: 24px; color: var(--gold-ink, #8a6a1f); }
+.qr-mode { margin: 0 0 12px; }
+.qr-line { position: relative; margin: 4px 0 14px; padding-inline-start: 18px; }
+.qr-line:before { content: ''; position: absolute; inset-inline-start: 6px; top: 6px; bottom: 6px; width: 2px;
+  background: linear-gradient(180deg, rgba(180,140,50,.15), rgba(180,140,50,.65), rgba(180,140,50,.15)); }
+.qr-item { display: grid; grid-template-columns: 14px 54px 1fr; align-items: center; gap: 8px; width: 100%;
+  background: none; border: 0; padding: 7px 0; font-family: inherit; text-align: right; cursor: pointer; color: var(--ink); }
+.qr-dot { width: 9px; height: 9px; border-radius: 50%; background: #b48c32; box-shadow: 0 0 0 3px rgba(180,140,50,.18); justify-self: center; }
+.qr-yr2 { font-size: 11.5px; color: var(--gold-ink, #8a6a1f); font-variant-numeric: tabular-nums; }
+.qr-body { display: flex; flex-direction: column; gap: 2px; border-bottom: 1px dotted var(--line); padding-bottom: 6px; }
+.qr-body b { font-size: 14.5px; }
+.qr-body i { font-style: normal; font-size: 11px; color: var(--muted); }
+.qr-tree { display: flex; flex-direction: column; gap: 12px; margin: 4px 0 10px; }
+.qr-branch { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; background: rgba(180,140,50,.04); }
+.qr-node { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px;
+  font-family: inherit; color: var(--ink); cursor: pointer; text-align: right; }
+.qr-main { border-color: rgba(180,140,50,.55); background: linear-gradient(180deg, rgba(180,140,50,.12), rgba(180,140,50,.03)); font-weight: 700; }
+.qr-links { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; padding-top: 8px; }
+.qr-links:before { content: ''; position: absolute; top: 0; inset-inline-start: 25%; inset-inline-end: 25%; height: 1px; background: rgba(180,140,50,.45); }
+.qr-sub { font-size: 13px; }
+.qr-nm { font-size: 13.5px; }
+.qr-yr { font-size: 11px; color: var(--muted); }
+.qr-note { font-size: 11.5px; color: var(--muted); text-align: center; margin: 0 0 10px; }

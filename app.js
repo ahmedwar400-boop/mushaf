@@ -83,6 +83,7 @@
     makharij: null,
     ghazawat: null,
     futuhat: null,
+    qurra: null,
     sahaba: null,
     mutunView: {text: null, bab: null},
     ayahIndex: null,
@@ -367,7 +368,7 @@
     }
     state.view = v;
     document.body.dataset.view = v;
-    ['home', 'tajweed', 'index', 'search', 'read', 'prayer', 'khatma', 'azkar', 'dhikr', 'daily', 'plate', 'mutun', 'makharij', 'ghazawat', 'futuhat', 'sahaba', 'quiz', 'waqf', 'sources', 'umrah'].forEach(function (name) {
+    ['home', 'tajweed', 'index', 'search', 'read', 'prayer', 'khatma', 'azkar', 'dhikr', 'daily', 'plate', 'mutun', 'makharij', 'ghazawat', 'futuhat', 'sahaba', 'qurra', 'quiz', 'waqf', 'sources', 'umrah'].forEach(function (name) {
       var el = $('#view-' + name);
       if (el) el.hidden = (name !== v);
     });
@@ -394,7 +395,7 @@
     var bi = $('#btn-index'), bt = $('#btn-tj');
     if (bi) bi.hidden = true;
     if (bt) bt.hidden = cleanIndex;
-    var TITLES = { tajweed: 'علم التجويد', dhikr: 'الأذكار', index: 'فهرس المصحف', search: 'بحث', prayer: 'مواقيت الصلاة', khatma: 'الورد والختمة', azkar: 'الأذكار', daily: 'رسائل الأدعية', plate: 'لوحة المخارج', waqf: 'الوقف والابتداء', mutun: 'متون التجويد', makharij: 'مخارج الحروف وصفاتها', ghazawat: 'غزوات الرسول ﷺ', futuhat: 'الفتوحات الإسلامية', sahaba: 'الصحابة والتابعون رضوان الله عليهم', quiz: 'اختبار الحفظ', sources: 'المصادر والتراخيص', umrah: 'العمرة' };
+    var TITLES = { tajweed: 'علم التجويد', dhikr: 'الأذكار', index: 'فهرس المصحف', search: 'بحث', prayer: 'مواقيت الصلاة', khatma: 'الورد والختمة', azkar: 'الأذكار', daily: 'رسائل الأدعية', plate: 'لوحة المخارج', waqf: 'الوقف والابتداء', mutun: 'متون التجويد', makharij: 'مخارج الحروف وصفاتها', ghazawat: 'غزوات الرسول ﷺ', futuhat: 'الفتوحات الإسلامية', qurra: 'القرّاء والرواة', sahaba: 'الصحابة والتابعون رضوان الله عليهم', quiz: 'اختبار الحفظ', sources: 'المصادر والتراخيص', umrah: 'العمرة' };
     var tbT = $('#topbar-title');
     if (v === 'read') {
       /* v217: الشريط العلوي في وضع قراءة النص يحمل الجزء/السورة/الصفحة زي وضع صور الصفحات */
@@ -3151,6 +3152,91 @@
     if (state.sahaba) { go(); return; }
     fetch('data/sahaba.json?v=304').then(function (r) { return r.json(); }).then(function (d) { state.sahaba = d; go(); }).catch(function () { });
   }
+
+  /* ---------- القرّاء والرواة (v331) ---------- */
+  function openQurra() {
+    setView('qurra');
+    if (state.qurra) { renderQurra(); return; }
+    var box = $('#qurra-body');
+    box.innerHTML = '<div class="about">جارٍ التحميل…</div>';
+    fetch('data/qurra.json?v=331').then(function (r) { return r.json(); }).then(function (d) {
+      state.qurra = d; renderQurra();
+    }).catch(function () { box.innerHTML = '<div class="about">محتاج إنترنت أول مرة.</div>'; });
+  }
+  function renderQurra() {
+    var d = state.qurra, box = $('#qurra-body');
+    var mode = state.qurraMode || 'time';
+    var items = d.items.slice().sort(function (a, b) { return (a.dy || 999) - (b.dy || 999); });
+    var html = '<div class="home-hero qr-hero"><div class="qr-orn">۞</div>' +
+      '<h1 class="sec-h">القرّاء والرواة</h1>' +
+      '<p>الأسانيد والطبقات — من قرأ على من، ومن روى عنه، بترتيب الوفاة</p></div>';
+    html += '<div class="index-tabs qr-mode"><button class="seg' + (mode === 'time' ? ' on' : '') + '" data-qmode="time">خط زمني</button>' +
+      '<button class="seg' + (mode === 'tree' ? ' on' : '') + '" data-qmode="tree">شجرة الإسناد</button></div>';
+
+    if (mode === 'tree') {
+      var byId = {};
+      items.forEach(function (x) { byId[x.id] = x; });
+      html += '<div class="qr-tree">';
+      items.filter(function (x) { return x.rawis && x.rawis.length; }).forEach(function (q) {
+        html += '<div class="qr-branch"><button class="qr-node qr-main" data-q="' + esc(q.id) + '">' +
+          '<span class="qr-nm">' + esc(q.name) + '</span><span class="qr-yr">ت ' + ar(q.dy) + 'هـ</span></button>' +
+          '<div class="qr-links">';
+        q.rawis.forEach(function (rid) {
+          var r = byId[rid];
+          if (!r) return;
+          html += '<button class="qr-node qr-sub" data-q="' + esc(r.id) + '">' +
+            '<span class="qr-nm">' + esc(r.name) + '</span><span class="qr-yr">ت ' + ar(r.dy) + 'هـ</span></button>';
+        });
+        html += '</div></div>';
+      });
+      html += '</div><div class="qr-note">الخط يوضح الراوي عن القارئ: القارئ في الأعلى وراويياه تحته. خلف بن هشام قارئ وراوٍ في الوقت نفسه.</div>';
+    } else {
+      html += '<div class="qr-line">';
+      items.forEach(function (x) {
+        html += '<button class="qr-item" data-q="' + esc(x.id) + '">' +
+          '<span class="qr-dot"></span>' +
+          '<span class="qr-yr2">' + ar(x.dy) + 'هـ</span>' +
+          '<span class="qr-body"><b>' + esc(x.name) + '</b>' +
+          '<i>' + esc(x.tabaqa) + '</i></span></button>';
+      });
+      html += '</div>';
+    }
+    html += '<div class="dua-src">' + esc(d.source_note) + '</div>';
+    box.innerHTML = html;
+    $$('#qurra-body .seg[data-qmode]').forEach(function (b) {
+      b.addEventListener('click', function () { state.qurraMode = b.dataset.qmode; renderQurra(); });
+    });
+    $$('#qurra-body [data-q]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var x = items.filter(function (y) { return y.id === b.dataset.q; })[0];
+        if (x) openQari(x);
+      });
+    });
+  }
+  function openQari(x) {
+    var d = state.qurra || { items: [] };
+    var byId = {}; (d.items || []).forEach(function (y) { byId[y.id] = y; });
+    var rs = (x.rawis || []).map(function (id) {
+      var r = byId[id];
+      return r ? '<button class="shb-gz shb-sb2" data-q2="' + esc(r.id) + '">' + esc(r.name) + '</button>' : '';
+    }).join(' ');
+    openSheet('<h3>' + esc(x.name) + '</h3>' +
+      '<div class="section-sub">' + esc(x.tabaqa) + '</div>' +
+      '<div class="gcard gcard-sheet">' +
+      '<div class="grow"><b>النسب:</b> ' + esc(x.nasab) + '</div>' +
+      '<div class="grow"><b>الوفاة:</b> ' + esc(x.death) + '</div>' +
+      '<div class="grow"><b>أخذ عن (شيوخه):</b> ' + esc(x.shuyukh) + '</div>' +
+      '<div class="grow"><b>روى عنه:</b> ' + esc(x.turuq) + '</div>' +
+      (rs ? '<div class="grow"><b>راوياه:</b> <span class="shb-gzwrap">' + rs + '</span></div>' : '') +
+      '<div class="grow"><b>مكانته:</b> ' + esc(x.rank) + '</div>' +
+      '<div class="dua-src">' + esc(x.source) + '</div></div>');
+    $$('#sheet-body .shb-sb2').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var y = (d.items || []).filter(function (z) { return z.id === b.dataset.q2; })[0];
+        if (y) openQari(y);
+      });
+    });
+  }
   /* ---------- قسم العمرة: أدعية المراحل + إرشادات ---------- */
   function openUmrah() {
     setView('umrah');
@@ -5154,6 +5240,7 @@
     on('#btn-ghazawat', openGhazawat);
     on('#btn-sahaba', openSahaba);
     on('#btn-futuhat', openFutuhat);
+    on('#btn-qurra', openQurra);
     on('#btn-quiz', function () { openQuiz(); });
     on('#btn-qiraat', function () { openQiraat(); });
     on('#btn-khatmas', openKhatmas);
@@ -6016,6 +6103,7 @@
     ]).then(function (rs) { rs[0].items = rs[0].items.concat(rs[1].items || []); state.hadith = rs[0]; }));
     if (!state.duas) jobs.push(fetch('data/duas.json').then(function (r) { return r.json(); }).then(function (d) { state.duas = d; }));
     if (!state.azkar) jobs.push(fetch('data/azkar.json').then(function (r) { return r.json(); }).then(function (d) { state.azkar = d; }));
+    if (!state.qurra) jobs.push(fetch('data/qurra.json?v=331').then(function (r) { return r.json(); }).then(function (d) { state.qurra = d; }));
     if (!state.futuhat) jobs.push(fetch('data/futuhat.json?v=317').then(function (r) { return r.json(); }).then(function (d) { state.futuhat = d; }));
     if (!state.sahaba) jobs.push(fetch('data/sahaba.json?v=304').then(function (r) { return r.json(); }).then(function (d) { state.sahaba = d; }));
     if (!state.ghazawat) jobs.push(fetch('data/ghazawat.json?v=179').then(function (r) { return r.json(); }).then(function (d) { state.ghazawat = d; }));
@@ -6087,6 +6175,13 @@
       });
       if (ft.length) groups.push({ k: 'futuhat', name: 'فتوحات', items: ft.slice(0, 4) });
 
+      var qr = [];
+      (state.qurra ? state.qurra.items : []).forEach(function (it) {
+        var blob = normAr([it.name, it.nasab, it.tabaqa, it.shuyukh, it.turuq].join(' '));
+        if (blob.indexOf(q) >= 0) qr.push(it);
+      });
+      if (qr.length) groups.push({ k: 'qurra', name: 'قرّاء ورواة', items: qr.slice(0, 4) });
+
       if (unState.kind !== 'all') groups = groups.filter(function (g) { return g.k === unState.kind; });
       if (!groups.length) { box.innerHTML = '<div class="about">مفيش نتيجة لـ«' + esc(unState.q) + '».</div>'; return; }
 
@@ -6118,6 +6213,10 @@
             html += '<button class="row un-row" data-k="futuhat" data-f="' + esc(it.id) + '">' +
               '<span class="name" style="font-weight:400">' + esc(it.name) + '</span>' +
               '<span class="meta">' + esc(it.hijri) + '</span></button>';
+          } else if (g.k === 'qurra') {
+            html += '<button class="row un-row" data-k="qurra" data-q="' + esc(it.id) + '">' +
+              '<span class="name">' + esc(it.name) + '</span>' +
+              '<span class="meta">ت ' + ar(it.dy) + 'هـ</span></button>';
           } else if (g.k === 'sahaba') {
             html += '<button class="row un-row" data-k="sahaba" data-s="' + esc(it.id) + '">' +
               '<span class="name">' + esc(it.name) + '</span>' +
@@ -6139,6 +6238,10 @@
           else if (k === 'azkar') openAzkarCat(+b.dataset.i);
           else if (k === 'hadith') { closeSheet(); openHadith(); }
           else if (k === 'futuhat') { goFatih(b.dataset.f); }
+          else if (k === 'qurra') {
+            var qx = (state.qurra.items || []).filter(function (z) { return z.id === b.dataset.q; })[0];
+            if (qx) { setView('qurra'); renderQurra(); openQari(qx); }
+          }
           else if (k === 'sahaba') { goSahabi(b.dataset.s); }
           else {
             var nbG = rememberSheet() || { view: state.view, html: null };
@@ -6348,7 +6451,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 330;
+  var APP_V = 331;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
