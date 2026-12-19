@@ -313,25 +313,84 @@
     }
     return false;
   }
+  /* v358: سبب التفخيم/الترقيق لكل حرف، مع مصدره من المتون المحققة */
+  var TF_SRC_ISTILA = 'الجزرية، باب اللامات، البيت ٤٤';
+  var TF_SRC_RA = 'الجزرية، باب الراءات، الأبيات ٤٠–٤١';
+  var TF_SRC_LAM = 'الجزرية، باب اللامات، البيت ٤٣';
+  var TF_SRC_ALEF = 'الجزرية، باب الترقيق، البيت ٣٣';
+  var TF_SRC_GHUN = 'الجزرية، باب النون الساكنة والتنوين، البيت ٦٥';
+  function tfLetterRule(w, i, prevWord, nextWord) {
+    var c = w[i], v, p, pv, n, p2, pv2;
+    /* نون ساكنة مخفاة قبل حرف استعلاء → غنة مفخمة */
+    if (c === '\u0646') {
+      var gv = tfVowel(w, i);
+      if (gv === V_SUKUN || gv === '') {
+        var gn = tfNext(w, i), gl = '';
+        if (gn >= 0) gl = w[gn];
+        else if (nextWord) { var nw = nextWord.replace(/^[\u06D6-\u06ED]+/, ''); for (var q = 0; q < nw.length; q++) { if (!isMarkCh(nw[q])) { gl = nw[q]; break; } } }
+        if (gl && '\u0635\u0636\u0637\u0638\u0642'.indexOf(gl) >= 0) {
+          return { k: 'g', why: 'نون ساكنة مخفاة قبل حرف استعلاء، فالغنة تُفخَّم تبعًا له', src: TF_SRC_GHUN };
+        }
+      }
+    }
+    if (TF_ISTILA.indexOf(c) >= 0) {
+      return { k: 't', why: 'حرف استعلاء (خ ص ض غ ط ق ظ)، والاستعلاء يمنع الترقيق', src: TF_SRC_ISTILA };
+    }
+    if (c === '\u0631') {
+      v = tfVowel(w, i);
+      if (v === V_FATHA) return { k: 't', why: 'راء مفتوحة', src: TF_SRC_RA };
+      if (v === V_DAMMA) return { k: 't', why: 'راء مضمومة', src: TF_SRC_RA };
+      if (v === V_KASRA) return { k: 'q', why: 'راء مكسورة، والراء تُرقَّق إذا كُسرت', src: TF_SRC_RA };
+      p = tfPrev(w, i); pv = p < 0 ? '' : tfVowel(w, p);
+      if (pv === V_FATHA) return { k: 't', why: 'راء ساكنة قبلها فتح', src: TF_SRC_RA };
+      if (pv === V_DAMMA) return { k: 't', why: 'راء ساكنة قبلها ضم', src: TF_SRC_RA };
+      if (pv === V_KASRA) {
+        n = tfNext(w, i);
+        if (n >= 0 && TF_ISTILA.indexOf(w[n]) >= 0 && tfVowel(w, n) !== V_KASRA) {
+          return { k: 't', why: 'راء ساكنة بعد كسر، بعدها حرف استعلاء غير مكسور — حالة مستثناة', src: TF_SRC_RA };
+        }
+        return { k: 'q', why: 'راء ساكنة بعد كسر أصلي', src: TF_SRC_RA };
+      }
+      if (p >= 0 && (pv === '' || pv === V_SUKUN)) {
+        p2 = tfPrev(w, p); pv2 = p2 < 0 ? '' : tfVowel(w, p2);
+        if (pv2 === V_FATHA) return { k: 't', why: 'راء ساكنة بعد حرف ساكن قبله فتح', src: TF_SRC_RA };
+        if (pv2 === V_DAMMA) return { k: 't', why: 'راء ساكنة بعد حرف ساكن قبله ضم', src: TF_SRC_RA };
+      }
+      return null;
+    }
+    if (c === '\u0627' || c === '\u0670') {
+      p = tfPrev(w, i);
+      if (p >= 0 && TF_ISTILA.indexOf(w[p]) >= 0) {
+        return { k: 't', why: 'ألف المد تتبع ما قبلها، وسبقها حرف استعلاء', src: TF_SRC_ALEF };
+      }
+      return { k: 'q', why: 'ألف المد تتبع ما قبلها، وسبقها حرف مستفل', src: TF_SRC_ALEF };
+    }
+    if (c === '\u0644' && tfAllahLam(w, i)) {
+      var pw = prevWord || '';
+      var pi = tfPrev(pw, pw.length);
+      var pvw = pi < 0 ? '' : tfVowel(pw, pi);
+      if (pvw === V_FATHA || pvw === V_DAMMA) return { k: 't', why: 'لام لفظ الجلالة بعد فتح أو ضم', src: TF_SRC_LAM };
+      return { k: 'q', why: 'لام لفظ الجلالة بعد كسر', src: TF_SRC_LAM };
+    }
+    return null;
+  }
+
   /* حكم التفخيم والترقيق للكلمة كلها — بيتعرض في بطاقة الكلمة */
   function tfWordVerdict(word, prevWord, nextWord) {
-    var out = { taf: [], raq: [], ghun: false };
+    var out = { taf: [], raq: [], ghun: false, items: [] };
     if (!word) return out;
     var seen = {};
     for (var i = 0; i < word.length; i++) {
       var c = word[i];
       if (isMarkCh(c)) continue;
-      var kind = '';
-      if (TF_ISTILA.indexOf(c) >= 0) kind = 't';
-      else if (c === '\u0631') kind = tfIsTafkhim(word, i, prevWord, nextWord) ? 't' : 'q';
-      else if (c === '\u0644' && tfAllahLam(word, i)) kind = tfIsTafkhim(word, i, prevWord, nextWord) ? 't' : 'q';
-      else if (c === '\u0646' && tfIsTafkhim(word, i, prevWord, nextWord)) kind = 'g';
-      if (!kind) continue;
-      if (kind === 'g') { out.ghun = true; continue; }
-      var key = c + kind;
+      var r = tfLetterRule(word, i, prevWord, nextWord);
+      if (!r) continue;
+      if (r.k === 'g') { out.ghun = true; }
+      var key = c + r.k;
       if (seen[key]) continue;
       seen[key] = 1;
-      if (kind === 't') out.taf.push(c); else out.raq.push(c);
+      if (r.k === 't') out.taf.push(c); else if (r.k === 'q') out.raq.push(c);
+      out.items.push({ l: c, k: r.k, why: r.why, src: r.src });
     }
     return out;
   }
@@ -1429,6 +1488,13 @@
       html += '<div class="tf-line' + (tfBits.length || fk2 ? '' : ' tf-none') + '">' +
         '<span class="tf-k">التفخيم والترقيق</span>' +
         '<span class="tf-v">' + esc(tfTxt) + '</span></div>';
+      if (tfv.items && tfv.items.length) {
+        html += '<div class="tf-why-box">' + tfv.items.map(function (it) {
+          var lbl = it.k === 't' ? 'تفخيم' : (it.k === 'q' ? 'ترقيق' : 'غنة مفخمة');
+          return '<div class="tf-why"><b>' + lbl + ' «' + esc(it.l) + '»</b> — ' + esc(it.why) +
+            ' <span class="tf-why-src">(' + esc(it.src) + ')</span></div>';
+        }).join('') + '</div>';
+      }
       html += '<button class="btn-primary" data-tafsir="' + a.n + '" data-s="' + sn + '">التفسير الميسر للآية</button>';
       html += '</div>';
       openSheet(html);
@@ -1711,6 +1777,12 @@
       html += '<div class="legend-row"><span class="legend-swatch tj-' + k + '">■</span>' +
         '<span><b>' + RULES[k][0] + '</b> — ' + RULES[k][1] + '</span></div>';
     });
+    html += '<div class="tf-why-title">ليه الحرف مفخّم أو مرقّق؟</div>' +
+      '<div class="legend-row"><span><b>حرف استعلاء</b> (خ ص ض غ ط ق ظ) — مفخّم دائمًا، والاستعلاء يمنع الترقيق <span class="tf-why-src">(الجزرية، باب اللامات، البيت ٤٤)</span></span></div>' +
+      '<div class="legend-row"><span><b>الراء</b> — تُفخَّم إذا كانت مفتوحة أو مضمومة أو ساكنة قبل فتح/ضم، وتُرقَّق إذا كُسرت أو سكنت بعد كسر أصلي، إلا إذا جاء بعدها حرف استعلاء غير مكسور <span class="tf-why-src">(الجزرية، باب الراءات، الأبيات ٤٠–٤١)</span></span></div>' +
+      '<div class="legend-row"><span><b>لام لفظ الجلالة</b> — تُفخَّم بعد فتح أو ضم، وتُرقَّق بعد كسر <span class="tf-why-src">(الجزرية، باب اللامات، البيت ٤٣)</span></span></div>' +
+      '<div class="legend-row"><span><b>ألف المد</b> — لا تُفخَّم لذاتها، بل تتبع حركة ما قبلها: مفخّمة بعد حرف استعلاء، مرقّقة بعد مستفل <span class="tf-why-src">(الجزرية، باب الترقيق، البيت ٣٣)</span></span></div>' +
+      '<div class="legend-row"><span><b>الغنة</b> — نون ساكنة مخفاة قبل حرف استعلاء تُفخَّم غنتها تبعًا له <span class="tf-why-src">(الجزرية، باب النون الساكنة والتنوين، البيت ٦٥)</span></span></div>';
     html += '<div class="dua-src">6143 آية ملوّنة من 6236. 93 آية بدون تلوين لأن بيانات التجويد لا تضع فيها حكمًا، أو لأن تقسيم كلماتها يختلف عن نص المصحف — فسيبناها بدون ألوان بدل التخمين.</div>';
     openSheet(html);
     var ct = $('#chk-tafkhim-legend');
@@ -3318,7 +3390,7 @@
     if (state.anbiya) { renderAnbiya(); return; }
     var box = $('#anbiya-body');
     box.innerHTML = '<div class="about">جارٍ التحميل…</div>';
-    fetch('data/anbiya.json?v=357').then(function (r) { return r.json(); }).then(function (d) {
+    fetch('data/anbiya.json?v=358').then(function (r) { return r.json(); }).then(function (d) {
       state.anbiya = d; renderAnbiya();
     }).catch(function () { box.innerHTML = '<div class="about">محتاج إنترنت أول مرة.</div>'; });
   }
@@ -6292,7 +6364,7 @@
     ]).then(function (rs) { rs[0].items = rs[0].items.concat(rs[1].items || []); state.hadith = rs[0]; }));
     if (!state.duas) jobs.push(fetch('data/duas.json').then(function (r) { return r.json(); }).then(function (d) { state.duas = d; }));
     if (!state.azkar) jobs.push(fetch('data/azkar.json').then(function (r) { return r.json(); }).then(function (d) { state.azkar = d; }));
-    if (!state.anbiya) jobs.push(fetch('data/anbiya.json?v=357').then(function (r) { return r.json(); }).then(function (d) { state.anbiya = d; }));
+    if (!state.anbiya) jobs.push(fetch('data/anbiya.json?v=358').then(function (r) { return r.json(); }).then(function (d) { state.anbiya = d; }));
     if (!state.qurra) jobs.push(fetch('data/qurra.json?v=331').then(function (r) { return r.json(); }).then(function (d) { state.qurra = d; }));
     if (!state.futuhat) jobs.push(fetch('data/futuhat.json?v=317').then(function (r) { return r.json(); }).then(function (d) { state.futuhat = d; }));
     if (!state.sahaba) jobs.push(fetch('data/sahaba.json?v=304').then(function (r) { return r.json(); }).then(function (d) { state.sahaba = d; }));
@@ -6656,7 +6728,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 357;
+  var APP_V = 358;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {

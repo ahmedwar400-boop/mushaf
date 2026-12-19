@@ -1804,3 +1804,10 @@ svg.mj-plate { display: block; width: 100%; height: auto; }
   font-weight: 600; color: var(--ink); }
 #view-quiz .qz-ayah.prose.qz-long { font-size: 17px; }
 #view-quiz .qz-ayah.prose.qz-xlong { font-size: 15.5px; }
+
+/* ---------- أسباب التفخيم والترقيق (v358) ---------- */
+.tf-why-box { margin: 8px 0 4px; display: flex; flex-direction: column; gap: 6px; }
+.tf-why { font-size: 13px; line-height: 1.75; background: color-mix(in srgb, var(--accent) 5%, var(--card));
+  border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; }
+.tf-why-src { color: var(--muted); font-size: 11.5px; }
+.tf-why-title { margin: 14px 0 6px; font-weight: 700; font-size: 14px; }
