@@ -969,7 +969,7 @@
     /* v373: الآية الحالية = اللي بتبدأ عند حد الشريط أو قبله بسطر واحد.
        قبل كده كنا بناخد أول آية نهايتها تحت الشريط — والآيات inline فمستطيلاتها بتتراكب،
        فكانت آية قبل الهدف تتحسب الحالية ويبقى الجزء/الصفحة في الهيدر غلط */
-    var limit = top + 40;
+    var limit = top + 2;
     for (var i = 0; i < ayahs.length; i++) {
       var rs = ayahs[i].getClientRects();
       var ft = rs.length ? rs[0].top : ayahs[i].getBoundingClientRect().top;
@@ -4229,7 +4229,7 @@
   window.__nav = function (s, a) { openSurah(s, a || 1); };
   window.__navPos = function () {
     var as = $$('#mushaf .ayah'); var tb = document.querySelector('header');
-    var t = tb ? tb.getBoundingClientRect().bottom : 0, first = null, lim = t + 40;
+    var t = tb ? tb.getBoundingClientRect().bottom : 0, first = null, lim = t + 2;
     for (var i = 0; i < as.length; i++) {
       var rs = as[i].getClientRects();
       var ft = rs.length ? rs[0].top : as[i].getBoundingClientRect().top;
@@ -6843,7 +6843,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 373;
+  var APP_V = 374;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
