@@ -394,7 +394,7 @@
     var bi = $('#btn-index'), bt = $('#btn-tj');
     if (bi) bi.hidden = true;
     if (bt) bt.hidden = cleanIndex;
-    var TITLES = { tajweed: 'علم التجويد', dhikr: 'الأذكار', index: 'فهرس المصحف', search: 'بحث', prayer: 'مواقيت الصلاة', khatma: 'الورد والختمة', azkar: 'الأذكار', daily: 'رسائل الأدعية', plate: 'لوحة المخارج', waqf: 'الوقف والابتداء', mutun: 'متون التجويد', makharij: 'مخارج الحروف وصفاتها', ghazawat: 'غزوات الرسول ﷺ', futuhat: 'الفتوحات الإسلامية', sahaba: 'الصحابة رضوان الله عليهم', quiz: 'اختبار الحفظ', sources: 'المصادر والتراخيص', umrah: 'العمرة' };
+    var TITLES = { tajweed: 'علم التجويد', dhikr: 'الأذكار', index: 'فهرس المصحف', search: 'بحث', prayer: 'مواقيت الصلاة', khatma: 'الورد والختمة', azkar: 'الأذكار', daily: 'رسائل الأدعية', plate: 'لوحة المخارج', waqf: 'الوقف والابتداء', mutun: 'متون التجويد', makharij: 'مخارج الحروف وصفاتها', ghazawat: 'غزوات الرسول ﷺ', futuhat: 'الفتوحات الإسلامية', sahaba: 'الصحابة والتابعون رضوان الله عليهم', quiz: 'اختبار الحفظ', sources: 'المصادر والتراخيص', umrah: 'العمرة' };
     var tbT = $('#topbar-title');
     if (v === 'read') {
       /* v217: الشريط العلوي في وضع قراءة النص يحمل الجزء/السورة/الصفحة زي وضع صور الصفحات */
@@ -6075,7 +6075,7 @@
         var blob = normAr([it.name, it.kunya, it.nasab, it.cat, it.roles, it.islam].join(' '));
         if (blob.indexOf(q) >= 0) sb.push(it);
       });
-      if (sb.length) groups.push({ k: 'sahaba', name: 'صحابة', items: sb.slice(0, 6) });
+      if (sb.length) groups.push({ k: 'sahaba', name: 'الصحابة والتابعون', items: sb.slice(0, 6) });
 
       var ft = [];
       (state.futuhat ? state.futuhat.items : []).forEach(function (it) {
@@ -6345,7 +6345,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 328;
+  var APP_V = 329;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
