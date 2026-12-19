@@ -98,6 +98,52 @@
     quizFilter: { type: 'blank', j: 0, s: 0, n: 20 }
   };
 
+  /* ---------- v349: أي إشارة لآية تبقى قابلة للضغط وتفتح المصحف على الآية ---------- */
+  function toLatin(s) {
+    return String(s).replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); });
+  }
+  function suraNoByName(nm) {
+    if (!nm || !state.index || !state.index.surahs) return 0;
+    var t = String(nm).replace(/^سورة\s+/, '').replace(/^و/, '').trim();
+    var bare = t.replace(/^ال/, '');
+    var found = 0;
+    state.index.surahs.forEach(function (s) {
+      if (found) return;
+      var n1 = String(s.name).trim(), n2 = n1.replace(/^ال/, '');
+      if (t === n1 || t === n2 || bare === n2 || bare === n1) found = s.n;
+    });
+    return found;
+  }
+  function ayahBtn(sn, an, label) {
+    if (!sn || !an) return esc(label || '');
+    return '<button class="ayah-go" data-go-s="' + sn + '" data-go-a="' + an + '">' + esc(label || (sn + ':' + ar(an))) + '</button>';
+  }
+  /* يحوّل نصًّا فيه إشارات آيات زي «البقرة ٣١–٣٧، الأعراف ١١» إلى أزرار تفتح المصحف */
+  function ayahRefs(text) {
+    if (!text) return '';
+    var parts = String(text).split('،');
+    return parts.map(function (seg) {
+      var raw = seg.trim();
+      var trail = (raw.match(/[.؛!]+$/) || [''])[0];
+      raw = raw.replace(/[.؛!]+$/, '').trim();
+      var m = raw.match(/(?:^|\s)([^\d]+?)\s+([\d٠-٩]+)(?:\s*[–\-]\s*([\d٠-٩]+))?\s*$/);
+      if (!m) return esc(seg);
+      var nm = m[1].trim(), a1 = parseInt(toLatin(m[2]), 10), a2 = m[3] ? parseInt(toLatin(m[3]), 10) : 0;
+      var sn = suraNoByName(nm);
+      if (!sn) return esc(seg);
+      var lbl = nm + ' ' + ar(a1) + (a2 ? '–' + ar(a2) : '');
+      return ' ' + ayahBtn(sn, a1, lbl) + trail;
+    }).join('،').replace(/^،\s*/, '');
+  }
+  /* إشارات زي [التحريم: 4] أو [الأحزاب: 37] */
+  function bracketRefs(html) {
+    return String(html).replace(/\[([^\[\]:\d]{2,20})\s*:\s*([\d٠-٩]+)\]/g, function (all, nm, an) {
+      var sn = suraNoByName(nm);
+      if (!sn) return all;
+      var n = parseInt(toLatin(an), 10);
+      return '[' + ayahBtn(sn, n, nm + ': ' + ar(n)) + ']';
+    });
+  }
   function read(k, d) {
     try { var v = localStorage.getItem('mushaf.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; }
   }
@@ -2985,7 +3031,7 @@
       })() +
       '<div class="grow"><b>أشهر مواقفه:</b> ' + linkifyBattle(p.roles) + '</div>' +
       (p.fadl ? '<div class="grow"><b>منزلتها وفضلها:</b> ' + linkifyBattle(p.fadl) + '</div>' : '') +
-      (p.quran ? '<div class="grow"><b>ما نزل في شأنها:</b> ' + esc(p.quran) + '</div>' : '') +
+      (p.quran ? '<div class="grow"><b>ما نزل في شأنها:</b> ' + bracketRefs(esc(p.quran)) + '</div>' : '') +
       (p.narr ? '<div class="grow"><b>الرواية:</b> ' + esc(p.narr) + '</div>' : '') +
       '<div class="grow"><b>الوفاة:</b> ' + linkifyBattle(p.death) + '</div>' +
       (p.quote ? (p.quote.indexOf('«') > -1 ? '<div class="gquote">' + esc(p.quote) + '</div>' : '<div class="grow"><b>منقبة:</b> ' + esc(p.quote) + '</div>') : '') +
@@ -3272,7 +3318,7 @@
     if (state.anbiya) { renderAnbiya(); return; }
     var box = $('#anbiya-body');
     box.innerHTML = '<div class="about">جارٍ التحميل…</div>';
-    fetch('data/anbiya.json?v=347').then(function (r) { return r.json(); }).then(function (d) {
+    fetch('data/anbiya.json?v=349').then(function (r) { return r.json(); }).then(function (d) {
       state.anbiya = d; renderAnbiya();
     }).catch(function () { box.innerHTML = '<div class="about">محتاج إنترنت أول مرة.</div>'; });
   }
@@ -3307,7 +3353,11 @@
       '<div class="grow"><b>قومه:</b> ' + esc(x.qawm) + '</div>' +
       '<div class="grow"><b>معجزته:</b> ' + esc(x.mojiza) + '</div>' +
       '<div class="grow"><b>مكانه وزمانه:</b> ' + esc(x.makan) + '</div>' +
-      '<div class="grow"><b>ذكره في القرآن:</b> ' + esc(x.quran) + '</div>' +
+      '<div class="grow"><b>ذكره في القرآن:</b> ' + ayahRefs(x.quran) + '</div>' +
+      (x.ayat && x.ayat.length ? x.ayat.map(function (v) {
+        return '<div class="nb-ayah"><div class="nb-ayah-t">' + v.t + '</div>' +
+          '<div class="nb-ayah-ref">سورة ' + esc(v.sn) + ' — ' + ayahBtn(v.s, v.a, 'الآية ' + ar(v.a)) + '</div></div>';
+      }).join('') : '') +
       (x.note ? '<div class="grow"><b>ملاحظة:</b> ' + esc(x.note) + '</div>' : '') +
       '<div class="dua-src">' + esc(x.source) + '</div></div>');
   }
@@ -6178,7 +6228,7 @@
     ]).then(function (rs) { rs[0].items = rs[0].items.concat(rs[1].items || []); state.hadith = rs[0]; }));
     if (!state.duas) jobs.push(fetch('data/duas.json').then(function (r) { return r.json(); }).then(function (d) { state.duas = d; }));
     if (!state.azkar) jobs.push(fetch('data/azkar.json').then(function (r) { return r.json(); }).then(function (d) { state.azkar = d; }));
-    if (!state.anbiya) jobs.push(fetch('data/anbiya.json?v=347').then(function (r) { return r.json(); }).then(function (d) { state.anbiya = d; }));
+    if (!state.anbiya) jobs.push(fetch('data/anbiya.json?v=349').then(function (r) { return r.json(); }).then(function (d) { state.anbiya = d; }));
     if (!state.qurra) jobs.push(fetch('data/qurra.json?v=331').then(function (r) { return r.json(); }).then(function (d) { state.qurra = d; }));
     if (!state.futuhat) jobs.push(fetch('data/futuhat.json?v=317').then(function (r) { return r.json(); }).then(function (d) { state.futuhat = d; }));
     if (!state.sahaba) jobs.push(fetch('data/sahaba.json?v=304').then(function (r) { return r.json(); }).then(function (d) { state.sahaba = d; }));
@@ -6542,7 +6592,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 347;
+  var APP_V = 349;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
@@ -6614,4 +6664,13 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () { boot(); try { watchDigits(); } catch (e) { } });
+  document.addEventListener('click', function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest('[data-go-s]') : null;
+    if (!b) return;
+    ev.preventDefault(); ev.stopPropagation();
+    var sn = +b.dataset.goS, an = +b.dataset.goA;
+    try { closeSheet(); } catch (e) { }
+    setView('read');
+    openSurah(sn, an || 1);
+  }, true);
 })();
