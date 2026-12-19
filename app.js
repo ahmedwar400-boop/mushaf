@@ -3906,6 +3906,51 @@
     });
   }
 
+
+  /* ---------- عرض اختياري: لوحة المخارج الملوّنة (v310) ---------- */
+  function mjPlateKey(lbl) {
+    return lbl.replace(/\s+/g, ' ').trim().split(' ').sort().join(' ');
+  }
+  function mjPlateMatch(d, lbl) {
+    var want = mjPlateKey(lbl);
+    var hit = null;
+    d.makharij.forEach(function (m) {
+      if (mjPlateKey(m.letters.join(' ')) === want) hit = m;
+    });
+    return hit;
+  }
+  function mjPlateHtml(d, sel) {
+    var pts = (state.plateLetters && state.plateLetters.letters) || [];
+    var out = '<div class="mj-plate-wrap"><svg class="mj-plate" viewBox="0 0 900 1430" role="img" aria-label="لوحة مخارج الحروف">' +
+      '<image href="img/makharij-plate.svg" x="0" y="0" width="900" height="1430"/>' +
+      '<g class="mj-hots">';
+    pts.forEach(function (p, i) {
+      var m = mjPlateMatch(d, p.l);
+      var on = m && sel.m === m.id ? ' on' : '';
+      out += '<g class="mj-hot' + on + '" data-hot="' + i + '" data-m="' + (m ? m.id : '') + '" role="button" tabindex="0">' +
+        '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + (p.r + 9) + '" class="mj-hot-hit"/>' +
+        '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + p.r + '" class="mj-hot-dot"/>' +
+        '</g>';
+    });
+    out += '</g></svg></div>';
+    out += '<div class="mj-legend">اضغط على نقطة على اللوحة أو اختر مخرجًا من القائمة تحتها.</div>';
+    return out;
+  }
+  function mjBindPlate(d) {
+    if (!state.plateLetters) {
+      fetch('data/plate-letters.json').then(function (r) { return r.json(); }).then(function (x) {
+        state.plateLetters = x; renderMakharij();
+      }).catch(function () { });
+    }
+    $$('#makharij-body .mj-hot').forEach(function (g) {
+      g.addEventListener('click', function () {
+        var m = g.dataset.m;
+        if (!m) return;
+        mjSel.m = m; mjSel.l = null; mjSel.area = (d.makharij.filter(function (x) { return x.id === m; })[0] || {}).area || mjSel.area;
+        renderMakharij();
+      });
+    });
+  }
   function renderMakharij() {
     var d = state.makharij, box = $('#makharij-body');
     var area = d.areas.filter(function (a) { return a.id === mjSel.area; })[0] || d.areas[0];
@@ -3915,6 +3960,32 @@
 
     var html = '<div class="home-hero" style="padding:4px 0 10px"><div class="hero-orn">۞</div>' +
       '<h1>مخارج الحروف وصفاتها</h1><p>سبعة عشر مخرجًا في خمسة مواضع، على مذهب ابن الجزري</p></div>';
+
+    html += '<div class="index-tabs mj-mode" id="mj-mode">' +
+      '<button class="seg' + (mjSel.mode === 'plate' ? '' : ' on') + '" data-mode="draw">الرسم التفاعلي</button>' +
+      '<button class="seg' + (mjSel.mode === 'plate' ? ' on' : '') + '" data-mode="plate">لوحة المخارج الملوّنة</button></div>';
+
+    if (mjSel.mode === 'plate') {
+      html += mjPlateHtml(d, mjSel);
+      html += '<div class="mj-list mj-list-all">';
+      d.makharij.forEach(function (m, i) {
+        html += '<button class="mj-row' + (selM && selM.id === m.id ? ' on' : '') + '" data-m="' + m.id + '">' +
+          '<span class="mj-no">' + ar(i + 1) + '</span>' +
+          '<span class="mj-row-main"><span class="mj-row-title">' + esc(m.title) + '</span>' +
+          '<span class="mj-row-letters">' + m.letters.map(function (l) { return '<b>' + l + '</b>'; }).join(' ') +
+          ' <i class="mj-row-area">' + esc((d.areas.filter(function (a) { return a.id === m.area; })[0] || {}).name || '') + '</i></span></span>' +
+          '</button>';
+      });
+      html += '</div>';
+      if (selM) {
+        html += '<div class="mj-desc"><b>' + esc(selM.title) + '</b><p>' + esc(selM.desc) + '</p>' +
+          '<div class="mj-bayt"><span>الجزرية، بيت ' + ar(selM.bayt.n) + '</span><p>' + esc(selM.bayt.s) + ' &nbsp;…&nbsp; ' + esc(selM.bayt.a) + '</p></div></div>';
+      }
+      html += '<div class="dua-src">اللوحة من رسمنا على اصطلاح كتب التجويد، والنقاط مواضع مخارج الحروف عليها. اضغط على أي نقطة أو على مخرج من القائمة يتحدد موضعه.</div>';
+      box.innerHTML = html;
+      mjBindPlate(d);
+      return;
+    }
 
     html += '<div class="chips mj-tabs" id="mj-areas">';
     d.areas.forEach(function (a) {
@@ -3991,15 +4062,21 @@
     html += '<div class="dua-src">' + esc(d.source) + '</div>';
     box.innerHTML = html;
 
+    $$('#mj-mode .seg').forEach(function (b) {
+      b.addEventListener('click', function () {
+        mjSel.mode = b.dataset.mode;
+        renderMakharij();
+      });
+    });
     $$('#mj-areas .chip').forEach(function (b) {
       b.addEventListener('click', function () {
-        mjSel = { area: b.dataset.area, m: null, l: null };
+        mjSel = { area: b.dataset.area, m: null, l: null, mode: mjSel.mode };
         renderMakharij();
       });
     });
     $$('.mj-area').forEach(function (p) {
       p.addEventListener('click', function () {
-        mjSel = { area: p.dataset.area, m: null, l: null };
+        mjSel = { area: p.dataset.area, m: null, l: null, mode: mjSel.mode };
         renderMakharij();
       });
     });
@@ -6027,7 +6104,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 309;
+  var APP_V = 311;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {

@@ -1725,3 +1725,15 @@ body[data-theme="night"] .tf-legend { color: #e0bb78; }
 .shb-gzwrap { display: inline-flex; flex-wrap: wrap; gap: 5px; }
 .shb-gz { border: 1px solid var(--gold); background: rgba(180,140,50,.10); color: var(--gold-ink, #7a5c14);
   border-radius: 8px; padding: 2px 8px; font-size: 12px; font-family: inherit; cursor: pointer; }
+
+/* ---------- لوحة المخارج الاختيارية (v310) ---------- */
+.mj-mode { margin: 0 0 10px; }
+.mj-plate-wrap { margin: 2px 0 8px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #fbf6ec; }
+svg.mj-plate { display: block; width: 100%; height: auto; }
+.mj-hot { cursor: pointer; }
+.mj-hot-hit { fill: transparent; }
+.mj-hot-dot { fill: none; stroke: rgba(150,110,30,.30); stroke-width: 1.6; transition: fill .15s, stroke-width .15s; }
+.mj-hot.on .mj-hot-dot { fill: rgba(196,148,38,.42); stroke: #8a6a1f; stroke-width: 3.4; }
+.mj-hot:active .mj-hot-dot { fill: rgba(196,148,38,.5); }
+.mj-legend { font-size: 12px; color: var(--muted); text-align: center; margin: 0 0 10px; }
+.mj-row-area { font-style: normal; font-size: 10.5px; color: var(--muted); margin-inline-start: 4px; }
