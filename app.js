@@ -670,6 +670,21 @@
     var el = document.getElementById('a' + n);
     if (!el) return;
     var off = headBottom();
+    /* v376: لو الهدف أول آية في سورة، نقف على رأس السورة (الكارت + البسملة) مش على الآية،
+       عشان اسم السورة والبسملة يبانوا */
+    if (n === 1) {
+      var box = document.getElementById('mushaf');
+      var yTop = box ? Math.max(0, Math.round(box.getBoundingClientRect().top + window.scrollY - off + 4)) : 0;
+      window.scrollTo(0, yTop);
+      requestAnimationFrame(function () {
+        var r0 = el.getBoundingClientRect();
+        if (r0.top > window.innerHeight * 0.8) {
+          window.scrollTo(0, Math.max(0, Math.round(r0.top + window.scrollY - off)));
+        }
+      });
+      if (highlight) { el.classList.add('hl'); setTimeout(function () { el.classList.remove('hl'); }, 2400); }
+      return;
+    }
     var y = Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY - off));
     window.scrollTo(0, y);
     requestAnimationFrame(function () {
@@ -6844,7 +6859,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 375;
+  var APP_V = 376;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
