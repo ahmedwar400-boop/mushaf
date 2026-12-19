@@ -84,6 +84,7 @@
     ghazawat: null,
     futuhat: null,
     qurra: null,
+    anbiya: null,
     sahaba: null,
     mutunView: {text: null, bab: null},
     ayahIndex: null,
@@ -368,7 +369,7 @@
     }
     state.view = v;
     document.body.dataset.view = v;
-    ['home', 'tajweed', 'index', 'search', 'read', 'prayer', 'khatma', 'azkar', 'dhikr', 'daily', 'plate', 'mutun', 'makharij', 'ghazawat', 'futuhat', 'sahaba', 'qurra', 'quiz', 'waqf', 'sources', 'umrah'].forEach(function (name) {
+    ['home', 'tajweed', 'index', 'search', 'read', 'prayer', 'khatma', 'azkar', 'dhikr', 'daily', 'plate', 'mutun', 'makharij', 'anbiya', 'ghazawat', 'futuhat', 'sahaba', 'qurra', 'quiz', 'waqf', 'sources', 'umrah'].forEach(function (name) {
       var el = $('#view-' + name);
       if (el) el.hidden = (name !== v);
     });
@@ -395,7 +396,7 @@
     var bi = $('#btn-index'), bt = $('#btn-tj');
     if (bi) bi.hidden = true;
     if (bt) bt.hidden = cleanIndex;
-    var TITLES = { tajweed: 'علم التجويد', dhikr: 'الأذكار', index: 'فهرس المصحف', search: 'بحث', prayer: 'مواقيت الصلاة', khatma: 'الورد والختمة', azkar: 'الأذكار', daily: 'رسائل الأدعية', plate: 'لوحة المخارج', waqf: 'الوقف والابتداء', mutun: 'متون التجويد', makharij: 'مخارج الحروف وصفاتها', ghazawat: 'غزوات الرسول ﷺ', futuhat: 'الفتوحات الإسلامية', qurra: 'القرّاء والرواة', sahaba: 'الصحابة والتابعون رضوان الله عليهم', quiz: 'اختبار الحفظ', sources: 'المصادر والتراخيص', umrah: 'العمرة' };
+    var TITLES = { tajweed: 'علم التجويد', dhikr: 'الأذكار', index: 'فهرس المصحف', search: 'بحث', prayer: 'مواقيت الصلاة', khatma: 'الورد والختمة', azkar: 'الأذكار', daily: 'رسائل الأدعية', plate: 'لوحة المخارج', waqf: 'الوقف والابتداء', mutun: 'متون التجويد', makharij: 'مخارج الحروف وصفاتها', ghazawat: 'غزوات الرسول ﷺ', futuhat: 'الفتوحات الإسلامية', qurra: 'القرّاء والرواة', anbiya: 'الأنبياء عليهم السلام', sahaba: 'الصحابة والتابعون رضوان الله عليهم', quiz: 'اختبار الحفظ', sources: 'المصادر والتراخيص', umrah: 'العمرة' };
     var tbT = $('#topbar-title');
     if (v === 'read') {
       /* v217: الشريط العلوي في وضع قراءة النص يحمل الجزء/السورة/الصفحة زي وضع صور الصفحات */
@@ -3237,6 +3238,52 @@
       });
     });
   }
+
+  /* ---------- الأنبياء عليهم السلام (v342) ---------- */
+  function openAnbiya() {
+    setView('anbiya');
+    if (state.anbiya) { renderAnbiya(); return; }
+    var box = $('#anbiya-body');
+    box.innerHTML = '<div class="about">جارٍ التحميل…</div>';
+    fetch('data/anbiya.json?v=342').then(function (r) { return r.json(); }).then(function (d) {
+      state.anbiya = d; renderAnbiya();
+    }).catch(function () { box.innerHTML = '<div class="about">محتاج إنترنت أول مرة.</div>'; });
+  }
+  function renderAnbiya() {
+    var d = state.anbiya, box = $('#anbiya-body');
+    var items = d.items.slice().sort(function (a, b) { return (a.ord || 99) - (b.ord || 99); });
+    var html = '<div class="home-hero nb-hero"><div class="nb-orn">۞</div>' +
+      '<h1 class="sec-h">الأنبياء عليهم السلام</h1>' +
+      '<p>خط زمني لخمسة وعشرين نبيًّا ذُكروا في القرآن — اضغط على الاسم لعرض بطاقته</p></div>';
+    html += '<div class="mj-desc" style="margin:0 0 14px"><b>تعريف</b><p>' + esc(d.intro) + '</p></div>';
+    html += '<div class="qr-line nb-line">';
+    items.forEach(function (x) {
+      html += '<button class="qr-item" data-nb="' + esc(x.id) + '">' +
+        '<span class="qr-dot"></span>' +
+        '<span class="nb-no">' + ar(x.ord) + '</span>' +
+        '<span class="qr-body"><b>' + esc(x.name) + '</b><i>' + esc(x.makan) + '</i></span></button>';
+    });
+    html += '</div>';
+    html += '<div class="dua-src">' + esc(d.source_note) + '</div>';
+    box.innerHTML = html;
+    $$('#anbiya-body [data-nb]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var x = items.filter(function (y) { return y.id === b.dataset.nb; })[0];
+        if (x) openNabi(x);
+      });
+    });
+  }
+  function openNabi(x) {
+    openSheet('<h3>' + esc(x.name) + '</h3>' +
+      '<div class="section-sub">النبي رقم ' + ar(x.ord) + ' في الترتيب الزمني</div>' +
+      '<div class="gcard gcard-sheet">' +
+      '<div class="grow"><b>قومه:</b> ' + esc(x.qawm) + '</div>' +
+      '<div class="grow"><b>معجزته:</b> ' + esc(x.mojiza) + '</div>' +
+      '<div class="grow"><b>مكانه وزمانه:</b> ' + esc(x.makan) + '</div>' +
+      '<div class="grow"><b>ذكره في القرآن:</b> ' + esc(x.quran) + '</div>' +
+      (x.note ? '<div class="grow"><b>ملاحظة:</b> ' + esc(x.note) + '</div>' : '') +
+      '<div class="dua-src">' + esc(x.source) + '</div></div>');
+  }
   /* ---------- قسم العمرة: أدعية المراحل + إرشادات ---------- */
   function openUmrah() {
     setView('umrah');
@@ -5241,6 +5288,7 @@
     on('#btn-sahaba', openSahaba);
     on('#btn-futuhat', openFutuhat);
     on('#btn-qurra', openQurra);
+    on('#btn-anbiya', openAnbiya);
     on('#btn-quiz', function () { openQuiz(); });
     on('#btn-qiraat', function () { openQiraat(); });
     on('#btn-khatmas', openKhatmas);
@@ -6103,6 +6151,7 @@
     ]).then(function (rs) { rs[0].items = rs[0].items.concat(rs[1].items || []); state.hadith = rs[0]; }));
     if (!state.duas) jobs.push(fetch('data/duas.json').then(function (r) { return r.json(); }).then(function (d) { state.duas = d; }));
     if (!state.azkar) jobs.push(fetch('data/azkar.json').then(function (r) { return r.json(); }).then(function (d) { state.azkar = d; }));
+    if (!state.anbiya) jobs.push(fetch('data/anbiya.json?v=342').then(function (r) { return r.json(); }).then(function (d) { state.anbiya = d; }));
     if (!state.qurra) jobs.push(fetch('data/qurra.json?v=331').then(function (r) { return r.json(); }).then(function (d) { state.qurra = d; }));
     if (!state.futuhat) jobs.push(fetch('data/futuhat.json?v=317').then(function (r) { return r.json(); }).then(function (d) { state.futuhat = d; }));
     if (!state.sahaba) jobs.push(fetch('data/sahaba.json?v=304').then(function (r) { return r.json(); }).then(function (d) { state.sahaba = d; }));
@@ -6182,6 +6231,13 @@
       });
       if (qr.length) groups.push({ k: 'qurra', name: 'قرّاء ورواة', items: qr.slice(0, 4) });
 
+      var nb = [];
+      (state.anbiya ? state.anbiya.items : []).forEach(function (it) {
+        var blob = normAr([it.name, it.qawm, it.makan, it.mojiza].join(' '));
+        if (blob.indexOf(q) >= 0) nb.push(it);
+      });
+      if (nb.length) groups.push({ k: 'anbiya', name: 'أنبياء', items: nb.slice(0, 4) });
+
       if (unState.kind !== 'all') groups = groups.filter(function (g) { return g.k === unState.kind; });
       if (!groups.length) { box.innerHTML = '<div class="about">مفيش نتيجة لـ«' + esc(unState.q) + '».</div>'; return; }
 
@@ -6213,6 +6269,10 @@
             html += '<button class="row un-row" data-k="futuhat" data-f="' + esc(it.id) + '">' +
               '<span class="name" style="font-weight:400">' + esc(it.name) + '</span>' +
               '<span class="meta">' + esc(it.hijri) + '</span></button>';
+          } else if (g.k === 'anbiya') {
+            html += '<button class="row un-row" data-k="anbiya" data-nb="' + esc(it.id) + '">' +
+              '<span class="name">' + esc(it.name) + '</span>' +
+              '<span class="meta">' + esc(it.makan).slice(0, 28) + '</span></button>';
           } else if (g.k === 'qurra') {
             html += '<button class="row un-row" data-k="qurra" data-q="' + esc(it.id) + '">' +
               '<span class="name">' + esc(it.name) + '</span>' +
@@ -6238,6 +6298,10 @@
           else if (k === 'azkar') openAzkarCat(+b.dataset.i);
           else if (k === 'hadith') { closeSheet(); openHadith(); }
           else if (k === 'futuhat') { goFatih(b.dataset.f); }
+          else if (k === 'anbiya') {
+            var nx = (state.anbiya.items || []).filter(function (z) { return z.id === b.dataset.nb; })[0];
+            if (nx) { setView('anbiya'); renderAnbiya(); openNabi(nx); }
+          }
           else if (k === 'qurra') {
             var qx = (state.qurra.items || []).filter(function (z) { return z.id === b.dataset.q; })[0];
             if (qx) { setView('qurra'); renderQurra(); openQari(qx); }
@@ -6451,7 +6515,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 341;
+  var APP_V = 342;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {

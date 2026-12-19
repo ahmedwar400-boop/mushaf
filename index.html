@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="الذكر الحكيم">
-<link rel="stylesheet" href="styles.css?v=341">
+<link rel="stylesheet" href="styles.css?v=342">
 </head>
 <body data-theme="cream" data-view="home">
 
@@ -95,6 +95,11 @@
     <button class="row" id="btn-hadith">
       <svg viewBox="0 0 24 24"><path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5"/></svg>
       <span class="row-t"><b>أحاديث نبوية</b><span>الصحيحان والأربعون النووية والقدسية</span></span>
+      <span class="row-c">‹</span>
+    </button>
+    <button class="row" id="btn-anbiya">
+      <svg viewBox="0 0 24 24"><path d="M12 3l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L4.8 8.3l5-.7z"/></svg>
+      <span class="row-t"><b>الأنبياء عليهم السلام</b><span>خط زمني وبطاقة لكل نبي</span></span>
       <span class="row-c">‹</span>
     </button>
     <button class="row" id="btn-ghazawat">
@@ -368,6 +373,10 @@
   
 </main>
 
+<main id="view-anbiya" class="view" hidden>
+  <div id="anbiya-body"></div>
+</main>
+
 <main id="view-ghazawat" class="view" hidden>
   <div id="ghazawat-body"></div>
 </main>
@@ -528,7 +537,7 @@
   <div id="sheet-body"></div>
 </section>
 
-<script src="prayer.js?v=341"></script>
-<script src="app.js?v=341"></script>
+<script src="prayer.js?v=342"></script>
+<script src="app.js?v=342"></script>
 </body>
 </html>
