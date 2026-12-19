@@ -3032,11 +3032,12 @@
       });
     });
   }
+  var SHB_NAMES = { khalid: 'خالد بن الوليد', abuubayda: 'أبو عبيدة بن الجراح', saad: 'سعد بن أبي وقاص', omar: 'عمر بن الخطاب', abumusa: 'أبو موسى الأشعري', amr: 'عمرو بن العاص', huthayfa: 'حذيفة بن اليمان', abubakr: 'أبو بكر الصديق' };
   function fatihHTML(g) {
     var sb = (state.sahaba && state.sahaba.items) || [];
     var chips = (g.sahaba || []).map(function (id) {
       var p = sb.filter(function (x) { return x.id === id; })[0];
-      return '<button class="shb-gz" data-s="' + esc(id) + '">' + esc(p ? p.name : id) + '</button>';
+      return '<button class="shb-gz" data-s="' + esc(id) + '">' + esc(p ? p.name : (SHB_NAMES[id] || id)) + '</button>';
     }).join(' ');
     return '<h3>' + esc(g.name) + '</h3>' +
       '<div class="section-sub">' + esc(g.hijri) + ' <span class="muted">(' + esc(g.greg) + ')</span></div>' +
@@ -3052,7 +3053,12 @@
       (chips ? '<div class="grow"><b>من الصحابة:</b> <span class="shb-gzwrap">' + chips + '</span></div>' : '') +
       '<div class="dua-src">' + esc(g.source) + '</div></div>';
   }
-  function openFatih(g) {
+  function openFatih(g, noFetch) {
+    if (!state.sahaba && !noFetch) {
+      fetch('data/sahaba.json?v=304').then(function (r) { return r.json(); }).then(function (d) { state.sahaba = d; openFatih(g); })
+        .catch(function () { openFatih(g, true); });
+      return;
+    }
     openSheet(fatihHTML(g));
     $$('#sheet-body .shb-gz').forEach(function (b) {
       b.addEventListener('click', function () { goSahabi(b.dataset.s); });
@@ -6257,7 +6263,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 318;
+  var APP_V = 319;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
