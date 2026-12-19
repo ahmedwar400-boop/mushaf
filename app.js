@@ -2894,8 +2894,17 @@
     d.cats.forEach(function (c) {
       html += '<button class="shb-chip' + (cur === c ? ' on' : '') + '" data-c="' + esc(c) + '">' + esc(c) + '</button>';
     });
-    html += '</div><div class="shb-grid">';
-    d.items.filter(function (x) { return !cur || x.cat === cur; }).forEach(function (x) {
+    html += '<button class="shb-chip' + (cur === 'أمهات المؤمنين' ? ' on' : '') + '" data-c="أمهات المؤمنين">أمهات المؤمنين</button>';
+    html += '</div>';
+    if (cur === 'أمهات المؤمنين' && d.ummahat_intro) {
+      html += '<div class="mj-desc" style="margin:0 0 12px"><b>أمهات المؤمنين — تعريف</b><p>' + esc(d.ummahat_intro) + '</p></div>';
+    }
+    html += '<div class="shb-grid">';
+    d.items.filter(function (x) {
+      if (!cur) return true;
+      if (cur === 'أمهات المؤمنين') return !!x.umm;
+      return x.cat === cur;
+    }).forEach(function (x) {
       html += '<button class="shb-tile" data-s="' + esc(x.id) + '">' +
         '<b>' + esc(x.name) + '</b>' +
         '<span class="shb-kunya">' + esc(x.kunya) + '</span>' +
@@ -2932,7 +2941,8 @@
       '<div class="grow"><b>النسب:</b> ' + linkifyBattle(p.nasab) + '</div>' +
       '<div class="grow"><b>الكنية واللقب:</b> ' + esc(p.kunya) + '</div>' +
       '<div class="grow"><b>الإسلام:</b> ' + linkifyBattle(p.islam) + '</div>' +
-      (bt ? '<div class="grow"><b>الغزوات:</b> <span class="shb-gzwrap">' + bt + '</span></div>' : '') +
+      (p.zawaj ? '<div class="grow"><b>الزواج بالنبي ﷺ:</b> ' + esc(p.zawaj) + '</div>' : '') +
+      (bt ? '<div class="grow"><b>' + (p.cat === 'الصحابيات' || p.umm ? 'المشاهد:' : 'الغزوات:') + '</b> <span class="shb-gzwrap">' + bt + '</span></div>' : '') +
       (p.battles_note ? '<div class="grow"><b>مشاركاته:</b> ' + linkifyBattle(p.battles_note) + '</div>' : '') +
       (function () {
         var fs = ((state.futuhat && state.futuhat.items) || []).filter(function (f) { return (f.sahaba || []).indexOf(p.id) >= 0; });
@@ -2942,6 +2952,8 @@
           '</span></div>';
       })() +
       '<div class="grow"><b>أشهر مواقفه:</b> ' + linkifyBattle(p.roles) + '</div>' +
+      (p.fadl ? '<div class="grow"><b>منزلتها وفضلها:</b> ' + linkifyBattle(p.fadl) + '</div>' : '') +
+      (p.quran ? '<div class="grow"><b>ما نزل في شأنها:</b> ' + esc(p.quran) + '</div>' : '') +
       (p.narr ? '<div class="grow"><b>الرواية:</b> ' + esc(p.narr) + '</div>' : '') +
       '<div class="grow"><b>الوفاة:</b> ' + linkifyBattle(p.death) + '</div>' +
       (p.quote ? (p.quote.indexOf('«') > -1 ? '<div class="gquote">' + esc(p.quote) + '</div>' : '<div class="grow"><b>منقبة:</b> ' + esc(p.quote) + '</div>') : '') +
@@ -6333,7 +6345,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 327;
+  var APP_V = 328;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
