@@ -535,13 +535,16 @@
     if (v === 'read') {
       /* v217: الشريط العلوي في وضع قراءة النص يحمل الجزء/السورة/الصفحة زي وضع صور الصفحات */
       tbT.dataset.k = '';
-      setTimeout(syncReadHead, 40);
+      /* v370: في نفس الفريم بدل مؤقت ٤٠مث — كان الشريط بيتغيّر بعد الرسم فيتحرك */
+      syncReadHead();
     } else {
       tbT.classList.remove('tb-mushaf');
       tbT.dataset.k = '';
       tbT.textContent = TITLES[v] || 'الذكر الحكيم';
     }
-    window.scrollTo(0, 0);
+    /* v370: لما بعده تمرير لآية معيّنة ما نصفّرش لصفر الأول (كانت رجّة ظاهرة) */
+    if (!state.skipScrollReset) window.scrollTo(0, 0);
+    state.skipScrollReset = false;
   }
 
   /* ---------- index ---------- */
@@ -702,14 +705,20 @@
     });
     /* v369: نستنى خط المصحف قبل أول رسم — كان النص بيرسم بخط بديل ثم يتبدّل فيتحرك */
     var fontsReady = (document.fonts && document.fonts.load)
-      ? document.fonts.load('1em QuranHafs').catch(function () { })
+      ? Promise.race([
+          document.fonts.load('1em QuranHafs').catch(function () { }),
+          new Promise(function (r) { setTimeout(r, 1500); })
+        ])
       : Promise.resolve();
     Promise.all([p, fontsReady]).then(function (res) {
       var data = res[0];
       state.surah = data;
       renderMushaf(data, ayah);
+      state.skipScrollReset = true;
       setView('read');
+      syncReadHead();
       if (ayah) scrollToAyah(ayah, true);
+      else window.scrollTo(0, 0);
     }).catch(function () {
       openSheet('<h3>مش قادر أحمّل السورة</h3><p class="about">اتأكد إن فيه إنترنت، أو نزّل المصحف كامل من الإعدادات للاستخدام بدون نت.</p>');
     });
@@ -6368,6 +6377,7 @@
     state.lastRestore = (src || '?') + ' · ' + new Date().toLocaleString('ar-EG');
     state.restoring = true;
     /* لازم نفتح شاشة القراءة الأول — كانت بتفضل على الرئيسية لو السورة متحمّلة قبل كده */
+    state.skipScrollReset = true;
     setView('read');
     if (!state.surah || state.surah.n !== pos.s) openSurah(pos.s, pos.a || 1);
     else scrollToAyah(pos.a || 1, false);
@@ -6790,7 +6800,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 369;
+  var APP_V = 370;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
