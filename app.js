@@ -657,17 +657,25 @@
 
   /* ---------- mushaf ---------- */
   /* التمرير لآية معيّنة مع إعادة محاولة بعد ما الخطوط والتخطيط يستقروا */
+  /* v372: ارتفاع الشريط العلوي الحقيقي (كان مثبتًا على ٦٤px فكانت الآية تطلع فوق الشريط
+     ويظهر اللي قبلها كأول آية ⇒ الجزء/الصفحة في الهيدر يبقوا غلط) */
+  function headBottom() {
+    var tb = document.querySelector('header#topbar') || document.querySelector('header');
+    return tb ? Math.round(tb.getBoundingClientRect().bottom) + 6 : 64;
+  }
+
   function scrollToAyah(n, highlight) {
     /* v369: تمريرة واحدة + تصحيح واحد قبل الرسم. قبل كده كان ٤ مؤقتات (٦٠/٣٠٠/٨٠٠/١٥٠٠مث)
        كل واحد بيعمل scrollTo — فالصفحة كانت بتتنطّط بعد الفتح */
     var el = document.getElementById('a' + n);
     if (!el) return;
-    var y = Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY - 64));
+    var off = headBottom();
+    var y = Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY - off));
     window.scrollTo(0, y);
     requestAnimationFrame(function () {
       var r = el.getBoundingClientRect();
-      if (r.top < 40 || r.top > window.innerHeight * 0.7) {
-        var y2 = Math.max(0, Math.round(r.top + window.scrollY - 64));
+      if (r.top < off - 4 || r.top > window.innerHeight * 0.7) {
+        var y2 = Math.max(0, Math.round(r.top + window.scrollY - off));
         if (Math.abs(y2 - y) > 2) window.scrollTo(0, y2);
       }
     });
@@ -6422,7 +6430,7 @@
     var el = document.getElementById('a' + (pos.a || 1));
     if (!el) return;
     var want = (typeof pos.off === 'number') ? pos.off : 0;
-    var y = Math.round(el.getBoundingClientRect().top + window.scrollY - 64 - want);
+    var y = Math.round(el.getBoundingClientRect().top + window.scrollY - headBottom() - want);
     if (Math.abs(window.scrollY - y) > 3) window.scrollTo(0, Math.max(0, y));
   }
   function endRestoring() { state.restoring = false; }
@@ -6825,7 +6833,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 371;
+  var APP_V = 372;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
