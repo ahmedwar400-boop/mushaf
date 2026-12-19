@@ -105,8 +105,35 @@
     try { localStorage.setItem('mushaf.' + k, JSON.stringify(v)); } catch (e) { }
   }
   function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  var ARD = '٠١٢٣٤٥٦٧٨٩';
+  function toAr(s) { return String(s).replace(/[0-9]/g, function (d) { return ARD[+d]; }); }
   function ar(n) {
-    return String(n);
+    return toAr(n);
+  }
+  /* تحويل أي أرقام لاتينية ظاهرة في الواجهة إلى أرقام عربية (٤) — مع استثناء الروابط والأكواد */
+  var DIGIT_SKIP = { A: 1, SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, CODE: 1, PRE: 1 };
+  function arabize(root) {
+    if (!root || !root.nodeType) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false), n, list = [];
+    while ((n = w.nextNode())) {
+      if (!n.nodeValue || !/[0-9]/.test(n.nodeValue)) continue;
+      var p = n.parentNode;
+      if (!p || DIGIT_SKIP[p.nodeName]) continue;
+      if (p.closest && p.closest('[data-lat]')) continue;
+      list.push(n);
+    }
+    for (var i = 0; i < list.length; i++) list[i].nodeValue = toAr(list[i].nodeValue);
+  }
+  function watchDigits() {
+    arabize(document.body);
+    var mo = new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) {
+        var m = muts[i];
+        if (m.type === 'characterData') { if (m.target && m.target.parentNode) arabize(m.target.parentNode); }
+        else if (m.target) arabize(m.target);
+      }
+    });
+    mo.observe(document.body, { childList: true, subtree: true, characterData: true });
   }
 
   /* ---------- settings ---------- */
@@ -3245,7 +3272,7 @@
     if (state.anbiya) { renderAnbiya(); return; }
     var box = $('#anbiya-body');
     box.innerHTML = '<div class="about">جارٍ التحميل…</div>';
-    fetch('data/anbiya.json?v=346').then(function (r) { return r.json(); }).then(function (d) {
+    fetch('data/anbiya.json?v=347').then(function (r) { return r.json(); }).then(function (d) {
       state.anbiya = d; renderAnbiya();
     }).catch(function () { box.innerHTML = '<div class="about">محتاج إنترنت أول مرة.</div>'; });
   }
@@ -6151,7 +6178,7 @@
     ]).then(function (rs) { rs[0].items = rs[0].items.concat(rs[1].items || []); state.hadith = rs[0]; }));
     if (!state.duas) jobs.push(fetch('data/duas.json').then(function (r) { return r.json(); }).then(function (d) { state.duas = d; }));
     if (!state.azkar) jobs.push(fetch('data/azkar.json').then(function (r) { return r.json(); }).then(function (d) { state.azkar = d; }));
-    if (!state.anbiya) jobs.push(fetch('data/anbiya.json?v=346').then(function (r) { return r.json(); }).then(function (d) { state.anbiya = d; }));
+    if (!state.anbiya) jobs.push(fetch('data/anbiya.json?v=347').then(function (r) { return r.json(); }).then(function (d) { state.anbiya = d; }));
     if (!state.qurra) jobs.push(fetch('data/qurra.json?v=331').then(function (r) { return r.json(); }).then(function (d) { state.qurra = d; }));
     if (!state.futuhat) jobs.push(fetch('data/futuhat.json?v=317').then(function (r) { return r.json(); }).then(function (d) { state.futuhat = d; }));
     if (!state.sahaba) jobs.push(fetch('data/sahaba.json?v=304').then(function (r) { return r.json(); }).then(function (d) { state.sahaba = d; }));
@@ -6515,7 +6542,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 346;
+  var APP_V = 347;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
@@ -6586,5 +6613,5 @@
     // hidden shortcut: ?s=2&a=255&mode=hpage (handled after the index loads)
   }
 
-  document.addEventListener('DOMContentLoaded', boot);
+  document.addEventListener('DOMContentLoaded', function () { boot(); try { watchDigits(); } catch (e) { } });
 })();
