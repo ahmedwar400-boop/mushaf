@@ -2829,7 +2829,8 @@
   function renderGhazawat() {
     var d = state.ghazawat, box = $('#ghazawat-body');
     var html = '<div class="home-hero" style="padding:6px 0 10px"><div class="seal-orn">' + sealFull() + '</div>' +
-      '<p>اضغط على اسم الغزوة لعرض تفاصيلها</p></div>';
+      '<h1 class="sec-h">غزوات الرسول ﷺ</h1>' +
+      '<p>غزوات النبي ﷺ وسراياه — اضغط على اسم الغزوة لعرض تفاصيلها</p></div>';
     html += '<div class="gzw-grid">';
     d.items.slice().sort(function (a, b) { return (a.ord || 99) - (b.ord || 99); }).forEach(function (g) {
       html += '<button class="gzw-tile" data-g="' + esc(g.id) + '">' +
@@ -3014,18 +3015,19 @@
   }
   function renderFutuhat() {
     var d = state.futuhat, box = $('#futuhat-body');
-    var html = '<div class="home-hero" style="padding:6px 0 10px"><div class="seal-orn">' + sealFull() + '</div>' +
-      '<p>اضغط على اسم الفتح لعرض تفاصيله</p></div>';
-    html += '<div class="gzw-grid">';
+    var html = '<div class="home-hero fth-hero" style="padding:6px 0 10px"><div class="fth-orn">۞</div>' +
+      '<h1 class="sec-h">الفتوحات الإسلامية</h1>' +
+      '<p>الفتوحات والمعارك الكبرى بعد النبي ﷺ — اضغط على اسم الفتح لعرض تفاصيله</p></div>';
+    html += '<div class="fth-grid">';
     d.items.slice().sort(function (a, b) { return (a.ord || 99) - (b.ord || 99); }).forEach(function (g) {
-      html += '<button class="gzw-tile" data-f="' + esc(g.id) + '">' +
-        '<span class="gzw-circ">' + esc(g.name) + '</span>' +
-        '<span class="gzw-date">' + esc(g.hijri) + '</span></button>';
+      html += '<button class="fth-tile" data-f="' + esc(g.id) + '">' +
+        '<span class="fth-name">' + esc(g.name) + '</span>' +
+        '<span class="fth-when">' + esc(g.hijri) + ' · ' + esc(g.place) + '</span></button>';
     });
     html += '</div>';
     html += '<div class="dua-src">' + esc(d.source_note) + '</div>';
     box.innerHTML = html;
-    $$('#futuhat-body .gzw-tile').forEach(function (b) {
+    $$('#futuhat-body .fth-tile').forEach(function (b) {
       b.addEventListener('click', function () {
         var g = d.items.filter(function (x) { return x.id === b.dataset.f; })[0];
         if (g) openFatih(g);
@@ -6263,7 +6265,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 321;
+  var APP_V = 322;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {

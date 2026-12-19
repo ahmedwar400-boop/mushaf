@@ -1740,3 +1740,15 @@ svg.mj-plate { display: block; width: 100%; height: auto; }
 .alink { background: none; border: 0; padding: 0 1px; margin: 0; font: inherit; color: var(--gold-ink, #7a5c14);
   text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 2px; cursor: pointer; }
 .alink:active { opacity: .7; }
+
+/* ---------- فصل قسم الفتوحات عن الغزوات (v322) ---------- */
+.sec-h { font-size: 19px; margin: 6px 0 2px; letter-spacing: 0; }
+.fth-hero .fth-orn { font-size: 26px; color: var(--gold-ink, #8a6a1f); margin-bottom: 2px; }
+.fth-grid { display: grid; grid-template-columns: 1fr; gap: 9px; margin: 6px 0 12px; }
+.fth-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: right;
+  padding: 13px 14px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; font-family: inherit;
+  background: linear-gradient(180deg, rgba(30,90,80,.06), rgba(30,90,80,.02)); color: var(--ink);
+  border-inline-start: 4px solid #2f6f63; }
+.fth-tile:active { transform: scale(.99); }
+.fth-name { font-size: 15px; font-weight: 700; }
+.fth-when { font-size: 11.5px; color: var(--muted); }
