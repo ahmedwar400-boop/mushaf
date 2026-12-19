@@ -82,6 +82,7 @@
     mutun: null,
     makharij: null,
     ghazawat: null,
+    sahaba: null,
     mutunView: {text: null, bab: null},
     ayahIndex: null,
     moreIndex: null,
@@ -365,7 +366,7 @@
     }
     state.view = v;
     document.body.dataset.view = v;
-    ['home', 'tajweed', 'index', 'search', 'read', 'prayer', 'khatma', 'azkar', 'dhikr', 'daily', 'plate', 'mutun', 'makharij', 'ghazawat', 'quiz', 'waqf', 'sources', 'umrah'].forEach(function (name) {
+    ['home', 'tajweed', 'index', 'search', 'read', 'prayer', 'khatma', 'azkar', 'dhikr', 'daily', 'plate', 'mutun', 'makharij', 'ghazawat', 'sahaba', 'quiz', 'waqf', 'sources', 'umrah'].forEach(function (name) {
       var el = $('#view-' + name);
       if (el) el.hidden = (name !== v);
     });
@@ -2844,8 +2845,8 @@
       });
     });
   }
-  function openGhazwa(g) {
-    openSheet('<h3>' + esc(g.name) + '</h3>' +
+  function ghazwaHTML(g) {
+    return '<h3>' + esc(g.name) + '</h3>' +
       '<div class="section-sub">' + esc(g.hijri) + ' <span class="muted">(' + esc(g.greg) + ')</span></div>' +
       '<div class="gcard gcard-sheet">' +
       '<div class="grow"><b>التاريخ:</b> ' + esc(g.hijri) + ' <span class="muted">(' + esc(g.greg) + ')</span></div>' +
@@ -2855,9 +2856,83 @@
       (g.numbers ? '<div class="grow"><b>العدد:</b> ' + esc(g.numbers) + '</div>' : '') +
       (g.outcome ? '<div class="grow"><b>النتيجة:</b> ' + esc(g.outcome) + '</div>' : '') +
       (g.quote ? '<div class="gquote">«' + esc(g.quote) + '»</div>' : '') +
-      '<div class="dua-src">' + esc(g.source) + '</div></div>');
+      '<div class="dua-src">' + esc(g.source) + '</div></div>';
   }
+  function openGhazwa(g) { openSheet(ghazwaHTML(g)); }
 
+
+  /* ---------- الصحابة رضوان الله عليهم ---------- */
+  function openSahaba() {
+    setView('sahaba');
+    if (state.sahaba) { renderSahaba(); return; }
+    var box = $('#sahaba-body');
+    box.innerHTML = '<div class="about">جارٍ التحميل…</div>';
+    fetch('data/sahaba.json?v=304').then(function (r) { return r.json(); }).then(function (d) {
+      state.sahaba = d; renderSahaba();
+    }).catch(function () { box.innerHTML = '<div class="about">محتاج إنترنت أول مرة.</div>'; });
+  }
+  function renderSahaba() {
+    var d = state.sahaba, box = $('#sahaba-body');
+    var cur = state.shabaCat || '';
+    var html = '<div class="about">سِيَر مختصرة لأصحاب النبي ﷺ: الاسم والنسب والكنية، ومتى أسلم، والغزوات التي شهدها، وأشهر مواقفه، ووفاته. اضغط على البطاقة لعرض التفاصيل، واضغط على اسم أي غزوة داخل البطاقة لتفتح تفاصيلها.</div>';
+    html += '<div class="shb-chips"><button class="shb-chip' + (cur ? '' : ' on') + '" data-c="">الكل</button>';
+    d.cats.forEach(function (c) {
+      html += '<button class="shb-chip' + (cur === c ? ' on' : '') + '" data-c="' + esc(c) + '">' + esc(c) + '</button>';
+    });
+    html += '</div><div class="shb-grid">';
+    d.items.filter(function (x) { return !cur || x.cat === cur; }).forEach(function (x) {
+      html += '<button class="shb-tile" data-s="' + esc(x.id) + '">' +
+        '<b>' + esc(x.name) + '</b>' +
+        '<span class="shb-kunya">' + esc(x.kunya) + '</span>' +
+        '<span class="shb-cat">' + esc(x.cat) + '</span></button>';
+    });
+    html += '</div><div class="dua-src">' + esc(d.source_note) + '</div>';
+    box.innerHTML = html;
+    $$('#sahaba-body .shb-chip').forEach(function (b) {
+      b.addEventListener('click', function () { state.shabaCat = b.dataset.c; renderSahaba(); });
+    });
+    $$('#sahaba-body .shb-tile').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var p = d.items.filter(function (x) { return x.id === b.dataset.s; })[0];
+        if (p) openSahabi(p);
+      });
+    });
+  }
+  function openSahabi(p) {
+    var gz = (state.ghazawat && state.ghazawat.items) || [];
+    var bt = (p.battles || []).map(function (id) {
+      var g = gz.filter(function (x) { return x.id === id; })[0];
+      return '<button class="shb-gz" data-g="' + esc(id) + '">' + esc(g ? g.short : id) + '</button>';
+    }).join(' ');
+    openSheet('<h3>' + esc(p.name) + '</h3>' +
+      '<div class="section-sub">' + esc(p.kunya) + '</div>' +
+      '<div class="gcard gcard-sheet">' +
+      '<div class="grow"><b>النسب:</b> ' + esc(p.nasab) + '</div>' +
+      '<div class="grow"><b>الكنية واللقب:</b> ' + esc(p.kunya) + '</div>' +
+      '<div class="grow"><b>الإسلام:</b> ' + esc(p.islam) + '</div>' +
+      (bt ? '<div class="grow"><b>الغزوات:</b> <span class="shb-gzwrap">' + bt + '</span></div>' : '') +
+      (p.battles_note ? '<div class="grow"><b>مشاركاته:</b> ' + esc(p.battles_note) + '</div>' : '') +
+      '<div class="grow"><b>أشهر مواقفه:</b> ' + esc(p.roles) + '</div>' +
+      (p.narr ? '<div class="grow"><b>الرواية:</b> ' + esc(p.narr) + '</div>' : '') +
+      '<div class="grow"><b>الوفاة:</b> ' + esc(p.death) + '</div>' +
+      (p.quote ? '<div class="gquote">' + esc(p.quote) + '</div>' : '') +
+      '<div class="dua-src">' + esc(p.source) + '</div></div>');
+    $$('#sheet-body .shb-gz').forEach(function (b) {
+      b.addEventListener('click', function () { openGhazwaFrom(b.dataset.g); });
+    });
+  }
+  function openGhazwaFrom(id) {
+    var go = function () {
+      var g = (state.ghazawat.items || []).filter(function (x) { return x.id === id; })[0];
+      if (!g) return;
+      $('#sheet-body').innerHTML = ghazwaHTML(g);
+      $$('#sheet-body .shb-gz').forEach(function (b) {
+        b.addEventListener('click', function () { openGhazwaFrom(b.dataset.g); });
+      });
+    };
+    if (state.ghazawat) { go(); return; }
+    fetch('data/ghazawat.json?v=179').then(function (r) { return r.json(); }).then(function (d) { state.ghazawat = d; go(); });
+  }
   /* ---------- قسم العمرة: أدعية المراحل + إرشادات ---------- */
   function openUmrah() {
     setView('umrah');
@@ -4772,6 +4847,7 @@
     on('#btn-umrah', openUmrah);
     on('#btn-umrah-back', function () { setView('home'); });
     on('#btn-src-back', function () { setView('home'); });
+    on('#btn-sahaba-back', function () { setView('home'); });
     on('#btn-makharij', openMakharij);
     var mjBody = $('#makharij-body');
     if (mjBody) mjBody.addEventListener('click', function (e) { if (e.target.closest('#btn-plate')) openPlate(); });
@@ -4781,6 +4857,7 @@
       toggleBmk(p);
     });
     on('#btn-ghazawat', openGhazawat);
+    on('#btn-sahaba', openSahaba);
     on('#btn-quiz', function () { openQuiz(); });
     on('#btn-qiraat', function () { openQiraat(); });
     on('#btn-khatmas', openKhatmas);
@@ -5630,6 +5707,7 @@
     ]).then(function (rs) { rs[0].items = rs[0].items.concat(rs[1].items || []); state.hadith = rs[0]; }));
     if (!state.duas) jobs.push(fetch('data/duas.json').then(function (r) { return r.json(); }).then(function (d) { state.duas = d; }));
     if (!state.azkar) jobs.push(fetch('data/azkar.json').then(function (r) { return r.json(); }).then(function (d) { state.azkar = d; }));
+    if (!state.sahaba) jobs.push(fetch('data/sahaba.json?v=304').then(function (r) { return r.json(); }).then(function (d) { state.sahaba = d; }));
     if (!state.ghazawat) jobs.push(fetch('data/ghazawat.json?v=179').then(function (r) { return r.json(); }).then(function (d) { state.ghazawat = d; }));
     jobs.push(loadAyahIndex());
     return Promise.all(jobs);
@@ -5928,7 +6006,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 303;
+  var APP_V = 304;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {

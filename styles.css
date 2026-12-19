@@ -1708,3 +1708,20 @@ body[data-theme="night"] .tf-legend { color: #e0bb78; }
 @media (max-width: 480px) {
   .bayt-sadr, .bayt-ajuz { text-align: center; justify-self: stretch; }
 }
+
+/* ---------- الصحابة (v304) ---------- */
+.shb-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+.shb-chip { border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  border-radius: 999px; padding: 6px 11px; font-size: 12.5px; font-family: inherit; cursor: pointer; }
+.shb-chip.on { background: var(--gold); border-color: var(--gold); color: #241a06; font-weight: 700; }
+.shb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 9px; margin: 4px 0 12px; }
+.shb-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: right;
+  padding: 11px 12px 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  border-radius: 12px; font-family: inherit; cursor: pointer; }
+.shb-tile:active { transform: scale(.985); }
+.shb-tile b { font-size: 14.5px; line-height: 1.35; }
+.shb-kunya { font-size: 11.5px; color: var(--muted); }
+.shb-cat { font-size: 10.5px; color: var(--gold-ink, #8a6a1f); margin-top: 2px; }
+.shb-gzwrap { display: inline-flex; flex-wrap: wrap; gap: 5px; }
+.shb-gz { border: 1px solid var(--gold); background: rgba(180,140,50,.10); color: var(--gold-ink, #7a5c14);
+  border-radius: 8px; padding: 2px 8px; font-size: 12px; font-family: inherit; cursor: pointer; }
