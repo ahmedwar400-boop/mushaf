@@ -2896,6 +2896,9 @@
     });
     html += '<button class="shb-chip' + (cur === 'أمهات المؤمنين' ? ' on' : '') + '" data-c="أمهات المؤمنين">أمهات المؤمنين</button>';
     html += '</div>';
+    if (cur === 'التابعون') {
+      html += '<div class="mj-desc" style="margin:0 0 12px"><b>التابعون — تعريف</b><p>' + esc(d.tabiun_intro || '') + '</p></div>';
+    }
     if (cur === 'أمهات المؤمنين' && d.ummahat_intro) {
       html += '<div class="mj-desc" style="margin:0 0 12px"><b>أمهات المؤمنين — تعريف</b><p>' + esc(d.ummahat_intro) + '</p></div>';
     }
@@ -2940,10 +2943,10 @@
       '<div class="gcard gcard-sheet">' +
       '<div class="grow"><b>النسب:</b> ' + linkifyBattle(p.nasab) + '</div>' +
       '<div class="grow"><b>الكنية واللقب:</b> ' + esc(p.kunya) + '</div>' +
-      '<div class="grow"><b>الإسلام:</b> ' + linkifyBattle(p.islam) + '</div>' +
+      '<div class="grow"><b>' + (p.cat === 'التابعون' ? 'طبقته' : 'الإسلام') + ':</b> ' + linkifyBattle(p.islam) + '</div>' +
       (p.zawaj ? '<div class="grow"><b>الزواج بالنبي ﷺ:</b> ' + esc(p.zawaj) + '</div>' : '') +
       (bt ? '<div class="grow"><b>' + (p.cat === 'الصحابيات' || p.umm ? 'المشاهد:' : 'الغزوات:') + '</b> <span class="shb-gzwrap">' + bt + '</span></div>' : '') +
-      (p.battles_note ? '<div class="grow"><b>مشاركاته:</b> ' + linkifyBattle(p.battles_note) + '</div>' : '') +
+      (p.battles_note ? '<div class="grow"><b>' + (p.cat === 'التابعون' ? 'شيوخه' : 'مشاركاته') + ':</b> ' + linkifyBattle(p.battles_note) + '</div>' : '') +
       (function () {
         var fs = ((state.futuhat && state.futuhat.items) || []).filter(function (f) { return (f.sahaba || []).indexOf(p.id) >= 0; });
         if (!fs.length) return '';
@@ -6345,7 +6348,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 329;
+  var APP_V = 330;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
