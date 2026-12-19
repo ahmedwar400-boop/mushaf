@@ -64,7 +64,7 @@ self.addEventListener('fetch', function (e) {
 
   /* شبكة أولًا للكود نفسه حتى يوصل التحديث فورًا، والكاش بديل عند انقطاع النت */
   var fresh = /(?:^|\/)(index\.html|app\.js|styles\.css|prayer\.js|sw\.js|version\.json|manifest\.webmanifest)$/.test(url.pathname) || req.mode === 'navigate' ||
-    /\/data\/(ghazawat|sahaba|hadith|hadith-extra|duas|azkar|daily|quiz|quiz-meaning|faceyn|waqf|mutun)\.json$/.test(url.pathname);
+    /\/data\/(ghazawat|futuhat|sahaba|hadith|hadith-extra|duas|azkar|daily|quiz|quiz-meaning|faceyn|waqf|mutun)\.json$/.test(url.pathname);
   if (fresh) {
     e.respondWith(
       fetch(req, { cache: 'no-store' }).then(function (res) {

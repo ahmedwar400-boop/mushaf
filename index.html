@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="الذكر الحكيم">
-<link rel="stylesheet" href="styles.css?v=316">
+<link rel="stylesheet" href="styles.css?v=317">
 </head>
 <body data-theme="cream" data-view="home">
 
@@ -100,6 +100,11 @@
     <button class="row" id="btn-ghazawat">
       <svg viewBox="0 0 24 24"><path d="M6 21V4"/><path d="M6 5h11l-2.4 3.5L17 12H6"/></svg>
       <span class="row-t"><b>غزوات الرسول ﷺ</b><span>خط زمني بمصادره</span></span>
+      <span class="row-c">‹</span>
+    </button>
+    <button class="row" id="btn-futuhat">
+      <svg viewBox="0 0 24 24"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/><path d="M2 20h20"/></svg>
+      <span class="row-t"><b>فتوحات إسلامية</b><span>الفتوحات الكبرى بمصادرها</span></span>
       <span class="row-c">‹</span>
     </button>
     <button class="row" id="btn-sahaba">
@@ -239,6 +244,10 @@
   <div id="tj-legend" class="tj-legend" hidden></div>
 </main>
 
+
+<main id="view-futuhat" class="view" hidden>
+  <div id="futuhat-body"></div>
+</main>
 
 <main id="view-sahaba" class="view" hidden>
   <div class="home-top">
@@ -511,6 +520,6 @@
 </section>
 
 <script src="prayer.js?v=29"></script>
-<script src="app.js?v=316"></script>
+<script src="app.js?v=317"></script>
 </body>
 </html>
