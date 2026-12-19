@@ -2921,7 +2921,7 @@
       '<div class="grow"><b>أشهر مواقفه:</b> ' + esc(p.roles) + '</div>' +
       (p.narr ? '<div class="grow"><b>الرواية:</b> ' + esc(p.narr) + '</div>' : '') +
       '<div class="grow"><b>الوفاة:</b> ' + esc(p.death) + '</div>' +
-      (p.quote ? '<div class="gquote">' + esc(p.quote) + '</div>' : '') +
+      (p.quote ? (p.quote.indexOf('«') > -1 ? '<div class="gquote">' + esc(p.quote) + '</div>' : '<div class="grow"><b>منقبة:</b> ' + esc(p.quote) + '</div>') : '') +
       '<div class="dua-src">' + esc(p.source) + '</div></div>');
     $$('#sheet-body .shb-gz').forEach(function (b) {
       b.addEventListener('click', function () { openGhazwaFrom(b.dataset.g); });
@@ -6012,7 +6012,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 305;
+  var APP_V = 306;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
