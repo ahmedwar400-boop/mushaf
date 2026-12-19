@@ -5769,6 +5769,13 @@
       });
       if (gh.length) groups.push({ k: 'ghazawat', name: 'غزوات', items: gh.slice(0, 4) });
 
+      var sb = [];
+      (state.sahaba ? state.sahaba.items : []).forEach(function (it) {
+        var blob = normAr([it.name, it.kunya, it.nasab, it.cat, it.roles, it.islam].join(' '));
+        if (blob.indexOf(q) >= 0) sb.push(it);
+      });
+      if (sb.length) groups.push({ k: 'sahaba', name: 'صحابة', items: sb.slice(0, 6) });
+
       if (unState.kind !== 'all') groups = groups.filter(function (g) { return g.k === unState.kind; });
       if (!groups.length) { box.innerHTML = '<div class="about">مفيش نتيجة لـ«' + esc(unState.q) + '».</div>'; return; }
 
@@ -5796,6 +5803,10 @@
             html += '<button class="row un-row" data-k="duas" data-s="' + it.s + '" data-a="' + it.a + '">' +
               '<span class="name" style="font-weight:400">' + esc(it.text.slice(0, 100)) + '…</span>' +
               '<span class="meta">' + esc(it.surah) + ' · آية ' + ar(it.a) + '</span></button>';
+          } else if (g.k === 'sahaba') {
+            html += '<button class="row un-row" data-k="sahaba" data-s="' + esc(it.id) + '">' +
+              '<span class="name">' + esc(it.name) + '</span>' +
+              '<span class="meta">' + esc(it.cat) + '</span></button>';
           } else {
             html += '<button class="row un-row" data-k="ghazawat" data-i="' + idx + '">' +
               '<span class="name" style="font-weight:400">' + esc(it.name) + '</span>' +
@@ -5812,6 +5823,10 @@
           else if (k === 'ayah' || k === 'duas') openSurah(+b.dataset.s, +b.dataset.a);
           else if (k === 'azkar') openAzkarCat(+b.dataset.i);
           else if (k === 'hadith') { closeSheet(); openHadith(); }
+          else if (k === 'sahaba') {
+            var pp = (state.sahaba.items || []).filter(function (x) { return x.id === b.dataset.s; })[0];
+            if (pp) openSahabi(pp);
+          }
           else openGhazawat();
         });
       });
@@ -6012,7 +6027,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 307;
+  var APP_V = 308;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
