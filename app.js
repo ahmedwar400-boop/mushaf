@@ -969,12 +969,12 @@
     /* v373: الآية الحالية = اللي بتبدأ عند حد الشريط أو قبله بسطر واحد.
        قبل كده كنا بناخد أول آية نهايتها تحت الشريط — والآيات inline فمستطيلاتها بتتراكب،
        فكانت آية قبل الهدف تتحسب الحالية ويبقى الجزء/الصفحة في الهيدر غلط */
-    var limit = top + 2;
+    var bestD = 1e9;
     for (var i = 0; i < ayahs.length; i++) {
       var rs = ayahs[i].getClientRects();
       var ft = rs.length ? rs[0].top : ayahs[i].getBoundingClientRect().top;
-      if (ft <= limit) cur = ayahs[i];
-      else { if (!cur) cur = ayahs[i]; break; }
+      var dd = Math.abs(ft - top);
+      if (dd < bestD) { bestD = dd; cur = ayahs[i]; }
     }
     if (!cur) cur = ayahs[ayahs.length - 1];
     var jz = cur.dataset.j, pg = cur.dataset.p, sn = cur.dataset.s;
@@ -4229,11 +4229,12 @@
   window.__nav = function (s, a) { openSurah(s, a || 1); };
   window.__navPos = function () {
     var as = $$('#mushaf .ayah'); var tb = document.querySelector('header');
-    var t = tb ? tb.getBoundingClientRect().bottom : 0, first = null, lim = t + 2;
+    var t = tb ? tb.getBoundingClientRect().bottom : 0, first = null, bestD = 1e9;
     for (var i = 0; i < as.length; i++) {
       var rs = as[i].getClientRects();
       var ft = rs.length ? rs[0].top : as[i].getBoundingClientRect().top;
-      if (ft <= lim) first = as[i]; else { if (!first) first = as[i]; break; }
+      var dd = Math.abs(ft - t);
+      if (dd < bestD) { bestD = dd; first = as[i]; }
     }
     return {
       title: ($('#topbar-title') || {}).innerText ? $('#topbar-title').innerText.replace(/\n/g, ' ') : '',
@@ -6843,7 +6844,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 374;
+  var APP_V = 375;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
