@@ -2927,17 +2927,20 @@
       b.addEventListener('click', function () { openGhazwaFrom(b.dataset.g); });
     });
   }
+  /* v316: الضغط على اسم الغزوة جوه بطاقة الصحابي يودّي لقسم الغزوات ويفتح تفاصيلها هناك */
   function openGhazwaFrom(id) {
     var go = function () {
       var g = (state.ghazawat.items || []).filter(function (x) { return x.id === id; })[0];
       if (!g) return;
-      $('#sheet-body').innerHTML = ghazwaHTML(g);
-      $$('#sheet-body .shb-gz').forEach(function (b) {
-        b.addEventListener('click', function () { openGhazwaFrom(b.dataset.g); });
-      });
+      setView('ghazawat');
+      renderGhazawat();
+      openGhazwa(g);
     };
+    closeSheet(true);
     if (state.ghazawat) { go(); return; }
-    fetch('data/ghazawat.json?v=179').then(function (r) { return r.json(); }).then(function (d) { state.ghazawat = d; go(); });
+    fetch('data/ghazawat.json?v=179').then(function (r) { return r.json(); }).then(function (d) {
+      state.ghazawat = d; go();
+    }).catch(function () { });
   }
   /* ---------- قسم العمرة: أدعية المراحل + إرشادات ---------- */
   function openUmrah() {
@@ -6104,7 +6107,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 315;
+  var APP_V = 316;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
