@@ -739,7 +739,9 @@
       renderMushaf(data, ayah);
       state.skipScrollReset = true;
       setView('read');
-      state.headPin = { j: tgt.j, p: tgt.p, n: data.name, until: Date.now() + 1200 };
+      var _t = data.ayahs[0];
+      if (ayah) { for (var _k = 0; _k < data.ayahs.length; _k++) { if (data.ayahs[_k].n === ayah) { _t = data.ayahs[_k]; break; } } }
+      state.headPin = { j: _t.j, p: _t.p, n: data.name, until: Date.now() + 1200 };
       state.userScrolled = false;
       syncReadHead();
       if (ayah) scrollToAyah(ayah, true);
@@ -6867,7 +6869,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 377;
+  var APP_V = 378;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
