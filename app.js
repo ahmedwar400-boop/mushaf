@@ -1488,6 +1488,7 @@
     if (t) t.addEventListener('click', function () { closeSheet(); setTimeout(function () { openTafsir(+t.dataset.tafsir, t.dataset.s ? +t.dataset.s : null); }, 180); });
   }
   function closeSheet(silent) {
+    state.navBack = null;
     var wasPushed = state.sheetPushed;
     state.sheetPushed = false;
     $('#sheet').classList.remove('drawer');
@@ -2848,6 +2849,9 @@
     });
   }
   function ghazwaHTML(g) {
+    var sb = (state.sahaba && state.sahaba.items) || [];
+    var names = sb.filter(function (x) { return (x.battles || []).indexOf(g.id) >= 0; }).slice(0, 10)
+      .map(function (x) { return '<button class="shb-gz shb-sb" data-s="' + esc(x.id) + '">' + esc(x.name) + '</button>'; }).join(' ');
     return '<h3>' + esc(g.name) + '</h3>' +
       '<div class="section-sub">' + esc(g.hijri) + ' <span class="muted">(' + esc(g.greg) + ')</span></div>' +
       '<div class="gcard gcard-sheet">' +
@@ -2858,9 +2862,18 @@
       (g.numbers ? '<div class="grow"><b>العدد:</b> ' + esc(g.numbers) + '</div>' : '') +
       (g.outcome ? '<div class="grow"><b>النتيجة:</b> ' + esc(g.outcome) + '</div>' : '') +
       (g.quote ? '<div class="gquote">«' + esc(g.quote) + '»</div>' : '') +
+      (names ? '<div class="grow"><b>من الصحابة:</b> <span class="shb-gzwrap">' + names + '</span></div>' : '') +
       '<div class="dua-src">' + esc(g.source) + '</div></div>';
   }
-  function openGhazwa(g) { openSheet(ghazwaHTML(g)); }
+  function openGhazwa(g) {
+    if (!state.sahaba) {
+      fetch('data/sahaba.json?v=304').then(function (r) { return r.json(); }).then(function (d) { state.sahaba = d; openGhazwa(g); })
+        .catch(function () { openSheet(ghazwaHTML(g)); });
+      return;
+    }
+    openSheet(ghazwaHTML(g));
+    bindSheetActions();
+  }
 
 
   /* ---------- الصحابة رضوان الله عليهم ---------- */
@@ -2933,16 +2946,11 @@
       '<div class="grow"><b>الوفاة:</b> ' + linkifyBattle(p.death) + '</div>' +
       (p.quote ? (p.quote.indexOf('«') > -1 ? '<div class="gquote">' + esc(p.quote) + '</div>' : '<div class="grow"><b>منقبة:</b> ' + esc(p.quote) + '</div>') : '') +
       '<div class="dua-src">' + esc(p.source) + '</div></div>');
-    $$('#sheet-body .shb-gz').forEach(function (b) {
-      b.addEventListener('click', function () { openGhazwaFrom(b.dataset.g); });
-    });
-    $$('#sheet-body .shb-ft').forEach(function (b) {
-      b.addEventListener('click', function () { goFatih(b.dataset.f); });
-    });
-    bindAlinks();
+    bindSheetActions();
   }
   /* v316: الضغط على اسم الغزوة جوه بطاقة الصحابي يودّي لقسم الغزوات ويفتح تفاصيلها هناك */
   function openGhazwaFrom(id) {
+    var nb = rememberSheet() || { view: state.view, html: null };
     var go = function () {
       var g = (state.ghazawat.items || []).filter(function (x) { return x.id === id; })[0];
       if (!g) return;
@@ -2951,6 +2959,7 @@
       openGhazwa(g);
     };
     closeSheet(true);
+    state.navBack = nb;
     if (state.ghazawat) { go(); return; }
     fetch('data/ghazawat.json?v=179').then(function (r) { return r.json(); }).then(function (d) {
       state.ghazawat = d; go();
@@ -3003,6 +3012,43 @@
       });
     });
   }
+
+  /* v326: الرجوع من بطاقة صحابي مفتوحة من غزوة/فتح يرجّع للغزوة نفسها */
+  function bindSheetActions() {
+    $$('#sheet-body .shb-gz:not(.shb-sb)').forEach(function (b) {
+      b.addEventListener('click', function () { openGhazwaFrom(b.dataset.g); });
+    });
+    $$('#sheet-body .shb-sb').forEach(function (b) {
+      b.addEventListener('click', function () { goSahabi(b.dataset.s); });
+    });
+    $$('#sheet-body .shb-ft').forEach(function (b) {
+      b.addEventListener('click', function () { goFatih(b.dataset.f); });
+    });
+    bindAlinks();
+  }
+  function rememberSheet() {
+    var sh = $('#sheet'), body = $('#sheet-body');
+    if (sh && !sh.hidden && body && body.innerHTML) {
+      return { view: state.view, html: body.innerHTML };
+    }
+    return null;
+  }
+  function restoreSheetFrom(nb) {
+    if (!nb.html) closeSheet(true);
+    setView(nb.view);
+    if (nb.view === 'ghazawat') renderGhazawat();
+    else if (nb.view === 'futuhat') renderFutuhat();
+    else if (nb.view === 'sahaba') renderSahaba();
+    else if (nb.view === 'search') renderUnified();
+    if (!nb.html) return;
+    var body = $('#sheet-body');
+    body.innerHTML = nb.html;
+    $('#sheet').hidden = false;
+    $('#overlay').hidden = false;
+    document.body.style.overflow = 'hidden';
+    state.sheetPushed = true;
+    bindSheetActions();
+  }
   /* ---------- الفتوحات الإسلامية (v317) ---------- */
   function openFutuhat() {
     setView('futuhat');
@@ -3039,7 +3085,7 @@
     var sb = (state.sahaba && state.sahaba.items) || [];
     var chips = (g.sahaba || []).map(function (id) {
       var p = sb.filter(function (x) { return x.id === id; })[0];
-      return '<button class="shb-gz" data-s="' + esc(id) + '">' + esc(p ? p.name : (SHB_NAMES[id] || id)) + '</button>';
+      return '<button class="shb-gz shb-sb" data-s="' + esc(id) + '">' + esc(p ? p.name : (SHB_NAMES[id] || id)) + '</button>';
     }).join(' ');
     return '<h3>' + esc(g.name) + '</h3>' +
       '<div class="section-sub">' + esc(g.hijri) + ' <span class="muted">(' + esc(g.greg) + ')</span></div>' +
@@ -3067,22 +3113,26 @@
     });
   }
   function goFatih(id) {
+    var nb = rememberSheet() || { view: state.view, html: null };
     var go = function () {
       var g = (state.futuhat.items || []).filter(function (x) { return x.id === id; })[0];
       if (!g) return;
       setView('futuhat'); renderFutuhat(); openFatih(g);
     };
     closeSheet(true);
+    state.navBack = nb;
     if (state.futuhat) { go(); return; }
     fetch('data/futuhat.json?v=317').then(function (r) { return r.json(); }).then(function (d) { state.futuhat = d; go(); }).catch(function () { });
   }
   function goSahabi(id) {
+    var nb = rememberSheet() || { view: state.view, html: null };
     var go = function () {
       var p = (state.sahaba.items || []).filter(function (x) { return x.id === id; })[0];
       if (!p) return;
       setView('sahaba'); renderSahaba(); openSahabi(p);
     };
     closeSheet(true);
+    state.navBack = nb;
     if (state.sahaba) { go(); return; }
     fetch('data/sahaba.json?v=304').then(function (r) { return r.json(); }).then(function (d) { state.sahaba = d; go(); }).catch(function () { });
   }
@@ -5383,6 +5433,19 @@
       if (state.ignorePop) { state.ignorePop = false; return; }
       /* الرجوع الأول يقفل الشيت/البطاقة المفتوحة، وبعدها يرجع للصفحة اللي قبلها */
       var shEl = $('#sheet');
+      if (state.navBack && (!shEl || shEl.hidden)) {
+        var nb0 = state.navBack;
+        state.navBack = null;
+        restoreSheetFrom(nb0);
+        return;
+      }
+      if (shEl && !shEl.hidden && state.navBack) {
+        var nb = state.navBack;
+        state.navBack = null;
+        state.ignorePop = false;
+        restoreSheetFrom(nb);
+        return;
+      }
       if (shEl && !shEl.hidden) {
         /* v251: المتصفح بيرجّع تمرير الصفحة لموضع المدخل السابق عند الرجوع،
            فلازم نرجّع موضع القراءة بعد قفل الشيت ونمنع تسجيل «أول السورة» */
@@ -6061,11 +6124,16 @@
           else if (k === 'azkar') openAzkarCat(+b.dataset.i);
           else if (k === 'hadith') { closeSheet(); openHadith(); }
           else if (k === 'futuhat') { goFatih(b.dataset.f); }
-          else if (k === 'sahaba') {
-            var pp = (state.sahaba.items || []).filter(function (x) { return x.id === b.dataset.s; })[0];
-            if (pp) openSahabi(pp);
+          else if (k === 'sahaba') { goSahabi(b.dataset.s); }
+          else {
+            var nbG = rememberSheet() || { view: state.view, html: null };
+            closeSheet(true);
+            state.navBack = nbG;
+            try { history.pushState({ sec: 1 }, ''); } catch (e) { }
+            setView('ghazawat');
+            if (state.ghazawat) renderGhazawat();
+            else fetch('data/ghazawat.json?v=179').then(function (r) { return r.json(); }).then(function (d) { state.ghazawat = d; renderGhazawat(); });
           }
-          else openGhazawat();
         });
       });
     }).catch(function () { box.innerHTML = '<div class="about">محتاج إنترنت أول مرة.</div>'; });
@@ -6265,7 +6333,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 325;
+  var APP_V = 327;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
