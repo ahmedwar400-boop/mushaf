@@ -2898,11 +2898,17 @@
       });
     });
   }
-  function openSahabi(p) {
+  var GZW_NAMES = { badr: 'بدر', uhud: 'أُحُد', khandaq: 'الخندق', qurayza: 'بني قريظة', khaybar: 'خيبر', mutah: 'مؤتة', fathmakkah: 'فتح مكة', hunayn: 'حنين', taif: 'الطائف', tabuk: 'تبوك' };
+  function openSahabi(p, noFetch) {
+    if (!state.ghazawat && !noFetch) {
+      fetch('data/ghazawat.json?v=179').then(function (r) { return r.json(); }).then(function (d) { state.ghazawat = d; openSahabi(p); })
+        .catch(function () { openSahabi(p, true); });
+      return;
+    }
     var gz = (state.ghazawat && state.ghazawat.items) || [];
     var bt = (p.battles || []).map(function (id) {
       var g = gz.filter(function (x) { return x.id === id; })[0];
-      return '<button class="shb-gz" data-g="' + esc(id) + '">' + esc(g ? g.short : id) + '</button>';
+      return '<button class="shb-gz" data-g="' + esc(id) + '">' + esc(g ? g.short : (GZW_NAMES[id] || id)) + '</button>';
     }).join(' ');
     openSheet('<h3>' + esc(p.name) + '</h3>' +
       '<div class="section-sub">' + esc(p.kunya) + '</div>' +
@@ -6006,7 +6012,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 304;
+  var APP_V = 305;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
