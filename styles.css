@@ -1797,3 +1797,10 @@ svg.mj-plate { display: block; width: 100%; height: auto; }
   border: 1px solid var(--line); background: color-mix(in srgb, var(--accent) 7%, var(--card));
   color: var(--accent); cursor: pointer; font-family: inherit; }
 .ayah-go:active { transform: scale(.97); }
+
+/* ---------- أسئلة الأقسام: من أعلى الكارت وبخط نص عادي (v357) ---------- */
+#view-quiz .qz-ayah-wrap.qz-sec { justify-content: flex-start; padding-top: 4px; }
+#view-quiz .qz-ayah.prose { font-family: inherit; font-size: 19px; line-height: 1.95; text-align: center;
+  font-weight: 600; color: var(--ink); }
+#view-quiz .qz-ayah.prose.qz-long { font-size: 17px; }
+#view-quiz .qz-ayah.prose.qz-xlong { font-size: 15.5px; }

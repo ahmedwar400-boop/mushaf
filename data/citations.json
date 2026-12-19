@@ -1906,5 +1906,95 @@
   "juz": "1",
   "page": "414",
   "url": "https://shamela.ws/book/30040/412"
+ },
+ {
+  "f": "ghazawat.json",
+  "id": "badr",
+  "name": "غزوة بدر العظمى (يوم الفرقان)",
+  "book": "البداية والنهاية (ط دار ابن كثير)",
+  "juz": "4",
+  "page": "68",
+  "url": "https://shamela.ws/book/30097/1557"
+ },
+ {
+  "f": "ghazawat.json",
+  "id": "uhud",
+  "name": "غزوة أحد",
+  "book": "البداية والنهاية (ط دار ابن كثير)",
+  "juz": "4",
+  "page": "173",
+  "url": "https://shamela.ws/book/30097/1662"
+ },
+ {
+  "f": "ghazawat.json",
+  "id": "khandaq",
+  "name": "غزوة الخندق (الأحزاب)",
+  "book": "البداية والنهاية (ط دار ابن كثير)",
+  "juz": "4",
+  "page": "281",
+  "url": "https://shamela.ws/book/30097/1770"
+ },
+ {
+  "f": "ghazawat.json",
+  "id": "qurayza",
+  "name": "غزوة بني قريظة",
+  "book": "البداية والنهاية (ط دار ابن كثير)",
+  "juz": "4",
+  "page": "312",
+  "url": "https://shamela.ws/book/30097/1801"
+ },
+ {
+  "f": "ghazawat.json",
+  "id": "khaybar",
+  "name": "غزوة خيبر",
+  "book": "البداية والنهاية (ط دار ابن كثير)",
+  "juz": "4",
+  "page": "398",
+  "url": "https://shamela.ws/book/30097/1887"
+ },
+ {
+  "f": "ghazawat.json",
+  "id": "mutah",
+  "name": "سرية مؤتة",
+  "book": "البداية والنهاية (ط دار ابن كثير)",
+  "juz": "4",
+  "page": "475",
+  "url": "https://shamela.ws/book/30097/1964"
+ },
+ {
+  "f": "ghazawat.json",
+  "id": "fathmakkah",
+  "name": "فتح مكة (الفتح الأعظم)",
+  "book": "البداية والنهاية (ط دار ابن كثير)",
+  "juz": "4",
+  "page": "524",
+  "url": "https://shamela.ws/book/30097/2013"
+ },
+ {
+  "f": "ghazawat.json",
+  "id": "hunayn",
+  "name": "غزوة حنين (هوازن)",
+  "book": "البداية والنهاية (ط دار ابن كثير)",
+  "juz": "4",
+  "page": "582",
+  "url": "https://shamela.ws/book/30097/2071"
+ },
+ {
+  "f": "ghazawat.json",
+  "id": "taif",
+  "name": "غزوة الطائف",
+  "book": "البداية والنهاية (ط دار ابن كثير)",
+  "juz": "4",
+  "page": "611",
+  "url": "https://shamela.ws/book/30097/2100"
+ },
+ {
+  "f": "ghazawat.json",
+  "id": "tabuk",
+  "name": "غزوة تبوك (غزوة العسرة)",
+  "book": "البداية والنهاية (ط دار ابن كثير)",
+  "juz": "4",
+  "page": "654",
+  "url": "https://shamela.ws/book/30097/2143"
  }
 ]

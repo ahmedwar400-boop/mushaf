@@ -3318,7 +3318,7 @@
     if (state.anbiya) { renderAnbiya(); return; }
     var box = $('#anbiya-body');
     box.innerHTML = '<div class="about">جارٍ التحميل…</div>';
-    fetch('data/anbiya.json?v=356').then(function (r) { return r.json(); }).then(function (d) {
+    fetch('data/anbiya.json?v=357').then(function (r) { return r.json(); }).then(function (d) {
       state.anbiya = d; renderAnbiya();
     }).catch(function () { box.innerHTML = '<div class="about">محتاج إنترنت أول مرة.</div>'; });
   }
@@ -5975,10 +5975,16 @@
       '<div class="qz-actions" id="qz-after"></div>' +
     '</div>';
     box.innerHTML = html;
+    /* v357: أسئلة الأقسام نص عادي مش آية — تبدأ من أعلى الكارت وبخط أوضح */
+    if (q.t === 'sec') {
+      var wrapEl = document.querySelector('#view-quiz .qz-ayah-wrap');
+      if (wrapEl) wrapEl.classList.add('qz-sec');
+    }
     /* v258: نص طويل → خط أصغر عشان السؤال كله يبان في الشاشة */
     var stemEl = $('#qz-stem');
     if (stemEl) {
       var L = (stemEl.textContent || '').replace(/\s+/g, ' ').trim().length;
+      if (q.t === 'sec') stemEl.classList.add('prose');
       if (L > 150) stemEl.classList.add('qz-xlong');
       else if (L > 85) stemEl.classList.add('qz-long');
     }
@@ -6286,7 +6292,7 @@
     ]).then(function (rs) { rs[0].items = rs[0].items.concat(rs[1].items || []); state.hadith = rs[0]; }));
     if (!state.duas) jobs.push(fetch('data/duas.json').then(function (r) { return r.json(); }).then(function (d) { state.duas = d; }));
     if (!state.azkar) jobs.push(fetch('data/azkar.json').then(function (r) { return r.json(); }).then(function (d) { state.azkar = d; }));
-    if (!state.anbiya) jobs.push(fetch('data/anbiya.json?v=356').then(function (r) { return r.json(); }).then(function (d) { state.anbiya = d; }));
+    if (!state.anbiya) jobs.push(fetch('data/anbiya.json?v=357').then(function (r) { return r.json(); }).then(function (d) { state.anbiya = d; }));
     if (!state.qurra) jobs.push(fetch('data/qurra.json?v=331').then(function (r) { return r.json(); }).then(function (d) { state.qurra = d; }));
     if (!state.futuhat) jobs.push(fetch('data/futuhat.json?v=317').then(function (r) { return r.json(); }).then(function (d) { state.futuhat = d; }));
     if (!state.sahaba) jobs.push(fetch('data/sahaba.json?v=304').then(function (r) { return r.json(); }).then(function (d) { state.sahaba = d; }));
@@ -6650,7 +6656,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 356;
+  var APP_V = 357;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
