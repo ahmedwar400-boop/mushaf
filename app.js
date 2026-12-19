@@ -655,22 +655,23 @@
   /* ---------- mushaf ---------- */
   /* التمرير لآية معيّنة مع إعادة محاولة بعد ما الخطوط والتخطيط يستقروا */
   function scrollToAyah(n, highlight) {
-    var tries = [60, 300, 800, 1500];
-    tries.forEach(function (ms, i) {
-      setTimeout(function () {
-        var el = document.getElementById('a' + n);
-        if (!el) return;
-        var r = el.getBoundingClientRect();
-        if (i === tries.length - 1 || r.top < 80 || r.top > window.innerHeight * 0.7) {
-          /* v226: نحط الآية تحت الشريط العلوي مباشرة (مش في نص الشاشة) عشان الموضع المحفوظ يرجّع لنفس الآية */
-          window.scrollTo(0, Math.max(0, Math.round(r.top + window.scrollY - 64)));
-          if (highlight) {
-            el.classList.add('hl');
-            setTimeout(function () { el.classList.remove('hl'); }, 2400);
-          }
-        }
-      }, ms);
+    /* v369: تمريرة واحدة + تصحيح واحد قبل الرسم. قبل كده كان ٤ مؤقتات (٦٠/٣٠٠/٨٠٠/١٥٠٠مث)
+       كل واحد بيعمل scrollTo — فالصفحة كانت بتتنطّط بعد الفتح */
+    var el = document.getElementById('a' + n);
+    if (!el) return;
+    var y = Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY - 64));
+    window.scrollTo(0, y);
+    requestAnimationFrame(function () {
+      var r = el.getBoundingClientRect();
+      if (r.top < 40 || r.top > window.innerHeight * 0.7) {
+        var y2 = Math.max(0, Math.round(r.top + window.scrollY - 64));
+        if (Math.abs(y2 - y) > 2) window.scrollTo(0, y2);
+      }
     });
+    if (highlight) {
+      el.classList.add('hl');
+      setTimeout(function () { el.classList.remove('hl'); }, 2400);
+    }
   }
 
   function openSurah(n, ayah) {
@@ -699,7 +700,12 @@
       if (!r.ok) throw new Error('fail');
       return r.json();
     });
-    p.then(function (data) {
+    /* v369: نستنى خط المصحف قبل أول رسم — كان النص بيرسم بخط بديل ثم يتبدّل فيتحرك */
+    var fontsReady = (document.fonts && document.fonts.load)
+      ? document.fonts.load('1em QuranHafs').catch(function () { })
+      : Promise.resolve();
+    Promise.all([p, fontsReady]).then(function (res) {
+      var data = res[0];
       state.surah = data;
       renderMushaf(data, ayah);
       setView('read');
@@ -798,7 +804,7 @@
       if (pb && nb) { pb.disabled = p <= 1; nb.disabled = false; }
     }
     window.scrollTo(0, 0);
-    setTimeout(fixRubLines, 30);
+    fixRubLines();
   }
 
   function turnPage(dir) {
@@ -1084,8 +1090,7 @@
     box.innerHTML = '';
     bindHeadSync();
     bindSurahContinue();
-    setTimeout(syncReadHead, 80);
-    for (var _s = 1; _s <= 10; _s++) setTimeout(syncReadHead, 200 * _s);
+    syncReadHead();
     $('#read-surah-name').textContent = 'سورة ' + data.name;
     var first = data.ayahs[0];
     var lastA = data.ayahs[data.ayahs.length - 1];
@@ -6366,16 +6371,16 @@
     setView('read');
     if (!state.surah || state.surah.n !== pos.s) openSurah(pos.s, pos.a || 1);
     else scrollToAyah(pos.a || 1, false);
-    [80, 250, 600, 1200, 2000, 3000].forEach(function (ms) {
-      setTimeout(function () { applyRestoreOffset(pos); }, ms);
-    });
+    /* v369: تصحيح واحد قبل الرسم + تصحيح واحد لو الخط خلص متأخر — بدل ٩ تصحيحات على ٧ ثواني */
+    requestAnimationFrame(function () { applyRestoreOffset(pos); });
     /* v248: فترة سماح 12 ثانية بعد الاسترجاع (بتنتهي فورًا لو المستخدم لمس أو مرّر بنفسه) */
     state.userScrolled = false;
     state.restoreGraceUntil = Date.now() + 12000;
-    /* محاولات إضافية لو التمرير ما استقرّش (خط نصوص/خطوط بطيئة على الموبايل) */
-    [4000, 5500, 7000].forEach(function (ms) { setTimeout(function () { applyRestoreOffset(pos); }, ms); });
-    /* الاسترجاع بينتهي لوحده بعد آخر محاولة، أو فورًا مع أي لمسة من المستخدم */
-    setTimeout(function () { endRestoring(); }, 7500);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () { if (!state.userScrolled) applyRestoreOffset(pos); });
+    }
+    /* الاسترجاع بينتهي بسرعة: مفيش سلسلة تصحيحات تستنى */
+    setTimeout(function () { endRestoring(); }, 1200);
   }
   function applyRestoreOffset(pos) {
     if (!state.restoring) return;
@@ -6785,7 +6790,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 368;
+  var APP_V = 369;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {

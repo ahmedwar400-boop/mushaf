@@ -38,12 +38,13 @@ body[data-theme="night"] { --tj-ghunnah: #64c98a; --tj-ikhafa: #c08ae8; --tj-idg
 @font-face {
   font-family: "QuranHafs";
   src: url("fonts/UthmanicHafs.woff2") format("woff2");
-  font-display: swap;
+  /* v369: block بدل swap — النص مايتبدّلش بعد الرسم (مصدر اهتزاز الصفحة) */
+  font-display: block;
 }
 @font-face {
   font-family: "AmiriQuran";
   src: url("fonts/AmiriQuran.woff2") format("woff2");
-  font-display: swap;
+  font-display: block;
 }
 @font-face {
   font-family: "NotoNaskh";
@@ -74,7 +75,8 @@ body {
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
 }
-#topbar-title { flex: 1; font-size: 17px; font-weight: 600; letter-spacing: .2px; }
+#topbar-title { flex: 1; min-width: 0; font-size: 17px; font-weight: 600; letter-spacing: .2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .topbar-actions { display: flex; gap: 2px; }
 .icon-btn {
   border: 0; background: transparent; color: var(--ink); padding: 8px;
