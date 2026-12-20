@@ -1015,13 +1015,14 @@
     /* v373: الآية الحالية = اللي بتبدأ عند حد الشريط أو قبله بسطر واحد.
        قبل كده كنا بناخد أول آية نهايتها تحت الشريط — والآيات inline فمستطيلاتها بتتراكب،
        فكانت آية قبل الهدف تتحسب الحالية ويبقى الجزء/الصفحة في الهيدر غلط */
-    var bestD = 1e9;
+    /* v381: الآية الحالية = أول آية بتبدأ عند حد الشريط أو تحته */
+    cur = null;
     for (var i = 0; i < ayahs.length; i++) {
       var rs = ayahs[i].getClientRects();
       var ft = rs.length ? rs[0].top : ayahs[i].getBoundingClientRect().top;
-      var dd = Math.abs(ft - top);
-      if (dd < bestD) { bestD = dd; cur = ayahs[i]; }
+      if (ft >= top - 2) { cur = ayahs[i]; break; }
     }
+    if (!cur) cur = ayahs[ayahs.length - 1];
     if (!cur) cur = ayahs[ayahs.length - 1];
     var jz = cur.dataset.j, pg = cur.dataset.p, sn = cur.dataset.s;
     var nm2 = (sn && state.index && state.index.surahs && state.index.surahs[+sn - 1]) ? state.index.surahs[+sn - 1].name : '';
@@ -4275,13 +4276,13 @@
   window.__nav = function (s, a) { openSurah(s, a || 1); };
   window.__navPos = function () {
     var as = $$('#mushaf .ayah'); var tb = document.querySelector('header');
-    var t = tb ? tb.getBoundingClientRect().bottom : 0, first = null, bestD = 1e9;
+    var t = tb ? tb.getBoundingClientRect().bottom : 0, first = null;
     for (var i = 0; i < as.length; i++) {
       var rs = as[i].getClientRects();
       var ft = rs.length ? rs[0].top : as[i].getBoundingClientRect().top;
-      var dd = Math.abs(ft - t);
-      if (dd < bestD) { bestD = dd; first = as[i]; }
+      if (ft >= t - 2) { first = as[i]; break; }
     }
+    if (!first) first = as[as.length - 1];
     return {
       title: ($('#topbar-title') || {}).innerText ? $('#topbar-title').innerText.replace(/\n/g, ' ') : '',
       surah: ($('#read-surah-name') || {}).textContent || '',
@@ -6890,7 +6891,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 380;
+  var APP_V = 381;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
