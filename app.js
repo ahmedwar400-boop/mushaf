@@ -668,7 +668,7 @@
      عشان آخر آية في سورة قصيرة تقدر توصل لأول الشاشة، من غير فراغ دايم */
   function ensureScrollRoom(y, off) {
     var se = document.scrollingElement || document.documentElement;
-    var need = Math.round(y + (window.innerHeight - off) + 8);
+    var need = Math.round(y + window.innerHeight + 8);
     var sp = document.getElementById('scroll-room');
     var have = se.scrollHeight - (sp ? sp.offsetHeight : 0);
     var deficit = need - have;
@@ -6890,7 +6890,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 379;
+  var APP_V = 380;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
