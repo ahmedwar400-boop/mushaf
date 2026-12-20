@@ -664,6 +664,26 @@
     return tb ? Math.round(tb.getBoundingClientRect().bottom) + 6 : 64;
   }
 
+  /* v379: مساحة تمرير تحت آخر آية في السورة، بالقدر الناقص فقط —
+     عشان آخر آية في سورة قصيرة تقدر توصل لأول الشاشة، من غير فراغ دايم */
+  function ensureScrollRoom(y, off) {
+    var se = document.scrollingElement || document.documentElement;
+    var need = Math.round(y + (window.innerHeight - off) + 8);
+    var sp = document.getElementById('scroll-room');
+    var have = se.scrollHeight - (sp ? sp.offsetHeight : 0);
+    var deficit = need - have;
+    if (deficit > 0) {
+      if (!sp) {
+        sp = document.createElement('div');
+        sp.id = 'scroll-room';
+        sp.style.cssText = 'height:0;padding:0;margin:0;pointer-events:none';
+        var box = document.getElementById('mushaf');
+        (box || document.body).appendChild(sp);
+      }
+      sp.style.height = Math.ceil(deficit) + 'px';
+    }
+  }
+
   function scrollToAyah(n, highlight) {
     /* v369: تمريرة واحدة + تصحيح واحد قبل الرسم. قبل كده كان ٤ مؤقتات (٦٠/٣٠٠/٨٠٠/١٥٠٠مث)
        كل واحد بيعمل scrollTo — فالصفحة كانت بتتنطّط بعد الفتح */
@@ -686,6 +706,7 @@
       return;
     }
     var y = Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY - off));
+    ensureScrollRoom(y, off);
     window.scrollTo(0, y);
     requestAnimationFrame(function () {
       var r = el.getBoundingClientRect();
@@ -6869,7 +6890,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 378;
+  var APP_V = 379;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
