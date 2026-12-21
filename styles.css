@@ -1843,3 +1843,6 @@ body[data-theme="night"] .tj-madda_badal { color: #d29bf0; }
 /* الإظهار الحلقي — لون خاص بيه (كان من غير لون) */
 .tj-izhar { color: #0b6e6e; }
 body[data-theme="night"] .tj-izhar { color: #63d2d2; }
+
+/* مؤشر حجم الخط: ما يغطيش أي بطاقة مفتوحة */
+body.sheet-open .fs-hud, .sheet:not([hidden]) ~ .fs-hud { display: none; }

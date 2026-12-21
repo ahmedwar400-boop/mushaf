@@ -2102,8 +2102,15 @@
       el.className = 'fs-hud';
       document.body.appendChild(el);
     }
-    if (show) { el.textContent = 'حجم الخط ' + ar(val); el.classList.add('on'); }
-    else el.classList.remove('on');
+    if (show) {
+      /* ما يظهرش فوق أي بطاقة أو تبويب مفتوح، ويختفي لوحده بعد ثانية */
+      var sh = document.getElementById('sheet');
+      if (sh && !sh.hidden) { el.classList.remove('on'); return; }
+      el.textContent = 'حجم الخط ' + ar(val);
+      el.classList.add('on');
+      clearTimeout(el._t);
+      el._t = setTimeout(function () { el.classList.remove('on'); }, 1000);
+    } else el.classList.remove('on');
   }
   function touchDist(t) {
     var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY;
@@ -7088,7 +7095,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 391;
+  var APP_V = 392;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
