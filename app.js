@@ -1462,7 +1462,13 @@
     /* همزة بعد حرف المدّ داخل الشريحة نفسها = متصل، والهمزة السابقة لا تُحسب (بدل) */
     var mpos = -1;
     for (q = s; q < e; q++) { if (t[q] === '\u0670' || !isMarkCh(t[q])) { mpos = q; break; } }
-    for (q = mpos + 1; q < e; q++) { if (HAMZAS.indexOf(t[q]) >= 0) return 'muttasil'; }
+    for (q = mpos + 1; q < e; q++) {
+      if (HAMZAS.indexOf(t[q]) >= 0) {
+        /* «يَٰٓأَيُّهَا» و«يَٰٓأَيُّكُم»: هي «يا» + «أيّها» في الرسم موصولة ← منفصل لا متصل */
+        if (t[mpos] === '\u0670' && /^\u064A[\u064B-\u0650]?\u0670/.test(t.slice(wStart, wStart + 4))) return 'munfasil';
+        return 'muttasil';
+      }
+    }
     /* بدل: همزة قبل حرف المد داخل الكلمة */
     var p = s - 1, prev = '', prevMarks = '';
     while (p >= wStart && isMarkCh(t[p])) p--;
