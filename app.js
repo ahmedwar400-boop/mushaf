@@ -1693,6 +1693,15 @@
     return { key: key, next: f };
   }
 
+  function endsWithShadda(w) {
+    var last = -1, i;
+    for (i = 0; i < w.length; i++) { if (!isMarkCh(w[i])) last = i; }
+    if (last < 0) return false;
+    var c = w[last];
+    if (c !== '\u0646' && c !== '\u0645') return false;
+    return w.slice(last + 1).indexOf('\u0651') >= 0;
+  }
+
   function openWord(sn, ayahNum, wordIdx, tjKeys, nextWord) {
     if (!sn) return;
     surahData(sn).then(function (d) {
@@ -1734,7 +1743,7 @@
       }
       /* التقاء آخر حرف في الكلمة بأول حرف في الكلمة التالية */
       if (nextWord) {
-        var iq = iqBoundary(w, nextWord);
+        var iq = endsWithShadda(w) ? null : iqBoundary(w, nextWord);
         if (iq && iq.kind !== 'متباعدان') {
           html += '<div class="wq-inline iq-box"><span class="iq-mark">⇄</span><span><b>' + esc(iq.kind + ' ' + iq.state) + '</b>' +
             ' — الحرفان: «' + esc(iq.l1) + '» و«' + esc(iq.l2) + '»<br>' +
@@ -1750,6 +1759,9 @@
         rules.forEach(function (r) {
           if (!RULES[r]) return;
           html += '<div><b>' + RULES[r][0] + '</b> — ' + RULES[r][1] + '</div>';
+          if (r === 'ghunnah' && endsWithShadda(w)) {
+            html += '<div class="wq-sm-desc" style="margin:4px 0 2px">الحرف المشدّد هنا أصله حرفان مدغمان: الأول ساكن والثاني متحرك — وده اللي بيدّي الغنة حركتين، ومفيش حكم تاني على الحرف نفسه.</div>';
+          }
           if (bnd && r === bnd.key) {
             if (bnd.wasl) {
               html += '<div class="wq-sm-desc" style="margin:4px 0 8px">بين الكلمتين: آخر «' + esc(w) + '» + أول «' + esc(nextWord) + '» — «' + esc(nextWord) + '» بدايتها همزة وصل، فتُسقط الهمزة ويُكسر التنوين قبلها للتخلص من التقاء الساكنين، فتُنطق «' + esc(w) + '» + كسرة ثم «' + esc(nextWord) + '»: النون متحركة، فمافيش إدغام.</div>';
@@ -1778,10 +1790,17 @@
         '<span class="tf-k">التفخيم والترقيق</span>' +
         '<span class="tf-v">' + esc(tfTxt) + '</span></div>';
       if (tfv.items && tfv.items.length) {
-        html += '<div class="tf-why-box">' + tfv.items.map(function (it) {
-          var lbl = it.k === 't' ? 'تفخيم' : (it.k === 'q' ? 'ترقيق' : 'غنة مفخمة');
-          return '<div class="tf-why"><b>' + lbl + ' «' + esc(it.l) + '»</b> — ' + esc(it.why) +
-            ' <span class="tf-why-src">(' + esc(it.src) + ')</span></div>';
+        /* v414: نجمّع الحروف اللي ليها نفس الشرح في صندوق واحد بدل صناديق مكرّرة */
+        var tfGroups = [], tfMap = {};
+        tfv.items.forEach(function (it) {
+          var gk = it.k + '|' + it.why + '|' + it.src;
+          if (!tfMap[gk]) { tfMap[gk] = { k: it.k, why: it.why, src: it.src, letters: [] }; tfGroups.push(tfMap[gk]); }
+          if (tfMap[gk].letters.indexOf(it.l) < 0) tfMap[gk].letters.push(it.l);
+        });
+        html += '<div class="tf-why-box">' + tfGroups.map(function (g) {
+          var lbl = g.k === 't' ? 'تفخيم' : (g.k === 'q' ? 'ترقيق' : 'غنة مفخمة');
+          return '<div class="tf-why"><b>' + lbl + ' «' + esc(g.letters.join('»، «')) + '»</b> — ' + esc(g.why) +
+            ' <span class="tf-why-src">(' + esc(g.src) + ')</span></div>';
         }).join('') + '</div>';
       }
       html += '<button class="btn-primary" data-tafsir="' + a.n + '" data-s="' + sn + '">التفسير الميسر للآية</button>';
@@ -7184,7 +7203,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 413;
+  var APP_V = 414;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
