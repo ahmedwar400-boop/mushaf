@@ -19,12 +19,14 @@ body[data-theme="sepia"] {
   --bg: #e2cba4; --paper: #f2e3c7; --ink: #2b2014; --muted: #77603f;
   --line: #d3ba90; --gold: #9c7727; --accent: #6b4a24; --ayah: #16324f; --ayah-fill: #e8d2a6; --rub: #1b6b56; --card: #f7ecd8;
 }
-/* v402: ثلاث درجات أخضر متتالية — الافتراضي هو الوسطى (أغمق من #d5ebc7 زي ما طلب أحمد).
-   كل درجة معاها غنة أغمق (#17683a) عشان الأخضر يفضل مميز على خلفية خضرا. */
+/* v404: أحمد اختار ألوان صفحة المصحف من صورة المصحف المطبوع:
+   #8FC9D8 و #B3D99E و #63B0C8 — بنفس الترتيب. الخلفيتين السماوى غامقتين شوية،
+   فالنص والأحكام التجويدية بياخدوا درجات أغمق عشان التباين يفضل كافي. */
 body[data-theme="greenl"] {
-  --bg: #c3e3b0; --paper: #dcf0d0; --ink: #18261a; --muted: #4c6350;
-  --line: #b0d69c; --gold: #6f5f16; --accent: #1d6b45; --ayah: #16324f; --ayah-fill: #a9d494; --rub: #1d6b45; --card: #e6f5dd;
-  --tj-ghunnah: #17683a;
+  --bg: #8fc9d8; --paper: #b6dfe8; --ink: #09232a; --muted: #1b4a55;
+  --line: #74b6c8; --gold: #4a3a12; --accent: #0d4d5c; --ayah: #09232a; --ayah-fill: #a8d7e2; --rub: #0d4d5c; --card: #c4e7ee;
+  --tj-ghunnah: #14572f; --tj-ikhafa: #5f1d7d; --tj-idgham: #123f70; --tj-iqlab: #7a1149;
+  --tj-qalaqah: #8c1a14; --tj-madda: #7d3300; --tj-ham: #4a4a4a; --tj-silent: #6b6b6b;
 }
 body[data-theme="green"] {
   --bg: #b3d99e; --paper: #d0ecbe; --ink: #18261a; --muted: #47603f;
@@ -32,9 +34,10 @@ body[data-theme="green"] {
   --tj-ghunnah: #17683a;
 }
 body[data-theme="greend"] {
-  --bg: #a3cf8c; --paper: #c2e5ae; --ink: #16240f; --muted: #415a36;
-  --line: #8fc077; --gold: #66540f; --accent: #17603c; --ayah: #16324f; --ayah-fill: #8bbd74; --rub: #17603c; --card: #d5eec6;
-  --tj-ghunnah: #17683a;
+  --bg: #63b0c8; --paper: #8fc9d8; --ink: #081e24; --muted: #123c48;
+  --line: #4f9db5; --gold: #4a3a12; --accent: #06323d; --ayah: #081e24; --ayah-fill: #4f9db5; --rub: #06323d; --card: #a3d5e2;
+  --tj-ghunnah: #14572f; --tj-ikhafa: #5f1d7d; --tj-idgham: #123f70; --tj-iqlab: #7a1149;
+  --tj-qalaqah: #8c1a14; --tj-madda: #7d3300; --tj-ham: #3f3f3f; --tj-silent: #5e5e5e;
 }
 /* v401: «ورق المصحف» كان بياخد نفس ألوان «كريمي» بالظبط (ΔE = 0). بقى ورق أبيض بارد. */
 body[data-theme="mushaf"] {
@@ -2007,9 +2010,9 @@ body.sheet-open .fs-hud, .sheet:not([hidden]) ~ .fs-hud { display: none; }
 .swatch-circle.sel .sc-name { color: var(--ink); font-weight: 700; }
 .sw-cream .sc-dot { background: #f3ecdc; }
 .sw-sepia .sc-dot { background: #e2cba4; }
-.sw-greenl .sc-dot { background: #c3e3b0; }
+.sw-greenl .sc-dot { background: #8fc9d8; }
 .sw-green .sc-dot { background: #b3d99e; }
-.sw-greend .sc-dot { background: #a3cf8c; }
+.sw-greend .sc-dot { background: #63b0c8; }
 .sw-night .sc-dot { background: #0e1315; }
 .sw-mushaf .sc-dot { background: #fafcfc; }
 .sw-turquoise .sc-dot { background: #a8ddd6; }
