@@ -177,12 +177,35 @@
   }
   function watchDigits() {
     arabize(document.body);
+    /* كنا بنعمل مسح لكل شجرة #mushaf مع كل تعديل، فسورة البقرة (٥٣٦٧ كلمة) كانت تتحسب
+       آلاف المرات = لاج ثواني في الفتح. دلوقتي بنلم العناصر اللي اتغيّرت وبنمسحها مرة واحدة
+       في أول فريم، وبالعقدة المضافة نفسها مش الأب الكبير. */
+    var q = [], queued = false, seen = typeof WeakSet === 'function' ? new WeakSet() : null;
+    function add(n) {
+      if (!n) return;
+      if (n.nodeType === 3) n = n.parentNode;
+      if (!n || n.nodeType !== 1) return;
+      if (seen) { if (seen.has(n)) return; seen.add(n); }
+      else if (q.indexOf(n) >= 0) return;
+      q.push(n);
+    }
+    function flush() {
+      queued = false;
+      var roots = q; q = [];
+      if (seen) seen = new WeakSet();
+      for (var i = 0; i < roots.length; i++) {
+        var r = roots[i];
+        if (!r || !r.isConnected) continue;
+        arabize(r);
+      }
+    }
     var mo = new MutationObserver(function (muts) {
       for (var i = 0; i < muts.length; i++) {
         var m = muts[i];
-        if (m.type === 'characterData') { if (m.target && m.target.parentNode) arabize(m.target.parentNode); }
-        else if (m.target) arabize(m.target);
+        if (m.type === 'characterData') { add(m.target); }
+        else { for (var j = 0; j < m.addedNodes.length; j++) add(m.addedNodes[j]); }
       }
+      if (q.length && !queued) { queued = true; (window.requestAnimationFrame || setTimeout)(flush); }
     });
     mo.observe(document.body, { childList: true, subtree: true, characterData: true });
   }
@@ -778,14 +801,21 @@
       state.surah = data;
       renderMushaf(data, ayah);
       state.skipScrollReset = true;
-      setView('read');
+      /* v399: بنثبّت بيانات رأس المصحف (الجزء/الصفحة) قبل ما الشاشة تتبدّل، عشان أول
+         مزامنة للهيدر تستخدمها على طول بدل ما تفرض حساب تخطيط لكل آيات السورة
+         (كان بيقف ~٦٨٠ms على البقرة في 4× تباطؤ). والتمرير والتحقق بيتأجّلوا لفريم واحد
+         بعد الرسم عشان التخطيط يحصل مرة واحدة مع الرسم نفسه. */
       var _t = data.ayahs[0];
       if (ayah) { for (var _k = 0; _k < data.ayahs.length; _k++) { if (data.ayahs[_k].n === ayah) { _t = data.ayahs[_k]; break; } } }
       state.headPin = { j: _t.j, p: _t.p, n: data.name, until: Date.now() + 1200 };
       state.userScrolled = false;
-      syncReadHead();
-      if (ayah) scrollToAyah(ayah, true);
-      else window.scrollTo(0, 0);
+      setView('read');
+      var _after = function () {
+        syncReadHead();
+        if (ayah) scrollToAyah(ayah, true);
+        else window.scrollTo(0, 0);
+      };
+      (window.requestAnimationFrame || function (f) { setTimeout(f, 16); })(_after);
     }).catch(function () {
       openSheet('<h3>مش قادر أحمّل السورة</h3><p class="about">اتأكد إن فيه إنترنت، أو نزّل المصحف كامل من الإعدادات للاستخدام بدون نت.</p>');
     });
@@ -7122,7 +7152,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 398;
+  var APP_V = 399;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
