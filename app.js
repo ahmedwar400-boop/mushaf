@@ -158,57 +158,16 @@
   function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   var ARD = '٠١٢٣٤٥٦٧٨٩';
   function toAr(s) { return String(s).replace(/[0-9]/g, function (d) { return ARD[+d]; }); }
+  /* v403: أرقام المصحف (الآيات/السور/الصفحات/الأجزاء/الأرباع) لاتينية زي ما أحمد طلب.
+     الأرقام العربية باقية في النصوص والشرح (مقادير المد، أرقام الأبيات والصفحات في المصادر). */
   function ar(n) {
-    return toAr(n);
+    return String(n);
   }
-  /* تحويل أي أرقام لاتينية ظاهرة في الواجهة إلى أرقام عربية (٤) — مع استثناء الروابط والأكواد */
-  var DIGIT_SKIP = { A: 1, SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, CODE: 1, PRE: 1 };
-  function arabize(root) {
-    if (!root || !root.nodeType) return;
-    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false), n, list = [];
-    while ((n = w.nextNode())) {
-      if (!n.nodeValue || !/[0-9]/.test(n.nodeValue)) continue;
-      var p = n.parentNode;
-      if (!p || DIGIT_SKIP[p.nodeName]) continue;
-      if (p.closest && p.closest('[data-lat]')) continue;
-      list.push(n);
-    }
-    for (var i = 0; i < list.length; i++) list[i].nodeValue = toAr(list[i].nodeValue);
-  }
-  function watchDigits() {
-    arabize(document.body);
-    /* كنا بنعمل مسح لكل شجرة #mushaf مع كل تعديل، فسورة البقرة (٥٣٦٧ كلمة) كانت تتحسب
-       آلاف المرات = لاج ثواني في الفتح. دلوقتي بنلم العناصر اللي اتغيّرت وبنمسحها مرة واحدة
-       في أول فريم، وبالعقدة المضافة نفسها مش الأب الكبير. */
-    var q = [], queued = false, seen = typeof WeakSet === 'function' ? new WeakSet() : null;
-    function add(n) {
-      if (!n) return;
-      if (n.nodeType === 3) n = n.parentNode;
-      if (!n || n.nodeType !== 1) return;
-      if (seen) { if (seen.has(n)) return; seen.add(n); }
-      else if (q.indexOf(n) >= 0) return;
-      q.push(n);
-    }
-    function flush() {
-      queued = false;
-      var roots = q; q = [];
-      if (seen) seen = new WeakSet();
-      for (var i = 0; i < roots.length; i++) {
-        var r = roots[i];
-        if (!r || !r.isConnected) continue;
-        arabize(r);
-      }
-    }
-    var mo = new MutationObserver(function (muts) {
-      for (var i = 0; i < muts.length; i++) {
-        var m = muts[i];
-        if (m.type === 'characterData') { add(m.target); }
-        else { for (var j = 0; j < m.addedNodes.length; j++) add(m.addedNodes[j]); }
-      }
-      if (q.length && !queued) { queued = true; (window.requestAnimationFrame || setTimeout)(flush); }
-    });
-    mo.observe(document.body, { childList: true, subtree: true, characterData: true });
-  }
+  /* v403: اتشال تحويل الأرقام لعربية بالكامل. كان فيه مراقب DOM بيحوّل أي رقم لاتيني
+     لأرقام هندية (٤) وده اللي كان بيخلّي أرقام الآيات عربية. دلوقتي الأرقام بتتكتب زي ما هي
+     وقت الرسم — ومفيش مراقب DOM خالص (أحسن للأداء كمان). */
+  function arabize(root) { /* معطّل بقرار المستخدم: الأرقام تفضل لاتينية */ }
+  function watchDigits() { /* مفيش تحويل أرقام — شيلنا المراقب */ }
 
   /* ---------- settings ---------- */
   var FONTS = {
@@ -963,7 +922,7 @@
     KHATM_DUA.forEach(function (t) { html += '<p>' + esc(t) + '</p>'; });
     html += '</div><div class="dua-src">الدعاء المتداول عند ختم القرآن، بنصّه كما نُشر في المواقع المصرية (دار الهلال ومصراوي). ' +
       'ولم يثبت عن النبي ﷺ دعاء مخصوص للختم، لكن السلف استحبّوا الدعاء عنده؛ كان أنس بن مالك رضي الله عنه إذا أراد الختم جمع أهله ودعا.</div>' +
-      '<div class="dua-src">هذه صفحة بعد المصحف، وليست صفحة منه: العدد يبقى ٦٠٤.</div>';
+      '<div class="dua-src">هذه صفحة بعد المصحف، وليست صفحة منه: العدد يبقى 604.</div>';
     box.innerHTML = html;
     var pbK = $('#btn-prev-surah'), nbK = $('#btn-next-surah');
     if (pbK) pbK.disabled = false;
@@ -2787,7 +2746,7 @@
     var p = state.khatma;
     if (!p) {
       box.innerHTML = '<div class="khatma-card"><h3>ابدأ ختمة</h3>' +
-        '<div class="khatma-line">اختار عدد الأيام اللي تحبها — والمصحف (٦٠٤ صفحات) بيتقسّم عليها.</div>' +
+        '<div class="khatma-line">اختار عدد الأيام اللي تحبها — والمصحف (604 صفحات) بيتقسّم عليها.</div>' +
         '<input id="plan-name" type="text" class="k-input" placeholder="اسم الختمة (اختياري)" autocomplete="off" style="width:100%;margin-bottom:8px">' +
         '<div class="plan-controls">' +
         '<input type="number" id="plan-days" min="1" max="365" value="30" inputmode="numeric">' +
@@ -7196,7 +7155,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 402;
+  var APP_V = 403;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
