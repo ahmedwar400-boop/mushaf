@@ -2265,6 +2265,12 @@
     var s = state.settings;
     var html = '<div class="drawer-head"><h3>الإعدادات</h3><button class="drawer-x" id="drawer-x" aria-label="إغلاق">×</button></div>';
     /* v234: قسم «عام» اتنقل للرئيسية — الإعدادات بقت لإعدادات التجويد بس */
+    /* v400: خلفية الورق بقت أول حاجة في الإعدادات — كانت تحت دليل الألوان فمحدش بيشوفها */
+    html += '<div class="setting-block" id="blk-theme" style="margin-top:4px"><h4>خلفية الورق</h4><div class="swatches">' +
+      ['cream|كريمي', 'sepia|بيج', 'green|أخضر', 'night|ليلي', 'mushaf|ورق المصحف'].map(function (x) {
+        var k = x.split('|')[0], l = x.split('|')[1];
+        return '<button class="swatch sw-' + k + (s.theme === k ? ' sel' : '') + '" data-theme="' + k + '">' + l + '</button>';
+      }).join('') + '</div></div>';
     html += '<div id="set-tj"><div class="setting-block" id="blk-tajweed"><h4 class="tj-h4"><span class="tj-ic"><svg viewBox="0 0 24 24"><rect x="3.6" y="5" width="16.8" height="3.4" rx="1.7" fill="var(--tj-ghunnah)" stroke="none"/><rect x="3.6" y="10.3" width="16.8" height="3.4" rx="1.7" fill="var(--tj-iqlab)" stroke="none"/><rect x="3.6" y="15.6" width="16.8" height="3.4" rx="1.7" fill="var(--tj-idgham)" stroke="none"/></svg></span>تلوين التجويد</h4>' +
       '<div class="toggle-row"><span>تلوين أحكام التجويد</span>' +
       '<label class="switch"><input type="checkbox" id="chk-tajweed"' + (s.tajweed ? ' checked' : '') + '><span class="track"></span></label></div>' +
@@ -2281,11 +2287,6 @@
       '<label class="switch"><input type="checkbox" id="chk-tj-legend"' + (s.tjLegend !== false ? ' checked' : '') + '><span class="track"></span></label></div>' +
       '<div class="toggle-row" style="margin-top:12px"><span>تلوين الكلمات اللي فيها وجهان (فِرْق، مِصْر، الْقِطْر…)</span>' +
       '<label class="switch"><input type="checkbox" id="chk-faceyn"' + (s.faceyn !== false ? ' checked' : '') + '><span class="track"></span></label></div>' +
-      '<div class="setting-block" style="margin-top:14px"><h4>خلفية الورق</h4><div class="swatches">' +
-      ['cream|كريمي', 'sepia|بيج', 'green|أخضر', 'night|ليلي', 'mushaf|ورق المصحف'].map(function (x) {
-        var k = x.split('|')[0], l = x.split('|')[1];
-        return '<button class="swatch sw-' + k + (s.theme === k ? ' sel' : '') + '" data-theme="' + k + '">' + l + '</button>';
-      }).join('') + '</div></div>' +
       '<div class="toggle-row" style="margin-top:12px"><span>تلوين هاء الضمير (الصلة الصغرى والكبرى)</span>' +
       '<label class="switch"><input type="checkbox" id="chk-silah"' + (s.silah === true ? ' checked' : '') + '><span class="track"></span></label></div>' +
       '<div class="hint">مقفول افتراضيًا لأن هاء الضمير كتيرة جدًا. لما يتفتح: الصغرى بلون والكبرى بلون تاني.</div>' +
@@ -7152,7 +7153,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 399;
+  var APP_V = 400;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
