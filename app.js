@@ -2183,6 +2183,7 @@
       '<label class="switch"><input type="checkbox" id="chk-tjtap"' + (s.tjTap !== false ? ' checked' : '') + '><span class="track"></span></label></div>' +
       '<div class="hint">لو قفلته، الضغط على الكلمة مش هيفتح الحكم التجويدى خالص. الضغط التانى على نفس الكلمة بيقفل الحكم.</div></div></div>';
     openSheet(html, { drawer: true });
+    wireGen();   /* أزرار الخلفية والخط والنمط جوه الإعدادات كانت مش مربوطة */
     var dx = $('#drawer-x');
     if (dx) dx.addEventListener('click', closeSheet);
 
