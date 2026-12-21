@@ -1364,11 +1364,7 @@
           wEl.dataset.tjn = nx.replace(/[\u06D6-\u06ED]/g, '');
         }
       }
-      /* كلمة بعدها كلمة وفي التقائهما حكم (متماثل/متجانس/متقارب): نحفظ التالية لبطاقة الكلمة */
-      if (!wEl.dataset.tjn && words[i + 1]) {
-        var iq0 = iqBoundary(w, words[i + 1]);
-        if (iq0 && iq0.kind !== 'متباعدان') wEl.dataset.tjn = words[i + 1].replace(/[\u06D6-\u06ED]/g, '');
-      }
+      /* حساب التقاء الحرفين بيتأجّل لوقت لمس الكلمة (openWord) بدل ما يتحسب لكل كلمة في السورة */
       wrap.appendChild(wEl);
       wrap.appendChild(document.createTextNode(' '));
     });
@@ -1657,6 +1653,7 @@
       if (!a) return;
       var words = a.t.split(' ');
       var w = words[wordIdx] || '';
+      if (!nextWord && words[wordIdx + 1]) nextWord = words[wordIdx + 1].replace(/[\u06D6-\u06ED]/g, '');
       var meaning = null;
       (a.m || []).forEach(function (m) {
         if (wordIdx >= m[0] && wordIdx <= m[1] && !meaning) meaning = m[2];
@@ -7125,7 +7122,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 397;
+  var APP_V = 398;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
