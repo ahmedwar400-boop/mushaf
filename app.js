@@ -1977,13 +1977,18 @@
     });
     html += '<div class="dua-src">المقادير عند حفص عن عاصم من طريق الشاطبية. والأبيات منقولة كما هي من «تحفة الأطفال» للجمزوري و«المقدمة الجزرية» لابن الجزري. وقياس المد يكون بالتلقّي من أفواه القراء، والعدّ بالحركات للتقريب.</div>';
     openSheet(html);
-    $$('#sheet-body [data-goto-s]').forEach(function (b) {
-      b.addEventListener('click', function () {
+    /* تفويض الحدث: أي زر «اذهب لأول موضع» يشتغل حتى لو الشيت أعيد رسمه */
+    var box = $('#sheet-body') || document;
+    if (box && !box._gotoWired) {
+      box._gotoWired = true;
+      box.addEventListener('click', function (e) {
+        var b = e.target && e.target.closest ? e.target.closest('[data-goto-s]') : null;
+        if (!b) return;
         var sn = +b.dataset.gotoS, an = +b.dataset.gotoA;
         closeSheet();
         openSurah(sn, an);
       });
-    });
+    }
   }
 
   /* ---------- نسخة احتياطية (تصدير/استيراد) ---------- */
@@ -7095,7 +7100,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 392;
+  var APP_V = 393;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
