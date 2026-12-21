@@ -1696,6 +1696,9 @@
             '<span class="wq-sm-desc">' + esc(iqWhy(iq)) + '</span></span></div>';
         }
       }
+      if (!rules.length && !(nextWord && iqBoundary(w, nextWord) && iqBoundary(w, nextWord).kind !== 'متباعدان')) {
+        html += '<div class="rule-box"><div>مفيش حكم تجويدي في الكلمة دي</div></div>';
+      }
       if (rules.length) {
         html += '<div class="rule-box">';
         rules.forEach(function (r) {
