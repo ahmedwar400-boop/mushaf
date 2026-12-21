@@ -1664,6 +1664,32 @@
     return 'تباعدا مخرجًا وصفة (' + wa + ' / ' + wb + ').';
   }
 
+  /* v410: حكم حدّ الكلمتين (نون ساكنة أو تنوين + أول حرف منطوق في الكلمة التالية) */
+  function boundaryNun(w, nextWord) {
+    if (!w || !nextWord) return null;
+    var last = -1, i;
+    for (i = 0; i < w.length; i++) { if (!isMarkCh(w[i])) last = i; }
+    if (last < 0) return null;
+    var trail = w.slice(last + 1);
+    var iqlabSign = trail.indexOf('\u06E2') >= 0;
+    var tanween = /[\u064B-\u064D\u08F0-\u08F2]/.test(trail);
+    var noonSakin = (w[last] === '\u0646') && (/[\u0652\u06E1]/.test(trail) || !/[\u064E\u064F\u0650\u0651]/.test(trail));
+    if (!iqlabSign && !tanween && !noonSakin) return null;
+    var bases = [];
+    for (i = 0; i < nextWord.length; i++) { if (!isMarkCh(nextWord[i])) bases.push(nextWord[i]); }
+    if (!bases.length) return null;
+    var f = bases[0];
+    if (f === '\u0671' || f === '\u0627') { if (bases.length < 2) return null; f = bases[1]; }
+    var HALQ = '\u0621\u0623\u0625\u0624\u0626\u0622\u0647\u0639\u062D\u063A\u062E';
+    var key;
+    if (iqlabSign || f === '\u0628') key = 'iqlab';
+    else if ('\u064A\u0646\u0645\u0648'.indexOf(f) >= 0) key = 'idgham_ghunnah';
+    else if ('\u0644\u0631'.indexOf(f) >= 0) key = 'idgham_wo_ghunnah';
+    else if (HALQ.indexOf(f) >= 0) key = 'izhar_halqi';
+    else key = 'ikhafa';
+    return { key: key, next: f };
+  }
+
   function openWord(sn, ayahNum, wordIdx, tjKeys, nextWord) {
     if (!sn) return;
     surahData(sn).then(function (d) {
@@ -1679,17 +1705,10 @@
       /* الأحكام من الكلمة اللي اتلمست نفسها، مش من الآية كلها */
       var rules = [];
       (tjKeys || []).forEach(function (k) { if (k && rules.indexOf(k) < 0) rules.push(k); });
-      /* إظهار حلقي: نون ساكنة أو تنوين في آخر الكلمة، وأول الكلمة التالية حرف من حروف الحلق */
-      if (nextWord) {
-        var lc2 = '';
-        for (var q = w.length - 1; q >= 0; q--) { if (!isMarkCh(w[q])) { lc2 = w[q]; break; } }
-        var tanw2 = /[\u064B-\u064D\u08F0-\u08F2]/.test(w);
-        var fn2 = '';
-        for (var q2 = 0; q2 < nextWord.length; q2++) { if (!isMarkCh(nextWord[q2])) { fn2 = nextWord[q2]; break; } }
-        var HALQ = '\u0621\u0623\u0625\u0624\u0626\u0622\u0647\u0639\u062D\u063A\u062E';
-        var nunRule = rules.some(function (k) { return /^(idgham|ikhafa|iqlab)/.test(k); });
-        if (!nunRule && (lc2 === '\u0646' || tanw2) && fn2 && HALQ.indexOf(fn2) >= 0) rules.push('izhar_halqi');
-      }
+      /* v410: حكم النون الساكنة والتنوين على حدّ الكلمتين — نحسبه من الحروف نفسها
+         (مش من التلوين بس)، عشان البطاقة ما تقولش «مفيش حكم» والحكم متعلّم على الكلمة اللي بعدها */
+      var bnd = nextWord ? boundaryNun(w, nextWord) : null;
+      if (bnd && rules.indexOf(bnd.key) < 0) rules.push(bnd.key);
       var html = '<div class="word-card">';
       html += '<div class="word-big' + (nextWord ? ' word-big2' : '') + '">' + esc(w) + (nextWord ? ' ' + esc(nextWord) : '') + '</div>';
       if (meaning) {
@@ -1728,6 +1747,9 @@
         rules.forEach(function (r) {
           if (!RULES[r]) return;
           html += '<div><b>' + RULES[r][0] + '</b> — ' + RULES[r][1] + '</div>';
+          if (bnd && r === bnd.key) {
+            html += '<div class="wq-sm-desc" style="margin:4px 0 8px">بين الكلمتين: آخر «' + esc(w) + '» + أول «' + esc(nextWord) + '» — الحرف بعد التنوين أو النون: «' + esc(bnd.next) + '»</div>';
+          }
         });
         html += '</div>';
       }
@@ -7155,7 +7177,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 409;
+  var APP_V = 410;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
