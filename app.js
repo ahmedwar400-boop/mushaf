@@ -1966,12 +1966,13 @@
   window.__goto = function (b) {
     if (!b) return;
     var sn = +b.dataset.gotoS, an = +b.dataset.gotoA;
-    /* نقفل الشيت مباشرة من غير history.back عشان مايلغيش التنقّل */
+    /* نقفل الشيت، وبعدين ننقّل بعد ما الإغلاق يخلص
+       (الإغلاق بيعمل history.back، ولو ننقّل قبله بيرجع الموضع القديم) */
     var sh = document.getElementById('sheet'), ov = document.getElementById('overlay');
     if (sh) sh.hidden = true;
     if (ov) ov.hidden = true;
     document.body.style.overflow = '';
-    openSurah(sn, an);
+    setTimeout(function () { openSurah(sn, an); }, 60);
   };
   function openRulesDoc() {
     var html = '<h3>أحكام التجويد والمقادير</h3><div class="section-sub">تعريف وحكم ومقدار وسبب وأمثلة وأبيات لكل حكم — عند حفص عن عاصم</div>';
@@ -7110,7 +7111,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 395;
+  var APP_V = 396;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
