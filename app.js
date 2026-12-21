@@ -1963,6 +1963,12 @@
     mutamathil: [2, 10], mutajanis: [2, 256], mutagarib: [1, 7], mutabaid: [2, 6],
     qalaqah: [2, 3], ham_wasl: [1, 1], laam_shamsiyah: [1, 1], slnt: [2, 3]
   };
+  window.__goto = function (b) {
+    if (!b) return;
+    var sn = +b.dataset.gotoS, an = +b.dataset.gotoA;
+    try { closeSheet(); } catch (e) { }
+    openSurah(sn, an);
+  };
   function openRulesDoc() {
     var html = '<h3>أحكام التجويد والمقادير</h3><div class="section-sub">تعريف وحكم ومقدار وسبب وأمثلة وأبيات لكل حكم — عند حفص عن عاصم</div>';
     RULE_SEC.forEach(function (sec) {
@@ -1971,7 +1977,7 @@
       html += '<h4 class="rules-sec">' + esc(sec[1]) + '</h4>';
       items.forEach(function (r) {
         html += '<div class="rule-item">' + ruleCard(r) +
-          (RULE_FIRST[r.k || r.tj] ? '<button class="btn-line goto-btn" data-goto-s="' + RULE_FIRST[r.k || r.tj][0] + '" data-goto-a="' + RULE_FIRST[r.k || r.tj][1] + '">اذهب لأول موضع</button>' : '') +
+          (RULE_FIRST[r.k || r.tj] ? '<button class="btn-line goto-btn" data-goto-s="' + RULE_FIRST[r.k || r.tj][0] + '" data-goto-a="' + RULE_FIRST[r.k || r.tj][1] + '" onclick="window.__goto(this)">اذهب لأول موضع</button>' : '') +
           '</div>';
       });
     });
@@ -7100,7 +7106,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 393;
+  var APP_V = 394;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
