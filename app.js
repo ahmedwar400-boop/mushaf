@@ -1960,12 +1960,12 @@
   function openRulesDoc() {
     var html = '<h3>أحكام التجويد والمقادير</h3><div class="section-sub">تعريف وحكم ومقدار وسبب وأمثلة وأبيات لكل حكم — عند حفص عن عاصم</div>';
     RULE_SEC.forEach(function (sec) {
-      var items = RULES_DOC.filter(function (r) { return (RULE_GROUP[r.k] || 'other') === sec[0]; });
+      var items = RULES_DOC.filter(function (r) { return (RULE_GROUP[r.k] || RULE_GROUP[r.tj] || 'other') === sec[0]; });
       if (!items.length) return;
       html += '<h4 class="rules-sec">' + esc(sec[1]) + '</h4>';
       items.forEach(function (r) {
         html += '<div class="rule-item">' + ruleCard(r) +
-          (RULE_FIRST[r.k] ? '<button class="btn-line goto-btn" data-goto-s="' + RULE_FIRST[r.k][0] + '" data-goto-a="' + RULE_FIRST[r.k][1] + '">اذهب لأول موضع</button>' : '') +
+          (RULE_FIRST[r.k || r.tj] ? '<button class="btn-line goto-btn" data-goto-s="' + RULE_FIRST[r.k || r.tj][0] + '" data-goto-a="' + RULE_FIRST[r.k || r.tj][1] + '">اذهب لأول موضع</button>' : '') +
           '</div>';
       });
     });
