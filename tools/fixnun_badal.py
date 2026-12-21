@@ -26,12 +26,12 @@ for f in sorted(glob.glob('data/s/*.json'), key=lambda p:int(os.path.basename(p)
                     while j<we and is_mark(t[j]): mk+=t[j]; j+=1
                     if any(m in SUK for m in mk):
                         k=j
-                        while k<len(t) and is_mark(t[k]): k+=1
-                        if k<len(t) and t[k]!=' ' and t[k] in HALQ and i not in cov:
+                        while k<len(t) and (is_mark(t[k]) or t[k]==' '): k+=1
+                        if k<len(t) and t[k] in HALQ and i not in cov:
                             new.append([i,i+1,18]); cov.add(i); c['izhar']+=1
                 if ch in TANW and i not in cov:
                     k=i+1
-                    while k<len(t) and is_mark(t[k]): k+=1
+                    while k<len(t) and (is_mark(t[k]) or t[k]==' '): k+=1
                     if k<len(t) and t[k] in HALQ:
                         new.append([i,i+1,18]); cov.add(i); c['izhar_tanw']+=1
                 if ch in ('\u0627','\u0648','\u064A','\u0622'):
