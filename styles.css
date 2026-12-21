@@ -1336,8 +1336,10 @@ body[data-theme="blue"] .vthumb { border-color: #3a3326; }
 .sheet-head { display: flex; align-items: center; gap: 8px; }
 .sheet-head h3 { flex: 1; }
 .mj-no-big { font-size: 15px; width: 34px; height: 34px; }/* ===== نمط «ورق المصحف» — مطابق لصفحة مصحف المدينة المطبوع ===== */
-body[data-theme="mushaf"],
-body[data-layout="page"]:not([data-theme="night"]):not([data-theme="wine"]):not([data-theme="blue"]) {
+/* v406: نمط «صفحة مطبوعة» كان بياخد لوح الألوان المطبوع ويغلب على لون المصحف اللي
+   المستخدم اختاره (كده الاختيار مكانش بيبان خالص في النمط ده). دلوقتي اللوح ده لـ«ورق المصحف» بس،
+   والنمط بيفضل بيظبّط الشكل (الإطار والهوامش) بس. */
+body[data-theme="mushaf"] {
   --bg: #f7f9f8; --paper: #ffffff; --ink: #14110c; --muted: #6f7370;
   --line: #e6e9e6; --gold: #8a7434; --accent: #6f5a22; --ayah: #7a1b12; --ayah-fill: #f2f6f3;
   --rub: #1f6b57; --card: #fdfaf3;
@@ -1378,7 +1380,7 @@ body[data-theme="blue"] .ayah-num {
 }
 /* اسم السورة في أول الصفحة: زي ترويسة المطبوع */
 body[data-theme="mushaf"] #read-surah-name,
-body[data-layout="page"] #read-surah-name { color: #8a7434; letter-spacing: .02em; }
+body[data-layout="page"] #read-surah-name { color: var(--gold); letter-spacing: .02em; }
 /* معاينة الخلفية في الإعدادات */
 body[data-theme="mushaf"] .fs-preview {
   border: 1px solid rgba(150, 132, 88, .45);
