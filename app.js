@@ -1933,11 +1933,51 @@
     return h;
   }
 
+  /* أقسام تبويب الأحكام + أول موضع لكل حكم */
+  var RULE_GROUP = {
+    izhar_halqi: 'nun', izhar: 'nun', idgham_ghunnah: 'nun', idgham_wo_ghunnah: 'nun', iqlab: 'nun', ikhafa: 'nun',
+    ikhafa_shafawi: 'nun', idgham_shafawi: 'nun', ghunnah: 'nun',
+    tabiei: 'madd', badal: 'madd', muttasil: 'madd', munfasil: 'madd', lazim: 'madd', arid: 'madd', lin: 'madd',
+    silah_sughra: 'madd', silah_kubra: 'madd',
+    madda_normal: 'madd', madda_obligatory: 'madd', madda_permissible: 'madd', madda_necessary: 'madd',
+    mutamathil: 'iltiqa', mutajanis: 'iltiqa', mutagarib: 'iltiqa', mutabaid: 'iltiqa',
+    qalaqah: 'other', ham_wasl: 'other', laam_shamsiyah: 'other', slnt: 'other'
+  };
+  var RULE_SEC = [
+    ['nun', 'أحكام النون الساكنة والتنوين والميم'],
+    ['madd', 'أحكام المدّ والصلة'],
+    ['iltiqa', 'التقاء الحرفين: المتماثلان والمتجانسان والمتقاربان والمتباعدان'],
+    ['other', 'القلقلة وهمزة الوصل واللام الشمسية']
+  ];
+  var RULE_FIRST = {
+    izhar: [1, 7], idgham_ghunnah: [2, 5], idgham_wo_ghunnah: [2, 2], iqlab: [2, 10], ikhafa: [2, 3],
+    ikhafa_shafawi: [2, 8], idgham_shafawi: [2, 10], ghunnah: [2, 3], izhar_halqi: [1, 7],
+    tabiei: [1, 2], badal: [2, 8], muttasil: [2, 4], munfasil: [1, 1], lazim: [1, 7], arid: [1, 1], lin: [1, 4],
+    silah_sughra: [2, 17], silah_kubra: [2, 26],
+    mutamathil: [2, 10], mutajanis: [2, 256], mutagarib: [1, 7], mutabaid: [2, 6],
+    qalaqah: [2, 3], ham_wasl: [1, 1], laam_shamsiyah: [1, 1], slnt: [2, 3]
+  };
   function openRulesDoc() {
     var html = '<h3>أحكام التجويد والمقادير</h3><div class="section-sub">تعريف وحكم ومقدار وسبب وأمثلة وأبيات لكل حكم — عند حفص عن عاصم</div>';
-    RULES_DOC.forEach(function (r) { html += ruleCard(r); });
+    RULE_SEC.forEach(function (sec) {
+      var items = RULES_DOC.filter(function (r) { return (RULE_GROUP[r.k] || 'other') === sec[0]; });
+      if (!items.length) return;
+      html += '<h4 class="rules-sec">' + esc(sec[1]) + '</h4>';
+      items.forEach(function (r) {
+        html += '<div class="rule-item">' + ruleCard(r) +
+          (RULE_FIRST[r.k] ? '<button class="btn-line goto-btn" data-goto-s="' + RULE_FIRST[r.k][0] + '" data-goto-a="' + RULE_FIRST[r.k][1] + '">اذهب لأول موضع</button>' : '') +
+          '</div>';
+      });
+    });
     html += '<div class="dua-src">المقادير عند حفص عن عاصم من طريق الشاطبية. والأبيات منقولة كما هي من «تحفة الأطفال» للجمزوري و«المقدمة الجزرية» لابن الجزري. وقياس المد يكون بالتلقّي من أفواه القراء، والعدّ بالحركات للتقريب.</div>';
     openSheet(html);
+    $$('#sheet-body [data-goto-s]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var sn = +b.dataset.gotoS, an = +b.dataset.gotoA;
+        closeSheet();
+        openSurah(sn, an);
+      });
+    });
   }
 
   /* ---------- نسخة احتياطية (تصدير/استيراد) ---------- */
@@ -7042,7 +7082,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 383;
+  var APP_V = 386;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {

@@ -1829,3 +1829,8 @@ body.silah-on .silah-kubra { background: rgba(216, 67, 21, .18); box-shadow: ins
 /* التقاء الحرفين في بطاقة الكلمة */
 .iq-box { background: rgba(63, 81, 181, .07); border-radius: 10px; }
 .iq-mark { font-size: 18px; color: #3f51b5; }
+
+/* تبويب الأحكام: أقسام وزر أول موضع */
+.rules-sec { margin: 18px 0 8px; font-size: 16px; color: var(--ink); border-right: 3px solid var(--ok); padding-right: 8px; }
+.rule-item { position: relative; }
+.goto-btn { margin: -6px 0 14px; font-size: 13px; padding: 6px 12px; }
