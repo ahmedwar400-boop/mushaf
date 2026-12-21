@@ -474,7 +474,9 @@
   var THEME_VARS = {
     cream: { '--bg': '#f3ecdc', '--paper': '#fbf6ea', '--ink': '#241f18', '--card': '#fffaf0', '--line': '#e4d8bf' },
     sepia: { '--bg': '#e2cba4', '--paper': '#f2e3c7', '--ink': '#2b2014', '--card': '#f7ecd8', '--line': '#d3ba90' },
-    green: { '--bg': '#d5ebc7', '--paper': '#eaf5e2', '--ink': '#18261a', '--card': '#f3faee', '--line': '#c0d9b6' },
+    greenl: { '--bg': '#c3e3b0', '--paper': '#dcf0d0', '--ink': '#18261a', '--card': '#e6f5dd', '--line': '#b0d69c' },
+    green: { '--bg': '#b3d99e', '--paper': '#d0ecbe', '--ink': '#18261a', '--card': '#dff2d2', '--line': '#9fcc89' },
+    greend: { '--bg': '#a3cf8c', '--paper': '#c2e5ae', '--ink': '#16240f', '--card': '#d5eec6', '--line': '#8fc077' },
     night: { '--bg': '#0e1315', '--paper': '#141a1d', '--ink': '#e7e1cf', '--card': '#182023', '--line': '#263033' },
     mushaf: { '--bg': '#fafcfc', '--paper': '#ffffff', '--ink': '#1f2422', '--card': '#ffffff', '--line': '#e3e9e9' },
     turquoise: { '--bg': '#a8ddd6', '--paper': '#c9ece7', '--ink': '#0c2a28', '--card': '#d8f2ee', '--line': '#8fcdc6' },
@@ -2290,8 +2292,8 @@
 
   /* v401: قسم «لون مصحف» بدوائر — الدايرة بلون الخلفية نفسها والاسم تحتها،
      والمختار عليه حلقة واضحة. نفس الدوائر بتُستخدم في الإعدادات وفي قسم «عام». */
-  var THEME_LIST = ['cream|كريمي', 'sepia|بيج', 'green|أخضر', 'mushaf|ورق المصحف',
-    'turquoise|تركواز', 'honey|ذهبي', 'blue|أزرق', 'wine|نبيتي', 'night|ليلي'];
+  var THEME_LIST = ['cream|كريمي', 'sepia|بيج', 'greenl|أخضر فاتح', 'green|أخضر', 'greend|أخضر غامق',
+    'mushaf|ورق المصحف', 'turquoise|تركواز', 'honey|ذهبي', 'blue|أزرق', 'wine|نبيتي', 'night|ليلي'];
   function themeCirclesHtml(s) {
     var PAL = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">' +
       '<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.9-.8 1.9-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8h1.6A4.7 4.7 0 0 0 21 10.3C21 6.2 17 3 12 3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>' +
@@ -7194,7 +7196,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 401;
+  var APP_V = 402;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {

@@ -19,11 +19,22 @@ body[data-theme="sepia"] {
   --bg: #e2cba4; --paper: #f2e3c7; --ink: #2b2014; --muted: #77603f;
   --line: #d3ba90; --gold: #9c7727; --accent: #6b4a24; --ayah: #16324f; --ayah-fill: #e8d2a6; --rub: #1b6b56; --card: #f7ecd8;
 }
-/* v401: الأخضر القديم (#dfe9db) كان شبه الكريمي (فرق ΔE 7.6) فمكانش بيتشاف أخضر خالص.
-   بقى أخضر فاتح واضح (ΔE 13.4 عن الكريمي و16.9 عن البيج) ولسه مريح مع النص الغامق. */
+/* v402: ثلاث درجات أخضر متتالية — الافتراضي هو الوسطى (أغمق من #d5ebc7 زي ما طلب أحمد).
+   كل درجة معاها غنة أغمق (#17683a) عشان الأخضر يفضل مميز على خلفية خضرا. */
+body[data-theme="greenl"] {
+  --bg: #c3e3b0; --paper: #dcf0d0; --ink: #18261a; --muted: #4c6350;
+  --line: #b0d69c; --gold: #6f5f16; --accent: #1d6b45; --ayah: #16324f; --ayah-fill: #a9d494; --rub: #1d6b45; --card: #e6f5dd;
+  --tj-ghunnah: #17683a;
+}
 body[data-theme="green"] {
-  --bg: #d5ebc7; --paper: #eaf5e2; --ink: #18261a; --muted: #556b57;
-  --line: #c0d9b6; --gold: #7d6a22; --accent: #1d6b45; --ayah: #16324f; --ayah-fill: #bfe0ae; --rub: #1d6b45; --card: #f3faee;
+  --bg: #b3d99e; --paper: #d0ecbe; --ink: #18261a; --muted: #47603f;
+  --line: #9fcc89; --gold: #6b5a12; --accent: #1a6440; --ayah: #16324f; --ayah-fill: #99c882; --rub: #1a6440; --card: #dff2d2;
+  --tj-ghunnah: #17683a;
+}
+body[data-theme="greend"] {
+  --bg: #a3cf8c; --paper: #c2e5ae; --ink: #16240f; --muted: #415a36;
+  --line: #8fc077; --gold: #66540f; --accent: #17603c; --ayah: #16324f; --ayah-fill: #8bbd74; --rub: #17603c; --card: #d5eec6;
+  --tj-ghunnah: #17683a;
 }
 /* v401: «ورق المصحف» كان بياخد نفس ألوان «كريمي» بالظبط (ΔE = 0). بقى ورق أبيض بارد. */
 body[data-theme="mushaf"] {
@@ -1996,7 +2007,9 @@ body.sheet-open .fs-hud, .sheet:not([hidden]) ~ .fs-hud { display: none; }
 .swatch-circle.sel .sc-name { color: var(--ink); font-weight: 700; }
 .sw-cream .sc-dot { background: #f3ecdc; }
 .sw-sepia .sc-dot { background: #e2cba4; }
-.sw-green .sc-dot { background: #d5ebc7; }
+.sw-greenl .sc-dot { background: #c3e3b0; }
+.sw-green .sc-dot { background: #b3d99e; }
+.sw-greend .sc-dot { background: #a3cf8c; }
 .sw-night .sc-dot { background: #0e1315; }
 .sw-mushaf .sc-dot { background: #fafcfc; }
 .sw-turquoise .sc-dot { background: #a8ddd6; }
