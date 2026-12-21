@@ -448,6 +448,13 @@
     });
   }
 
+  var THEME_VARS = {
+    cream: { '--bg': '#f3ecdc', '--paper': '#fbf6ea', '--ink': '#241f18', '--card': '#fffaf0', '--line': '#e4d8bf' },
+    sepia: { '--bg': '#ecdcbf', '--paper': '#f5e7cd', '--ink': '#2b2014', '--card': '#f7ecd6', '--line': '#dcc9a5' },
+    green: { '--bg': '#dfe9db', '--paper': '#eaf2e6', '--ink': '#1d2a1c', '--card': '#f1f7ee', '--line': '#cfdccb' },
+    night: { '--bg': '#0e1315', '--paper': '#141a1d', '--ink': '#e7e1cf', '--card': '#182023', '--line': '#263033' },
+    mushaf: { '--bg': '#f3ecdc', '--paper': '#fbf6ea', '--ink': '#241f18', '--card': '#fffaf0', '--line': '#e4d8bf' }
+  };
   function applySettings() {
     var s = state.settings;
     /* وضع واحد فقط الآن: التمرير الرأسي — أي وضع تقليب محفوظ قديم يتحول تلقائيًا */
@@ -459,6 +466,8 @@
     document.documentElement.style.setProperty('--ws', l.ws);
     document.documentElement.style.setProperty('--fs', s.fs + 'px');
     document.body.dataset.theme = s.theme;
+    var TV = THEME_VARS[s.theme] || THEME_VARS.cream;
+    for (var tv in TV) { if (TV.hasOwnProperty(tv)) document.documentElement.style.setProperty(tv, TV[tv]); }
     document.body.dataset.layout = s.layout || 'calm';
     var m = document.querySelector('meta[name=theme-color]');
     if (m) m.setAttribute('content', '#ff313b');
@@ -2245,6 +2254,11 @@
       '<label class="switch"><input type="checkbox" id="chk-tj-legend"' + (s.tjLegend !== false ? ' checked' : '') + '><span class="track"></span></label></div>' +
       '<div class="toggle-row" style="margin-top:12px"><span>تلوين الكلمات اللي فيها وجهان (فِرْق، مِصْر، الْقِطْر…)</span>' +
       '<label class="switch"><input type="checkbox" id="chk-faceyn"' + (s.faceyn !== false ? ' checked' : '') + '><span class="track"></span></label></div>' +
+      '<div class="setting-block" style="margin-top:14px"><h4>خلفية الورق</h4><div class="swatches">' +
+      ['cream|كريمي', 'sepia|بيج', 'green|أخضر', 'night|ليلي', 'mushaf|ورق المصحف'].map(function (x) {
+        var k = x.split('|')[0], l = x.split('|')[1];
+        return '<button class="swatch sw-' + k + (s.theme === k ? ' sel' : '') + '" data-theme="' + k + '">' + l + '</button>';
+      }).join('') + '</div></div>' +
       '<div class="toggle-row" style="margin-top:12px"><span>تلوين هاء الضمير (الصلة الصغرى والكبرى)</span>' +
       '<label class="switch"><input type="checkbox" id="chk-silah"' + (s.silah === true ? ' checked' : '') + '><span class="track"></span></label></div>' +
       '<div class="hint">مقفول افتراضيًا لأن هاء الضمير كتيرة جدًا. لما يتفتح: الصغرى بلون والكبرى بلون تاني.</div>' +
@@ -7111,7 +7125,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 396;
+  var APP_V = 397;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {

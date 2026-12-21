@@ -59,8 +59,12 @@ for f in sorted(glob.glob('data/s/*.json'), key=lambda p:int(os.path.basename(p)
             ch=cluster(t,st,en)
             if not ch: continue
             c0,m0=ch[0]
+            if len(ch)==1:
+                k2=en
+                while k2<len(t) and is_mark(t[k2]): m0 += t[k2]; k2+=1
             vias=[]
-            # اصطلاح أ: الشريحة على الحاكم
+            if '\u06E2' in t[st:en] or '\u06E2' in m0:
+                res[k+':سليم']+=1; continue
             if is_noon_sakin(c0,m0) or has_tanwin(m0):
                 if len(ch)>1:
                     c1,m1=ch[1]
@@ -70,16 +74,22 @@ for f in sorted(glob.glob('data/s/*.json'), key=lambda p:int(os.path.basename(p)
                 if tgt: vias.append(('حاكم',tgt))
             # اصطلاح ب: الشريحة على المتأثر
             pc,pm = prev_cluster(t,st)
+            near = t[max(0,st-6):st]
+            if any(m in TANW for m in near):
+                if not any(m in TANW for m in pm): pm = pm + ''.join(c for c in near if c in TANW)
+            if '\u06E2' in pm: pm = pm + '\u064B'
             if pc and (is_noon_sakin(pc,pm) or has_tanwin(pm)):
                 tgt2 = target_after(t,en) if (c0 in ('\u0627','\u0649') and not any(x in HARAKA for x in m0)) else c0
                 vias.append(('متأثر',tgt2))
             good = any(ok_rule(k,tgt) for _,tgt in vias)
-            if not vias: res[k+':بلا حاكم']+=1; bad[k+':بلا حاكم'].append('%d:%d'%(sn,a['n']))
+            if not vias:
+                res[k+':بلا حاكم']+=1
+                if len(bad[k+':بلا حاكم'])<8: bad[k+':بلا حاكم'].append('%d:%d «%s» …%s…'%(sn,a['n'],''.join(x[0]+x[1] for x in ch),t[max(0,st-8):en+8]))
             elif good: res[k+':سليم']+=1
             else:
                 res[k+':مخالف']+=1
-                if len(bad[k+':مخالف'])<6: bad[k+':مخالف'].append('%d:%d «%s»'%(sn,a['n'],''.join(x[0]+x[1] for x in ch)))
+                if len(bad[k+':مخالف'])<6: bad[k+':مخالف'].append('%d:%d «%s» …%s…'%(sn,a['n'],''.join(x[0]+x[1] for x in ch),t[max(0,st-10):en+8]))
 for k in sorted(res): print(k,res[k])
 print('--- عيّنات المخالف')
 for k,v in bad.items():
-    if 'مخالف' in k: print(k,v)
+    print(k,v)
