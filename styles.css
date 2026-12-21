@@ -2026,3 +2026,20 @@ body.sheet-open .fs-hud, .sheet:not([hidden]) ~ .fs-hud { display: none; }
    (كل عناصر الاختبار بتبدأ من اليمين: الإحصاءات، الخيارات، أزرار التقييم.) */
 #view-quiz, #view-quiz .qz-stats, #view-quiz .qz-opts-meaning,
 #view-quiz .qz-grade, #view-quiz .qz-actions, #view-quiz .qz-opts { direction: rtl; }
+
+/* v408: صندوق معنى الكلمة — الكلمة في سطر لوحدها بخط المصحف وبالتشكيل الكامل،
+   والشرح بلوك منفصل تحتها. قبل كده كانوا inline فكانوا بيتقروا كلمة واحدة مقطوعة
+   («وَالْمُقِيمِينَ نصب على المدح اذكر…»). */
+.wt-mean { display: block; }
+.wt-mean > b {
+  display: block; font-family: var(--qfont); font-size: 27px; line-height: 2.05;
+  color: var(--accent); margin: 0 0 10px; padding: 0 0 9px;
+  border-bottom: 1px dashed var(--line);
+  white-space: normal; overflow: visible; text-overflow: clip;
+  word-break: normal; overflow-wrap: normal; max-width: 100%;
+}
+.wt-mean > span { display: block; font-size: 14.5px; line-height: 1.95; color: var(--ink);
+  white-space: normal; overflow: visible; text-overflow: clip; }
+.wt-mean > span.wt-none { font-size: 13px; color: var(--muted); }
+/* شيبس الكلمات: مفيش قص ولا ellipsis — الالتفاف على حدود الكلمة الكاملة بس */
+.wt-word { max-width: 100%; white-space: normal; overflow: visible; text-overflow: clip; }
