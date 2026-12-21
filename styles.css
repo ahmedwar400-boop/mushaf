@@ -1834,3 +1834,8 @@ body.silah-on .silah-kubra { background: rgba(216, 67, 21, .18); box-shadow: ins
 .rules-sec { margin: 18px 0 8px; font-size: 16px; color: var(--ink); border-right: 3px solid var(--ok); padding-right: 8px; }
 .rule-item { position: relative; }
 .goto-btn { margin: -6px 0 14px; font-size: 13px; padding: 6px 12px; }
+
+/* المدود: الطبيعي واللين والعارض بلا لون (بطاقة فقط)، والبدل لون خاص */
+.tj-madda_none { color: inherit; }
+.tj-madda_badal { color: #8e24aa; }
+body[data-theme="night"] .tj-madda_badal { color: #d29bf0; }

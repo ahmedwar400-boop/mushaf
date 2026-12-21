@@ -6,9 +6,10 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
   /* حكم المد المحسوب من الموضع ← اسم قاعدة العرض */
+  /* التلوين للمدود الفرعية بس: بدل/متصل/منفصل/لازم. الطبيعي واللين والعارض في البطاقة بس */
   var MADD_CLASS = {
-    tabiei: 'madda_normal', badal: 'madda_normal',
-    munfasil: 'madda_permissible', arid: 'madda_permissible', lin: 'madda_permissible',
+    tabiei: 'madda_none', badal: 'madda_badal',
+    munfasil: 'madda_permissible', arid: 'madda_none', lin: 'madda_none',
     muttasil: 'madda_obligatory', lazim: 'madda_necessary'
   };
 
@@ -33,6 +34,8 @@
     madda_permissible: ['مدّ جائز', 'مدّ منفصل أو عارض للسكون — يُفصّل عند الكلمة.'],
     madda_obligatory: ['مدّ متصل', 'مدّ متصل بمقدار ٤ أو ٥ حركات، ولا يجوز قصره.'],
     madda_necessary: ['مدّ لازم', 'مدّ لازم بمقدار ٦ حركات.'],
+    madda_none: ['مدّ طبيعي ولين وعارض', 'تُذكر في بطاقة الكلمة فقط من غير تلوين في الصفحة.'],
+    madda_badal: ['مدّ بدل', 'همزة قبل حرف المد في الكلمة نفسها، حركتان عند حفص.'],
     /* أحكام المد بعد حسابها من موضع الكلمة — كل شريحة حكم واحد */
     tabiei: ['مدّ طبيعي', 'مدّ أصلي لا يقوم الحرف إلا به، حركتان.'],
     badal: ['مدّ بدل', 'همزة قبل حرف المد في الكلمة نفسها، حركتان عند حفص.'],
@@ -7082,7 +7085,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 386;
+  var APP_V = 387;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
