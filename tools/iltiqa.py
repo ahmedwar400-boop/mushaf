@@ -80,6 +80,8 @@ def scan():
                 st = state_of(m1, m2)
                 if not st: continue
                 if norm(la) in ('ا','و','ي'): continue
+                if any(m in '\u064B\u064C\u064D\u08F0\u08F1\u08F2' for m in m1): continue
+                if norm(la) == 'ن' and not moving(m1): continue
                 k = kind(la, fb)
                 c[k + '|' + st] += 1
                 if len(ex[k + '|' + st]) < 5: ex[k + '|' + st].append('%d:%d %s %s' % (sn, a['n'], words[wi][-6:], words[wi+1][:6]))

@@ -1426,11 +1426,11 @@
     var mv1 = iqMoving(m1), mv2 = iqMoving(m2);
     var st = (!mv1 && mv2) ? 'صغير' : ((mv1 && mv2) ? 'كبير' : ((mv1 && !mv2) ? 'مطلق' : ''));
     if (!st) return null;
+    var A1 = iqNorm(l1);
+    if (A1 === 'ا' || A1 === 'و' || A1 === 'ي') return null;
+    if (/[\u064B-\u064D\u08F0-\u08F2]/.test(m1)) return null;
+    if (A1 === 'ن' && !iqMoving(m1)) return null;
     var kd = iqKind(l1, l2);
-    if (iqNorm(l1) === 'ا' || iqNorm(l1) === 'و' || iqNorm(l1) === 'ي') {
-      /* الأول حرف مدّ: لا إدغام، ويُذكر ذلك في الحكم */
-      return { kind: kd, state: st, l1: l1, l2: l2, madd: true, hukm: 'إظهار (الأول حرف مدّ)' };
-    }
     return { kind: kd, state: st, l1: l1, l2: l2, madd: false, hukm: iqHukm(kd, st, l1, l2) };
   }
   function iqHukm(kind, state, l1, l2) {
@@ -7088,7 +7088,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 390;
+  var APP_V = 391;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
