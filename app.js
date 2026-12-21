@@ -1352,6 +1352,11 @@
           wEl.dataset.tjn = nx.replace(/[\u06D6-\u06ED]/g, '');
         }
       }
+      /* كلمة بعدها كلمة وفي التقائهما حكم (متماثل/متجانس/متقارب): نحفظ التالية لبطاقة الكلمة */
+      if (!wEl.dataset.tjn && words[i + 1]) {
+        var iq0 = iqBoundary(w, words[i + 1]);
+        if (iq0 && iq0.kind !== 'متباعدان') wEl.dataset.tjn = words[i + 1].replace(/[\u06D6-\u06ED]/g, '');
+      }
       wrap.appendChild(wEl);
       wrap.appendChild(document.createTextNode(' '));
     });
