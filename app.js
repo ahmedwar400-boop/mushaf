@@ -7177,7 +7177,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 410;
+  var APP_V = 411;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
@@ -7200,6 +7200,7 @@
     wireViewCards();
     wire();
     setView('home');
+    var _sk = document.getElementById('boot-skel'); if (_sk && _sk.parentNode) _sk.parentNode.removeChild(_sk);
     try { history.replaceState({ v: 'home' }, ''); } catch (e) { }
     renderBmkSub();
     renderGenRows();

@@ -14,9 +14,18 @@
 <link rel="preload" href="fonts/UthmanicHafs.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/AmiriQuran.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/NotoNaskhArabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=410">
+<link rel="stylesheet" href="styles.css?v=411">
+<style id="bootcss">
+html,body{margin:0;background:#fbf7ee;color:#1d3b34;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+#boot-skel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#fbf7ee;z-index:9999}
+#boot-skel .d{width:34px;height:34px;border-radius:50%;border:3px solid #e6dcc8;border-top-color:#0f6b5c;animation:bootspin .9s linear infinite}
+#boot-skel .t{font-size:20px;font-weight:700}
+#boot-skel .s{font-size:13px;color:#7a6a4f}
+@keyframes bootspin{to{transform:rotate(360deg)}}
+</style>
 </head>
 <body data-theme="cream" data-view="home">
+<div id="boot-skel" role="status" aria-live="polite"><div class="d"></div><div class="t">الذكر الحكيم</div><div class="s">جارٍ التحميل…</div></div>
 
 <header id="topbar">
   <button id="btn-back" class="icon-btn" aria-label="رجوع" hidden>
@@ -540,7 +549,7 @@
   <div id="sheet-body"></div>
 </section>
 
-<script src="prayer.js?v=410"></script>
-<script src="app.js?v=410"></script>
+<script src="prayer.js?v=411"></script>
+<script src="app.js?v=411"></script>
 </body>
 </html>

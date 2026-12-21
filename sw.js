@@ -1,5 +1,5 @@
 /* الذكر الحكيم — service worker */
-var VERSION = 'mushaf-v410';
+var VERSION = 'mushaf-v411';
 var SHELL = [
   './', 'index.html', 'styles.css', 'app.js', 'prayer.js',
   'manifest.webmanifest', 'version.json', 'data/index.json', 'data/quarters.json', 'data/sajda.json',
@@ -63,7 +63,24 @@ self.addEventListener('fetch', function (e) {
   if (url.origin !== location.origin) return;
 
   /* شبكة أولًا للكود نفسه حتى يوصل التحديث فورًا، والكاش بديل عند انقطاع النت */
-  var fresh = /(?:^|\/)(index\.html|app\.js|styles\.css|prayer\.js|sw\.js|version\.json|manifest\.webmanifest)$/.test(url.pathname) || req.mode === 'navigate' ||
+  /* v411: القشرة (index/app/styles/prayer) تتقدّم من الكاش فورًا وبعدها تتحدّث في الخلفية —
+     عشان الشاشة البيضا أول ما التطبيق يفتح على شبكة بطيئة. version.json وsw.js يفضلوا شبكة أولًا
+     عشان التحديث يبان فورًا. */
+  var shell = /(?:^|\/)(index\.html|app\.js|styles\.css|prayer\.js|manifest\.webmanifest)$/.test(url.pathname) || req.mode === 'navigate';
+  if (shell) {
+    e.respondWith(caches.open(VERSION).then(function (c) {
+      return c.match(req, { ignoreSearch: true }).then(function (hit) {
+        var net = fetch(req, { cache: 'no-store' }).then(function (res) {
+          if (res && res.ok) c.put(req, res.clone());
+          return res;
+        }).catch(function () { return null; });
+        if (hit) return hit;
+        return net.then(function (res) { return res || c.match('index.html'); });
+      });
+    }));
+    return;
+  }
+  var fresh = /(?:^|\/)(sw\.js|version\.json)$/.test(url.pathname) ||
     /\/data\/(ghazawat|futuhat|sahaba|hadith|hadith-extra|duas|azkar|daily|quiz|quiz-meaning|faceyn|waqf|mutun)\.json$/.test(url.pathname);
   if (fresh) {
     e.respondWith(
