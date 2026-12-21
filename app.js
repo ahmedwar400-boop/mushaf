@@ -7155,7 +7155,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 404;
+  var APP_V = 405;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
@@ -7203,11 +7203,29 @@
     /* نفتح التسجيل بعد ما الاستكمال يستقر */
     setTimeout(function () { bootQuiet = false; }, 3000);
     if ('serviceWorker' in navigator) {
+      /* v405: تحديث ذاتي من غير أي تدخل من المستخدم:
+         - بنسأل المتصفح عن sw.js جديد كل ٥ دقايق طول ما التطبيق مفتوح، وكل ما يرجع للمقدمة.
+         - لو سيرفس وركر جديد خد السيطرة (clients.claim) بنعمل reload مرة واحدة عشان الصفحة
+           تبقى على الكود الجديد — من غير ما حد يمسح كاش أو يعيد التثبيت.
+         - أول تثبيت (مفيش controller قبل كده) مش بنعمل فيه reload. */
+      var hadController = !!navigator.serviceWorker.controller;
+      var swReloading = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!hadController || swReloading) { hadController = true; return; }
+        swReloading = true;
+        location.reload();
+      });
       navigator.serviceWorker.register('sw.js').then(function (reg) {
         try { reg.update(); } catch (e) { }
+        setInterval(function () {
+          if (document.hidden) return;
+          try { reg.update(); } catch (e) { }
+        }, 5 * 60 * 1000);
       }).catch(function () { });
     }
     checkVersion();
+    window.addEventListener('focus', function () { checkVersion(); });
+    window.addEventListener('pageshow', function () { checkVersion(); });
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) { try { saveNow(); } catch (e) { } }
       else { checkVersion(); if (!state.index) loadIndex(); }
