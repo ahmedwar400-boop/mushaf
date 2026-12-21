@@ -473,10 +473,14 @@
 
   var THEME_VARS = {
     cream: { '--bg': '#f3ecdc', '--paper': '#fbf6ea', '--ink': '#241f18', '--card': '#fffaf0', '--line': '#e4d8bf' },
-    sepia: { '--bg': '#ecdcbf', '--paper': '#f5e7cd', '--ink': '#2b2014', '--card': '#f7ecd6', '--line': '#dcc9a5' },
-    green: { '--bg': '#dfe9db', '--paper': '#eaf2e6', '--ink': '#1d2a1c', '--card': '#f1f7ee', '--line': '#cfdccb' },
+    sepia: { '--bg': '#e2cba4', '--paper': '#f2e3c7', '--ink': '#2b2014', '--card': '#f7ecd8', '--line': '#d3ba90' },
+    green: { '--bg': '#d5ebc7', '--paper': '#eaf5e2', '--ink': '#18261a', '--card': '#f3faee', '--line': '#c0d9b6' },
     night: { '--bg': '#0e1315', '--paper': '#141a1d', '--ink': '#e7e1cf', '--card': '#182023', '--line': '#263033' },
-    mushaf: { '--bg': '#f3ecdc', '--paper': '#fbf6ea', '--ink': '#241f18', '--card': '#fffaf0', '--line': '#e4d8bf' }
+    mushaf: { '--bg': '#fafcfc', '--paper': '#ffffff', '--ink': '#1f2422', '--card': '#ffffff', '--line': '#e3e9e9' },
+    turquoise: { '--bg': '#a8ddd6', '--paper': '#c9ece7', '--ink': '#0c2a28', '--card': '#d8f2ee', '--line': '#8fcdc6' },
+    honey: { '--bg': '#e9c97f', '--paper': '#f3dfae', '--ink': '#2a1f08', '--card': '#f7e8c4', '--line': '#d9b76b' },
+    wine: { '--bg': '#6b1638', '--paper': '#7d2044', '--ink': '#f7e9e2', '--card': '#7a1e42', '--line': '#8b2f52' },
+    blue: { '--bg': '#1e3f70', '--paper': '#264a7d', '--ink': '#e9eef8', '--card': '#24456f', '--line': '#35598c' }
   };
   function applySettings() {
     var s = state.settings;
@@ -590,14 +594,37 @@
   }
 
   /* ---------- index ---------- */
+  /* v401: كان أي فشل في تحميل الفهرس بيسيب الشاشة فاضية من غير أي رسالة (كان بيطلع
+     «الذكر الحكيم» وجدول فاضي وخلاص). بقى بيجرّب مرتين، ولو فشل بيعرض رسالة وزر إعادة محاولة. */
+  function indexFailed() {
+    var box = $('#list-surah');
+    if (!box) return;
+    box.innerHTML = '<div class="idx-fail">' +
+      '<p>تعذّر تحميل فهرس السور. يمكن النت قطع لحظة التحميل.</p>' +
+      '<button class="btn-line" id="idx-retry">إعادة المحاولة</button></div>';
+    var b = $('#idx-retry');
+    if (b) b.addEventListener('click', function () {
+      box.innerHTML = '<p class="idx-fail">بنجرّب تاني…</p>';
+      loadIndex().then(function (idx) { if (idx && state.last) renderResume(); }).catch(function () { });
+    });
+  }
   function loadIndex() {
-    return fetch('data/index.json').then(function (r) { return r.json(); }).then(function (idx) {
+    function get(tries) {
+      return fetch('data/index.json').then(function (r) {
+        if (!r.ok) throw new Error('index ' + r.status);
+        return r.json();
+      }).catch(function (e) {
+        if (tries > 0) return new Promise(function (res) { setTimeout(res, 700); }).then(function () { return get(tries - 1); });
+        throw e;
+      });
+    }
+    return get(2).then(function (idx) {
       state.index = idx;
       renderSurahs('');
       renderJuz();
       renderResume();
       return loadQuarters().then(function () { return idx; });
-    });
+    }).catch(function () { indexFailed(); });
   }
 
   /* أرباع القرآن: 240 رأس ربع من بيانات النص نفسه */
@@ -2261,16 +2288,31 @@
   }
   function pinchBusy() { return pinch.active || (pinch.endedAt && Date.now() - pinch.endedAt < 600); }
 
+  /* v401: قسم «لون مصحف» بدوائر — الدايرة بلون الخلفية نفسها والاسم تحتها،
+     والمختار عليه حلقة واضحة. نفس الدوائر بتُستخدم في الإعدادات وفي قسم «عام». */
+  var THEME_LIST = ['cream|كريمي', 'sepia|بيج', 'green|أخضر', 'mushaf|ورق المصحف',
+    'turquoise|تركواز', 'honey|ذهبي', 'blue|أزرق', 'wine|نبيتي', 'night|ليلي'];
+  function themeCirclesHtml(s) {
+    var PAL = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">' +
+      '<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.9-.8 1.9-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8h1.6A4.7 4.7 0 0 0 21 10.3C21 6.2 17 3 12 3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>' +
+      '<circle cx="8" cy="9" r="1.3" fill="currentColor"/><circle cx="12" cy="7" r="1.3" fill="currentColor"/>' +
+      '<circle cx="15.8" cy="9.4" r="1.3" fill="currentColor"/><circle cx="7.6" cy="13.4" r="1.3" fill="currentColor"/></svg>';
+    return '<div class="setting-block">' +
+      '<h4 class="tj-h4"><span class="tj-ic" style="color:var(--accent)">' + PAL + '</span>لون مصحف</h4>' +
+      '<div class="sw-circles">' +
+      THEME_LIST.map(function (x) {
+        var k = x.split('|')[0], l = x.split('|')[1];
+        return '<button type="button" class="swatch-circle sw-' + k + (s.theme === k ? ' sel' : '') + '" data-theme="' + k + '" aria-label="' + l + '" aria-pressed="' + (s.theme === k ? 'true' : 'false') + '">' +
+          '<span class="sc-dot"></span><span class="sc-name">' + l + '</span></button>';
+      }).join('') + '</div></div>';
+  }
+
   function openSettings() {
     var s = state.settings;
     var html = '<div class="drawer-head"><h3>الإعدادات</h3><button class="drawer-x" id="drawer-x" aria-label="إغلاق">×</button></div>';
     /* v234: قسم «عام» اتنقل للرئيسية — الإعدادات بقت لإعدادات التجويد بس */
-    /* v400: خلفية الورق بقت أول حاجة في الإعدادات — كانت تحت دليل الألوان فمحدش بيشوفها */
-    html += '<div class="setting-block" id="blk-theme" style="margin-top:4px"><h4>خلفية الورق</h4><div class="swatches">' +
-      ['cream|كريمي', 'sepia|بيج', 'green|أخضر', 'night|ليلي', 'mushaf|ورق المصحف'].map(function (x) {
-        var k = x.split('|')[0], l = x.split('|')[1];
-        return '<button class="swatch sw-' + k + (s.theme === k ? ' sel' : '') + '" data-theme="' + k + '">' + l + '</button>';
-      }).join('') + '</div></div>';
+    /* v400: لون المصحف بقى أول حاجة في الإعدادات — كانت تحت دليل الألوان فمحدش بيشوفها */
+    html += themeCirclesHtml(s);
     html += '<div id="set-tj"><div class="setting-block" id="blk-tajweed"><h4 class="tj-h4"><span class="tj-ic"><svg viewBox="0 0 24 24"><rect x="3.6" y="5" width="16.8" height="3.4" rx="1.7" fill="var(--tj-ghunnah)" stroke="none"/><rect x="3.6" y="10.3" width="16.8" height="3.4" rx="1.7" fill="var(--tj-iqlab)" stroke="none"/><rect x="3.6" y="15.6" width="16.8" height="3.4" rx="1.7" fill="var(--tj-idgham)" stroke="none"/></svg></span>تلوين التجويد</h4>' +
       '<div class="toggle-row"><span>تلوين أحكام التجويد</span>' +
       '<label class="switch"><input type="checkbox" id="chk-tajweed"' + (s.tajweed ? ' checked' : '') + '><span class="track"></span></label></div>' +
@@ -2348,7 +2390,7 @@
       i: '<path d="M4 18l4.2-11 4.2 11"/><path d="M5.8 14.4h4.8"/><path d="M15 18h5"/><path d="M17.5 15.5v5"/>' },
     { id: 'tafsir', t: 'مصدر التفسير', s: 'التفسير الميسر وغيره',
       i: '<path d="M4 5h16v10.5H9.5L4 19z"/><path d="M8 9h8M8 12h5"/>' },
-    { id: 'theme', t: 'خلفية الورق', s: 'كريمي · بيج · أخضر · ليلي · ورق المصحف',
+    { id: 'theme', t: 'لون مصحف', s: 'كريمي · بيج · أخضر · ليلي · ورق المصحف',
       i: '<path d="M12 20a8 8 0 1 1 8-8c0 2-1.5 3-3 3h-2a2 2 0 0 0-1.4 3.4A1.8 1.8 0 0 1 12 20z"/><circle cx="9" cy="9.5" r=".9"/><circle cx="14.5" cy="8.5" r=".9"/>' },
     { id: 'font', t: 'نوع الخط', s: 'خطوط المصحف المتاحة',
       i: '<path d="M12 3l7 7-8.5 8.5H4v-6.5z"/><path d="M14.5 5.5l4 4"/>' },
@@ -2394,11 +2436,7 @@
           esc(t.name + ' — ' + t.short) + '</option>';
       }).join('') + '</select>' +
       '<div class="hint">التفسير يتحمّل وقت فتح الآية، وبعد أول فتح يفضل محفوظ للاستخدام بدون نت. والنص منقول من المصدر نفسه زي ما هو.</div></div>';
-    html += '<div class="setting-block"><h4>خلفية الورق</h4><div class="swatches">' +
-      ['cream|كريمي', 'sepia|بيج', 'green|أخضر', 'night|ليلي', 'mushaf|ورق المصحف'].map(function (x) {
-        var k = x.split('|')[0], l = x.split('|')[1];
-        return '<button class="swatch sw-' + k + (s.theme === k ? ' sel' : '') + '" data-theme="' + k + '">' + l + '</button>';
-      }).join('') + '</div></div>';
+    html += themeCirclesHtml(s);
     html += '<div class="setting-block"><h4>نوع الخط</h4><select id="sel-font" style="width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:15px">' +
       Object.keys(FONTS).map(function (k) { return '<option value="' + k + '"' + (s.font === k ? ' selected' : '') + '>' + FONTS[k].name + '</option>'; }).join('') +
       '</select><div class="hint" id="font-sample" style="font-family:' + FONTS[s.font].css + ';font-size:22px;line-height:2;text-align:center;margin-top:10px">قُلْ هُوَ ٱللَّهُ أَحَدٌ ۝</div></div>';
@@ -2463,10 +2501,13 @@
       applySettings();
       write('settings', state.settings);
     });
-    $$('.swatch').forEach(function (b) {
+    $$('.swatch, .swatch-circle').forEach(function (b) {
       b.addEventListener('click', function () {
         state.settings.theme = b.dataset.theme;
-        $$('.swatch').forEach(function (x) { x.classList.toggle('sel', x === b); });
+        $$('.swatch, .swatch-circle').forEach(function (x) {
+          x.classList.toggle('sel', x.dataset.theme === b.dataset.theme);
+          if (x.hasAttribute('aria-pressed')) x.setAttribute('aria-pressed', x.dataset.theme === b.dataset.theme ? 'true' : 'false');
+        });
         applySettings();
         write('settings', state.settings);
       });
@@ -7153,20 +7194,19 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 400;
+  var APP_V = 401;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       if (!d || !d.v || d.v <= APP_V) return;
       if (sessionStorage.getItem('mushaf.reloadedFor') === String(d.v)) return;
+      /* v401: ما نمسحش الكاش قبل الـreload — لو النت قطع في اللحظة دي كانت الصفحة بترجع
+         فاضية (لا كود ولا بيانات). سيرفس وركر النسخة الجديدة بيمسح الكاشات القديمة بنفسه
+         في activate، والكود بيتجاب من الشبكة أول (network-first) فالملفات الجديدة بتوصل عادي.
+         وكمان مفيش reload وإحنا أوفلاين. */
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
       sessionStorage.setItem('mushaf.reloadedFor', String(d.v));
-      /* نمسح كل الكاشات القديمة عشان الملفات الجديدة تتحمّل، وبعدها إعادة تحميل واحدة */
-      var done = function () { location.reload(); };
-      if (window.caches && caches.keys) {
-        caches.keys().then(function (ks) {
-          return Promise.all(ks.filter(function (k) { return k.indexOf('mushaf-tafsir') !== 0; }).map(function (k) { return caches.delete(k); }));
-        }).then(done).catch(done);
-      } else done();
+      location.reload();
     }).catch(function () { });
   }
 
@@ -7183,6 +7223,7 @@
     fetch('data/waqf.json').then(function (r) { return r.json(); }).then(function (d) { state.waqf = d; }).catch(function () { });
     fetch('data/faceyn.json').then(function (r) { return r.json(); }).then(function (d) { state.faceyn = d; FACEYN = null; }).catch(function () { });
     loadIndex().then(function () {
+      if (!state.index) return;
       if (state.last) renderResume();
       var params0 = new URLSearchParams(location.search);
       var rp = resumePos();
@@ -7208,7 +7249,7 @@
     checkVersion();
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) { try { saveNow(); } catch (e) { } }
-      else checkVersion();
+      else { checkVersion(); if (!state.index) loadIndex(); }
     });
     window.addEventListener('pagehide', function () { try { saveNow(); } catch (e) { } });
     /* نطلب تخزين دائم من المتصفح عشان الكاش ومواضع القراءة ما يتمسحوش تلقائيًا */

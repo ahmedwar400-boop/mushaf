@@ -1,5 +1,5 @@
 /* الذكر الحكيم — service worker */
-var VERSION = 'mushaf-v400';
+var VERSION = 'mushaf-v401';
 var SHELL = [
   './', 'index.html', 'styles.css', 'app.js', 'prayer.js',
   'manifest.webmanifest', 'version.json', 'data/index.json', 'data/quarters.json', 'data/sajda.json',
@@ -93,6 +93,8 @@ self.addEventListener('fetch', function (e) {
         return res;
       }).catch(function () {
         if (req.mode === 'navigate') return caches.match('index.html');
+        /* v401: بدل ما نرجّع undefined (اللي بيطلع «فشل تحميل» مبهم) نرجّع رد واضح */
+        return new Response('', { status: 503, statusText: 'offline' });
       });
     })
   );
