@@ -2021,3 +2021,8 @@ body.sheet-open .fs-hud, .sheet:not([hidden]) ~ .fs-hud { display: none; }
 .sw-honey .sc-dot { background: #e9c97f; }
 .sw-blue .sc-dot { background: #1e3f70; }
 .sw-wine .sc-dot { background: #6b1638; }
+
+/* v407: تثبيت اتجاه شبكة الاختبار من اليمين — بدل الاعتماد على اتجاه الصفحة بس.
+   (كل عناصر الاختبار بتبدأ من اليمين: الإحصاءات، الخيارات، أزرار التقييم.) */
+#view-quiz, #view-quiz .qz-stats, #view-quiz .qz-opts-meaning,
+#view-quiz .qz-grade, #view-quiz .qz-actions, #view-quiz .qz-opts { direction: rtl; }
