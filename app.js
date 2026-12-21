@@ -1966,7 +1966,11 @@
   window.__goto = function (b) {
     if (!b) return;
     var sn = +b.dataset.gotoS, an = +b.dataset.gotoA;
-    try { closeSheet(); } catch (e) { }
+    /* نقفل الشيت مباشرة من غير history.back عشان مايلغيش التنقّل */
+    var sh = document.getElementById('sheet'), ov = document.getElementById('overlay');
+    if (sh) sh.hidden = true;
+    if (ov) ov.hidden = true;
+    document.body.style.overflow = '';
     openSurah(sn, an);
   };
   function openRulesDoc() {
@@ -7106,7 +7110,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 394;
+  var APP_V = 395;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
