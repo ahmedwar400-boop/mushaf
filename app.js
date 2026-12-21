@@ -504,6 +504,7 @@
 
   var histGuard = false;
   function setView(v) {
+    if (v === 'read') { try { _failShown = false; } catch (e) { } try { watchRender(); } catch (e) { } }
     if (!histGuard && v !== state.view) {
       /* v255: كل شاشة ليها مدخل تاريخ — الرجوع بيرجع خطوة جوّه التطبيق */
       try { history.pushState({ v: v }, ''); } catch (e) { }
@@ -751,6 +752,67 @@
     }
   }
 
+  /* v417: مفيش صفحة فاضية تاني — أي خطأ أو محتوى مش ظاهر بيطلع رسالة عربية وزر إعادة محاولة */
+  var _failShown = false;
+  function showFail(msg) {
+    try {
+      if (_failShown) return;
+      _failShown = true;
+      var old = document.getElementById('fail-box');
+      if (old) old.parentNode.removeChild(old);
+      var d = document.createElement('div');
+      d.id = 'fail-box';
+      d.setAttribute('role', 'alert');
+      d.innerHTML = '<div class="fail-in"><b>حصلت مشكلة في العرض</b>' +
+        '<p>' + esc(msg || 'المحتوى مش ظاهر. جرّب تحدّث الصفحة.') + '</p>' +
+        '<button type="button" id="fail-retry" class="btn-primary">إعادة المحاولة</button>' +
+        '<button type="button" id="fail-clear" class="btn-line">تحديث كامل (مسح الكاش)</button></div>';
+      document.body.appendChild(d);
+      var rb = document.getElementById('fail-retry');
+      if (rb) rb.onclick = function () { location.reload(); };
+      var cb = document.getElementById('fail-clear');
+      if (cb) cb.onclick = function () {
+        try {
+          if (window.caches && caches.keys) caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); });
+          if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+            navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); });
+          }
+        } catch (e) { }
+        setTimeout(function () { location.reload(); }, 300);
+      };
+    } catch (e) { }
+  }
+  window.__showFail = showFail;
+
+  /* حارس: بعد فتح سورة، لو مفيش ولا كلمة مرسومة، نعرض الرسالة بدل صفحة فاضية */
+  var _watchTimer = null;
+  function watchRender() {
+    try { if (_watchTimer) clearInterval(_watchTimer); } catch (e) { }
+    var tries = 0;
+    _watchTimer = setInterval(function () {
+      tries++;
+      try {
+        if (document.body.getAttribute('data-view') !== 'read') { clearInterval(_watchTimer); return; }
+        if (_failShown) { clearInterval(_watchTimer); return; }
+        var pb = document.getElementById('page-body');
+        var box = (pb && !pb.hidden) ? pb : document.getElementById('mushaf');
+        if (!box) { if (tries > 8) clearInterval(_watchTimer); return; }
+        var words = box.querySelectorAll('.word').length;
+        var imgs = box.querySelectorAll('img').length;
+        if (words > 0 || imgs > 0) { clearInterval(_watchTimer); return; }
+        if (tries >= 2) { clearInterval(_watchTimer); showFail('صفحة المصحف طلعت فاضية — يمكن النت قطع وهي بتفتح. اضغط إعادة المحاولة.'); }
+      } catch (e) { clearInterval(_watchTimer); }
+    }, 1400);
+  }
+  window.addEventListener('error', function (e) {
+    try { console.error('[mushaf]', e.message, e.filename + ':' + e.lineno); } catch (x) { }
+    showFail('حصل خطأ غير متوقع: ' + (e.message || ''));
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    try { console.error('[mushaf promise]', e.reason); } catch (x) { }
+    showFail('حصل خطأ في تحميل البيانات. جرّب تاني.');
+  });
+
   function openSurah(n, ayah) {
     /* v246: لو فتحت نفس السورة من غير تحديد آية، نرجّع للموضع المحفوظ بدل أول السورة */
     if (!ayah && state.last && state.last.s === n && state.last.a) ayah = state.last.a;
@@ -805,6 +867,7 @@
       };
       (window.requestAnimationFrame || function (f) { setTimeout(f, 16); })(_after);
     }).catch(function () {
+      try { showFail('مش قادر أحمّل بيانات السورة. اتأكد من النت أو نزّل المصحف كامل من الإعدادات، وجرّب تاني.'); } catch (e) { }
       openSheet('<h3>مش قادر أحمّل السورة</h3><p class="about">اتأكد إن فيه إنترنت، أو نزّل المصحف كامل من الإعدادات للاستخدام بدون نت.</p>');
     });
   }
@@ -1803,6 +1866,7 @@
       html += '</div>';
       openSheet(html);
     }).catch(function () {
+      try { showFail('مش قادر أحمّل بيانات السورة. اتأكد من النت وجرّب تاني.'); } catch (e) { }
       openSheet('<h3>مش قادر أحمّل السورة</h3><p class="about">اتأكد إن فيه إنترنت.</p>');
     });
   }
@@ -7199,7 +7263,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 416;
+  var APP_V = 417;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {

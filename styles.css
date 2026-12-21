@@ -1410,6 +1410,13 @@ body[data-layout="page"] .fs-preview {
 
 /* ===== وضع صور صفحات المصحف ===== */
 .pageview { padding: 4px 2px 84px; }
+#fail-box { position: fixed; inset: 0; z-index: 9998; display: flex; align-items: center; justify-content: center; padding: 20px;
+  background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(2px); }
+#fail-box .fail-in { max-width: 340px; background: var(--card); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 16px; padding: 18px; text-align: center; box-shadow: var(--shadow); }
+#fail-box .fail-in b { font-size: 16px; }
+#fail-box .fail-in p { font-size: 13.5px; color: var(--muted); margin: 8px 0 14px; line-height: 1.8; }
+#fail-box .fail-in button { margin: 4px 6px 0; }
 /* v413: شاشة التحميل تاخد لون الثيم بدل الكريمي لما الثيم يتفعّل */
 body[data-theme] #boot-skel { background: var(--bg); }
 .pgbar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; margin: 4px 0 10px;
