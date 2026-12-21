@@ -26,6 +26,7 @@
     idgham_wo_ghunnah: ['إدغام بغير غنة', 'إدغام النون الساكنة أو التنوين في (ل، ر) بغير غنّة.'],
     idgham_shafawi: ['إدغام شفوي', 'إدغام الميم الساكنة في الميم.'],
     izhar_halqi: ['إظهار حلقي', 'إظهار النون الساكنة أو التنوين عند حروف الحلق (ء، هـ، ع، ح، غ، خ) بغير غنّة.'],
+    izhar_wasl: ['إظهار (همزة وصل)', 'همزة الوصل بعد النون الساكنة أو التنوين: تُسقط الهمزة ويُكسر ما قبلها للتخلص من التقاء الساكنين، فالنون تصير متحركة بالكسر — فلا إدغام ولا إخفاء ولا إقلاب.'],
     idgham_mutajanisayn: ['إدغام متجانسين', 'إدغام حرفين اتحدا مخرجًا واختلفا صفة.'],
     idgham_mutaqaribayn: ['إدغام متقاربين', 'إدغام حرفين تقاربا مخرجًا وصفة.'],
     iqlab: ['إقلاب', 'إقلاب النون الساكنة أو التنوين ميمًا عند الباء مع غنّة.'],
@@ -1679,7 +1680,9 @@
     for (i = 0; i < nextWord.length; i++) { if (!isMarkCh(nextWord[i])) bases.push(nextWord[i]); }
     if (!bases.length) return null;
     var f = bases[0];
-    if (f === '\u0671' || f === '\u0627') { if (bases.length < 2) return null; f = bases[1]; }
+    /* v412: الكلمة التالية بهمزة وصل → الهمزة تُسقط ويُكسر التنوين/النون قبلها، فالنون متحركة:
+       مفيش إدغام ولا إخفاء ولا إقلاب. (النطق الفعلي: «ثَلَٰثَةُنِ نْتَهُوا») */
+    if (f === '\u0671' || f === '\u0627') return { key: 'izhar_wasl', next: bases[1] || '', wasl: true };
     var HALQ = '\u0621\u0623\u0625\u0624\u0626\u0622\u0647\u0639\u062D\u063A\u062E';
     var key;
     if (iqlabSign || f === '\u0628') key = 'iqlab';
@@ -1748,7 +1751,11 @@
           if (!RULES[r]) return;
           html += '<div><b>' + RULES[r][0] + '</b> — ' + RULES[r][1] + '</div>';
           if (bnd && r === bnd.key) {
-            html += '<div class="wq-sm-desc" style="margin:4px 0 8px">بين الكلمتين: آخر «' + esc(w) + '» + أول «' + esc(nextWord) + '» — الحرف بعد التنوين أو النون: «' + esc(bnd.next) + '»</div>';
+            if (bnd.wasl) {
+              html += '<div class="wq-sm-desc" style="margin:4px 0 8px">بين الكلمتين: آخر «' + esc(w) + '» + أول «' + esc(nextWord) + '» — «' + esc(nextWord) + '» بدايتها همزة وصل، فتُسقط الهمزة ويُكسر التنوين قبلها للتخلص من التقاء الساكنين، فتُنطق «' + esc(w) + '» + كسرة ثم «' + esc(nextWord) + '»: النون متحركة، فمافيش إدغام.</div>';
+            } else {
+              html += '<div class="wq-sm-desc" style="margin:4px 0 8px">بين الكلمتين: آخر «' + esc(w) + '» + أول «' + esc(nextWord) + '» — الحرف بعد التنوين أو النون: «' + esc(bnd.next) + '»</div>';
+            }
           }
         });
         html += '</div>';
@@ -7177,7 +7184,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 411;
+  var APP_V = 412;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
