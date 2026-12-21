@@ -1410,6 +1410,8 @@ body[data-layout="page"] .fs-preview {
 
 /* ===== وضع صور صفحات المصحف ===== */
 .pageview { padding: 4px 2px 84px; }
+/* v413: شاشة التحميل تاخد لون الثيم بدل الكريمي لما الثيم يتفعّل */
+body[data-theme] #boot-skel { background: var(--bg); }
 .pgbar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; margin: 4px 0 10px;
   background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
 .pg-meta { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12.5px; color: var(--muted); }
