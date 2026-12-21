@@ -1982,9 +1982,9 @@ body[data-theme="wine"] .tj-madda_badal,
 body[data-theme="blue"] .tj-madda_badal { color: #d29bf0; }
 
 /* الإظهار الحلقي — لون خاص بيه (كان من غير لون) */
-.tj-izhar { color: #0b6e6e; }body[data-theme="night"] .tj-izhar,
+.tj-izhar, .tj-izhar_wasl { color: #0b6e6e; }body[data-theme="night"] .tj-izhar,
 body[data-theme="wine"] .tj-izhar,
-body[data-theme="blue"] .tj-izhar { color: #63d2d2; }
+body[data-theme="blue"] .tj-izhar, body[data-theme="night"] .tj-izhar_wasl, body[data-theme="wine"] .tj-izhar_wasl, body[data-theme="blue"] .tj-izhar_wasl { color: #63d2d2; }
 
 /* مؤشر حجم الخط: ما يغطيش أي بطاقة مفتوحة */
 body.sheet-open .fs-hud, .sheet:not([hidden]) ~ .fs-hud { display: none; }
