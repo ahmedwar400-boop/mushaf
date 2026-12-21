@@ -16,7 +16,7 @@
   var CLS = ['', 'ghunnah', 'ikhafa', 'ikhafa_shafawi', 'idgham_ghunnah', 'idgham_wo_ghunnah',
     'idgham_shafawi', 'idgham_mutajanisayn', 'idgham_mutaqaribayn', 'iqlab', 'qalaqah',
     'madda_normal', 'madda_permissible', 'madda_obligatory', 'madda_necessary',
-    'ham_wasl', 'laam_shamsiyah', 'slnt'];
+    'ham_wasl', 'laam_shamsiyah', 'slnt', 'izhar'];
 
   var RULES = {
     ghunnah: ['غنة', 'غنّة بمقدار حركتين عند النون أو الميم المشدّدة.'],
@@ -7088,7 +7088,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 388;
+  var APP_V = 389;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
