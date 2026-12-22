@@ -299,11 +299,13 @@ body[data-theme="blue"] .seg.active { color: #0c1113; }
 /* v423: علامة الوقف اللازم (ۘ / مـ) بأحمر غامق مختلف عن أحمر المدّ — لون بس من غير تغيير شكل */
 .wq-lazim { color: var(--wq-lazim); }
 /* v450: الوقف اللازم أحمر واضح، وخلفية خفيفة + شرطة منقّطة تفرّقه عن المدّ اللازم (اللي هو أحمر من غير خلفية) */
-.wq-lazim, .wq-lazim-on .wq-sym, .wq-lazim-on .wq-name {
+/* v452: بطلب أحمد — شيلنا الخلفية والشرطة من علامة الوقف اللازم في الصفحة (كانت بتتقري كأنها فاصل رأسي).
+   اللون الأحمر فضل زي ما هو، والخلفية بقت في بطاقة الحكم بس. */
+.wq-lazim { background: none; padding: 0; text-decoration: none; }
+.wq-lazim-on .wq-sym, .wq-lazim-on .wq-name {
   background: rgba(224,27,27,.13); border-radius: 4px; padding: 0 2px;
   text-decoration: underline dotted; text-decoration-thickness: 2px; text-underline-offset: 2px;
 }
-body[data-theme="night"] .wq-lazim, body[data-theme="wine"] .wq-lazim, body[data-theme="blue"] .wq-lazim,
 body[data-theme="night"] .wq-lazim-on .wq-sym, body[data-theme="wine"] .wq-lazim-on .wq-sym, body[data-theme="blue"] .wq-lazim-on .wq-sym {
   background: rgba(255,107,107,.20);
 }
