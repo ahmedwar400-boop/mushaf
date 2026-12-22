@@ -1,8 +1,8 @@
 /* الذكر الحكيم — service worker (v427: كاشات ثابتة — التحديث ما يمسحش نص ولا صوت) */
-var VERSION = 'mushaf-v443';
-/* أسماء كاشات ثابتة مش مربوطة برقم النسخة: التحديث بيملأ اللي ناقص بس،
-   فالسور المحفوظة والتلاوات بتفضل على الجهاز بين النسخ. */
-var SHELL_CACHE = 'mushaf-shell-v3';
+var VERSION = 'mushaf-v445';
+/* v444: كاش القشرة بقى مربوط بالنسخة. كاشات نص السور والصوت ثابتة بقصد —
+   السور المحفوظة والتلاوات لازم تفضل على الجهاز بين النسخ. */
+var SHELL_CACHE = 'mushaf-shell-' + VERSION.replace('mushaf-', '');   /* v444: كاش القشرة مربوط بالنسخة — كل نسخة كاشها، فالملفات الجديدة بتتحمّل فعلاً */
 var DATA_CACHE = 'mushaf-data-v3';
 var AUDIO_CACHE = 'mushaf-audio-v1';
 var SHELL = [
@@ -18,12 +18,11 @@ var SHELL = [
 self.addEventListener('install', function (e) {
   /* v427: كل ملف لوحده — قبل كده addAll كان لو ملف واحد فشل الكاش كله بيفضل فاضي
      (وده اللي كان بيخلّي التطبيق يقطع وهو أوفلاين) */
+  /* v444: بنحمّل ملفات القشرة كلها من الشبكة (cache:'reload') ونحفظها في كاش النسخة الجديدة.
+     قبل كده كنا بنتخطى الموجود، فالكاش الثابت القديم كان بيمنع أي تحديث يوصل. */
   e.waitUntil(caches.open(SHELL_CACHE).then(function (c) {
     return Promise.all(SHELL.map(function (f) {
-      return c.match(f, { ignoreSearch: true }).then(function (hit) {
-        if (hit) return;
-        return fetch(f, { cache: 'reload' }).then(function (r) { if (r && r.ok) return c.put(f, r); }).catch(function () { });
-      });
+      return fetch(f, { cache: 'reload' }).then(function (r) { if (r && r.ok) return c.put(f, r); }).catch(function () { });
     }));
   }).then(function () { return self.skipWaiting(); }));
 });
@@ -81,6 +80,12 @@ self.addEventListener('activate', function (e) {
     return migrateLegacy(legacy).then(function () {
       return Promise.all(legacy.map(function (k) { return caches.delete(k); }));
     });
+  }).then(function () {
+    /* v444: نمسح كاشات القشرة بتاعة النسخ القديمة — نص السور والصوت في كاشات ثابتة مش بتتمسح */
+    return caches.keys().then(function (keys) {
+      var old = keys.filter(function (k) { return /^mushaf-shell-/.test(k) && k !== SHELL_CACHE; });
+      return Promise.all(old.map(function (k) { return caches.delete(k); }));
+    }).catch(function () { });
   }).then(function () { return self.clients.claim(); }).then(function () {
     precacheSurahs().catch(function () { });
   }));

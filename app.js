@@ -2656,7 +2656,7 @@
   /* ---------- v442: تحديث ذاتي بضغطة — للجهاز اللي الكاش القديم عالق فيه ---------- */
   function updBlockHtml() {
     return '<div class="setting-block" id="blk-update"><h4>تحديث التطبيق</h4>' +
-      '<div class="upd-row"><span>الإصدار اللي على جهازك</span><b id="upd-cur">' + APP_V + '</b></div>' +
+      '<div class="upd-row"><span>كود النسخة اللي شغال عندك</span><b id="upd-cur">' + BUILD + '</b></div>' +
       '<div class="upd-row"><span>أحدث إصدار على السيرفر</span><b id="upd-remote">…</b></div>' +
       '<div class="hint" id="upd-why">بنفحص حالة التحديث…</div>' +
       '<button class="btn-line btn-upd" id="btn-hard-upd" type="button">تحديث التطبيق</button>' +
@@ -7777,10 +7777,13 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 443;
+  /* v444: BUILD هو رقم الكود اللي شغال فعلاً على الجهاز — ده اللي بيتعرض في الشريط،
+     مش رقم version.json (اللي بيبان دايماً جديد حتى لو الكود قديم). */
+  var BUILD = 445;
+  var APP_V = BUILD;
   function checkVersion() {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-      if (!d || !d.v || d.v <= APP_V) { state.updateReady = 0; paintVersion(); return; }
+      if (!d || !d.v || d.v <= BUILD) { state.updateReady = 0; paintVersion(); return; }
       state.updateReady = d.v;
       paintVersion();
     }).catch(function () { });
@@ -7792,8 +7795,8 @@
     if (n) n.textContent = APP_V;
     var t = document.getElementById('app-ver-t');
     if (t) t.textContent = state.updateReady
-      ? ('تحديث ' + state.updateReady + ' جاهز — هيتطبق لما تفتح التطبيق تاني')
-      : ('الإصدار ' + APP_V);
+      ? ('الكود ' + BUILD + ' · الموقع ' + state.updateReady)
+      : ('الإصدار ' + BUILD);
     var chip = document.getElementById('app-ver');
     if (chip) chip.classList.toggle('has-upd', !!state.updateReady);
   }
@@ -7839,6 +7842,19 @@
          - أول تثبيت (مفيش controller قبل كده) مش بنعمل فيه reload. */
       /* v427: سيرفس وركر جديد خد السيطرة = مفيش reload. الصفحة اللي مفتوحة بتكمل زي ما هي
          (الكاشات الثابتة مش بتتمسح)، والكود الجديد بيشتغل في الفتحة الجاية. */
+      /* v444: لو سيرفس وركر جديد خد السيطرة والكود اللي شغال مش هو، نعمل reload مرة واحدة
+         (مرة واحدة بس لكل فتحة). لو المستخدم واقف في شاشة القراءة مش بنقاطعه — التحديث بيتطبق
+         في الفتحة الجاية، والشريط بيقول كده. */
+      var _swHadCtrl = !!navigator.serviceWorker.controller;
+      var _swReloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!_swHadCtrl || _swReloaded) return;
+        _swReloaded = true;
+        try {
+          if (document.body.dataset.view === 'read') { checkVersion(); return; }
+          location.reload();
+        } catch (e) { }
+      });
       navigator.serviceWorker.register('sw.js').then(function (reg) {
         try { reg.update(); } catch (e) { }
         setInterval(function () {
