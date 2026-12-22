@@ -5277,7 +5277,22 @@
     var done = dhikrDone(e);
     $('#dh-cat').textContent = e.mine ? 'أذكاري' : e.title;
     $('#dh-pos').textContent = 'الذكر ' + (state.dhikr.idx + 1) + ' من ' + e.total;
-    $('#dh-text').textContent = e.text;
+    var dtEl = $('#dh-text');
+    if (dtEl) {
+      if (e.item && e.item.parts && e.item.parts.length) {
+        /* v418: كل سورة في الذكر تبقى بلوك مستقل: اسم السورة + البسملة + النص */
+        dtEl.innerHTML = e.item.parts.map(function (p) {
+          if (p.k === 'surah') {
+            return '<div class="dh-surah"><div class="dh-surah-h">سورة ' + esc(p.name) + '</div>' +
+              (p.basmala ? '<div class="dh-basmala">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>' : '') +
+              '<div class="dh-surah-t">' + esc(p.t) + '</div></div>';
+          }
+          return '<div class="dh-part-t">' + esc(p.t) + '</div>';
+        }).join('');
+      } else {
+        dtEl.textContent = e.text;
+      }
+    }
     if (e.mine) {
       $('#dh-ref').innerHTML = '<span class="dh-mine">إضافة شخصية — مش من حصن المسلم</span>' +
         '<span>' + (e.count ? 'العدد: ' + e.count : 'عدّاد مفتوح') + (done ? ' · تم ' + done : '') + '</span>';
@@ -5308,8 +5323,10 @@
       sb.textContent = on ? '★' : '☆';
       sb.setAttribute('aria-pressed', on ? 'true' : 'false');
     }
-    $('#dh-prev').disabled = state.dhikr.idx === 0;
-    $('#dh-next').disabled = state.dhikr.idx >= e.total - 1;
+    /* v418: زراير السابق/التالي اتشالت — نتحقق من وجودها قبل ضبط الحالة */
+    var pvBtn = $('#dh-prev'), nxBtn = $('#dh-next');
+    if (pvBtn) pvBtn.disabled = state.dhikr.idx === 0;
+    if (nxBtn) nxBtn.disabled = state.dhikr.idx >= e.total - 1;
     applyDhikrFs();
   }
 
@@ -5937,6 +5954,23 @@
     on('#btn-go-azkar', openAzkar);
     on('#dh-count', function () { bumpDhikr(); });
     on('#dh-prev', function () { dhikrStep(-1); });
+    /* v418: شريط الخط بقى أيقونة Aa — بيفتح popover ويقفل بالضغط برّه */
+    (function () {
+      var b = $('#dh-fs-btn'), pop = $('#dh-fs-pop');
+      if (!b || !pop) return;
+      b.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        var open = pop.hidden;
+        pop.hidden = !open;
+        b.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      document.addEventListener('click', function (ev) {
+        if (pop.hidden) return;
+        if (pop.contains(ev.target) || b.contains(ev.target)) return;
+        pop.hidden = true;
+        b.setAttribute('aria-expanded', 'false');
+      });
+    })();
     on('#dh-next', function () { dhikrStep(1); });
     on('#dh-list', function () { if (state.dhikr && state.dhikr.mine) openMyList(); else if (state.dhikr) openAzkarCat(state.dhikr.cat); });
     on('#dh-cat', function () { if (state.dhikr && state.dhikr.mine) openMyList(); else if (state.dhikr) openAzkarCat(state.dhikr.cat); });
@@ -7263,7 +7297,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 417;
+  var APP_V = 418;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {

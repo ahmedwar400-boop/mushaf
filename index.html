@@ -14,7 +14,7 @@
 <link rel="preload" href="fonts/UthmanicHafs.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/AmiriQuran.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/NotoNaskhArabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=417">
+<link rel="stylesheet" href="styles.css?v=418">
 <style id="bootcss">
 html{background:#fbf7ee}body{margin:0}
 #boot-skel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#fbf7ee;z-index:9999}
@@ -458,9 +458,12 @@ html{background:#fbf7ee}body{margin:0}
   <div class="dh-head">
     <button id="dh-cat" class="ghost-btn" type="button">الباب</button>
     <span id="dh-pos" class="dh-pos"></span>
-    <button id="dh-star" class="star-btn" type="button" aria-label="مفضلة">☆</button>
+    <span class="dh-head-actions">
+      <button id="dh-fs-btn" class="aa-btn" type="button" aria-label="حجم الخط" aria-expanded="false">Aa</button>
+      <button id="dh-star" class="star-btn" type="button" aria-label="مفضلة">☆</button>
+    </span>
   </div>
-  <div class="dh-fs">
+  <div class="dh-fs" id="dh-fs-pop" hidden>
     <span class="dh-fs-l">حجم الخط</span>
     <input type="range" id="dh-fs" min="15" max="32" step="1" value="19">
     <span class="dh-fs-v" id="dh-fs-val">19</span>
@@ -473,11 +476,7 @@ html{background:#fbf7ee}body{margin:0}
       <div class="dh-count-cap" id="dh-count-cap"></div>
     </div>
   </div>
-  <div class="dh-nav">
-    <button id="dh-prev" class="btn-line" type="button">‹ السابق</button>
-    <button id="dh-list" class="btn-line" type="button">كل أذكار الباب</button>
-    <button id="dh-next" class="btn-line" type="button">التالي ›</button>
-  </div>
+  
   <div class="home-foot" id="dh-src" style="margin-top:12px">«حصن المسلم من أذكار الكتاب والسنة» — د. سعيد بن علي بن وهف القحطاني</div>
 </main>
 
@@ -549,7 +548,7 @@ html{background:#fbf7ee}body{margin:0}
   <div id="sheet-body"></div>
 </section>
 
-<script src="prayer.js?v=417"></script>
-<script src="app.js?v=417"></script>
+<script src="prayer.js?v=418"></script>
+<script src="app.js?v=418"></script>
 </body>
 </html>
