@@ -2133,3 +2133,9 @@ body[data-theme="night"] .pgstage, body[data-theme="wine"] .pgstage, body[data-t
 
 /* v431: توضيح إن المعنى للتركيب مش لكلمة واحدة */
 .m-span { display: block; font-size: 12.5px; color: var(--muted, #8a8378); margin-bottom: 4px; }
+
+/* v432: الإظهار المطلق وإظهار فواتح السور — من عائلة الإظهار بلون أغمق وشرطة سفلية منقّطة للتمييز */
+.tj-izhar_mutlaq { color: #0e6b8a; text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.tj-izhar_fawatih { color: #0e6b8a; text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+body[data-theme="night"] .tj-izhar_mutlaq, body[data-theme="night"] .tj-izhar_fawatih,
+body[data-theme="wine"] .tj-izhar_mutlaq, body[data-theme="wine"] .tj-izhar_fawatih { color: #7cc8e8; }

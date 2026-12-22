@@ -16,13 +16,13 @@
   var CLS = ['', 'ghunnah', 'ikhafa', 'ikhafa_shafawi', 'idgham_ghunnah', 'idgham_wo_ghunnah',
     'idgham_shafawi', 'idgham_mutajanisayn', 'idgham_mutaqaribayn', 'iqlab', 'qalaqah',
     'madda_normal', 'madda_permissible', 'madda_obligatory', 'madda_necessary',
-    'ham_wasl', 'laam_shamsiyah', 'slnt', 'izhar'];
+    'ham_wasl', 'laam_shamsiyah', 'slnt', 'izhar', 'izhar_mutlaq', 'izhar_fawatih'];
 
   /* v421: مفاتيح الألوان اللي بتتلوّن فعلاً في الصفحة — من غير تسميات بطاقة الكلمة المكرّرة */
   var TJ_LEGEND = ['ghunnah', 'ikhafa', 'ikhafa_shafawi', 'idgham_ghunnah', 'idgham_wo_ghunnah',
     'idgham_shafawi', 'idgham_mutajanisayn', 'idgham_mutaqaribayn', 'izhar_halqi', 'iqlab', 'qalaqah',
     'madda_normal', 'madda_permissible', 'madda_obligatory', 'madda_necessary',
-    'ham_wasl', 'laam_shamsiyah', 'slnt'];
+    'ham_wasl', 'laam_shamsiyah', 'slnt', 'izhar_mutlaq', 'izhar_fawatih'];
 
   var RULES = {
     ghunnah: ['غنة', 'غنّة بمقدار حركتين عند النون أو الميم المشدّدة.'],
@@ -32,6 +32,8 @@
     idgham_wo_ghunnah: ['إدغام بغير غنة', 'إدغام النون الساكنة أو التنوين في (ل، ر) بغير غنّة.'],
     idgham_shafawi: ['إدغام شفوي', 'إدغام الميم الساكنة في الميم.'],
     izhar_halqi: ['إظهار حلقي', 'إظهار النون الساكنة أو التنوين عند حروف الحلق (ء، هـ، ع، ح، غ، خ) بغير غنّة.'],
+    izhar_mutlaq: ['إظهار مطلق', 'إذا وقعت النون الساكنة قبل حرف من حروف الإدغام (يرملون) في كلمة واحدة وجب إظهارها ولا يجوز إدغامها؛ خوفًا من الالتباس بالمضاعف، ولأنها لم تتقيد بحلق ولا شفة سُمّي مطلقًا. ولم يقع في القرآن إلا في أربع كلمات: الدنيا، بنيان، صنوان، قنوان. المصادر: وزارة الأوقاف المصرية — أحكام النون الساكنة والتنوين (awkafonline.gov.eg/content-sections/116/4995)، الفريد في فن التجويد ج١ (دار القرآن الكريم — الكويت)، إسلام ويب فتوى ٥٤٨٧٨ (islamweb.net/ar/fatwa/54878).'],
+    izhar_fawatih: ['إظهار فواتح السور', 'نون «يسٓ» و«نٓ» حرف هجاء لا حرف مبنى، فحقهما الفصل عمّا بعدهما (انفصال حكمي)، فتظهر النون عند واو «وَٱلْقُرْءَانِ» و«وَٱلْقَلَمِ» وصلاً كما تظهر وقفًا — على رواية حفص من طريق الشاطبية. والإدغام بغنة وجه من طريق طيبة النشر لا من الشاطبية. المصادر: مصحف التجويد الملون (surahquran.com/mushaf-tajweed-36-page-1.html)، القول السديد في علم التجويد (alsunniah.com/book/4801/44).'],
     idgham_mutajanisayn: ['إدغام متجانسين', 'إدغام حرفين اتحدا مخرجًا واختلفا صفة.'],
     idgham_mutaqaribayn: ['إدغام متقاربين', 'إدغام حرفين تقاربا مخرجًا وصفة.'],
     iqlab: ['إقلاب', 'إقلاب النون الساكنة أو التنوين ميمًا عند الباء مع غنّة.'],
@@ -7597,7 +7599,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 431;
+  var APP_V = 432;
   function checkVersion() {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       if (!d || !d.v || d.v <= APP_V) { state.updateReady = 0; paintVersion(); return; }
