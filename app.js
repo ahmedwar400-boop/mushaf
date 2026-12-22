@@ -1418,7 +1418,8 @@
         silahKind = (HAMZAS.indexOf(f0) >= 0) ? 'kubra' : 'sughra';
         html = html.replace(/(\u0647[\u064B-\u0650\u0652]?[\u06E5\u06E6])/g, '<span class="silah silah-' + silahKind + '">$1</span>');
       }
-      wEl.innerHTML = (html || esc(w)).replace(/\u06E9/g, '<span class="sajda-mark" role="button" tabindex="0">\u06E9</span>');
+      wEl.innerHTML = (html || esc(w)).replace(/\u06E9/g, '<span class="sajda-mark" role="button" tabindex="0">\u06E9</span>')
+        .replace(/\u06D8/g, '<span class="wq-lazim">\u06D8</span>');
       tfWrap(wEl, w, i > 0 ? words[i - 1] : (prevLastWord || ''), words[i + 1]);
       var ruleSet = [];
       Array.prototype.forEach.call(wEl.querySelectorAll('.tj'), function (sp) {
@@ -1818,7 +1819,7 @@
       var wq = waqfOf(w);
       if (wq) {
         var wqIdx = (state.waqf && state.waqf.marks) ? state.waqf.marks.findIndex(function (x) { return x.sym === wq.sym; }) : -1;
-        html += '<div class="wq-inline"><span class="wq-sym wq-sym-sm" title="' + esc(wq.sym) + '"><span class="wq-ico wq-ico-sm" data-i="' + (wqIdx < 0 ? 0 : wqIdx) + '"></span></span>' +
+        html += '<div class="wq-inline' + (wq.name === 'الوقف اللازم' ? ' wq-lazim-on' : '') + '"><span class="wq-sym wq-sym-sm" title="' + esc(wq.sym) + '"><span class="wq-ico wq-ico-sm" data-i="' + (wqIdx < 0 ? 0 : wqIdx) + '"></span></span>' +
           '<span><b>' + esc(wq.name) + '</b><br><span class="wq-sm-desc">' + esc(wq.desc) + '</span></span></div>';
       }
       var fk2 = faceynOf(sn, ayahNum, wordIdx);
@@ -4092,7 +4093,7 @@
     if (!box || !d) return;
     var html = '';
     d.marks.forEach(function (m, mi) {
-      html += '<div class="wq-card">' +
+      html += '<div class="wq-card' + (m.name === 'الوقف اللازم' ? ' wq-lazim-on' : '') + '">' +
         '<div class="wq-top"><span class="wq-sym" title="' + esc(m.sym) + '"><span class="wq-ico" data-i="' + mi + '"></span></span>' +
         '<span class="wq-name wq-name-top">' + esc(m.name) + '</span></div>' +
         '<div class="wq-desc">' + esc(m.desc) + '</div>';
@@ -7337,7 +7338,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 422;
+  var APP_V = 423;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
