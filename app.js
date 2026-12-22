@@ -1097,6 +1097,9 @@
     if (!j || !p) return;
     var txt = 'الجزء ' + ar(j) + ' · صفحة ' + ar(p);
     if (meta.textContent !== txt) meta.textContent = txt;
+    /* v426: رقم الصفحة في هيدر القراءة كان بيفضل على رقم أول فتح ومش بيتابع التمرير */
+    var pn = $('#read-page-num');
+    if (pn) { var pt = 'صفحة ' + ar(p); if (pn.textContent !== pt) pn.textContent = pt; }
   }
 
 
@@ -1834,8 +1837,16 @@
          (مش من التلوين بس)، عشان البطاقة ما تقولش «مفيش حكم» والحكم متعلّم على الكلمة اللي بعدها */
       var bnd = nextWord ? boundaryNun(w, nextWord) : null;
       if (bnd && rules.indexOf(bnd.key) < 0) rules.push(bnd.key);
+      /* v426: الكلمة اللي بعدها تظهر في بطاقة الكلمة بس لو فيه حكم فعلي على الحدّ بينهم
+         (نون ساكنة/تنوين أو التقاء ساكنين) — قبل كده كل بطاقة كانت بتعرض كلمتين */
+      var iqPre = nextWord ? iqBoundary(w, nextWord) : null;
+      /* بنضمّ الكلمة التانية للعنوان بس لما الحكم بيوصل الحرفين فعلاً (إدغام/إقلاب/إخفاء)
+         أو التقاء ساكنين — الإظهار الحلقي الحرف بعده واضح ومش متصل، فالبطاقة تعرض الكلمة لوحدها
+         وتفضل فيه سطر «بين الكلمتين» جوه البطاقة. */
+      var JOIN_RULES = { idgham_ghunnah: 1, idgham_wo_ghunnah: 1, iqlab: 1, ikhafa: 1 };
+      var showNext = !!(nextWord && ((bnd && JOIN_RULES[bnd.key]) || (iqPre && iqPre.kind !== 'متباعدان')));
       var html = '<div class="word-card">';
-      html += '<div class="word-big' + (nextWord ? ' word-big2' : '') + '">' + esc(w) + (nextWord ? ' ' + esc(nextWord) : '') + '</div>';
+      html += '<div class="word-big' + (showNext ? ' word-big2' : '') + '">' + esc(w) + (showNext ? ' ' + esc(nextWord) : '') + '</div>';
       if (meaning) {
         html += '<div class="meaning">' + esc(meaning) + '</div>';
       }
@@ -7363,7 +7374,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 425;
+  var APP_V = 426;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
