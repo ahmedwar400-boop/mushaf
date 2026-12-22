@@ -431,7 +431,7 @@
     html += '<span class="tj-legend-i"><i class="sakt-legend">■</i>سكتة ۜ</span>';
     /* v436: الإظهار المطلق وإظهار الفواتح في مفاتيح الألوان */
     ['izhar_mutlaq', 'izhar_fawatih'].forEach(function (k) {
-      if (RULES[k]) html += '<span class="tj-legend-i"><i class="tj-' + k + '">■</i>' + RULES[k][0] + '</span>';
+      if (RULES[k]) html += '<span class="tj-legend-i"><i class="lg-' + k + '">■</i>' + RULES[k][0] + '</span>';
     });
     html += '<button class="tj-legend-x" id="tj-legend-hide">إخفاء</button>';
     el.innerHTML = html;
@@ -7674,7 +7674,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 440;
+  var APP_V = 441;
   function checkVersion() {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       if (!d || !d.v || d.v <= APP_V) { state.updateReady = 0; paintVersion(); return; }
