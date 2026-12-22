@@ -1968,6 +1968,8 @@
           esc(fd.t) + '</b><br><span class="wq-sm-desc">' + esc(fd.d) + '</span><br>' +
           '<span class="wq-sm-desc">' + esc(fd.p) + '</span></span></div>';
       }
+      /* v454: الإظهار الشفوي — بنحسبه قبل بوكس تقارب الحرفين عشان نمنع التكرار */
+      var shaf = shafawiRule(w, nextWord);
       /* التقاء آخر حرف في الكلمة بأول حرف في الكلمة التالية */
       if (nextWord && !(shaf && shaf.where === 'boundary')) {
         var iq = endsWithShadda(w) ? null : iqBoundary(w, nextWord);
@@ -1978,7 +1980,6 @@
             '<span class="wq-sm-desc">' + esc(iqWhy(iq)) + '</span></span></div>';
         }
       }
-      var shaf = shafawiRule(w, nextWord);
       var muqOpen = muqattaaOpening(sn, a, wordIdx, w);
       if (muqOpen) {
         html += '<div class="rule-box"><div><b>مدّ لازم في اسم الحرف</b> — الحروف المقطّعة بتتقرا بأسمائها: «' + esc(muqOpen) +
@@ -7820,7 +7821,7 @@
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
   /* v444: BUILD هو رقم الكود اللي شغال فعلاً على الجهاز — ده اللي بيتعرض في الشريط،
      مش رقم version.json (اللي بيبان دايماً جديد حتى لو الكود قديم). */
-  var BUILD = 455;
+  var BUILD = 456;
   var APP_V = BUILD;
   function checkVersion() {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
