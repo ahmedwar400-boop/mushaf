@@ -41,21 +41,24 @@
   var btn = document.getElementById('go'), st = document.getElementById('st');
   btn.addEventListener('click', function () {
     btn.disabled = true; btn.textContent = 'بنمسح النسخة القديمة…';
-    var jobs = [];
-    if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
-      jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
+    var unreg = function () {
+      if (!('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations)) return Promise.resolve();
+      return navigator.serviceWorker.getRegistrations().then(function (rs) {
         return Promise.all(rs.map(function (r) { return r.unregister().catch(function () { }); }));
-      }).catch(function () { }));
-    }
-    if ('caches' in window) {
-      jobs.push(caches.keys().then(function (ks) {
+      }).catch(function () { });
+    };
+    var wipe = function () {
+      if (!('caches' in window)) return Promise.resolve();
+      return caches.keys().then(function (ks) {
         return Promise.all(ks.map(function (k) { return caches.delete(k).catch(function () { }); }));
-      }).catch(function () { }));
-    }
-    Promise.all(jobs).then(function () {
-      st.textContent = 'تم — بنفتح التطبيق من جديد…';
-      setTimeout(function () { location.replace('index.html?fresh=' + Date.now()); }, 200);
-    });
+      }).catch(function () { });
+    };
+    unreg().then(wipe).then(function () { return new Promise(function (r) { setTimeout(r, 60); }); })
+      .then(wipe)
+      .then(function () {
+        st.textContent = 'تم — بنفتح التطبيق من جديد…';
+        setTimeout(function () { location.replace('index.html?fresh=' + Date.now()); }, 150);
+      });
   });
 })();
 </script>

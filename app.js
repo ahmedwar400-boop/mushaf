@@ -2727,26 +2727,29 @@
     var btn = document.getElementById('btn-hard-upd');
     var st = document.getElementById('upd-status');
     if (btn) { btn.disabled = true; btn.textContent = 'بنمسح النسخة القديمة…'; }
-    var jobs = [];
-    try {
-      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
-        jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
-          return Promise.all(rs.map(function (r) { return r.unregister().catch(function () { }); }));
-        }).catch(function () { }));
-      }
-    } catch (e) { }
-    if ('caches' in window) {
-      jobs.push(caches.keys().then(function (ks) {
+    /* بالترتيب: نفصل السيرفس وركر الأول، وبعدها نمسح الكاشات (لو مسحناهم بالتوازي
+       السيرفس وركر القديم ممكن يكتب في الكاش تاني وهو لسه شغال)، وبعدها نعيد الفتح */
+    var unreg = function () {
+      if (!(navigator.serviceWorker && navigator.serviceWorker.getRegistrations)) return Promise.resolve();
+      return navigator.serviceWorker.getRegistrations().then(function (rs) {
+        return Promise.all(rs.map(function (r) { return r.unregister().catch(function () { }); }));
+      }).catch(function () { });
+    };
+    var wipe = function () {
+      if (!('caches' in window)) return Promise.resolve();
+      return caches.keys().then(function (ks) {
         return Promise.all(ks.map(function (k) { return caches.delete(k).catch(function () { }); }));
-      }).catch(function () { }));
-    }
-    Promise.all(jobs).then(function () {
-      if (st) st.textContent = 'اتمسحت النسخة القديمة — بنعيد فتح التطبيق على ' + APP_V + '…';
-      var u = 'index.html?fresh=' + Date.now();
-      setTimeout(function () {
-        try { location.replace(u); } catch (e) { location.href = u; }
-      }, 120);
-    });
+      }).catch(function () { });
+    };
+    unreg().then(wipe).then(function () { return new Promise(function (r) { setTimeout(r, 60); }); })
+      .then(wipe)
+      .then(function () {
+        if (st) st.textContent = 'اتمسحت النسخة القديمة — بنعيد فتح التطبيق على ' + APP_V + '…';
+        var u = 'index.html?fresh=' + Date.now();
+        setTimeout(function () {
+          try { location.replace(u); } catch (e) { location.href = u; }
+        }, 120);
+      });
   }
   function diagHtml() {
     var L = state.last || {};
@@ -7774,7 +7777,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 442;
+  var APP_V = 443;
   function checkVersion() {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       if (!d || !d.v || d.v <= APP_V) { state.updateReady = 0; paintVersion(); return; }
