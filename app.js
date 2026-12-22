@@ -1969,7 +1969,7 @@
           '<span class="wq-sm-desc">' + esc(fd.p) + '</span></span></div>';
       }
       /* التقاء آخر حرف في الكلمة بأول حرف في الكلمة التالية */
-      if (nextWord) {
+      if (nextWord && !(shaf && shaf.where === 'boundary')) {
         var iq = endsWithShadda(w) ? null : iqBoundary(w, nextWord);
         if (iq && iq.kind !== 'متباعدان') {
           html += '<div class="wq-inline iq-box"><span class="iq-mark">⇄</span><span><b>' + esc(iq.kind + ' ' + iq.state) + '</b>' +
@@ -7820,7 +7820,7 @@
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
   /* v444: BUILD هو رقم الكود اللي شغال فعلاً على الجهاز — ده اللي بيتعرض في الشريط،
      مش رقم version.json (اللي بيبان دايماً جديد حتى لو الكود قديم). */
-  var BUILD = 454;
+  var BUILD = 455;
   var APP_V = BUILD;
   function checkVersion() {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
