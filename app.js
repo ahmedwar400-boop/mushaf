@@ -7784,7 +7784,7 @@
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
   /* v444: BUILD هو رقم الكود اللي شغال فعلاً على الجهاز — ده اللي بيتعرض في الشريط،
      مش رقم version.json (اللي بيبان دايماً جديد حتى لو الكود قديم). */
-  var BUILD = 450;
+  var BUILD = 451;
   var APP_V = BUILD;
   function checkVersion() {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {

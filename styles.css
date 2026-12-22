@@ -73,7 +73,7 @@ body[data-theme="blue"] {
 }
 /* tajweed colours */
 body { --tj-ghunnah: #1f7a3d; --tj-ikhafa: #7b2fa0; --tj-idgham: #1a5fa8; --tj-iqlab: #a01d5e;
-       --tj-qalaqah: #b3261e; --tj-madda: #a84600; --tj-madda-lazim: #d00000; --wq-lazim: #8f0010; --tj-ham: #8a8a8a; --tj-silent: #b0a89a; }body[data-theme="night"],
+       --tj-qalaqah: #b3261e; --tj-madda: #a84600; --tj-madda-lazim: #d00000; --wq-lazim: #e01b1b; --tj-ham: #8a8a8a; --tj-silent: #b0a89a; }body[data-theme="night"],
 body[data-theme="wine"],
 body[data-theme="blue"] { --tj-ghunnah: #64c98a; --tj-ikhafa: #c08ae8; --tj-idgham: #79b6f2;
        --tj-iqlab: #f078b4; --tj-qalaqah: #ff8a7a; --tj-madda: #ffb45c; --tj-madda-lazim: #ff5252; --wq-lazim: #ff6b6b; --tj-ham: #9aa4a0; --tj-silent: #7d8681; }
