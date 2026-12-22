@@ -429,6 +429,10 @@
     if (s.tafkhim) html += '<span class="tj-legend-i"><i class="tf-legend">■</i>المفخّم</span>';
     /* v434: صف مستقل لعلامة السكت */
     html += '<span class="tj-legend-i"><i class="sakt-legend">■</i>سكتة ۜ</span>';
+    /* v436: الإظهار المطلق وإظهار الفواتح في مفاتيح الألوان */
+    ['izhar_mutlaq', 'izhar_fawatih'].forEach(function (k) {
+      if (RULES[k]) html += '<span class="tj-legend-i"><i class="tj-' + k + '">■</i>' + RULES[k][0] + '</span>';
+    });
     html += '<button class="tj-legend-x" id="tj-legend-hide">إخفاء</button>';
     el.innerHTML = html;
     el.hidden = false;
@@ -7645,7 +7649,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 435;
+  var APP_V = 436;
   function checkVersion() {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       if (!d || !d.v || d.v <= APP_V) { state.updateReady = 0; paintVersion(); return; }
