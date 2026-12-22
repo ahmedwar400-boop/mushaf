@@ -1155,7 +1155,8 @@
     }
     if (curA && curS && !state.restoring) {
       /* v243: نحفظ الآية + إزاحة البكسل جوه الصفحة، عشان الرجوع يبقى لنفس المكان بالظبط */
-      var off = Math.round(cur.getBoundingClientRect().top - 64);
+      /* v430: نفس مرجع الاسترجاع (حد الشريط) بدل 64 ثابتة — كان فيه فرق ثابت بين الحفظ والرجوع */
+      var off = Math.round(cur.getBoundingClientRect().top - headBottom());
       if (!state.last || state.last.s !== curS || state.last.a !== curA || Math.abs((state.last.off || 0) - off) > 24) {
         savePos(curS, curA, pg ? +pg : null);
         if (state.last) { state.last.off = off; write('last', state.last); }
@@ -4473,6 +4474,13 @@
     if (img && img.complete && img.naturalWidth) attachPageMap(n, img, slot);
     else if (img) img.addEventListener('load', function once() { img.removeEventListener('load', once); attachPageMap(n, img, slot); });
   }
+  /* v430: وضع الصفحات كان بيسجّل رقم الصفحة بس، فكارت «متابعة القراءة» والعلامة كانوا على موضع نص قديم */
+  function pgSavePos(n) {
+    var it = pageInfo(n);
+    if (!it || !it.s) return;
+    savePos(it.s, it.a || 1, n);
+    write('lastImgPage', n);
+  }
   function pgCommit(n) {
     var A = $('#pgslotA'), B = $('#pgslotB');
     if (!A || !B) return;
@@ -4487,6 +4495,7 @@
     syncPageHead(n);
     syncBmkBtn();
     pgAttachMap(n);
+    pgSavePos(n);
     pgPrefetch(n + 1); pgPrefetch(n - 1); pgPrefetch(n + 2);
     setTimeout(pgTrim, 800);
     pgv.busy = false;
@@ -4595,6 +4604,7 @@
     pgv.n = n;
     pgShow(A, n);
     pgAttachMap(n);
+    pgSavePos(n);
     pgPrefetch(n + 1); pgPrefetch(n - 1); pgPrefetch(n + 2);
     setTimeout(pgTrim, 800);
     var inp = $('#pg-input'); if (inp) inp.value = n;
@@ -7106,7 +7116,15 @@
 
   /* v250: نحفظ الموضع فورًا قبل ما التطبيق يتخفي أو يتقفل — من غير ما نعتمد على أحداث التمرير */
   function saveNow() {
-    if (!state.index || document.body.classList.contains('pgmode')) return;
+    if (!state.index) return;
+    /* v430: في وضع صفحات المصحف كنا بنرجع فورًا فمفيش أي حفظ عند الإخفاء/الخروج من الريكوتس */
+    if (document.body.classList.contains('pgmode')) {
+      pgSavePos(state.page || read('lastImgPage', 1) || 1);
+      state.saveCount = (state.saveCount || 0) + 1;
+      state.lastSaveSrc = 'حفظ عند الخروج/الإخفاء (صفحات)';
+      state.lastSaveAt = new Date().toLocaleTimeString('ar-EG');
+      return;
+    }
     var vr = document.getElementById('view-read');
     if (!vr || vr.hidden) return;
     var ayahs = $$('#mushaf .ayah');
@@ -7142,6 +7160,11 @@
     else scrollToAyah(pos.a || 1, false);
     /* v369: تصحيح واحد قبل الرسم + تصحيح واحد لو الخط خلص متأخر — بدل ٩ تصحيحات على ٧ ثواني */
     requestAnimationFrame(function () { applyRestoreOffset(pos); });
+    /* v430: تصحيحات متتابعة — قبل كده كان تصحيح واحد + واحد مع fonts.ready، وأي تخطيط بعدهم
+       كان بيخلّي الموضع يرجع آية أو اتنين قبل اللي المستخدم وقف عليه */
+    [260, 700, 1400, 2400].forEach(function (ms) {
+      setTimeout(function () { if (!state.userScrolled) applyRestoreOffset(pos); }, ms);
+    });
     /* v248: فترة سماح 12 ثانية بعد الاسترجاع (بتنتهي فورًا لو المستخدم لمس أو مرّر بنفسه) */
     state.userScrolled = false;
     state.restoreGraceUntil = Date.now() + 12000;
@@ -7152,7 +7175,8 @@
     setTimeout(function () { endRestoring(); }, 1200);
   }
   function applyRestoreOffset(pos) {
-    if (!state.restoring) return;
+    /* v430: التصحيح بيفضل شغال لحد ما التخطيط يستقر (الخطوط بتتأخر) — بيتوقف بس لو المستخدم لمس/مرّر */
+    if (state.userScrolled) return;
     var el = document.getElementById('a' + (pos.a || 1));
     if (!el) return;
     var want = (typeof pos.off === 'number') ? pos.off : 0;
@@ -7559,7 +7583,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 429;
+  var APP_V = 430;
   function checkVersion() {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       if (!d || !d.v || d.v <= APP_V) { state.updateReady = 0; paintVersion(); return; }
