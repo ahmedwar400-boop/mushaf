@@ -805,6 +805,9 @@
         if (!box) { if (tries > 8) clearInterval(_watchTimer); return; }
         var words = box.querySelectorAll('.word').length;
         var imgs = box.querySelectorAll('img').length;
+        /* v429: وضع «صفحات المصحف» صوره في #pageview مش في #mushaf — كان الحارس بيعتبر الشاشة فاضية */
+        var pv = document.getElementById('pageview');
+        if (pv && !pv.hidden && pv.querySelectorAll('img').length) { clearInterval(_watchTimer); return; }
         if (words > 0 || imgs > 0) { clearInterval(_watchTimer); return; }
         if (tries >= 2) { clearInterval(_watchTimer); showFail('صفحة المصحف طلعت فاضية — يمكن النت قطع وهي بتفتح. اضغط إعادة المحاولة.'); }
       } catch (e) { clearInterval(_watchTimer); }
@@ -4385,63 +4388,216 @@
       });
     }).catch(function () { });
   }
+  /* ---------- عارض صفحات المصحف: تقليب متابع للإصبع (v429) ---------- */
+  var pgv = { built: false, n: 0, busy: false, drag: null, slide: null, urls: {}, pending: {} };
+
+  /* تحميل صورة صفحة (من الكاش أو الشبكة) وإرجاع objectURL جاهز للعرض — مع decode قبل العرض */
+  function pgLoad(n) {
+    n = Math.max(1, Math.min(604, n | 0));
+    if (pgv.urls[n]) return Promise.resolve(pgv.urls[n]);
+    if (pgv.pending[n]) return pgv.pending[n];
+    var url = pageUrl(n);
+    var p = (window.caches && caches.open(PAGES_CACHE)
+      ? caches.open(PAGES_CACHE).then(function (c) { return c.match(url); }).catch(function () { return null; })
+      : Promise.resolve(null))
+      .then(function (hit) {
+        if (hit) return hit.blob();
+        return fetch(url).then(function (r) {
+          if (!r.ok) throw new Error('pg');
+          var cp = r.clone();
+          if (window.caches) caches.open(PAGES_CACHE).then(function (c) { c.put(url, cp); }).catch(function () { });
+          return r.blob();
+        });
+      })
+      .then(function (b) {
+        var u = URL.createObjectURL(b);
+        pgv.urls[n] = u;
+        delete pgv.pending[n];
+        var im = new Image();
+        im.src = u;
+        var dec = (im.decode ? im.decode() : Promise.resolve());
+        return dec.catch(function () { }).then(function () { return u; });
+      })
+      .catch(function () { delete pgv.pending[n]; return null; });
+    pgv.pending[n] = p;
+    return p;
+  }
+  /* بنحتفظ بـ٧ صفحات حوالين الحالية وبنسيب الباقي */
+  function pgTrim() {
+    var keep = {};
+    for (var k = -3; k <= 3; k++) { var x = pgv.n + k; if (x >= 1 && x <= 604) keep[x] = 1; }
+    Object.keys(pgv.urls).forEach(function (n) {
+      if (!keep[+n]) { try { URL.revokeObjectURL(pgv.urls[n]); } catch (e) { } delete pgv.urls[+n]; }
+    });
+  }
+  function pgPrefetch(n) {
+    if (n < 1 || n > 604) return;
+    if (pgv.urls[n] || pgv.pending[n]) return;
+    pgLoad(n).catch(function () { });
+  }
+  function pgShow(slot, n) {
+    if (!slot) return;
+    var img = slot.querySelector('img');
+    if (!img) return;
+    pgLoad(n).then(function (u) {
+      if (!u) { img.alt = 'الصفحة مش متاحة دلوقتي — محتاجة إنترنت أول مرة'; return; }
+      if (img.getAttribute('src') !== u) img.src = u;
+      img.alt = 'صفحة ' + ar(n) + ' من مصف المدينة';
+      slot.style.visibility = 'visible';
+    });
+  }
+  function pgBuild() {
+    var box = $('#pageview');
+    if (!box) return;
+    box.innerHTML =
+      '<div class="pgstage" id="pgstage">' +
+        '<div class="pgslot" id="pgslotA"><img class="pgimg" alt=""></div>' +
+        '<div class="pgslot" id="pgslotB"><img class="pgimg" alt=""></div>' +
+      '</div>' +
+      '<div class="pgjump"><label>انتقل لصفحة: <input id="pg-input" type="number" min="1" max="604" inputmode="numeric" value="1"></label>' +
+      '<button class="btn-line" id="pg-go">اذهب</button></div>';
+    var goBtn = $('#pg-go');
+    if (goBtn) goBtn.addEventListener('click', function () {
+      var v = +($('#pg-input') || {}).value;
+      if (v >= 1 && v <= 604) { renderPageView(v); window.scrollTo(0, 0); }
+    });
+    pgBindGestures();
+    pgv.built = true;
+  }
+  function pgAttachMap(n) {
+    var slot = $('#pgslotA');
+    if (!slot) return;
+    var old = slot.querySelectorAll('.pgmap');
+    for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
+    var img = slot.querySelector('img');
+    if (img && img.complete && img.naturalWidth) attachPageMap(n, img, slot);
+    else if (img) img.addEventListener('load', function once() { img.removeEventListener('load', once); attachPageMap(n, img, slot); });
+  }
+  function pgCommit(n) {
+    var A = $('#pgslotA'), B = $('#pgslotB');
+    if (!A || !B) return;
+    A.style.transition = 'none'; B.style.transition = 'none';
+    A.style.transform = 'translate3d(0,0,0)';
+    B.style.transform = 'translate3d(0,0,0)';
+    B.style.visibility = 'hidden';
+    pgv.n = n;
+    state.page = n;
+    write('lastImgPage', n);
+    pgShow(A, n);
+    syncPageHead(n);
+    syncBmkBtn();
+    pgAttachMap(n);
+    pgPrefetch(n + 1); pgPrefetch(n - 1); pgPrefetch(n + 2);
+    setTimeout(pgTrim, 800);
+    pgv.busy = false;
+  }
+  function pgSlideStart(axis, dx, dy) {
+    var dir = (axis === 'x') ? (dx > 0 ? 1 : -1) : (dy < 0 ? 1 : -1);   /* رأسي: لفوق = التالية، لتحت = السابقة */
+    var target = pgv.n + dir;
+    if (target < 1 || target > 604) return false;
+    var stage = $('#pgstage'), A = $('#pgslotA'), B = $('#pgslotB');
+    if (!stage || !A || !B) return false;
+    var size = axis === 'x' ? stage.clientWidth : stage.clientHeight;
+    /* الصفحة الجاية بتدخل من الجهة المقابلة لاتجاه حركة المحتوى */
+    var entry = (axis === 'x') ? (dir > 0 ? -size : size) : (dir > 0 ? size : -size);
+    pgv.slide = { axis: axis, dir: dir, target: target, size: size, entry: entry };
+    A.style.transition = 'none'; B.style.transition = 'none';
+    A.style.willChange = 'transform'; B.style.willChange = 'transform';
+    pgShow(B, target);
+    B.style.transform = (axis === 'x') ? 'translate3d(' + entry + 'px,0,0)' : 'translate3d(0,' + entry + 'px,0)';
+    B.style.visibility = 'visible';
+    return true;
+  }
+  function pgSlideMove(dx, dy) {
+    var s = pgv.slide; if (!s) return;
+    var A = $('#pgslotA'), B = $('#pgslotB');
+    var d = (s.axis === 'x') ? dx : dy;
+    /* مقاومة بسيطة لو حاول يسحب في اتجاه مفيش فيه صفحة (مش بيحصل هنا) */
+    if (s.axis === 'x') {
+      A.style.transform = 'translate3d(' + d + 'px,0,0)';
+      B.style.transform = 'translate3d(' + (s.entry + d) + 'px,0,0)';
+    } else {
+      A.style.transform = 'translate3d(0,' + d + 'px,0)';
+      B.style.transform = 'translate3d(0,' + (s.entry + d) + 'px,0)';
+    }
+  }
+  function pgSlideEnd(goOn) {
+    var s = pgv.slide; if (!s) return;
+    pgv.slide = null;
+    var A = $('#pgslotA'), B = $('#pgslotB');
+    var far = (s.axis === 'x') ? (s.dir > 0 ? s.size : -s.size) : (s.dir > 0 ? -s.size : s.size);
+    var dur = goOn ? 180 : 150;
+    var ease = 'cubic-bezier(.22,.61,.36,1)';
+    A.style.transition = 'transform ' + dur + 'ms ' + ease;
+    B.style.transition = 'transform ' + dur + 'ms ' + ease;
+    if (goOn) {
+      A.style.transform = (s.axis === 'x') ? 'translate3d(' + far + 'px,0,0)' : 'translate3d(0,' + far + 'px,0)';
+      B.style.transform = 'translate3d(0,0,0)';
+      pgv.busy = true;
+      setTimeout(function () { pgCommit(s.target); }, dur + 10);
+    } else {
+      A.style.transform = 'translate3d(0,0,0)';
+      B.style.transform = (s.axis === 'x') ? 'translate3d(' + s.entry + 'px,0,0)' : 'translate3d(0,' + s.entry + 'px,0)';
+      setTimeout(function () { B.style.visibility = 'hidden'; }, dur + 10);
+    }
+  }
+  function pgBindGestures() {
+    var stage = $('#pgstage');
+    if (!stage) return;
+    var d = null;
+    stage.addEventListener('pointerdown', function (e) {
+      if (pgv.busy || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      d = { x0: e.clientX, y0: e.clientY, t0: Date.now(), axis: null, dx: 0, dy: 0, id: e.pointerId };
+      try { stage.setPointerCapture(e.pointerId); } catch (err) { }
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (!d || e.pointerId !== d.id) return;
+      var dx = e.clientX - d.x0, dy = e.clientY - d.y0;
+      if (!d.axis) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        d.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+        if (!pgSlideStart(d.axis, dx, dy)) { d = null; return; }
+      }
+      d.dx = dx; d.dy = dy;
+      if (e.cancelable) e.preventDefault();
+      pgSlideMove(dx, dy);
+    }, { passive: false });
+    var finish = function (e) {
+      if (!d || (e && e.pointerId !== undefined && e.pointerId !== d.id)) return;
+      var dd = d; d = null;
+      if (!dd.axis) return;
+      if (Math.abs(dd.dx) >= 10 || Math.abs(dd.dy) >= 10) state.pgSwipedAt = Date.now();
+      var s = pgv.slide;
+      if (!s) return;
+      var dt = Math.max(1, Date.now() - dd.t0);
+      var delta = Math.abs(s.axis === 'x' ? dd.dx : dd.dy);
+      var v = delta / dt;                       /* px/ms */
+      var goOn = delta > s.size * 0.16 || v > 0.35;
+      pgSlideEnd(goOn);
+    };
+    stage.addEventListener('pointerup', finish);
+    stage.addEventListener('pointercancel', function (e) { if (d) { var dd = d; d = null; if (dd.axis) pgSlideEnd(false); } });
+    stage.addEventListener('pointerleave', function (e) { if (d && e.pointerType === 'mouse') finish(e); });
+  }
   function renderPageView(n, dir) {
     var box = $('#pageview');
     if (!box) return;
+    if (!pgv.built) pgBuild();
     n = Math.max(1, Math.min(604, n | 0 || 1));
+    if (pgv.busy) return;
     state.page = n;
     write('lastImgPage', n);
-    var jz = juzOfPage(n), sn = surahName(n);
-    /* العنوان العلوي يتبع الصفحة المعروضة نفسها، ويتحدّث مع كل تنقّل */
     syncPageHead(n);
     syncBmkBtn();
-    box.innerHTML =
-
-      '<div class="pgwrap' + (dir ? (dir > 0 ? ' pg-in-r' : ' pg-in-l') : '') + '"><img id="pgimg" class="pgimg" alt="صفحة ' + ar(n) + ' من مصحف المدينة"></div>' +
-      '<div class="pgjump"><label>انتقل لصفحة: <input id="pg-input" type="number" min="1" max="604" inputmode="numeric" value="' + n + '"></label>' +
-      '<button class="btn-line" id="pg-go">اذهب</button></div>';
-    var img = $('#pgimg');
-    loadPageImage(n, img);
-    attachPageMap(n, img, box.querySelector('.pgwrap'));
-    preloadPage(n + 1);
-    if (n > 1) preloadPage(n - 1);
-    var go = function (k, dir) { renderPageView(k, dir); window.scrollTo(0, 0); };
-    $('#pg-go').addEventListener('click', function () {
-      var v = +($('#pg-input') || {}).value;
-      if (v >= 1 && v <= 604) go(v);
-    });
-    /* سحب بالإصبع أو بالماوس: يمين/لتحت = التالية، شمال/لفوق = السابقة */
-    var sx = null, sy = null, st = 0, moved = false;
-    var wrap = box.querySelector('.pgwrap');
-    if (wrap) {
-      var start = function (x, y) { sx = x; sy = y; st = Date.now(); moved = false; };
-      var end = function (x, y) {
-        if (sx === null) return;
-        var dx = x - sx, dy = y - sy, dt = Date.now() - st;
-        sx = null; sy = null;
-        if (dt > 900) return;                        /* سحب بطيء جدًا = مش تقليب */
-        var ax = Math.abs(dx), ay = Math.abs(dy);
-        if (ax >= 10 || ay >= 10) state.pgSwipedAt = Date.now();   /* أي سحب يمنع فتح كلمة بالغلط */
-        if (ax >= 60 && ax > ay * 1.4) {             /* سحب أفقي */
-          if (dx > 0 && n < 604) go(n + 1, 1);       /* لليمين → التالية */
-          else if (dx < 0 && n > 1) go(n - 1, -1);   /* للشمال → السابقة */
-        } else if (ay >= 60 && ay > ax * 1.4) {      /* سحب رأسي (v219: الاتجاه معكوس بطلب المستخدم) */
-          if (dy < 0 && n < 604) go(n + 1, 1);       /* لفوق → التالية */
-          else if (dy > 0 && n > 1) go(n - 1, -1);   /* لتحت → السابقة */
-        }
-      };
-      if (window.PointerEvent) {
-        wrap.addEventListener('pointerdown', function (e) {
-          if (e.pointerType === 'mouse' && e.button !== 0) return;
-          start(e.clientX, e.clientY);
-        });
-        wrap.addEventListener('pointerup', function (e) { end(e.clientX, e.clientY); });
-        wrap.addEventListener('pointercancel', function () { sx = null; sy = null; });
-      } else {
-        wrap.addEventListener('touchstart', function (e) { start(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-        wrap.addEventListener('touchend', function (e) { end(e.changedTouches[0].clientX, e.changedTouches[0].clientY); }, { passive: true });
-      }
-    }
+    var A = $('#pgslotA'), B = $('#pgslotB');
+    if (B) { B.style.transition = 'none'; B.style.transform = 'translate3d(0,0,0)'; B.style.visibility = 'hidden'; }
+    if (A) { A.style.transition = 'none'; A.style.transform = 'translate3d(0,0,0)'; }
+    pgv.n = n;
+    pgShow(A, n);
+    pgAttachMap(n);
+    pgPrefetch(n + 1); pgPrefetch(n - 1); pgPrefetch(n + 2);
+    setTimeout(pgTrim, 800);
+    var inp = $('#pg-input'); if (inp) inp.value = n;
   }
   /* ---------- العلامات المرجعية للمصحف ---------- */
   function bmkPages() {
@@ -7403,7 +7559,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 428;
+  var APP_V = 429;
   function checkVersion() {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       if (!d || !d.v || d.v <= APP_V) { state.updateReady = 0; paintVersion(); return; }

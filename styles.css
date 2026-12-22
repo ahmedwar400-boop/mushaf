@@ -2121,3 +2121,12 @@ body.sheet-open .fs-hud, .sheet:not([hidden]) ~ .fs-hud { display: none; }
 .app-ver b { font-weight: 700; color: var(--ink, #3a352c); }
 .app-ver.has-upd { color: #1f7a3d; }
 .app-ver.has-upd b { color: #1f7a3d; }
+
+/* v429: عارض الصفحات — مسرح ثابت وشريحتين بيتحركوا بـtransform (مفيش إعادة بناء للـDOM عند التقليب) */
+.pgstage { position: relative; width: 100%; aspect-ratio: 1 / 2; max-height: calc(100vh - 130px);
+  margin: 0 auto; overflow: hidden; touch-action: none; background: #fff; border: 1px solid var(--line); border-radius: 4px;
+  contain: layout paint; }
+.pgslot { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.pgslot img.pgimg { width: 100%; height: 100%; object-fit: contain; display: block; opacity: 1; transition: none; max-height: none; }
+body[data-theme="night"] .pgstage, body[data-theme="wine"] .pgstage, body[data-theme="blue"] .pgstage { background: #0f1416; }
