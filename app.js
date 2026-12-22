@@ -1206,10 +1206,15 @@
     var box = $('#mushaf');
     if (box) { box.style.transition = 'opacity .12s ease'; box.style.opacity = '.35'; }
     openSurah(n - 1, null);
-    setTimeout(function () {
-      window.scrollTo(0, document.documentElement.scrollHeight);
-      if (box) box.style.opacity = '1';
-    }, 120);
+    /* v427: ننزل على آخر السورة بعد ما النص يترسم فعلاً (قبل كده كان scrollTo واحد بعد 120ms
+       والسورة الطويلة ممكن تكون لسه بترسم فينزل في نصها) */
+    var tries = 0, lastH = -1;
+    (function land() {
+      var h = document.documentElement.scrollHeight;
+      window.scrollTo(0, h);
+      if (++tries < 7 && (h !== lastH || tries < 2)) { lastH = h; setTimeout(land, 140); }
+      else if (box) box.style.opacity = '1';
+    })();
     return true;
   }
   function bindSurahContinue() {
@@ -1234,7 +1239,7 @@
       sMoved = false;
       /* v425: نقرر من وضع الصفحة قبل ما السحب يبدأ */
       atEnd0 = nearSurahEnd(4);
-      atTop0 = window.scrollY <= 4;
+      atTop0 = window.scrollY <= 24;   /* v427: كان 4px فكان لازم يكون ملزوق في أول السورة بالظبط */
     }, { passive: true });
     surface.addEventListener('touchmove', function (e) {
       if (sy !== null && e.touches && e.touches.length === 1 && Math.abs(e.touches[0].clientY - sy) > 12) sMoved = true;
@@ -1258,7 +1263,7 @@
     host.addEventListener('wheel', function (e) {
       if (document.body.classList.contains('pgmode')) return;
       if (e.deltaY > 4 && nearSurahEnd(4)) goNextSurah();
-      else if (e.deltaY < -4 && window.scrollY <= 4) goPrevSurah();
+      else if (e.deltaY < -4 && window.scrollY <= 24) goPrevSurah();
     }, { passive: true });
     /* تحميل مسبق للسورة الجاية قبل ما نوصل للآخر */
     window.addEventListener('scroll', function () {
@@ -2302,7 +2307,7 @@
 
   /* ---------- تكبير الخط بإصبعين في شاشة القراءة ---------- */
   var FS_MIN = 20, FS_MAX = 64, FS_STEP = 2;
-  var pinch = { active: false, d0: 0, fs0: 30, locked: false, singleMoved: false, endedAt: 0, sx: 0, sy: 0, anchor: null };
+  var pinch = { active: false, d0: 0, fs0: 30, locked: false, singleMoved: false, endedAt: 0, sx: 0, sy: 0, anchor: null, vpOff: 0 };
 
   function fsClamp(v) {
     var n = Math.round(v / FS_STEP) * FS_STEP;
@@ -2332,6 +2337,9 @@
   }
   /* تثبيت الموضع أثناء التكبير: نمسك الآية اللي تحت الإصبعين ونرجّع التمرير مكانه */
   function pinchScrollBox(el) {
+    /* v427: شاشة القراءة بتتمرر على مستوى الصفحة — التثبيت لازم يمشي على window
+       (قبل كده كان ممكن يمسك حاوية داخلية ويفضل يصحح فيها والسكرول الحقيقي بيتزحزح) */
+    if (el && el.closest && el.closest('#view-read')) return null;
     var p = el.parentElement;
     while (p && p !== document.body) {
       var cs = getComputedStyle(p);
@@ -2341,10 +2349,11 @@
     return null;
   }
   function pinchAnchorAt(x, y) {
+    /* v427: نقطة التثبيت بقت الكلمة نفسها (مش الآية بس) — بعد الزوم نفس الكلمة تفضل في نفس مكانها على الشاشة */
     var el = document.elementFromPoint(x, y);
-    var ayah = el && el.closest ? (el.closest('.ayah') || el.closest('.page-body') || el.closest('.mushaf')) : null;
+    var ayah = el && el.closest ? (el.closest('.word') || el.closest('.ayah') || el.closest('.page-body') || el.closest('.mushaf')) : null;
     if (!ayah) {
-      var all = document.querySelectorAll('#view-read .ayah');
+      var all = document.querySelectorAll('#view-read .word, #view-read .ayah');
       for (var i = 0; i < all.length; i++) { if (all[i].getBoundingClientRect().bottom > 60) { ayah = all[i]; break; } }
     }
     return ayah;
@@ -2357,17 +2366,36 @@
     var want = Math.max(0, docTop - vpOff);
     if (Math.abs(want - sy) > 1) { if (box) box.scrollTop = want; else window.scrollTo(0, want); }
   }
-  function pinchApplyFs(fs, anchor) {
+  /* v427: تثبيت الموضع لحد ما ترتيب النص يستقر فعلاً (مش ٥ فريمات وخلاص) —
+     بعد تكبير الخط المتصفح بيعيد حساب الأسطر على مدى أجزاء من الثانية، وأي تصحيح ناقص = «الزوم بيغيّر المواضع» */
+  function pinchSettle(anchor, vpOff) {
+    if (!anchor) return;
+    var last = null, lastH = null, stable = 0, t0 = Date.now();
+    (function tick() {
+      if (!anchor.isConnected) return;
+      pinchHold(anchor, vpOff);
+      var top = Math.round(anchor.getBoundingClientRect().top);
+      var h = document.documentElement.scrollHeight;
+      /* نوقف بس لما الموضع وارتفاع الصفحة يبقوا ثابتين — تغيير حجم الخط في سورة طويلة
+         بيعيد ترتيب آلاف الكلمات على كذا مرحلة، وأي مرحلة بتحصل بعد آخر تصحيح بتزحزح الموضع */
+      if (top === last && h === lastH && Math.abs(top - vpOff) < 4) { if (++stable >= 4) return; }
+      else stable = 0;
+      last = top; lastH = h;
+      if (Date.now() - t0 < 3000) requestAnimationFrame(tick);
+    })();
+    /* شبكة أمان أخيرة بعد ما المتصفح يخلص ترتيب */
+    setTimeout(function () { if (anchor.isConnected) pinchHold(anchor, vpOff); }, 500);
+  }
+
+  function pinchApplyFs(fs, anchor, vpOffFixed) {
     if (!anchor) { document.documentElement.style.setProperty('--fs', fs + 'px'); return; }
-    var vpOff = anchor.getBoundingClientRect().top;
+    /* v427: نقطة التثبيت بتتقاس مرة واحدة عند بداية الزوم — قبل كده كل خطوة كانت بتاخد
+       الموضع الحالي كمرجع، فأي تأخير في إعادة الترتيب كان بيتحوّل لزحزحة تراكمية */
+    var vpOff = (typeof vpOffFixed === 'number') ? vpOffFixed : anchor.getBoundingClientRect().top;
     document.documentElement.style.setProperty('--fs', fs + 'px');
     pinchHold(anchor, vpOff);
     /* ترتيب الصفحة بيتحرك كمان بعد أول فريم، فنثبّت الموضع على مدى كام فريم */
-    var n = 0;
-    (function tick() {
-      pinchHold(anchor, vpOff);
-      if (++n < 5) requestAnimationFrame(tick);
-    })();
+    pinchSettle(anchor, vpOff);
   }
 
   function bindPinch() {
@@ -2382,6 +2410,7 @@
         window.__pinch = pinch;
         pinch.anchor = pinchAnchorAt((e.touches[0].clientX + e.touches[1].clientX) / 2,
                                     (e.touches[0].clientY + e.touches[1].clientY) / 2);
+        pinch.vpOff = pinch.anchor ? Math.round(pinch.anchor.getBoundingClientRect().top) : 0;
         document.body.classList.add('pinching');
         fsHud(true, state.settings.fs);
         e.preventDefault();
@@ -2398,7 +2427,7 @@
         var fs = fsClamp(pinch.fs0 * (d / pinch.d0));
         if (fs !== state.settings.fs) {
           state.settings.fs = fs;
-          pinchApplyFs(fs, pinch.anchor);
+          pinchApplyFs(fs, pinch.anchor, pinch.vpOff);
           fsHud(true, fs);
         }
       } else if (!pinch.active && e.touches.length === 1) {
@@ -2411,7 +2440,7 @@
         pinch.active = false;
         pinch.locked = true;
         pinch.endedAt = Date.now();
-        pinchApplyFs(state.settings.fs, pinch.anchor);
+        pinchApplyFs(state.settings.fs, pinch.anchor, pinch.vpOff);
         document.body.classList.remove('pinching');
         write('settings', state.settings);
         setTimeout(function () { fsHud(false); }, 650);
@@ -7374,25 +7403,31 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 426;
+  var APP_V = 427;
   function checkVersion() {
-    var bust = 'version.json?t=' + Date.now();
-    fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-      if (!d || !d.v || d.v <= APP_V) return;
-      if (sessionStorage.getItem('mushaf.reloadedFor') === String(d.v)) return;
-      /* v401: ما نمسحش الكاش قبل الـreload — لو النت قطع في اللحظة دي كانت الصفحة بترجع
-         فاضية (لا كود ولا بيانات). سيرفس وركر النسخة الجديدة بيمسح الكاشات القديمة بنفسه
-         في activate، والكود بيتجاب من الشبكة أول (network-first) فالملفات الجديدة بتوصل عادي.
-         وكمان مفيش reload وإحنا أوفلاين. */
-      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
-      sessionStorage.setItem('mushaf.reloadedFor', String(d.v));
-      location.reload();
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!d || !d.v || d.v <= APP_V) { state.updateReady = 0; paintVersion(); return; }
+      state.updateReady = d.v;
+      paintVersion();
     }).catch(function () { });
+  }
+  /* v427: التحديث بيتنزّل في الخلفية (السيرفس وركر بيجيب ملفات النسخة الجديدة وبيحفظها)
+     وبيتطبق لوحده في الفتحة الجاية — مفيش reload أثناء القراءة، والكاش القديم بيفضل شغال لو النت قطع. */
+  function paintVersion() {
+    var n = document.getElementById('app-ver-n');
+    if (n) n.textContent = APP_V;
+    var t = document.getElementById('app-ver-t');
+    if (t) t.textContent = state.updateReady
+      ? ('تحديث ' + state.updateReady + ' جاهز — هيتطبق لما تفتح التطبيق تاني')
+      : ('الإصدار ' + APP_V);
+    var chip = document.getElementById('app-ver');
+    if (chip) chip.classList.toggle('has-upd', !!state.updateReady);
   }
 
   /* ---------- boot ---------- */
   function boot() {
     applySettings();
+    try { paintVersion(); } catch (e) { }
     applySilah();
     wireViewCards();
     wire();
@@ -7428,13 +7463,8 @@
          - لو سيرفس وركر جديد خد السيطرة (clients.claim) بنعمل reload مرة واحدة عشان الصفحة
            تبقى على الكود الجديد — من غير ما حد يمسح كاش أو يعيد التثبيت.
          - أول تثبيت (مفيش controller قبل كده) مش بنعمل فيه reload. */
-      var hadController = !!navigator.serviceWorker.controller;
-      var swReloading = false;
-      navigator.serviceWorker.addEventListener('controllerchange', function () {
-        if (!hadController || swReloading) { hadController = true; return; }
-        swReloading = true;
-        location.reload();
-      });
+      /* v427: سيرفس وركر جديد خد السيطرة = مفيش reload. الصفحة اللي مفتوحة بتكمل زي ما هي
+         (الكاشات الثابتة مش بتتمسح)، والكود الجديد بيشتغل في الفتحة الجاية. */
       navigator.serviceWorker.register('sw.js').then(function (reg) {
         try { reg.update(); } catch (e) { }
         setInterval(function () {
