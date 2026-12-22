@@ -2169,3 +2169,13 @@ body[data-theme="night"] .card-bayt { background: rgba(176,141,63,.12); border-c
 .btn-upd.armed { background: var(--accent); color: #fff; border-color: var(--accent); }
 #upd-confirm { background: rgba(11,79,108,.10); border: 1px dashed var(--accent); border-radius: 10px; padding: 8px 10px; margin-top: 8px; }
 body[data-theme="night"] #upd-confirm, body[data-theme="wine"] #upd-confirm { background: rgba(159,227,255,.12); }
+
+/* v446: زرار التحديث في الوضع الليلي — قاعدة .btn-line الليلية كانت بتقلب لونه على خلفية داكنة */
+body[data-theme="night"] .btn-line.btn-upd,
+body[data-theme="wine"] .btn-line.btn-upd,
+body[data-theme="blue"] .btn-line.btn-upd {
+  background: rgba(159,227,255,.06); color: #9fe3ff; border: 1.5px solid #9fe3ff;
+}
+body[data-theme="night"] .btn-line.btn-upd.armed,
+body[data-theme="wine"] .btn-line.btn-upd.armed,
+body[data-theme="blue"] .btn-line.btn-upd.armed { background: #9fe3ff; color: #0e1315; }
