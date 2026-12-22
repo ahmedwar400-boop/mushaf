@@ -2139,3 +2139,11 @@ body[data-theme="night"] .pgstage, body[data-theme="wine"] .pgstage, body[data-t
 .tj-izhar_fawatih { color: #0e6b8a; text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 2px; }
 body[data-theme="night"] .tj-izhar_mutlaq, body[data-theme="night"] .tj-izhar_fawatih,
 body[data-theme="wine"] .tj-izhar_mutlaq, body[data-theme="wine"] .tj-izhar_fawatih { color: #7cc8e8; }
+
+/* v434: علامة السكت — شكل هادي زي علامات الوقف */
+.sakt-mark { cursor: pointer; color: var(--sakt, #3f3a8f); }
+.sakt-badge { display: inline-block; font-size: .42em; line-height: 1; padding: 1px 3px 2px; margin: 0 1px;
+  border: 1px solid currentColor; border-radius: 50%; color: var(--sakt, #3f3a8f); vertical-align: super;
+  font-family: "Segoe UI", Tahoma, sans-serif; cursor: pointer; }
+body[data-theme="night"] .sakt-badge, body[data-theme="night"] .sakt-mark { color: #b9b4ff; }
+.sakt-legend { color: #3f3a8f; } body[data-theme="night"] .sakt-legend { color: #b9b4ff; }

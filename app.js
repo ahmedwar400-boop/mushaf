@@ -427,6 +427,8 @@
       html += '<span class="tj-legend-i"><i class="tj-' + k + '">■</i>' + RULES[k][0] + '</span>';
     });
     if (s.tafkhim) html += '<span class="tj-legend-i"><i class="tf-legend">■</i>المفخّم</span>';
+    /* v434: صف مستقل لعلامة السكت */
+    html += '<span class="tj-legend-i"><i class="sakt-legend">■</i>سكتة ۜ</span>';
     html += '<button class="tj-legend-x" id="tj-legend-hide">إخفاء</button>';
     el.innerHTML = html;
     el.hidden = false;
@@ -1458,7 +1460,20 @@
         html = html.replace(/(\u0647[\u064B-\u0650\u0652]?[\u06E5\u06E6])/g, '<span class="silah silah-' + silahKind + '">$1</span>');
       }
       wEl.innerHTML = (html || esc(w)).replace(/\u06E9/g, '<span class="sajda-mark" role="button" tabindex="0">\u06E9</span>')
-        .replace(/\u06D8/g, '<span class="wq-lazim">\u06D8</span>');
+        .replace(/\u06D8/g, '<span class="wq-lazim">\u06D8</span>')
+        /* v434: علامة السكت ۜ نفسها بتبقى قابلة للمس وتفتح شرحها — بس في مواضع السكت المعروفة،
+           مش في «وَيَبْصُۜطُ» و«بَصْۜطَةً» اللي السين الصغيرة فيهما لبيان قراءة الصاد سينًا */
+        .replace(/\u06DC/g, function (m) { return saktTextMark(sn, a.n) ? '<span class="sakt-mark" role="button" tabindex="0">\u06DC</span>' : m; });
+      /* v434: «يسٓ» و«نٓ» — العلامة مش موجودة في النص، فبنحط شارة عرض صغيرة بعد الكلمة (مفيش أي تعديل نص) */
+      if (saktBadge(sn, a.n, i)) {
+        var sb = document.createElement('span');
+        sb.className = 'sakt-badge';
+        sb.setAttribute('role', 'button');
+        sb.setAttribute('tabindex', '0');
+        sb.textContent = 'س';
+        sb.title = 'سكتة';
+        wEl.appendChild(sb);
+      }
       tfWrap(wEl, w, i > 0 ? words[i - 1] : (prevLastWord || ''), words[i + 1]);
       var ruleSet = [];
       Array.prototype.forEach.call(wEl.querySelectorAll('.tj'), function (sp) {
@@ -1827,6 +1842,24 @@
       .replace(/[\u0671\u0623\u0625\u0622]/g, '\u0627');
     if (MUQ_SEQ.indexOf(bare) < 0) return '';
     return MUQ_NAMES[bare] || '';
+  }
+
+  /* v434: مواضع السكت — علامة العرض بعد الكلمة (يسٓ ١ و نٓ ١)؛ النص نفسه ما اتغيّرش */
+  var SAKT_BADGE = { '36:1:0': 1, '68:1:0': 1 };
+  /* مواضع السكت المكتوبة في النص بعلامة ۜ */
+  var SAKT_TEXT = { '18:1': 1, '36:52': 1, '69:28': 1, '75:27': 1, '83:14': 1 };
+  function saktTextMark(sn, an) { return !!SAKT_TEXT[sn + ':' + an]; }
+  function saktBadge(sn, an, wi) { return !!SAKT_BADGE[sn + ':' + an + ':' + wi]; }
+  function openSaktCard(sn, an) {
+    var extra = (sn === 36 || sn === 68)
+      ? '<div class="wq-inline"><span class="iq-mark">۞</span><span><b>مع الإظهار</b><br><span class="wq-sm-desc">في «' + (sn === 36 ? 'يسٓ' : 'نٓ') + '» النون حرف هجاء لا حرف مبنى، فحقه الفصل عمّا بعده (انفصال حكمي)، فتُظهر النون عند الواو وصلاً — رواية حفص من طريق الشاطبية. ويجوز الإدغام بغنة من طريق طيبة النشر (وجه ثانٍ لا الأصل).</span></span></div>'
+      : '';
+    openSheet('<h3>سكتة</h3>' +
+      '<div class="section-sub">سورة ' + ar(sn) + ' · آية ' + ar(an) + '</div>' +
+      '<div class="rule-box"><div><b>سكتة</b> — وقف يسير بدون تنفّس بمقدار حركتين تقريبًا، ثم تُكمل القراءة من غير قطع المعنى. العلامة في المصحف: «س» صغيرة (ۜ).</div>' +
+      '<div class="wq-sm-desc" style="margin-top:6px">مواضع السكت الأربعة المشهورة في رواية حفص: الكهف ١ «عِوَجًا ۜ قَيِّمًا»، يس ٥٢ «مَرْقَدِنَا ۜ»، القيامة ٢٧ «مَنْ ۜ رَاقٍ»، المطففين ١٤ «بَلْ ۜ رَانَ»، ويُعدّ منها كذلك «مَالِيَهْ ۜ» (الحاقة ٢٨). وفي «يسٓ» و«نٓ» تُذكر مع إظهار النون عند الواو.</div></div>' +
+      extra +
+      '<div class="dua-src">المصادر: مصحف التجويد الملوّن (surahquran.com)، القول السديد في علم التجويد (alsunniah.com/book/4801/44).</div>');
   }
 
   /* v433: تنبيه إظهار نون «يسٓ» و«نٓ» عند واو ما بعدهما — رواية حفص من الشاطبية */
@@ -7612,7 +7645,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 433;
+  var APP_V = 434;
   function checkVersion() {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       if (!d || !d.v || d.v <= APP_V) { state.updateReady = 0; paintVersion(); return; }
@@ -7706,6 +7739,13 @@
 
   document.addEventListener('DOMContentLoaded', function () { boot(); try { watchDigits(); } catch (e) { } });
   document.addEventListener('click', function (ev) {
+    var sk = ev.target && ev.target.closest ? ev.target.closest('.sakt-mark, .sakt-badge') : null;
+    if (sk) {
+      ev.preventDefault(); ev.stopPropagation();
+      var ay = sk.closest ? sk.closest('.ayah') : null;
+      openSaktCard(ay ? +ay.dataset.s : (state.surah ? state.surah.n : 1), ay ? +ay.dataset.a : 1);
+      return;
+    }
     var b = ev.target && ev.target.closest ? ev.target.closest('[data-go-s]') : null;
     if (!b) return;
     ev.preventDefault(); ev.stopPropagation();
