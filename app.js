@@ -4745,11 +4745,15 @@
     }
   }
   function pgBindGestures() {
-    var stage = $('#pgstage');
+    /* v447: الإيماءة بتتسمع على عارض الصفحة كله (مش المسرح بس) — عشان السحب من تحت
+       أو من حواف الصفحة يشتغل برضه. عناصر التحكم (رقم الصفحة والأزرار) مستثناة. */
+    var stage = $('#pageview') || $('#pgstage');
     if (!stage) return;
     var d = null;
+    var isCtrl = function (t) { return !!(t && t.closest && t.closest('input, button, select, a, .pgjump')); };
     stage.addEventListener('pointerdown', function (e) {
       if (pgv.busy || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      if (isCtrl(e.target)) return;
       d = { x0: e.clientX, y0: e.clientY, t0: Date.now(), axis: null, dx: 0, dy: 0, id: e.pointerId };
       try { stage.setPointerCapture(e.pointerId); } catch (err) { }
     });
@@ -4775,7 +4779,8 @@
       var dt = Math.max(1, Date.now() - dd.t0);
       var delta = Math.abs(s.axis === 'x' ? dd.dx : dd.dy);
       var v = delta / dt;                       /* px/ms */
-      var goOn = delta > s.size * 0.16 || v > 0.35;
+      /* v447: الرأسي أسهل شوية من الأفقي (السحب لتحت/فوق = تقليب صفحة)، والأفقي زي ما هو */
+      var goOn = s.axis === 'y' ? (delta > s.size * 0.09 || v > 0.25) : (delta > s.size * 0.16 || v > 0.35);
       pgSlideEnd(goOn);
     };
     stage.addEventListener('pointerup', finish);
@@ -7779,7 +7784,7 @@
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
   /* v444: BUILD هو رقم الكود اللي شغال فعلاً على الجهاز — ده اللي بيتعرض في الشريط،
      مش رقم version.json (اللي بيبان دايماً جديد حتى لو الكود قديم). */
-  var BUILD = 446;
+  var BUILD = 447;
   var APP_V = BUILD;
   function checkVersion() {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
