@@ -7403,7 +7403,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 427;
+  var APP_V = 428;
   function checkVersion() {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       if (!d || !d.v || d.v <= APP_V) { state.updateReady = 0; paintVersion(); return; }
