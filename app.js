@@ -2556,6 +2556,7 @@
     var html = '<div class="drawer-head"><h3>الإعدادات</h3><button class="drawer-x" id="drawer-x" aria-label="إغلاق">×</button></div>';
     /* v234: قسم «عام» اتنقل للرئيسية — الإعدادات بقت لإعدادات التجويد بس */
     /* v400: لون المصحف بقى أول حاجة في الإعدادات — كانت تحت دليل الألوان فمحدش بيشوفها */
+    html += updBlockHtml();
     html += themeCirclesHtml(s);
     html += '<div id="set-tj"><div class="setting-block" id="blk-tajweed"><h4 class="tj-h4"><span class="tj-ic"><svg viewBox="0 0 24 24"><rect x="3.6" y="5" width="16.8" height="3.4" rx="1.7" fill="var(--tj-ghunnah)" stroke="none"/><rect x="3.6" y="10.3" width="16.8" height="3.4" rx="1.7" fill="var(--tj-iqlab)" stroke="none"/><rect x="3.6" y="15.6" width="16.8" height="3.4" rx="1.7" fill="var(--tj-idgham)" stroke="none"/></svg></span>تلوين التجويد</h4>' +
       '<div class="toggle-row"><span>تلوين أحكام التجويد</span>' +
@@ -2581,6 +2582,7 @@
       '<div class="hint">لو قفلته، الضغط على الكلمة مش هيفتح الحكم التجويدى خالص. الضغط التانى على نفس الكلمة بيقفل الحكم.</div></div></div>';
     openSheet(html, { drawer: true });
     wireGen();   /* أزرار الخلفية والخط والنمط جوه الإعدادات كانت مش مربوطة */
+    wireUpdateBlock();
     var dx = $('#drawer-x');
     if (dx) dx.addEventListener('click', closeSheet);
 
@@ -2651,6 +2653,101 @@
     { id: 'about', t: 'عن التطبيق', s: 'المصادر والتراخيص',
       i: '<circle cx="12" cy="12" r="8"/><path d="M12 11v5.5"/><circle cx="12" cy="8" r=".8"/>' }
   ];
+  /* ---------- v442: تحديث ذاتي بضغطة — للجهاز اللي الكاش القديم عالق فيه ---------- */
+  function updBlockHtml() {
+    return '<div class="setting-block" id="blk-update"><h4>تحديث التطبيق</h4>' +
+      '<div class="upd-row"><span>الإصدار اللي على جهازك</span><b id="upd-cur">' + APP_V + '</b></div>' +
+      '<div class="upd-row"><span>أحدث إصدار على السيرفر</span><b id="upd-remote">…</b></div>' +
+      '<div class="hint" id="upd-why">بنفحص حالة التحديث…</div>' +
+      '<button class="btn-line btn-upd" id="btn-hard-upd" type="button">تحديث التطبيق</button>' +
+      '<div class="hint" id="upd-confirm" hidden>مش هيتمسح منك حاجة: الختمات والأذكار والمفضلة وموضع القراءة والإعدادات كلها بتفضل زي ما هي. اللي بيتمسح هو ملفات النسخة القديمة من الكاش بس.</div>' +
+      '<div class="hint" id="upd-status"></div></div>';
+  }
+  function readCachedBuild() {
+    if (!('caches' in window)) return Promise.resolve('');
+    return caches.keys().then(function (ks) {
+      return Promise.all(ks.map(function (k) {
+        return caches.open(k).then(function (c) {
+          return c.match('index.html').then(function (r) { return r ? r.text() : ''; }).catch(function () { return ''; });
+        }).catch(function () { return ''; });
+      }));
+    }).then(function (all) {
+      for (var i = 0; i < all.length; i++) {
+        var m = /app\.js\?v=(\d+)/.exec(all[i] || '');
+        if (m) return m[1];
+      }
+      return '';
+    }).catch(function () { return ''; });
+  }
+  function probeUpdate() {
+    var remote = document.getElementById('upd-remote');
+    var why = document.getElementById('upd-why');
+    if (!remote || !why) return;
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      remote.textContent = (d && d.v) ? d.v : 'مش معروف';
+    }).catch(function () { remote.textContent = 'مفيش نت'; });
+    var regsP = (navigator.serviceWorker && navigator.serviceWorker.getRegistrations)
+      ? navigator.serviceWorker.getRegistrations().catch(function () { return []; })
+      : Promise.resolve([]);
+    Promise.all([regsP, readCachedBuild()]).then(function (r) {
+      var regs = r[0] || [], cached = r[1];
+      state.cachedBuild = cached;
+      var ctrl = navigator.serviceWorker && navigator.serviceWorker.controller;
+      var waiting = regs.filter(function (x) { return !!x.waiting; }).length;
+      var parts = [];
+      if (!ctrl) parts.push('مفيش service worker شغال على الجهاز ده');
+      if (!regs.length) parts.push('مفيش تسجيل قديم للكاش');
+      if (waiting) parts.push('في نسخة جديدة مستنية التفعيل (' + waiting + ')');
+      if (cached && +cached < APP_V) parts.push('النسخة المخزنة عندك ' + cached + ' — أقدم من الحالية');
+      if (!cached && regs.length) parts.push('مش قادر أقرا رقم النسخة المخزنة');
+      why.textContent = parts.length ? ('سبب التأخير: ' + parts.join(' · ')) : 'التحديث التلقائي شغال عادي — لو لسه شايف نسخة قديمة اضغط الزرار ده.';
+    }).catch(function () { why.textContent = ''; });
+  }
+  var hardUpdArmed = 0;
+  function wireUpdateBlock() {
+    var btn = document.getElementById('btn-hard-upd');
+    var conf = document.getElementById('upd-confirm');
+    if (!btn) return;
+    probeUpdate();
+    btn.addEventListener('click', function () {
+      if (!hardUpdArmed) {
+        hardUpdArmed = 1;
+        if (conf) conf.hidden = false;
+        btn.textContent = 'متأكد؟ اضغط تاني للتحديث';
+        btn.classList.add('armed');
+        setTimeout(function () { hardUpdArmed = 0; btn.classList.remove('armed'); btn.textContent = 'تحديث التطبيق'; if (conf) conf.hidden = true; }, 12000);
+        return;
+      }
+      hardUpdate();
+    });
+  }
+  /* بيمسح: تسجيلات السيرفس وركر + كاشات الموقع. مش بيلمس localStorage ولا IndexedDB
+     (الختمات، الأذكار، المفضلة، موضع القراءة، الإعدادات) */
+  function hardUpdate() {
+    var btn = document.getElementById('btn-hard-upd');
+    var st = document.getElementById('upd-status');
+    if (btn) { btn.disabled = true; btn.textContent = 'بنمسح النسخة القديمة…'; }
+    var jobs = [];
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+        jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
+          return Promise.all(rs.map(function (r) { return r.unregister().catch(function () { }); }));
+        }).catch(function () { }));
+      }
+    } catch (e) { }
+    if ('caches' in window) {
+      jobs.push(caches.keys().then(function (ks) {
+        return Promise.all(ks.map(function (k) { return caches.delete(k).catch(function () { }); }));
+      }).catch(function () { }));
+    }
+    Promise.all(jobs).then(function () {
+      if (st) st.textContent = 'اتمسحت النسخة القديمة — بنعيد فتح التطبيق على ' + APP_V + '…';
+      var u = 'index.html?fresh=' + Date.now();
+      setTimeout(function () {
+        try { location.replace(u); } catch (e) { location.href = u; }
+      }, 120);
+    });
+  }
   function diagHtml() {
     var L = state.last || {};
     var pos = L.s ? ('سورة ' + L.s + ' · آية ' + L.a + (L.p ? ' · صفحة ' + L.p : '') + (typeof L.off === 'number' ? ' · إزاحة ' + L.off + 'px' : '')) : 'مفيش موضع محفوظ';
@@ -2659,7 +2756,8 @@
       '<b>الموضع المحفوظ دلوقتي:</b> ' + esc(pos) + '<br>' +
       '<b>آخر استرجاع:</b> ' + esc(state.lastRestore || 'لسه مفيش') + '<br>' +
       '<b>وضع العرض:</b> ' + esc((state.settings.viewer === 'image' ? 'صور الصفحات' : 'نص')) + ' · ' + esc(state.settings.mode || 'scroll') + '<br>' +
-      '<b>service worker:</b> ' + esc(sw) + ' · الكاش: mushaf-v' + APP_V + '<br>' +
+      '<b>service worker:</b> ' + esc(sw) + ' · الكاش: mushaf-shell-v3<br>' +
+      '<b>نسخة index.html المخزنة:</b> ' + esc(state.cachedBuild || 'مش معروفة') + '<br>' +
       '<b>التمرير الحالي:</b> ' + Math.round(window.scrollY) + 'px' +
       ' · حماية الحفظ: ' + (state.restoreGraceUntil && Date.now() < state.restoreGraceUntil ? 'شغالة' : 'منتهية') +
       ' · مرات منع الكتابة: ' + (state.saveBlocked || 0) + '<br>' +
@@ -2720,7 +2818,8 @@
       '<b>التجويد:</b> تلوين أحكام التجويد من بيانات quran.com وTajweed Rule Corpus (Quranpedia).<br>' +
       'كل المصادر وتراخيصها في صفحة واحدة.</div>' +
       '<button class="btn-line" id="btn-sources-all" style="margin-top:10px">المصادر والتراخيص</button>' +
-      '<div class="about" id="diag-box" style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">' + diagHtml() + '</div></div>';
+      '</div>' + updBlockHtml() +
+      '<div class="setting-block"><div class="about" id="diag-box">' + diagHtml() + '</div></div>';
     html += '</div>';
     return html;
   }
@@ -2736,6 +2835,7 @@
     var row = GEN_ROWS.filter(function (r) { return r.id === id; })[0];
     openSheet('<h3>' + esc(row ? row.t : 'عام') + '</h3>' + genBlockHtml(id), { drawer: true });
     wireGen();
+    wireUpdateBlock();
   }
   function wireGen() {
     var rng = $('#rng-fs');
@@ -7674,7 +7774,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 441;
+  var APP_V = 442;
   function checkVersion() {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       if (!d || !d.v || d.v <= APP_V) { state.updateReady = 0; paintVersion(); return; }

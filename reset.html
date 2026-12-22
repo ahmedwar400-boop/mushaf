@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تحديث الذكر الحكيم</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: #f3ecdc; color: #241f18; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; padding: 22px; }
+  .card { width: 100%; max-width: 420px; background: #fffdf8; border: 1px solid #e2d8c2; border-radius: 18px;
+    padding: 22px 20px; box-shadow: 0 8px 26px rgba(0,0,0,.07); text-align: center; }
+  h1 { font-size: 19px; margin: 0 0 10px; }
+  p { font-size: 14.5px; line-height: 1.85; margin: 0 0 12px; color: #4a4136; }
+  .note { font-size: 13px; background: rgba(11,79,108,.08); border: 1px dashed #0b4f6c; border-radius: 12px;
+    padding: 9px 11px; color: #0b4f6c; margin-bottom: 14px; }
+  button { width: 100%; font: inherit; font-size: 16.5px; font-weight: 700; padding: 14px; border-radius: 14px;
+    border: 1.5px solid #0b4f6c; background: #0b4f6c; color: #fff; cursor: pointer; }
+  button:disabled { opacity: .65; }
+  #st { margin-top: 12px; font-size: 13.5px; color: #4a4136; min-height: 20px; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #0e1315; color: #f0e9da; }
+    .card { background: #151b1e; border-color: #26313a; box-shadow: none; }
+    p, #st { color: #c8c0b2; }
+    .note { background: rgba(159,227,255,.12); border-color: #9fe3ff; color: #9fe3ff; }
+    button { border-color: #9fe3ff; background: #9fe3ff; color: #0e1315; }
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>تحديث التطبيق</h1>
+  <p>الصفحة دي بتشيل النسخة القديمة المحفوظة على جهازك وتفتح التطبيق على أحدث إصدار.</p>
+  <div class="note">مش هيتمسح منك حاجة: الختمات والأذكار والمفضلة وموضع القراءة والإعدادات بتفضل زي ما هي. اللي بيتمسح هو ملفات النسخة القديمة من الكاش بس.</div>
+  <button id="go" type="button">اضغط للتحديث</button>
+  <div id="st"></div>
+</div>
+<script>
+(function () {
+  var btn = document.getElementById('go'), st = document.getElementById('st');
+  btn.addEventListener('click', function () {
+    btn.disabled = true; btn.textContent = 'بنمسح النسخة القديمة…';
+    var jobs = [];
+    if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+      jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
+        return Promise.all(rs.map(function (r) { return r.unregister().catch(function () { }); }));
+      }).catch(function () { }));
+    }
+    if ('caches' in window) {
+      jobs.push(caches.keys().then(function (ks) {
+        return Promise.all(ks.map(function (k) { return caches.delete(k).catch(function () { }); }));
+      }).catch(function () { }));
+    }
+    Promise.all(jobs).then(function () {
+      st.textContent = 'تم — بنفتح التطبيق من جديد…';
+      setTimeout(function () { location.replace('index.html?fresh=' + Date.now()); }, 200);
+    });
+  });
+})();
+</script>
+</body>
+</html>
