@@ -28,6 +28,7 @@
     ghunnah: ['غنة', 'غنّة بمقدار حركتين عند النون أو الميم المشدّدة.'],
     ikhafa: ['إخفاء', 'إخفاء النون الساكنة أو التنوين عند حروف الإخفاء مع غنّة.'],
     ikhafa_shafawi: ['إخفاء شفوي', 'إخفاء الميم الساكنة عند الباء مع غنّة.'],
+    izhar_shafawi: ['إظهار شفوي', 'إظهار الميم الساكنة عند أي حرف غير الباء والميم، من غير غنّة.'],
     idgham_ghunnah: ['إدغام بغنة', 'إدغام النون الساكنة أو التنوين في (ي، ن، م، و) مع غنّة.'],
     idgham_wo_ghunnah: ['إدغام بغير غنة', 'إدغام النون الساكنة أو التنوين في (ل، ر) بغير غنّة.'],
     idgham_shafawi: ['إدغام شفوي', 'إدغام الميم الساكنة في الميم.'],
@@ -1822,6 +1823,34 @@
     return { key: key, next: f };
   }
 
+  /* v454: الإظهار الشفوي — ميم ساكنة بعدها حرف غير الباء والميم (بطلب أحمد: الحكم في البطاقة بس،
+     من غير أي لون أو علامة في الصفحة). */
+  function shafawiRule(w, nextWord) {
+    if (!w) return null;
+    var bases = [], i;
+    for (i = 0; i < w.length; i++) if (!isMarkCh(w[i])) bases.push({ ch: w[i], i: i });
+    for (var b = 0; b < bases.length; b++) {
+      if (bases[b].ch !== '\u0645') continue;
+      var start = bases[b].i + 1;
+      var end = (b + 1 < bases.length) ? bases[b + 1].i : w.length;
+      var trail = w.slice(start, end);
+      var sakin = /[\u0652\u06E1]/.test(trail) || !/[\u064E\u064F\u0650\u0651]/.test(trail);
+      if (!sakin) continue;
+      var nxt = (b + 1 < bases.length) ? bases[b + 1].ch : null;
+      var where = 'word';
+      if (!nxt && nextWord) {
+        for (var k = 0; k < nextWord.length; k++) {
+          if (!isMarkCh(nextWord[k])) { nxt = nextWord[k]; where = 'boundary'; break; }
+        }
+      }
+      if (!nxt) continue;
+      if (nxt === '\u0628' || nxt === '\u0645') continue;      /* إخفاء أو إدغام شفوي — لهم أحكامهم */
+      if (nxt === '\u0671' || nxt === '\u0627') continue;      /* همزة وصل: مفيش حكم */
+      return { next: nxt, where: where };
+    }
+    return null;
+  }
+
   function endsWithShadda(w) {
     var last = -1, i;
     for (i = 0; i < w.length; i++) { if (!isMarkCh(w[i])) last = i; }
@@ -1949,13 +1978,14 @@
             '<span class="wq-sm-desc">' + esc(iqWhy(iq)) + '</span></span></div>';
         }
       }
+      var shaf = shafawiRule(w, nextWord);
       var muqOpen = muqattaaOpening(sn, a, wordIdx, w);
       if (muqOpen) {
         html += '<div class="rule-box"><div><b>مدّ لازم في اسم الحرف</b> — الحروف المقطّعة بتتقرا بأسمائها: «' + esc(muqOpen) +
           '»، والمدّ اللازم في اسم الحرف بمقدار ٦ حركات. الحرف المكتوب نفسه مش متلوّن، لأن الحكم في اسمه مش في رسمه.</div>' +
           fawatihNote(sn, a) + '</div>';
       }
-      if (!muqOpen && !rules.length && !(nextWord && iqBoundary(w, nextWord) && iqBoundary(w, nextWord).kind !== 'متباعدان')) {
+      if (!muqOpen && !rules.length && !shaf && !(nextWord && iqBoundary(w, nextWord) && iqBoundary(w, nextWord).kind !== 'متباعدان')) {
         html += '<div class="rule-box"><div>مفيش حكم تجويدي في الكلمة دي</div></div>';
       }
       if (rules.length) {
@@ -1981,6 +2011,12 @@
         html += '</div>';
       }
       /* v289: حكم التفخيم والترقيق في البطاقة نفسها، مع حكم التجويد (وضع النص ووضع الصفحات) */
+      if (shaf) {
+        html += '<div class="wq-inline iq-box"><span class="iq-mark">\u25CC</span><span><b>إظهار شفوي</b> — ' + RULES.izhar_shafawi[1] + '<br>' +
+          '<span class="wq-sm-desc">الميم الساكنة قبل «' + esc(shaf.next) + '»' +
+          (shaf.where === 'boundary' ? ' في أول الكلمة اللي بعدها' : ' في نفس الكلمة') + ' — تُظهر بلا غنّة.</span><br>' +
+          '<span class="wq-sm-desc">تحفة الأطفال · باب الميم الساكنة: «والثالث الإظهار فى البقية … من أحرف وسمها شفويه»</span></span></div>';
+      }
       var prevW = wordIdx > 0 ? (words[wordIdx - 1] || '') : '';
       /* v359: أول كلمة في الآية — ناخد آخر كلمة من الآية اللي قبلها عشان حكم الراء ولام الجلالة */
       if (!prevW) {
@@ -7784,7 +7820,7 @@
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
   /* v444: BUILD هو رقم الكود اللي شغال فعلاً على الجهاز — ده اللي بيتعرض في الشريط،
      مش رقم version.json (اللي بيبان دايماً جديد حتى لو الكود قديم). */
-  var BUILD = 453;
+  var BUILD = 454;
   var APP_V = BUILD;
   function checkVersion() {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
