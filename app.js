@@ -1196,6 +1196,19 @@
     setTimeout(function () { if (box) { box.style.opacity = '1'; } }, 220);
     return true;
   }
+  /* v425: الرجوع للسورة اللي قبلها — كان مستحيل في وضع التمرير (السحب لتحت مكانش بيعمل حاجة) */
+  function goPrevSurah() {
+    var n = state.surah ? state.surah.n : 0;
+    if (!n || n <= 1) return false;
+    var box = $('#mushaf');
+    if (box) { box.style.transition = 'opacity .12s ease'; box.style.opacity = '.35'; }
+    openSurah(n - 1, null);
+    setTimeout(function () {
+      window.scrollTo(0, document.documentElement.scrollHeight);
+      if (box) box.style.opacity = '1';
+    }, 120);
+    return true;
+  }
   function bindSurahContinue() {
     if (surahContinueBound) return;
     surahContinueBound = true;
@@ -1211,10 +1224,14 @@
     var inRead = function () {
       return document.body.dataset.view === 'read' && !document.body.classList.contains('pgmode');
     };
+    var atEnd0 = false, atTop0 = false;
     surface.addEventListener('touchstart', function (e) {
       if (ignore(e.target)) { sy = null; return; }
       sy = (e.touches && e.touches.length === 1) ? e.touches[0].clientY : null;
       sMoved = false;
+      /* v425: نقرر من وضع الصفحة قبل ما السحب يبدأ */
+      atEnd0 = nearSurahEnd(4);
+      atTop0 = window.scrollY <= 4;
     }, { passive: true });
     surface.addEventListener('touchmove', function (e) {
       if (sy !== null && e.touches && e.touches.length === 1 && Math.abs(e.touches[0].clientY - sy) > 12) sMoved = true;
@@ -1222,15 +1239,23 @@
     surface.addEventListener('touchend', function (e) {
       if (sy === null || !e.changedTouches || !e.changedTouches.length) return;
       var dy = e.changedTouches[0].clientY - sy; sy = null;
-      if (dy > -40 || !sMoved) return;                    /* لازم سحب حقيقي لفوق */
+      if (!sMoved || Math.abs(dy) < 40) return;            /* لازم سحب حقيقي */
       if (!inRead()) return;
-      if (!nearSurahEnd(220)) return;                     /* قريب من آخر السورة (مش لازم يكون ملزوق في الآخر) */
+      /* v425: السحب لتحت عند أول السورة يرجّع للسورة اللي قبلها */
+      if (dy > 40) {
+        if (atTop0) goPrevSurah();
+        return;
+      }
+      /* v425: ممنوع ننقل للسورة اللي بعدها غير لما يكون القارئ في آخر السورة فعلاً —
+         قبل كده كان بيكفي إنه يكون قريب ٢٢٠px، فكان بيقطع آخر آيات النساء */
+      if (!atEnd0) return;
       goNextSurah();
     }, { passive: true });
     /* عجلة الماوس/اللمس الدقيق: نفس السلوك عند آخر السورة */
     host.addEventListener('wheel', function (e) {
       if (document.body.classList.contains('pgmode')) return;
-      if (e.deltaY > 4 && nearSurahEnd(40)) goNextSurah();
+      if (e.deltaY > 4 && nearSurahEnd(4)) goNextSurah();
+      else if (e.deltaY < -4 && window.scrollY <= 4) goPrevSurah();
     }, { passive: true });
     /* تحميل مسبق للسورة الجاية قبل ما نوصل للآخر */
     window.addEventListener('scroll', function () {
@@ -7338,7 +7363,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 424;
+  var APP_V = 425;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
