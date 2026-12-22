@@ -806,11 +806,12 @@
   }
   window.addEventListener('error', function (e) {
     try { console.error('[mushaf]', e.message, e.filename + ':' + e.lineno); } catch (x) { }
-    showFail('حصل خطأ غير متوقع: ' + (e.message || ''));
+    try { if (document.body.getAttribute('data-view') === 'read') showFail('حصل خطأ غير متوقع: ' + (e.message || '')); } catch (x) { }
   });
   window.addEventListener('unhandledrejection', function (e) {
     try { console.error('[mushaf promise]', e.reason); } catch (x) { }
-    showFail('حصل خطأ في تحميل البيانات. جرّب تاني.');
+    /* v419: مفيش مودال لطلبات الخلفية — الرسالة للقارئ بس */
+    try { if (document.body.getAttribute('data-view') === 'read') showFail('حصل خطأ في تحميل البيانات. جرّب تاني.'); } catch (x) { }
   });
 
   function openSurah(n, ayah) {
@@ -867,7 +868,7 @@
       };
       (window.requestAnimationFrame || function (f) { setTimeout(f, 16); })(_after);
     }).catch(function () {
-      try { showFail('مش قادر أحمّل بيانات السورة. اتأكد من النت أو نزّل المصحف كامل من الإعدادات، وجرّب تاني.'); } catch (e) { }
+      try { if (document.body.getAttribute('data-view') === 'read') showFail('مش قادر أحمّل بيانات السورة. اتأكد من النت أو نزّل المصحف كامل من الإعدادات، وجرّب تاني.'); } catch (e) { }
       openSheet('<h3>مش قادر أحمّل السورة</h3><p class="about">اتأكد إن فيه إنترنت، أو نزّل المصحف كامل من الإعدادات للاستخدام بدون نت.</p>');
     });
   }
@@ -5324,6 +5325,17 @@
       sb.setAttribute('aria-pressed', on ? 'true' : 'false');
     }
     /* v418: زراير السابق/التالي اتشالت — نتحقق من وجودها قبل ضبط الحالة */
+    /* v419: درع التقدّم جنب عدّاد الذكر */
+    (function () {
+      var fill = document.getElementById('dh-shield-fill'), wrap = document.getElementById('dh-shield');
+      if (!fill || !wrap) return;
+      var frac = e.total ? (state.dhikr.idx + 1) / e.total : 0;
+      var H = 26.8, h = Math.max(0.8, Math.min(H, frac * H));
+      fill.setAttribute('y', (28 - h).toFixed(2));
+      fill.setAttribute('height', h.toFixed(2));
+      wrap.classList.toggle('done', frac >= 0.999);
+      wrap.setAttribute('title', 'التقدّم: ' + (state.dhikr.idx + 1) + ' من ' + e.total);
+    })();
     var pvBtn = $('#dh-prev'), nxBtn = $('#dh-next');
     if (pvBtn) pvBtn.disabled = state.dhikr.idx === 0;
     if (nxBtn) nxBtn.disabled = state.dhikr.idx >= e.total - 1;
@@ -7297,7 +7309,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 418;
+  var APP_V = 419;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {

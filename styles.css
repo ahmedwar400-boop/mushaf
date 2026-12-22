@@ -1303,6 +1303,11 @@ body[data-theme="blue"] .vthumb { border-color: #3a3326; }
 #view-quiz .dua-src { margin-top: 8px; font-size: 11px; }
 
 /* ---------- حجم خط الذكر ---------- */
+.dh-poswrap { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); }
+.dh-shield { display: inline-flex; align-items: center; color: var(--accent); opacity: .95; transition: opacity .2s; }
+.dh-shield rect#dh-shield-fill { transition: y .35s ease, height .35s ease; }
+.dh-shield.done { color: var(--gold); animation: shglow 1.2s ease-out 2; }
+@keyframes shglow { 0% { filter: drop-shadow(0 0 0 rgba(0,0,0,0)); } 40% { filter: drop-shadow(0 0 5px currentColor); } 100% { filter: drop-shadow(0 0 0 rgba(0,0,0,0)); } }
 .dh-head-actions { display: inline-flex; align-items: center; gap: 6px; }
 .aa-btn { font: inherit; font-size: 14px; font-weight: 700; line-height: 1; padding: 7px 9px; border-radius: 10px;
   border: 1px solid var(--line); background: var(--card); color: var(--accent); cursor: pointer; }
@@ -2068,3 +2073,27 @@ body.sheet-open .fs-hud, .sheet:not([hidden]) ~ .fs-hud { display: none; }
 .wt-mean > span.wt-none { font-size: 13px; color: var(--muted); }
 /* شيبس الكلمات: مفيش قص ولا ellipsis — الالتفاف على حدود الكلمة الكاملة بس */
 .wt-word { max-width: 100%; white-space: normal; overflow: visible; text-overflow: clip; }
+
+/* ===== v419: تنسيق صفحة الأذكار كوحدة واحدة (نفس بالِت المصحف وزواياه وظلاله) ===== */
+#view-dhikr { padding: 0 12px; }
+.dh-head { margin: 4px 0 12px; gap: 8px; align-items: center; }
+.dh-head .ghost-btn { max-width: 46%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dh-poswrap { flex: 0 0 auto; gap: 5px; }
+.dh-pos { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.dh-shield svg { display: block; }
+.dh-head-actions { gap: 8px; }
+.aa-btn, .dh-head .star-btn { width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; }
+.aa-btn { font-size: 13.5px; }
+.dh-fs { margin: 0 0 12px; padding: 9px 12px; border-radius: var(--radius); box-shadow: var(--shadow); }
+.dh-card { border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 15px 16px; }
+.dh-text { line-height: 2.1; }
+.dh-surah { margin: 12px 0 14px; padding: 12px 13px 14px; border-radius: var(--radius);
+  background: color-mix(in srgb, var(--card) 55%, transparent); }
+.dh-surah + .dh-surah { margin-top: 16px; }
+.dh-surah-h { font-size: .82em; color: var(--gold); letter-spacing: .01em; }
+.dh-basmala { font-size: .9em; margin: 2px 0 10px; }
+.dh-surah-t { line-height: 2.1; }
+.dh-part-t { margin: 12px 0 4px; color: var(--muted); font-size: .95em; }
+.dh-ref { margin-top: 14px; padding-top: 12px; }
+.dh-counter { margin-top: 18px; }
+.dh-count { box-shadow: var(--shadow); }
