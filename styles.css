@@ -2179,3 +2179,7 @@ body[data-theme="blue"] .btn-line.btn-upd {
 body[data-theme="night"] .btn-line.btn-upd.armed,
 body[data-theme="wine"] .btn-line.btn-upd.armed,
 body[data-theme="blue"] .btn-line.btn-upd.armed { background: #9fe3ff; color: #0e1315; }
+
+/* v448: إيماءة التقليب في عارض الصفحات — touch-action على العارض كله عشان المتصفح مايسرقش السحب */
+#pageview { touch-action: none; }
+#pageview .pgjump, #pageview .pgjump * { touch-action: auto; }
