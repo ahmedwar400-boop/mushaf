@@ -1835,9 +1835,16 @@
       var words = a.t.split(' ');
       var w = words[wordIdx] || '';
       if (!nextWord && words[wordIdx + 1]) nextWord = words[wordIdx + 1].replace(/[\u06D6-\u06ED]/g, '');
-      var meaning = null;
+      /* v431: لو للكلمة معنى لوحدها نعرضه؛ ولو المصدر ربط المعنى بمجموعة كلمات نعرضه
+         بس بنوضّح إنه معنى التركيب (زي «قِنْوَانٌ دَانِيَةٌ» في الأنعام ٩٩) */
+      var meaning = null, meaningSpan = null;
       (a.m || []).forEach(function (m) {
-        if (wordIdx >= m[0] && wordIdx <= m[1] && !meaning) meaning = m[2];
+        if (wordIdx < m[0] || wordIdx > m[1]) return;
+        var single = (m[0] === m[1]);
+        if (!meaning || (single && meaningSpan && meaningSpan[0] !== meaningSpan[1])) {
+          meaning = m[2];
+          meaningSpan = [m[0], m[1]];
+        }
       });
       /* الأحكام من الكلمة اللي اتلمست نفسها، مش من الآية كلها */
       var rules = [];
@@ -1855,9 +1862,16 @@
       var JOIN_RULES = { idgham_ghunnah: 1, idgham_wo_ghunnah: 1, iqlab: 1, ikhafa: 1 };
       var showNext = !!(nextWord && ((bnd && JOIN_RULES[bnd.key]) || (iqPre && iqPre.kind !== 'متباعدان')));
       var html = '<div class="word-card">';
-      html += '<div class="word-big' + (showNext ? ' word-big2' : '') + '">' + esc(w) + (showNext ? ' ' + esc(nextWord) : '') + '</div>';
+      /* v431: عنوان البطاقة = الكلمة اللي اتلمست بس، دايمًا. الحكم على الحدّ بين الكلمتين
+         بيتشرح في بوكس الحكم تحت («بين الكلمتين: آخر … + أول …») */
+      html += '<div class="word-big">' + esc(w) + '</div>';
       if (meaning) {
-        html += '<div class="meaning">' + esc(meaning) + '</div>';
+        if (meaningSpan && meaningSpan[1] > meaningSpan[0]) {
+          var spanWords = words.slice(meaningSpan[0], meaningSpan[1] + 1).join(' ');
+          html += '<div class="meaning"><span class="m-span">معنى «' + esc(spanWords) + '» مع بعض:</span> ' + esc(meaning) + '</div>';
+        } else {
+          html += '<div class="meaning">' + esc(meaning) + '</div>';
+        }
       }
       html += '<div class="ref">سورة ' + esc(d.name) + ' · آية ' + ar(a.n) + '</div>';
       /* علامة وقف على الكلمة دي؟ نعرض معناها من قسم الوقف والابتداء */
@@ -7583,7 +7597,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 430;
+  var APP_V = 431;
   function checkVersion() {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       if (!d || !d.v || d.v <= APP_V) { state.updateReady = 0; paintVersion(); return; }
