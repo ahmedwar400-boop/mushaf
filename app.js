@@ -18,6 +18,12 @@
     'madda_normal', 'madda_permissible', 'madda_obligatory', 'madda_necessary',
     'ham_wasl', 'laam_shamsiyah', 'slnt', 'izhar'];
 
+  /* v421: مفاتيح الألوان اللي بتتلوّن فعلاً في الصفحة — من غير تسميات بطاقة الكلمة المكرّرة */
+  var TJ_LEGEND = ['ghunnah', 'ikhafa', 'ikhafa_shafawi', 'idgham_ghunnah', 'idgham_wo_ghunnah',
+    'idgham_shafawi', 'idgham_mutajanisayn', 'idgham_mutaqaribayn', 'izhar_halqi', 'iqlab', 'qalaqah',
+    'madda_normal', 'madda_permissible', 'madda_obligatory', 'madda_necessary',
+    'ham_wasl', 'laam_shamsiyah', 'slnt'];
+
   var RULES = {
     ghunnah: ['غنة', 'غنّة بمقدار حركتين عند النون أو الميم المشدّدة.'],
     ikhafa: ['إخفاء', 'إخفاء النون الساكنة أو التنوين عند حروف الإخفاء مع غنّة.'],
@@ -30,8 +36,8 @@
     idgham_mutaqaribayn: ['إدغام متقاربين', 'إدغام حرفين تقاربا مخرجًا وصفة.'],
     iqlab: ['إقلاب', 'إقلاب النون الساكنة أو التنوين ميمًا عند الباء مع غنّة.'],
     qalaqah: ['قلقلة', 'اضطراب الحرف عند سكونه في (ق، ط، ب، ج، د).'],
-    madda_normal: ['مد طبيعي', 'مدّ بمقدار حركتين.'],
-    madda_permissible: ['مدّ جائز', 'مدّ منفصل أو عارض للسكون — يُفصّل عند الكلمة.'],
+    madda_normal: ['مدّ طبيعي', 'مدّ أصلي حركتان، لا يتوقف على همز ولا سكون.'],
+    madda_permissible: ['مدّ جائز', 'مدّ منفصل (٤ أو ٥ حركات) أو عارض للسكون واللين وقفًا (٢ أو ٤ أو ٦) — الحكم واحد في التلوين، والتفصيل في بطاقة الكلمة.'],
     madda_obligatory: ['مدّ متصل', 'مدّ متصل بمقدار ٤ أو ٥ حركات، ولا يجوز قصره.'],
     madda_necessary: ['مدّ لازم', 'مدّ لازم بمقدار ٦ حركات.'],
     madda_none: ['مدّ طبيعي ولين وعارض', 'تُذكر في بطاقة الكلمة فقط من غير تلوين في الصفحة.'],
@@ -2206,7 +2212,7 @@
       '<label class="switch"><input type="checkbox" id="chk-tafkhim-legend"' + (state.settings.tafkhim ? ' checked' : '') + '><span class="track"></span></label></div>' +
       '<div class="legend-row"><span class="legend-swatch tf-legend">■</span>' +
       '<span><b>المفخّم</b> — لون واحد لحروف الاستعلاء والراء المفخمة ولام لفظ الجلالة، والمرقق بلون النص</span></div>';
-    Object.keys(RULES).filter(function (k) { return k !== 'madda_none'; }).forEach(function (k) {
+    TJ_LEGEND.forEach(function (k) {
       html += '<div class="legend-row"><span class="legend-swatch tj-' + k + '">■</span>' +
         '<span><b>' + RULES[k][0] + '</b> — ' + RULES[k][1] + '</span></div>';
     });
@@ -2386,7 +2392,7 @@
     html += '<div id="set-tj"><div class="setting-block" id="blk-tajweed"><h4 class="tj-h4"><span class="tj-ic"><svg viewBox="0 0 24 24"><rect x="3.6" y="5" width="16.8" height="3.4" rx="1.7" fill="var(--tj-ghunnah)" stroke="none"/><rect x="3.6" y="10.3" width="16.8" height="3.4" rx="1.7" fill="var(--tj-iqlab)" stroke="none"/><rect x="3.6" y="15.6" width="16.8" height="3.4" rx="1.7" fill="var(--tj-idgham)" stroke="none"/></svg></span>تلوين التجويد</h4>' +
       '<div class="toggle-row"><span>تلوين أحكام التجويد</span>' +
       '<label class="switch"><input type="checkbox" id="chk-tajweed"' + (s.tajweed ? ' checked' : '') + '><span class="track"></span></label></div>' +
-      '<div class="tj-key">' + Object.keys(RULES).filter(function (k) { return k !== 'madda_none'; }).map(function (k) {
+      '<div class="tj-key">' + TJ_LEGEND.map(function (k) {
         return '<span class="tj-legend-i"><i class="tj-' + k + '">■</i>' + RULES[k][0] + '</span>';
       }).join('') + '</div>' +
       '<div class="toggle-row" style="margin-top:10px"><span>تلوين التفخيم والترقيق (حروف الاستعلاء والراء ولام لفظ الجلالة)</span>' +
@@ -7309,7 +7315,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 420;
+  var APP_V = 421;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
