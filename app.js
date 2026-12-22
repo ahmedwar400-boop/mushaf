@@ -1963,6 +1963,14 @@
         rules.forEach(function (r) {
           if (!RULES[r]) return;
           html += '<div><b>' + RULES[r][0] + '</b> — ' + RULES[r][1] + '</div>';
+          /* v440: بيت تحفة الأطفال الخاص بالحكم — شطران في سطر واحد + مرجعه، والضغط يفتح شرحه */
+          if (r === 'izhar_mutlaq') {
+            html += '<button class="card-bayt" id="card-bayt-mutlaq" type="button" aria-label="شرح بيت تحفة الأطفال">' +
+              '<span class="cb-half cb-sadr">إِلَّا إِذَا كَانَا بِكِلْمَةٍ فَلَا</span>' +
+              '<span class="cb-sep">…</span>' +
+              '<span class="cb-half cb-ajuz">تُدْغِمْ كَدُنْيَا ثُمَّ صِنْوَانٍ تَلَا</span>' +
+              '<span class="cb-ref">تحفة الأطفال · باب النون الساكنة والتنوين · البيت ١١ · اضغط للشرح</span></button>';
+          }
           if (r === 'ghunnah' && endsWithShadda(w)) {
             html += '<div class="wq-sm-desc" style="margin:4px 0 2px">الحرف المشدّد هنا أصله حرفان مدغمان: الأول ساكن والثاني متحرك — وده اللي بيدّي الغنة حركتين، ومفيش حكم تاني على الحرف نفسه.</div>';
           }
@@ -2006,6 +2014,8 @@
       html += '<button class="btn-primary" data-tafsir="' + a.n + '" data-s="' + sn + '">التفسير الميسر للآية</button>';
       html += '</div>';
       openSheet(html);
+      var cbm = document.getElementById('card-bayt-mutlaq');
+      if (cbm) cbm.addEventListener('click', function () { openTuhfaBayt(11); });
     }).catch(function () {
       try { showFail('مش قادر أحمّل بيانات السورة. اتأكد من النت وجرّب تاني.'); } catch (e) { }
       openSheet('<h3>مش قادر أحمّل السورة</h3><p class="about">اتأكد إن فيه إنترنت.</p>');
@@ -4340,6 +4350,21 @@
   }
 
   /* ---------- تبويبات شرح المتون: بيت واحد، أو الباب كامل ---------- */
+  /* v440: فتح شرح بيت تحفة الأطفال من بطاقة الكلمة (البيت ١١ — الإظهار المطلق) */
+  function openTuhfaBayt(n) {
+    var go = function () {
+      var texts = (state.mutun && state.mutun.texts) || [];
+      var t = texts.filter(function (x) { return x.id === 'tuhfa'; })[0] || texts[0];
+      if (!t) return;
+      var v = (t.verses || []).filter(function (x) { return x.n === n; })[0];
+      if (!v) return;
+      var bab = { bab: v.b || 'النون الساكنة والتنوين', from: 7, to: 16, sh: null };
+      openBaytSheet(t, v, bab);
+    };
+    if (state.mutun) { go(); return; }
+    fetch('data/mutun.json').then(function (r) { return r.json(); }).then(function (d) { state.mutun = d; go(); }).catch(function () { });
+  }
+
   function openBaytSheet(t, v, bab) {
     var html = '<h3>شرح البيت ' + ar(v.n) + '</h3>' +
       '<div class="section-sub">' + esc(t.name) + ' · ' + esc(bab.bab) + '</div>' +
@@ -7649,7 +7674,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 439;
+  var APP_V = 440;
   function checkVersion() {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       if (!d || !d.v || d.v <= APP_V) { state.updateReady = 0; paintVersion(); return; }
