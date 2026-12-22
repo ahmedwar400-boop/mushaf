@@ -1772,6 +1772,23 @@
     return w.slice(last + 1).indexOf('\u0651') >= 0;
   }
 
+  /* v422: فواتح السور — الحكم في اسم الحرف مش في رسمه، فبيتقال في بطاقة الكلمة بالكلام من غير تلوين */
+  var MUQ_SEQ = ['الم', 'المص', 'المر', 'الر', 'كهيعص', 'طه', 'طسم', 'طس', 'يس', 'ص', 'حم', 'عسق', 'ق', 'ن'];
+  var MUQ_NAMES = {
+    'الم': 'أَلِفْ لَامْ مِيمْ', 'المص': 'أَلِفْ لَامْ مِيمْ صَادْ', 'المر': 'أَلِفْ لَامْ مِيمْ رَاءْ',
+    'الر': 'أَلِفْ لَامْ رَاءْ', 'كهيعص': 'كَافْ هَاءْ يَاءْ عَيْنْ صَادْ', 'طه': 'طَاءْ هَاءْ',
+    'طسم': 'طَاءْ سِينْ مِيمْ', 'طس': 'طَاءْ سِينْ', 'يس': 'يَاءْ سِينْ', 'ص': 'صَادْ',
+    'حم': 'حَاءْ مِيمْ', 'عسق': 'عَيْنْ سِينْ قَافْ', 'ق': 'قَافْ', 'ن': 'نُونْ'
+  };
+  function muqattaaOpening(sn, a, wordIdx, w) {
+    if (wordIdx !== 0 || !a) return '';
+    if (!(a.n === 1 || (sn === 42 && a.n === 2))) return '';
+    var bare = String(w || '').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u08F0-\u08F2\u08F3-\u08F9]/g, '')
+      .replace(/[\u0671\u0623\u0625\u0622]/g, '\u0627');
+    if (MUQ_SEQ.indexOf(bare) < 0) return '';
+    return MUQ_NAMES[bare] || '';
+  }
+
   function openWord(sn, ayahNum, wordIdx, tjKeys, nextWord) {
     if (!sn) return;
     surahData(sn).then(function (d) {
@@ -1821,7 +1838,12 @@
             '<span class="wq-sm-desc">' + esc(iqWhy(iq)) + '</span></span></div>';
         }
       }
-      if (!rules.length && !(nextWord && iqBoundary(w, nextWord) && iqBoundary(w, nextWord).kind !== 'متباعدان')) {
+      var muqOpen = muqattaaOpening(sn, a, wordIdx, w);
+      if (muqOpen) {
+        html += '<div class="rule-box"><div><b>مدّ لازم في اسم الحرف</b> — الحروف المقطّعة بتتقرا بأسمائها: «' + esc(muqOpen) +
+          '»، والمدّ اللازم في اسم الحرف بمقدار ٦ حركات. الحرف المكتوب نفسه مش متلوّن، لأن الحكم في اسمه مش في رسمه.</div></div>';
+      }
+      if (!muqOpen && !rules.length && !(nextWord && iqBoundary(w, nextWord) && iqBoundary(w, nextWord).kind !== 'متباعدان')) {
         html += '<div class="rule-box"><div>مفيش حكم تجويدي في الكلمة دي</div></div>';
       }
       if (rules.length) {
@@ -7315,7 +7337,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 421;
+  var APP_V = 422;
   function checkVersion() {
     var bust = 'version.json?t=' + Date.now();
     fetch(bust, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
