@@ -1829,6 +1829,18 @@
     return MUQ_NAMES[bare] || '';
   }
 
+  /* v433: تنبيه إظهار نون «يسٓ» و«نٓ» عند واو ما بعدهما — رواية حفص من الشاطبية */
+  function fawatihNote(sn, a) {
+    if (!a || a.n !== 1) return '';
+    if (sn === 36) {
+      return '<div style="margin-top:8px"><b>إظهار فواتح السور</b> — نون «سِينْ» في «يسٓ» حرف هجاء لا حرف مبنى، فحقه الفصل عمّا بعده (انفصال حكمي)، فتُظهر النون عند واو «وَٱلْقُرْءَانِ» وصلاً كما تُظهر وقفًا — رواية حفص من طريق الشاطبية. ويجوز الإدغام بغنة من طريق طيبة النشر (وجه ثانٍ لا الأصل). المصدر: مصحف التجويد الملوّن (surahquran.com/mushaf-tajweed-36-page-1.html)، القول السديد في علم التجويد (alsunniah.com/book/4801/44).</div>';
+    }
+    if (sn === 68) {
+      return '<div style="margin-top:8px"><b>إظهار فواتح السور</b> — نون «نٓ» حرف هجاء لا حرف مبنى، فحقه الفصل عمّا بعده (انفصال حكمي)، فتُظهر النون عند واو «وَٱلْقَلَمِ» وصلاً — رواية حفص من طريق الشاطبية. ويجوز الإدغام بغنة من طريق طيبة النشر (وجه ثانٍ لا الأصل).</div>';
+    }
+    return '';
+  }
+
   function openWord(sn, ayahNum, wordIdx, tjKeys, nextWord) {
     if (!sn) return;
     surahData(sn).then(function (d) {
@@ -1903,7 +1915,8 @@
       var muqOpen = muqattaaOpening(sn, a, wordIdx, w);
       if (muqOpen) {
         html += '<div class="rule-box"><div><b>مدّ لازم في اسم الحرف</b> — الحروف المقطّعة بتتقرا بأسمائها: «' + esc(muqOpen) +
-          '»، والمدّ اللازم في اسم الحرف بمقدار ٦ حركات. الحرف المكتوب نفسه مش متلوّن، لأن الحكم في اسمه مش في رسمه.</div></div>';
+          '»، والمدّ اللازم في اسم الحرف بمقدار ٦ حركات. الحرف المكتوب نفسه مش متلوّن، لأن الحكم في اسمه مش في رسمه.</div>' +
+          fawatihNote(sn, a) + '</div>';
       }
       if (!muqOpen && !rules.length && !(nextWord && iqBoundary(w, nextWord) && iqBoundary(w, nextWord).kind !== 'متباعدان')) {
         html += '<div class="rule-box"><div>مفيش حكم تجويدي في الكلمة دي</div></div>';
@@ -7599,7 +7612,7 @@
   }
 
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
-  var APP_V = 432;
+  var APP_V = 433;
   function checkVersion() {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       if (!d || !d.v || d.v <= APP_V) { state.updateReady = 0; paintVersion(); return; }
