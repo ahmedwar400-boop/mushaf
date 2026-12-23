@@ -538,7 +538,7 @@ body[data-theme="blue"] .chip.active { color: #0c1113; }
 .play-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 .ayah.playing { background: color-mix(in srgb, var(--accent) 14%, transparent); border-radius: 6px; }
 .player {
-  position: fixed; inset-inline: 12px; bottom: calc(64px + env(safe-area-inset-bottom)); z-index: 50;
+  position: fixed; inset-inline: 12px; bottom: calc(64px + env(safe-area-inset-bottom)); z-index: 65;
   display: flex; align-items: center; gap: 10px; padding: 10px 14px;
   background: var(--card); border: 1px solid var(--gold); border-radius: 14px;
   box-shadow: 0 8px 24px rgba(0,0,0,.18); font-size: 13.5px;
@@ -2199,3 +2199,6 @@ body[data-theme="blue"] .btn-line.btn-upd.armed { background: #9fe3ff; color: #0
 /* v448: إيماءة التقليب في عارض الصفحات — touch-action على العارض كله عشان المتصفح مايسرقش السحب */
 #pageview { touch-action: none; }
 #pageview .pgjump, #pageview .pgjump * { touch-action: auto; }
+
+/* v458: شريط اللاعب كان بيتغطى بمفاتيح الألوان (z-index 60) — رفعناه فوقها وطلعنا فوقها لما تكون ظاهرة */
+body.tj-legend-on .player { bottom: calc(148px + env(safe-area-inset-bottom)); }
