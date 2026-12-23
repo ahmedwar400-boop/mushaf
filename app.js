@@ -2146,7 +2146,14 @@
         $('#tab-tafsir').hidden = b.dataset.tab !== 'tafsir';
       });
     });
-    $('#act-play').addEventListener('click', function () { closeSheet(); setTimeout(function () { playAyah(state.surah.n, n); }, 150); });
+    /* v457: كان فيه ReferenceError — المتغير n مش موجود في النطاق ده (الآية اسمها a)،
+       فزرار «استمع للآية» كان بيوقع من غير ما يشغّل حاجة. */
+    $('#act-play').addEventListener('click', function () {
+      var snPlay = (state.surah && state.surah.n) ? state.surah.n : 0;
+      var anPlay = a.n;
+      closeSheet();
+      setTimeout(function () { if (snPlay && anPlay) playAyah(snPlay, anPlay); }, 150);
+    });
   }
 
   function openTafsir(n, sn) {
@@ -7821,7 +7828,7 @@
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
   /* v444: BUILD هو رقم الكود اللي شغال فعلاً على الجهاز — ده اللي بيتعرض في الشريط،
      مش رقم version.json (اللي بيبان دايماً جديد حتى لو الكود قديم). */
-  var BUILD = 456;
+  var BUILD = 457;
   var APP_V = BUILD;
   function checkVersion() {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
