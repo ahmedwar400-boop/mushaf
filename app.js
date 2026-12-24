@@ -2,6 +2,14 @@
 (function () {
   'use strict';
 
+  /* v485: كل ملفات البيانات بتتطلب برقم النسخة (?v=) — أي تصحيح في البيانات يوصل فورًا
+     بدل ما المتصفح أو CDN يخدموا نسخة قديمة لثواني أو دقايق. */
+  var ASSET_V = '485';
+  var _fetch = (typeof window !== 'undefined' && window.fetch) ? window.fetch.bind(window) : null;
+  function dfetch(u, o) {
+    if (typeof u === 'string' && u.indexOf('data/') === 0) u += (u.indexOf('?') >= 0 ? '&' : '?') + 'v=' + ASSET_V;
+    return _fetch(u, o);
+  }
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
@@ -587,7 +595,7 @@
   }
   function loadIndex() {
     function get(tries) {
-      return fetch('data/index.json').then(function (r) {
+      return dfetch('data/index.json').then(function (r) {
         if (!r.ok) throw new Error('index ' + r.status);
         return r.json();
       }).catch(function (e) {
@@ -607,7 +615,7 @@
   /* أرباع القرآن: 240 رأس ربع من بيانات النص نفسه */
   function loadQuarters() {
     if (state.quarters) return Promise.resolve(state.quarters);
-    return fetch('data/quarters.json').then(function (r) { return r.json(); }).then(function (d) {
+    return dfetch('data/quarters.json').then(function (r) { return r.json(); }).then(function (d) {
       state.quarters = d.quarters || [];
       state.qmap = {};
       state.quarters.forEach(function (q) { state.qmap[q.s + ':' + q.a] = q; });
@@ -854,7 +862,7 @@
       return;
     }
     var cached = state.surah && state.surah.n === n ? state.surah : null;
-    var p = cached ? Promise.resolve(cached) : fetch('data/s/' + n + '.json').then(function (r) {
+    var p = cached ? Promise.resolve(cached) : dfetch('data/s/' + n + '.json').then(function (r) {
       if (!r.ok) throw new Error('fail');
       return r.json();
     });
@@ -894,7 +902,7 @@
   function surahData(n) {
     state.surahCache = state.surahCache || {};
     if (state.surahCache[n]) return Promise.resolve(state.surahCache[n]);
-    return fetch('data/s/' + n + '.json').then(function (r) { return r.json(); }).then(function (d) {
+    return dfetch('data/s/' + n + '.json').then(function (r) { return r.json(); }).then(function (d) {
       state.surahCache[n] = d;
       return d;
     });
@@ -1386,7 +1394,7 @@
   }
   function loadSajda(cb) {
     if (SAJDA) { cb(); return; }
-    fetch('data/sajda.json').then(function (r) { return r.json(); }).then(function (d) {
+    dfetch('data/sajda.json').then(function (r) { return r.json(); }).then(function (d) {
       SAJDA = d; cb();
     }).catch(function () { SAJDA = { places: [] }; cb(); });
   }
@@ -1849,7 +1857,7 @@
       : Promise.resolve(null);
     return fromCache.then(function (hit) {
       if (hit) return hit.json();
-      return fetch(url).then(function (r) {
+      return dfetch(url).then(function (r) {
         if (!r.ok) throw new Error('tf ' + r.status);
         var copy = r.clone();
         if (window.caches) caches.open(TF_CACHE).then(function (c) { c.put(url, copy); }).catch(function () { });
@@ -2894,7 +2902,7 @@
     var remote = document.getElementById('upd-remote');
     var why = document.getElementById('upd-why');
     if (!remote || !why) return;
-    fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    dfetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       remote.textContent = (d && d.v) ? d.v : 'مش معروف';
     }).catch(function () { remote.textContent = 'مفيش نت'; });
     var regsP = (navigator.serviceWorker && navigator.serviceWorker.getRegistrations)
@@ -3165,7 +3173,7 @@
         return;
       }
       st.textContent = 'جارٍ التحميل… ' + ar(i) + ' / ' + ar(114);
-      fetch('data/s/' + i + '.json').then(function (r) {
+      dfetch('data/s/' + i + '.json').then(function (r) {
         if (!r.ok) throw 0;
         return r.json();
       }).then(function () { done++; }).catch(function () { failed++; })
@@ -3320,18 +3328,18 @@
     setView('khatma');
     renderKhatma();
     if (!state.azkar) {
-      fetch('data/azkar.json').then(function (r) { return r.json(); }).then(function (d) {
+      dfetch('data/azkar.json').then(function (r) { return r.json(); }).then(function (d) {
         state.azkar = d;
         renderAzkarCats();
       }).catch(function () { });
     }
     if (!state.hadith) {
-      fetch('data/hadith.json').then(function (r) { return r.json(); }).then(function (d) {
+      dfetch('data/hadith.json').then(function (r) { return r.json(); }).then(function (d) {
         state.hadith = d;
       }).catch(function () { });
     }
     if (!state.duas) {
-      fetch('data/duas.json').then(function (r) { return r.json(); }).then(function (d) {
+      dfetch('data/duas.json').then(function (r) { return r.json(); }).then(function (d) {
         state.duas = d;
         $('#duas-sub').textContent = d.items.length + ' دعاءً واردًا في القرآن — من موضوع «الأدعية الواردة في القرآن الكريم»';
       }).catch(function () { });
@@ -3557,7 +3565,7 @@
   }
   function loadAyahIndex() {
     if (state.ayahIndex) return Promise.resolve(state.ayahIndex);
-    return fetch('data/search-ayah.json').then(function (r) { return r.json(); }).then(function (d) {
+    return dfetch('data/search-ayah.json').then(function (r) { return r.json(); }).then(function (d) {
       state.ayahIndex = d.ayahs.map(function (x) { return { s: x[0], a: x[1], t: x[2], n: normAr(x[2]) }; });
       return state.ayahIndex;
     });
@@ -3618,7 +3626,7 @@
   function runGeneralSearch(q) {
     var box = $('#gs-results');
     if (q.length < 2) { box.innerHTML = ''; return; }
-    var ready = state.moreIndex ? Promise.resolve(state.moreIndex) : fetch('data/search-more.json')
+    var ready = state.moreIndex ? Promise.resolve(state.moreIndex) : dfetch('data/search-more.json')
       .then(function (r) { return r.json(); }).then(function (d) {
         state.moreIndex = {
           tafsir: d.tafsir.map(function (x) { return { s: x[0], a: x[1], t: x[2], n: normAr(x[2]) }; }),
@@ -3674,7 +3682,7 @@
     setView('daily');
     if (state.daily) { renderDaily(); return; }
     $('#daily-card').innerHTML = '<div class="about">جارٍ التحميل…</div>';
-    fetch('data/daily.json').then(function (r) { return r.json(); }).then(function (d) {
+    dfetch('data/daily.json').then(function (r) { return r.json(); }).then(function (d) {
       state.daily = d; renderDaily();
     }).catch(function () { $('#daily-card').innerHTML = '<div class="about">محتاج إنترنت أول مرة.</div>'; });
   }
@@ -3748,10 +3756,10 @@
     setView('plate');
     setTimeout(initPlate, 30);
     if (!state.plateLetters) {
-      fetch('data/plate-letters.json').then(function (r) { return r.json(); }).then(function (d) { state.plateLetters = d; });
+      dfetch('data/plate-letters.json').then(function (r) { return r.json(); }).then(function (d) { state.plateLetters = d; });
     }
     if (!state.makharij) {
-      fetch('data/makharij.json').then(function (r) { return r.json(); }).then(function (d) { state.makharij = d; });
+      dfetch('data/makharij.json').then(function (r) { return r.json(); }).then(function (d) { state.makharij = d; });
     }
   }
   function plateHide() {
@@ -3914,7 +3922,7 @@
     setView('ghazawat');
     if (state.ghazawat) { renderGhazawat(); return; }
     $('#ghazawat-body').innerHTML = '<div class="about">جارٍ التحميل…</div>';
-    fetch('data/ghazawat.json?v=179').then(function (r) { return r.json(); }).then(function (d) {
+    dfetch('data/ghazawat.json?v=179').then(function (r) { return r.json(); }).then(function (d) {
       state.ghazawat = d; renderGhazawat();
     }).catch(function () { $('#ghazawat-body').innerHTML = '<div class="about">محتاج إنترنت أول مرة.</div>'; });
   }
@@ -3973,7 +3981,7 @@
   }
   function openGhazwa(g) {
     if (!state.sahaba) {
-      fetch('data/sahaba.json?v=304').then(function (r) { return r.json(); }).then(function (d) { state.sahaba = d; openGhazwa(g); })
+      dfetch('data/sahaba.json?v=304').then(function (r) { return r.json(); }).then(function (d) { state.sahaba = d; openGhazwa(g); })
         .catch(function () { openSheet(ghazwaHTML(g)); });
       return;
     }
@@ -3988,7 +3996,7 @@
     if (state.sahaba) { renderSahaba(); return; }
     var box = $('#sahaba-body');
     box.innerHTML = '<div class="about">جارٍ التحميل…</div>';
-    fetch('data/sahaba.json?v=304').then(function (r) { return r.json(); }).then(function (d) {
+    dfetch('data/sahaba.json?v=304').then(function (r) { return r.json(); }).then(function (d) {
       state.sahaba = d; renderSahaba();
     }).catch(function () { box.innerHTML = '<div class="about">محتاج إنترنت أول مرة.</div>'; });
   }
@@ -4034,8 +4042,8 @@
   var GZW_NAMES = { badr: 'بدر', uhud: 'أُحُد', khandaq: 'الخندق', qurayza: 'بني قريظة', khaybar: 'خيبر', mutah: 'مؤتة', fathmakkah: 'فتح مكة', hunayn: 'حنين', taif: 'الطائف', tabuk: 'تبوك' };
   function openSahabi(p, noFetch) {
     if ((!state.ghazawat || !state.futuhat) && !noFetch) {
-      var j1 = state.ghazawat ? Promise.resolve() : fetch('data/ghazawat.json?v=179').then(function (r) { return r.json(); }).then(function (d) { state.ghazawat = d; });
-      var j2 = state.futuhat ? Promise.resolve() : fetch('data/futuhat.json?v=317').then(function (r) { return r.json(); }).then(function (d) { state.futuhat = d; });
+      var j1 = state.ghazawat ? Promise.resolve() : dfetch('data/ghazawat.json?v=179').then(function (r) { return r.json(); }).then(function (d) { state.ghazawat = d; });
+      var j2 = state.futuhat ? Promise.resolve() : dfetch('data/futuhat.json?v=317').then(function (r) { return r.json(); }).then(function (d) { state.futuhat = d; });
       Promise.all([j1, j2]).then(function () { openSahabi(p); }).catch(function () { openSahabi(p, true); });
       return;
     }
@@ -4082,7 +4090,7 @@
     closeSheet(true);
     state.navBack = nb;
     if (state.ghazawat) { go(); return; }
-    fetch('data/ghazawat.json?v=179').then(function (r) { return r.json(); }).then(function (d) {
+    dfetch('data/ghazawat.json?v=179').then(function (r) { return r.json(); }).then(function (d) {
       state.ghazawat = d; go();
     }).catch(function () { });
   }
@@ -4176,7 +4184,7 @@
     if (state.futuhat) { renderFutuhat(); return; }
     var box = $('#futuhat-body');
     box.innerHTML = '<div class="about">جارٍ التحميل…</div>';
-    fetch('data/futuhat.json?v=317').then(function (r) { return r.json(); }).then(function (d) {
+    dfetch('data/futuhat.json?v=317').then(function (r) { return r.json(); }).then(function (d) {
       state.futuhat = d; renderFutuhat();
     }).catch(function () { box.innerHTML = '<div class="about">محتاج إنترنت أول مرة.</div>'; });
   }
@@ -4224,7 +4232,7 @@
   }
   function openFatih(g, noFetch) {
     if (!state.sahaba && !noFetch) {
-      fetch('data/sahaba.json?v=304').then(function (r) { return r.json(); }).then(function (d) { state.sahaba = d; openFatih(g); })
+      dfetch('data/sahaba.json?v=304').then(function (r) { return r.json(); }).then(function (d) { state.sahaba = d; openFatih(g); })
         .catch(function () { openFatih(g, true); });
       return;
     }
@@ -4243,7 +4251,7 @@
     closeSheet(true);
     state.navBack = nb;
     if (state.futuhat) { go(); return; }
-    fetch('data/futuhat.json?v=317').then(function (r) { return r.json(); }).then(function (d) { state.futuhat = d; go(); }).catch(function () { });
+    dfetch('data/futuhat.json?v=317').then(function (r) { return r.json(); }).then(function (d) { state.futuhat = d; go(); }).catch(function () { });
   }
   function goSahabi(id) {
     var nb = rememberSheet() || { view: state.view, html: null };
@@ -4255,7 +4263,7 @@
     closeSheet(true);
     state.navBack = nb;
     if (state.sahaba) { go(); return; }
-    fetch('data/sahaba.json?v=304').then(function (r) { return r.json(); }).then(function (d) { state.sahaba = d; go(); }).catch(function () { });
+    dfetch('data/sahaba.json?v=304').then(function (r) { return r.json(); }).then(function (d) { state.sahaba = d; go(); }).catch(function () { });
   }
 
   /* ---------- القرّاء والرواة (v331) ---------- */
@@ -4264,7 +4272,7 @@
     if (state.qurra) { renderQurra(); return; }
     var box = $('#qurra-body');
     box.innerHTML = '<div class="about">جارٍ التحميل…</div>';
-    fetch('data/qurra.json?v=331').then(function (r) { return r.json(); }).then(function (d) {
+    dfetch('data/qurra.json?v=331').then(function (r) { return r.json(); }).then(function (d) {
       state.qurra = d; renderQurra();
     }).catch(function () { box.innerHTML = '<div class="about">محتاج إنترنت أول مرة.</div>'; });
   }
@@ -4349,7 +4357,7 @@
     if (state.anbiya) { renderAnbiya(); return; }
     var box = $('#anbiya-body');
     box.innerHTML = '<div class="about">جارٍ التحميل…</div>';
-    fetch('data/anbiya.json?v=366').then(function (r) { return r.json(); }).then(function (d) {
+    dfetch('data/anbiya.json?v=366').then(function (r) { return r.json(); }).then(function (d) {
       state.anbiya = d; renderAnbiya();
     }).catch(function () { box.innerHTML = '<div class="about">محتاج إنترنت أول مرة.</div>'; });
   }
@@ -4419,7 +4427,7 @@
     };
     if (state.umrah) { render(state.umrah); return; }
     box.innerHTML = '<div class="about">جارٍ التحميل…</div>';
-    fetch('data/umrah.json').then(function (r) { return r.json(); }).then(render).catch(function () {
+    dfetch('data/umrah.json').then(function (r) { return r.json(); }).then(render).catch(function () {
       box.innerHTML = '<div class="about">محتاج إنترنت أول مرة.</div>';
     });
   }
@@ -4525,7 +4533,7 @@
     var inp = $('#qir-search');
     inp.addEventListener('input', function () { QIR_ROWS = 60; renderQiraat(inp.value); });
     if (QIRAAT) { renderQiraat(''); return; }
-    fetch('data/qiraat.json').then(function (r) { return r.json(); }).then(function (d) {
+    dfetch('data/qiraat.json').then(function (r) { return r.json(); }).then(function (d) {
       QIRAAT = d; renderQiraat('');
     }).catch(function () {
       var b = $('#qir-list'); if (b) b.innerHTML = '<div class="qir-meta">تعذّر تحميل بيانات القراءات. جرّب تاني.</div>';
@@ -4540,7 +4548,7 @@
     if (!box) return;
     if (state.waqf) { renderWaqf(); return; }
     box.innerHTML = '<div class="about">جارٍ التحميل…</div>';
-    fetch('data/waqf.json').then(function (r) { return r.json(); }).then(function (d) {
+    dfetch('data/waqf.json').then(function (r) { return r.json(); }).then(function (d) {
       state.waqf = d; renderWaqf();
     }).catch(function () {
       box.innerHTML = '<div class="about">محتاج إنترنت أول مرة.</div>';
@@ -4580,7 +4588,7 @@
     setView('mutun');
     if (!state.mutun) {
       $('#mutun-body').innerHTML = '<div class="about">جارٍ التحميل…</div>';
-      fetch('data/mutun.json').then(function (r) { return r.json(); }).then(function (d) {
+      dfetch('data/mutun.json').then(function (r) { return r.json(); }).then(function (d) {
         state.mutun = d;
         renderMutun(textId, babIdx);
       }).catch(function () {
@@ -4676,7 +4684,7 @@
       openBaytSheet(t, v, bab);
     };
     if (state.mutun) { go(); return; }
-    fetch('data/mutun.json').then(function (r) { return r.json(); }).then(function (d) { state.mutun = d; go(); }).catch(function () { });
+    dfetch('data/mutun.json').then(function (r) { return r.json(); }).then(function (d) { state.mutun = d; go(); }).catch(function () { });
   }
 
   function openBaytSheet(t, v, bab) {
@@ -4769,7 +4777,7 @@
       : Promise.resolve(null);
     fromCache.then(function (hit) {
       if (hit) return hit.blob();
-      return fetch(url).then(function (r) {
+      return dfetch(url).then(function (r) {
         if (!r.ok) throw new Error('pg');
         var cp = r.clone();
         if (window.caches) caches.open(PAGES_CACHE).then(function (c) { c.put(url, cp); }).catch(function () { });
@@ -4790,7 +4798,7 @@
     caches.open(PAGES_CACHE).then(function (c) {
       return c.match(url).then(function (hit) {
         if (hit) return;
-        return fetch(url).then(function (r) { if (r.ok) c.put(url, r.clone()); }).catch(function () { });
+        return dfetch(url).then(function (r) { if (r.ok) c.put(url, r.clone()); }).catch(function () { });
       });
     }).catch(function () { });
   }
@@ -4808,7 +4816,7 @@
       : Promise.resolve(null))
       .then(function (hit) {
         if (hit) return hit.blob();
-        return fetch(url).then(function (r) {
+        return dfetch(url).then(function (r) {
           if (!r.ok) throw new Error('pg');
           var cp = r.clone();
           if (window.caches) caches.open(PAGES_CACHE).then(function (c) { c.put(url, cp); }).catch(function () { });
@@ -4836,7 +4844,7 @@
       if (!keep[+n]) { try { URL.revokeObjectURL(pgv.urls[n]); } catch (e) { } delete pgv.urls[+n]; }
     });
   }
-  function pgPrefetch(n) {
+  function pgPredfetch(n) {
     if (n < 1 || n > 604) return;
     if (pgv.urls[n] || pgv.pending[n]) return;
     pgLoad(n).catch(function () { });
@@ -4901,7 +4909,7 @@
     syncBmkBtn();
     pgAttachMap(n);
     pgSavePos(n);
-    pgPrefetch(n + 1); pgPrefetch(n - 1); pgPrefetch(n + 2);
+    pgPredfetch(n + 1); pgPredfetch(n - 1); pgPredfetch(n + 2);
     setTimeout(pgTrim, 800);
     pgv.busy = false;
   }
@@ -5015,7 +5023,7 @@
     pgShow(A, n);
     pgAttachMap(n);
     pgSavePos(n);
-    pgPrefetch(n + 1); pgPrefetch(n - 1); pgPrefetch(n + 2);
+    pgPredfetch(n + 1); pgPredfetch(n - 1); pgPredfetch(n + 2);
     setTimeout(pgTrim, 800);
     var inp = $('#pg-input'); if (inp) inp.value = n;
   }
@@ -5190,7 +5198,7 @@
       }
       layer.innerHTML = html;
     };
-    fetch('data/pg/' + n + '.json').then(function (r) { return r.json(); }).then(function (d) {
+    dfetch('data/pg/' + n + '.json').then(function (r) { return r.json(); }).then(function (d) {
       boxes = d; draw();
     }).catch(function () { });
     if (img.complete) setTimeout(draw, 30); else img.addEventListener('load', draw);
@@ -5356,7 +5364,7 @@
     setView('makharij');
     if (state.makharij) { renderMakharij(); return; }
     $('#makharij-body').innerHTML = '<div class="about">جارٍ التحميل…</div>';
-    fetch('data/makharij.json').then(function (r) { return r.json(); }).then(function (d) {
+    dfetch('data/makharij.json').then(function (r) { return r.json(); }).then(function (d) {
       state.makharij = d;
       renderMakharij();
     }).catch(function () {
@@ -5594,7 +5602,7 @@
   }
   function mjBindPlate(d) {
     if (!state.plateLetters) {
-      fetch('data/plate-letters.json').then(function (r) { return r.json(); }).then(function (x) {
+      dfetch('data/plate-letters.json').then(function (r) { return r.json(); }).then(function (x) {
         state.plateLetters = x; renderMakharij();
       }).catch(function () { });
     }
@@ -5792,7 +5800,7 @@
     if (state.azkar) renderAzkarList('');
     else {
       $('#az-list').innerHTML = '<div class="about">جارٍ التحميل…</div>';
-      fetch('data/azkar.json').then(function (r) { return r.json(); }).then(function (d) {
+      dfetch('data/azkar.json').then(function (r) { return r.json(); }).then(function (d) {
         state.azkar = d; renderAzkarList(''); renderAzkarCats();
       }).catch(function () { $('#az-list').innerHTML = '<div class="about">محتاج إنترنت أول مرة.</div>'; });
     }
@@ -6322,8 +6330,8 @@
     var d = state.hadith;
     if (!d) {
       openSheet('<h3>الأحاديث</h3><p class="about">جارٍ التحميل…</p>');
-      Promise.all([fetch('data/hadith.json').then(function (r) { return r.json(); }),
-        fetch('data/hadith-extra.json?v=179').then(function (r) { return r.json(); }).catch(function () { return { items: [] }; })
+      Promise.all([dfetch('data/hadith.json').then(function (r) { return r.json(); }),
+        dfetch('data/hadith-extra.json?v=179').then(function (r) { return r.json(); }).catch(function () { return { items: [] }; })
       ]).then(function (rs) {
         var dd = rs[0]; dd.items = dd.items.concat(rs[1].items || []);
         state.hadith = dd; openHadith();
@@ -6387,7 +6395,7 @@
   function openHadBooks(which) {
     if (!HAD_BOOKS) {
       openSheet('<h3>فهرس الصحيحين</h3><p class="about">جارٍ التحميل…</p>');
-      fetch('data/hadith-books.json?v=185').then(function (r) { return r.json(); }).then(function (d) {
+      dfetch('data/hadith-books.json?v=185').then(function (r) { return r.json(); }).then(function (d) {
         HAD_BOOKS = d; openHadBooks(which);
       }).catch(function () { openSheet('<h3>فهرس الصحيحين</h3><p class="about">محتاج إنترنت أول مرة.</p>'); });
       return;
@@ -6437,7 +6445,7 @@
     });
     var url = 'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-' + which + '.min.json';
     var opt = HAD_CTRL ? { signal: HAD_CTRL.signal } : {};
-    fetch(url, opt).then(function (r) {
+    dfetch(url, opt).then(function (r) {
       if (!r.ok) throw new Error('http ' + r.status);
       var total = +(r.headers.get('content-length') || 0), got = 0, chunks = [];
       if (!r.body || !r.body.getReader) return r.text();
@@ -7046,13 +7054,13 @@
     if (state.quizRun) { renderQuestion(); return; }   /* اختبار شغال: نرجّعه لسؤاله */
     if (state.quiz) { renderQuizHome(); return; }
     $('#quiz-body').innerHTML = '<div class="about">جارٍ التحميل…</div>';
-    fetch('data/quiz.json').then(function (r) { return r.json(); }).then(function (d) {
+    dfetch('data/quiz.json').then(function (r) { return r.json(); }).then(function (d) {
       state.quiz = d;
       state.quizTypes = {};
       d.types.forEach(function (t) { state.quizTypes[t.id] = t; });
       /* أسئلة معاني الكلمات: ملف مستقل، بنضمه لنفس المحرّك */
       /* v351: أسئلة من بيانات بقية الأقسام */
-      fetch('data/quiz-sections.json').then(function (r) { return r.json(); }).then(function (sq) {
+      dfetch('data/quiz-sections.json').then(function (r) { return r.json(); }).then(function (sq) {
         if (sq && sq.questions && sq.questions.length) {
           state.quizGroups = sq.groups || [];
           d.types.push({ id: 'sec', name: 'أسئلة من الأقسام', prompt: 'اختر الإجابة الصحيحة' });
@@ -7062,7 +7070,7 @@
           if (state.view === 'quiz' && !state.quizRun) renderQuizHome();
         }
       }).catch(function () { });
-      fetch('data/quiz-meaning.json').then(function (r) { return r.json(); }).then(function (mq) {
+      dfetch('data/quiz-meaning.json').then(function (r) { return r.json(); }).then(function (mq) {
         if (mq && mq.types && mq.questions) {
           mq.types.forEach(function (t) { d.types.push(t); state.quizTypes[t.id] = t; });
           mq.questions.forEach(function (q) { d.questions.push(q); });
@@ -7628,16 +7636,16 @@
 
   function unLoad() {
     var jobs = [];
-    if (!state.hadith) jobs.push(Promise.all([fetch('data/hadith.json').then(function (r) { return r.json(); }),
-      fetch('data/hadith-extra.json?v=179').then(function (r) { return r.json(); }).catch(function () { return { items: [] }; })
+    if (!state.hadith) jobs.push(Promise.all([dfetch('data/hadith.json').then(function (r) { return r.json(); }),
+      dfetch('data/hadith-extra.json?v=179').then(function (r) { return r.json(); }).catch(function () { return { items: [] }; })
     ]).then(function (rs) { rs[0].items = rs[0].items.concat(rs[1].items || []); state.hadith = rs[0]; }));
-    if (!state.duas) jobs.push(fetch('data/duas.json').then(function (r) { return r.json(); }).then(function (d) { state.duas = d; }));
-    if (!state.azkar) jobs.push(fetch('data/azkar.json').then(function (r) { return r.json(); }).then(function (d) { state.azkar = d; }));
-    if (!state.anbiya) jobs.push(fetch('data/anbiya.json?v=366').then(function (r) { return r.json(); }).then(function (d) { state.anbiya = d; }));
-    if (!state.qurra) jobs.push(fetch('data/qurra.json?v=331').then(function (r) { return r.json(); }).then(function (d) { state.qurra = d; }));
-    if (!state.futuhat) jobs.push(fetch('data/futuhat.json?v=317').then(function (r) { return r.json(); }).then(function (d) { state.futuhat = d; }));
-    if (!state.sahaba) jobs.push(fetch('data/sahaba.json?v=304').then(function (r) { return r.json(); }).then(function (d) { state.sahaba = d; }));
-    if (!state.ghazawat) jobs.push(fetch('data/ghazawat.json?v=179').then(function (r) { return r.json(); }).then(function (d) { state.ghazawat = d; }));
+    if (!state.duas) jobs.push(dfetch('data/duas.json').then(function (r) { return r.json(); }).then(function (d) { state.duas = d; }));
+    if (!state.azkar) jobs.push(dfetch('data/azkar.json').then(function (r) { return r.json(); }).then(function (d) { state.azkar = d; }));
+    if (!state.anbiya) jobs.push(dfetch('data/anbiya.json?v=366').then(function (r) { return r.json(); }).then(function (d) { state.anbiya = d; }));
+    if (!state.qurra) jobs.push(dfetch('data/qurra.json?v=331').then(function (r) { return r.json(); }).then(function (d) { state.qurra = d; }));
+    if (!state.futuhat) jobs.push(dfetch('data/futuhat.json?v=317').then(function (r) { return r.json(); }).then(function (d) { state.futuhat = d; }));
+    if (!state.sahaba) jobs.push(dfetch('data/sahaba.json?v=304').then(function (r) { return r.json(); }).then(function (d) { state.sahaba = d; }));
+    if (!state.ghazawat) jobs.push(dfetch('data/ghazawat.json?v=179').then(function (r) { return r.json(); }).then(function (d) { state.ghazawat = d; }));
     jobs.push(loadAyahIndex());
     return Promise.all(jobs);
   }
@@ -7796,7 +7804,7 @@
             try { history.pushState({ sec: 1 }, ''); } catch (e) { }
             setView('ghazawat');
             if (state.ghazawat) renderGhazawat();
-            else fetch('data/ghazawat.json?v=179').then(function (r) { return r.json(); }).then(function (d) { state.ghazawat = d; renderGhazawat(); });
+            else dfetch('data/ghazawat.json?v=179').then(function (r) { return r.json(); }).then(function (d) { state.ghazawat = d; renderGhazawat(); });
           }
         });
       });
@@ -8002,7 +8010,7 @@
   var BUILD = 467;
   var APP_V = BUILD;
   function checkVersion() {
-    fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    dfetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       if (!d || !d.v || d.v <= BUILD) { state.updateReady = 0; paintVersion(); return; }
       state.updateReady = d.v;
       paintVersion();
@@ -8033,8 +8041,8 @@
     try { history.replaceState({ v: 'home' }, ''); } catch (e) { }
     renderBmkSub();
     renderGenRows();
-    fetch('data/waqf.json').then(function (r) { return r.json(); }).then(function (d) { state.waqf = d; }).catch(function () { });
-    fetch('data/faceyn.json').then(function (r) { return r.json(); }).then(function (d) { state.faceyn = d; FACEYN = null; }).catch(function () { });
+    dfetch('data/waqf.json').then(function (r) { return r.json(); }).then(function (d) { state.waqf = d; }).catch(function () { });
+    dfetch('data/faceyn.json').then(function (r) { return r.json(); }).then(function (d) { state.faceyn = d; FACEYN = null; }).catch(function () { });
     loadIndex().then(function () {
       if (!state.index) return;
       if (state.last) renderResume();
