@@ -2029,12 +2029,9 @@ body.silah-on .silah-kubra { background: rgba(216, 67, 21, .18); box-shadow: ins
 
 /* المدود: الطبيعي واللين والعارض بلا لون (بطاقة فقط) */
 .tj-madda_none { color: inherit; }
-/* v469: بطلب أحمد «ولا تلون مد البدل» — البدل بقى بلا لون على الصفحة، والحكم والمقدار في البطاقة */
-.tj-madda_badal { color: inherit; }
-body[data-theme="night"] .tj-madda_badal,
-body[data-theme="wine"] .tj-madda_badal,
-body[data-theme="blue"] .tj-madda_badal { color: inherit; }
-.legend-swatch.tj-madda_badal { color: currentColor; opacity: .4; }
+/* v477: بطلب أحمد «ومد البدل نفس اللون» — البدل بقى بلون المدود الأحمر نفسه في كل الثيمات
+   (نهار #e01b1b / ليل #ff6b6b / الثيمان السماويان #e01b1b)، زي المد المتصل والمنفصل واللازم والصلة */
+.tj-madda_badal { color: var(--tj-madda-lazim); }
 
 /* الإظهار الحلقي — لون خاص بيه (كان من غير لون) */
 .tj-izhar, .tj-izhar_wasl, .tj-izhar_halqi { color: #0b6e6e; }body[data-theme="night"] .tj-izhar,
