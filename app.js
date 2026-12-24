@@ -1427,8 +1427,9 @@
           if (r[2] >= 11 && r[2] <= 14 && r[0] <= p && p <= r[1]) { hit = true; break; }
         }
         if (hit) continue;
-        var st = (t[i - 1] === '\u0670') ? i - 1 : p;
-        add.push([st, i, 14]);
+        /* لو المد بألف خنجرية (ٰ) الرسم بيشكّل العلامة مع الحرف اللي تحتها، فلون العلامة لوحدها
+           مش بيظهر — فبنضم الحرف اللي شايل العلامة للمدى عشان المد يبان. */
+        add.push([p, i, 14]);
       }
       if (!add.length) return base;
       return base.concat(add).sort(function (x, y) { return x[0] - y[0]; });
@@ -7875,7 +7876,7 @@
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
   /* v444: BUILD هو رقم الكود اللي شغال فعلاً على الجهاز — ده اللي بيتعرض في الشريط،
      مش رقم version.json (اللي بيبان دايماً جديد حتى لو الكود قديم). */
-  var BUILD = 464;
+  var BUILD = 465;
   var APP_V = BUILD;
   function checkVersion() {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
