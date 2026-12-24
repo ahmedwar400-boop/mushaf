@@ -1719,7 +1719,10 @@
       var m = p + 1;
       while (m < s && isMarkCh(t[m])) { prevMarks += t[m]; m++; }
     }
-    if (HAMZAS.indexOf(prev) >= 0) return 'badal';
+    /* v478: بدل حقيقي بس — الهمزة لازم تكون قبل حرف مدّ (ا/و/ي) مباشرة، والمدى لازم يبدأ بحرف المد نفسه.
+       قبل كده كان شرط «prev همزة» بيمشي على '' كمان (indexOf('')=0)، فكلمات زي «كَانَ» و«مَا» و«فِي»
+       كانت بتتاخد بدل كاملها، ومديات مقتطعة من نص الكلمة زي «لَّا» في «إِلَّا» كانت بتتاخد بدل. */
+    if (prev && HAMZAS.indexOf(prev) >= 0 && (ch === '\u0627' || ch === '\u0648' || ch === '\u064A')) return 'badal';
     var isLin = (ch === 'و' || ch === 'ي') && prevMarks.indexOf('\u064E') >= 0;
     var lastWord = (wordIdx === words.length - 1);
     var i = e + 1;
