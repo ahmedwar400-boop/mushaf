@@ -1443,9 +1443,16 @@
           if (ch === '\u0648' && mk.indexOf('\u064F') < 0) continue;
           if (ch === '\u064A' && mk.indexOf('\u0650') < 0) continue;
         }
-        /* لو بعده حرف مد تاني فالمد على اللي بعده، مش على ده */
+        /* لو بعده حرف مد تاني فالمد على اللي بعده، مش على ده — إلا لو اللي بعده ألف صامتة
+           (زي «وَنَبۡلُوَاْ»)، فهي مش حرف مد والمد على الحرف اللي قبلها. */
         var nx = q + 1;
         while (nx < t.length && isMarkCh(t[nx])) nx++;
+        if (nx < we && t[nx] === '\u0627') {
+          var k2 = nx + 1, mk2 = '';
+          while (k2 < t.length && isMarkCh(t[k2])) { mk2 += t[k2]; k2++; }
+          /* ألف صامتة بس لو عليها سكون صريح (قَالُواْ) — أما ألف التنوين (كُفُوًا) فمش صامتة */
+          if (mk2.indexOf('\u0652') >= 0) { nx = k2; while (nx < t.length && isMarkCh(t[nx])) nx++; }
+        }
         if (nx < t.length && (t[nx] === '\u0627' || t[nx] === '\u0648' || t[nx] === '\u064A')) continue;
         var why = maddWhy(t, q, q, ws, we, wi, words);
         var cls = (why === 'muttasil') ? 13 : (why === 'munfasil' ? 12 : (why === 'lazim' ? 14 : 0));
