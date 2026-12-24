@@ -1418,6 +1418,48 @@
     return base.concat(add).sort(function (x, y) { return x[0] - y[0]; });
   }
 
+  /* v481: مدود فاتت بيانات التلوين — بنحسب المد من النص نفسه (بنفس دالة الحكم) ونضيف مدى تلوين
+     للمواضع اللي حكمها واجب/جائز/لازم ومفيش عليها أي مدى في البيانات، عشان تاخد لون المد الأحمر.
+     شرط الأمان: الموضع ما يكونش داخل في أي مدى موجود (أي حكم) — فمافيش حكم تاني بيتقصّ أو بيتغطى. */
+  function rangesWithMissedMadd(t, base) {
+    var add = [], covered = {}, i, q;
+    for (i = 0; i < base.length; i++) {
+      for (q = base[i][0]; q <= base[i][1]; q++) covered[q] = 1;
+    }
+    var words = t.split(' '), offs = [], pos = 0;
+    words.forEach(function (w) { offs.push(pos); pos += w.length + 1; });
+    words.forEach(function (w, wi) {
+      var ws = offs[wi], we = ws + w.length;
+      for (q = ws; q < we; q++) {
+        var ch = t[q];
+        if (isMarkCh(ch)) continue;
+        if (ch !== '\u0627' && ch !== '\u0648' && ch !== '\u064A' && ch !== '\u0670') continue;
+        if (covered[q]) continue;
+        if (ch !== '\u0670') {
+          var p = q - 1, mk = '';
+          while (p >= ws && isMarkCh(t[p])) { mk += t[p]; p--; }
+          if (p < ws) continue;
+          if (ch === '\u0627' && mk.indexOf('\u064E') < 0 && HAMZAS.indexOf(t[p]) < 0) continue;
+          if (ch === '\u0648' && mk.indexOf('\u064F') < 0) continue;
+          if (ch === '\u064A' && mk.indexOf('\u0650') < 0) continue;
+        }
+        /* لو بعده حرف مد تاني فالمد على اللي بعده، مش على ده */
+        var nx = q + 1;
+        while (nx < t.length && isMarkCh(t[nx])) nx++;
+        if (nx < t.length && (t[nx] === '\u0627' || t[nx] === '\u0648' || t[nx] === '\u064A')) continue;
+        var why = maddWhy(t, q, q, ws, we, wi, words);
+        var cls = (why === 'muttasil') ? 13 : (why === 'munfasil' ? 12 : (why === 'lazim' ? 14 : 0));
+        if (!cls) continue;
+        var e = q;
+        while (e + 1 < we && isMarkCh(t[e + 1])) e++;
+        add.push([q, e, cls]);
+        covered[q] = 1;
+      }
+    });
+    if (!add.length) return base;
+    return base.concat(add).sort(function (x, y) { return x[0] - y[0]; });
+  }
+
   /* v469: فواتح السور — بطلب أحمد «فواتح السور لونها». علامة المدّة (ٓ) اللي في نص المصحف
      هي اللي بتحدد الحروف الممدودة، فبنلوّن الحرف الشايل العلامة بلون المد اللازم (أحمر)،
      والحكم في البطاقة مدّ لازم حرفي ٦ حركات. النص نفسه ما بيتغيّرش، ده مدى تلوين بس.
@@ -1463,7 +1505,7 @@
     /* v463: مواضع المد اللازم الكلمي المثقل اللي بيانات التلوين سايباها من غير لون
        (حرف مدّ بعده حرف مشدّد في نفس الكلمة، زي «أَتُحَٰٓجُّوٓنِّي»: الألف بعد الحاء والواو قبل النون).
        بنحسبها من النص وقت الرسم — النص نفسه ما بيتغيّرش، ده مدى تلوين بس. */
-    var ranges = state.settings.tajweed ? rangesWithFawatih(a.t, rangesWithLazm(a.t, a.tj || []), sn, a.n) : [];
+    var ranges = state.settings.tajweed ? rangesWithFawatih(a.t, rangesWithMissedMadd(a.t, rangesWithLazm(a.t, a.tj || [])), sn, a.n) : [];
     var ri = 0;
     words.forEach(function (w, i) {
       var wEl = document.createElement('span');
