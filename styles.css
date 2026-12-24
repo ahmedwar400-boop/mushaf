@@ -2202,3 +2202,9 @@ body[data-theme="blue"] .btn-line.btn-upd.armed { background: #9fe3ff; color: #0
 
 /* v458: شريط اللاعب كان بيتغطى بمفاتيح الألوان (z-index 60) — رفعناه فوقها وطلعنا فوقها لما تكون ظاهرة */
 body.tj-legend-on .player { bottom: calc(148px + env(safe-area-inset-bottom)); }
+
+/* v460: مقدار المد مكتوب في بطاقة الكلمة ودليل الألوان */
+.rule-mq{margin:2px 0 6px;font-size:.94em;color:#3d2f14}
+body[data-theme="night"] .rule-mq{color:#e8dcc0}
+.lg-mq{font-style:normal;color:#6b5a33}
+body[data-theme="night"] .lg-mq{color:#c9b98f}
