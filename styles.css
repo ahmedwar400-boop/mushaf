@@ -293,7 +293,8 @@ body[data-theme="blue"] .seg.active { color: #0c1113; }
 .tj-idgham_mutajanisayn, .tj-idgham_mutaqaribayn { color: var(--tj-idgham); }
 .tj-iqlab { color: var(--tj-iqlab); }
 .tj-qalaqah { color: var(--tj-qalaqah); }
-.tj-madda_normal, .tj-madda_permissible, .tj-madda_obligatory, .tj-madda_necessary { color: var(--tj-madda); }
+/* v470: بطلب أحمد (خيار ٢) — كل أنواع المد الملوّنة بلون أحمر واحد: لازم ومتصل ومنفصل وفواتح السور */
+.tj-madda_normal, .tj-madda_permissible, .tj-madda_obligatory, .tj-madda_necessary { color: var(--tj-madda-lazim); }
 /* v423: المدّ اللازم أحمر (أحمد: «المد اللازم لونه احمر») */
 .tj-madda_necessary { color: var(--tj-madda-lazim); }
 /* v423: علامة الوقف اللازم (ۘ / مـ) بأحمر غامق مختلف عن أحمر المدّ — لون بس من غير تغيير شكل */
