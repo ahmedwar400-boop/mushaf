@@ -1460,6 +1460,7 @@
         /* v464: المديات في البيانات ممكن تتراكب (زي «ٱل» همزة وصل + «لر» لام شمسية)، فكان الحرف
            المشترك بيتكرر في الرسم والنص المعروض يختلف عن نص المصحف. بنقصّ المدى عند بداية المدى
            اللي بعده، والحرف المشترك يبقى للحكم الأخص (المدى اللي بعده). */
+        if (e > w.length - 1) e = w.length - 1;
         var nxt = (k + 1 < ranges.length) ? (Math.max(ranges[k + 1][0], wStart) - wStart) : w.length;
         if (nxt < 0) nxt = 0;
         if (e >= nxt) e = nxt - 1;
@@ -1467,6 +1468,15 @@
            كانت بتفضل بره السبان — فالحرف بيتلوّن من غير علامته والعلامة تترسم لوحدها. بنمدّ المدى
            على آخر حرف + كل العلامات اللاصقة بيه، من غير ما نتعدّى بداية المدى اللي بعده. */
         while (e + 1 < w.length && e + 1 < nxt && isMarkCh(w[e + 1])) e++;
+        /* v466: لو المدى علامات لاصقة بس (زي «ٰٓ» ألف خنجرية أو تنوين)، الخط بيشكّل العلامة مع
+           الحرف اللي تحتها فلونها مش بيظهر. بنمدّ البداية على الحرف اللي شايل العلامة عشان الحكم يبان. */
+        var onlyMarks = true, mi;
+        for (mi = s; mi <= e; mi++) { if (!isMarkCh(w[mi])) { onlyMarks = false; break; } }
+        if (onlyMarks) {
+          var ms = s - 1;
+          while (ms > 0 && isMarkCh(w[ms])) ms--;
+          if (ms >= 0 && !isMarkCh(w[ms])) s = ms;
+        }
         if (s < cursor) s = cursor;
         if (e >= s) {
           if (s > cursor) html += esc(w.slice(cursor, s));
@@ -7876,7 +7886,7 @@
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
   /* v444: BUILD هو رقم الكود اللي شغال فعلاً على الجهاز — ده اللي بيتعرض في الشريط،
      مش رقم version.json (اللي بيبان دايماً جديد حتى لو الكود قديم). */
-  var BUILD = 465;
+  var BUILD = 466;
   var APP_V = BUILD;
   function checkVersion() {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
