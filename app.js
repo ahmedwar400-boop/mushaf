@@ -1964,6 +1964,20 @@
     return '';
   }
 
+  /* v467: هل في الكلمة مدى تلوينه علامات لاصقة بس؟ (اللون بيتمدد على الحرف الشايل العلامة) */
+  function wordHasMarkOnly(tj, t, wordIdx) {
+    var ws = t.split(' '), offs = [], p = 0;
+    ws.forEach(function (w) { offs.push(p); p += w.length + 1; });
+    if (wordIdx < 0 || wordIdx >= ws.length) return false;
+    var wStart = offs[wordIdx], wEnd = wStart + ws[wordIdx].length, hit = false;
+    (tj || []).forEach(function (r) {
+      if (r[0] < wStart || r[0] >= wEnd) return;
+      var seg = t.slice(r[0], Math.min(r[1], wEnd - 1) + 1);
+      if (seg && !/[^\u064B-\u065F\u0670\u06D6-\u06ED\u08E3-\u08FF\u0653-\u0655]/.test(seg)) hit = true;
+    });
+    return hit;
+  }
+
   function openWord(sn, ayahNum, wordIdx, tjKeys, nextWord) {
     if (!sn) return;
     surahData(sn).then(function (d) {
@@ -2002,6 +2016,9 @@
       /* v431: عنوان البطاقة = الكلمة اللي اتلمست بس، دايمًا. الحكم على الحدّ بين الكلمتين
          بيتشرح في بوكس الحكم تحت («بين الكلمتين: آخر … + أول …») */
       html += '<div class="word-big">' + esc(w) + '</div>';
+      if (wordHasMarkOnly(a.tj, a.t, wordIdx)) {
+        html += '<div class="rule-mq">اللون هنا على الحرف اللي شايل العلامة، لأن الخط بيرسم العلامة جزء منه — والحكم للعلامة نفسها (الألف الخنجرية أو التنوين) مش للحرف.</div>';
+      }
       if (meaning) {
         if (meaningSpan && meaningSpan[1] > meaningSpan[0]) {
           var spanWords = words.slice(meaningSpan[0], meaningSpan[1] + 1).join(' ');
@@ -7886,7 +7903,7 @@
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
   /* v444: BUILD هو رقم الكود اللي شغال فعلاً على الجهاز — ده اللي بيتعرض في الشريط،
      مش رقم version.json (اللي بيبان دايماً جديد حتى لو الكود قديم). */
-  var BUILD = 466;
+  var BUILD = 467;
   var APP_V = BUILD;
   function checkVersion() {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
