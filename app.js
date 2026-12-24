@@ -2516,7 +2516,7 @@
       '<div class="legend-row"><span class="legend-swatch tf-legend">■</span>' +
       '<span><b>المفخّم</b> — لون واحد لحروف الاستعلاء والراء المفخمة ولام لفظ الجلالة، والمرقق بلون النص</span></div>';
     /* v469: الأنواع اللي بقت بلا لون على الصفحة بنقولها صريحة في المفاتيح */
-    var PLAIN_IN_LEGEND = { madda_normal: 'بلا لون على الصفحة، الحكم في بطاقة الكلمة' };  /* v477: البدل بقى ملوّن بلون المدود */
+    var PLAIN_IN_LEGEND = { madda_badal: 'بلا لون على الصفحة، الحكم والمقدار في بطاقة الكلمة', madda_normal: 'بلا لون على الصفحة، الحكم في بطاقة الكلمة' };  /* v479: البدل رجع بلا لون */
     TJ_LEGEND.forEach(function (k) {
       html += '<div class="legend-row"><span class="legend-swatch tj-' + k + '">■</span>' +
         '<span><b>' + RULES[k][0] + '</b> — ' + RULES[k][1] + (RULES[k][2] ? ' <i class="lg-mq">(' + RULES[k][2] + ')</i>' : '') +
