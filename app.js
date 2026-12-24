@@ -1405,7 +1405,35 @@
     var words = a.t.split(' ');
     var offsets = [], pos = 0;
     words.forEach(function (w) { offsets.push(pos); pos += w.length + 1; });
-    var ranges = state.settings.tajweed ? (a.tj || []) : [];
+    /* v463: مواضع المد اللازم الكلمي المثقل اللي بيانات التلوين سايباها من غير لون
+       (حرف مدّ بعده حرف مشدّد في نفس الكلمة، زي «أَتُحَٰٓجُّوٓنِّي»: الألف بعد الحاء والواو قبل النون).
+       بنحسبها من النص وقت الرسم — النص نفسه ما بيتغيّرش، ده مدى تلوين بس. */
+    function rangesWithLazm(t, base) {
+      var add = [];
+      for (var i = 0; i < t.length; i++) {
+        if (t[i] !== '\u0653') continue;
+        var p = i - 1;
+        while (p >= 0 && isMarkCh(t[p]) && t[p] !== '\u0653') p--;
+        if (p < 0 || isMarkCh(t[p])) continue;
+        var j = i + 1;
+        while (j < t.length && isMarkCh(t[j])) j++;
+        if (j >= t.length || t[j] === ' ') continue;
+        var k = j + 1, mk = '';
+        while (k < t.length && isMarkCh(t[k])) { mk += t[k]; k++; }
+        if (mk.indexOf('\u0651') < 0) continue;
+        var hit = false;
+        for (var q = 0; q < base.length; q++) {
+          var r = base[q];
+          if (r[2] >= 11 && r[2] <= 14 && r[0] <= p && p <= r[1]) { hit = true; break; }
+        }
+        if (hit) continue;
+        var st = (t[i - 1] === '\u0670') ? i - 1 : p;
+        add.push([st, i, 14]);
+      }
+      if (!add.length) return base;
+      return base.concat(add).sort(function (x, y) { return x[0] - y[0]; });
+    }
+    var ranges = state.settings.tajweed ? rangesWithLazm(a.t, a.tj || []) : [];
     var ri = 0;
     words.forEach(function (w, i) {
       var wEl = document.createElement('span');
@@ -7840,7 +7868,7 @@
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
   /* v444: BUILD هو رقم الكود اللي شغال فعلاً على الجهاز — ده اللي بيتعرض في الشريط،
      مش رقم version.json (اللي بيبان دايماً جديد حتى لو الكود قديم). */
-  var BUILD = 462;
+  var BUILD = 463;
   var APP_V = BUILD;
   function checkVersion() {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
