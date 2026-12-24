@@ -1427,8 +1427,12 @@
         /* الحكم بيتسند للكلمة اللي فيها الحرف صاحب الحكم (بداية المدى)، مش للكلمة اللي بعدها */
         if (ranges[k][0] < wStart) { k++; continue; }
         var s = Math.max(ranges[k][0], wStart) - wStart;
-        var e = Math.min(ranges[k][1], wEnd) - wStart;
-        if (e > s) {
+        var e = Math.min(ranges[k][1], wEnd) - wStart;   /* نهاية المدى شاملة آخر حرف */
+        /* v459: المدى كان بيتقصّ آخر حرف (slice(s,e) مش e+1)، والعلامات اللاصقة بالحرف (شدة/مدة/تنوين/سكون)
+           كانت بتفضل بره السبان — فالحرف بيتلوّن من غير علامته والعلامة تترسم لوحدها. بنمدّ المدى
+           على آخر حرف + كل العلامات اللاصقة بيه. */
+        while (e + 1 < w.length && isMarkCh(w[e + 1])) e++;
+        if (e >= s) {
           if (s > cursor) html += esc(w.slice(cursor, s));
           var kcls = CLS[ranges[k][2]];
           var whyAttr = '', rk = kcls;
@@ -1440,7 +1444,7 @@
             whyAttr = ' data-why="' + whyKey + '"';
           }
           /* هل المدى فيه الحرف صاحب الحكم (نون/ميم/تنوين) ولا هو الحرف المتأثر بس؟ */
-          var seg = a.t.slice(ranges[k][0], ranges[k][1]);
+          var seg = a.t.slice(ranges[k][0], ranges[k][1] + 1);
           var gch = '';
           for (var gi = 0; gi < seg.length; gi++) { if (!isMarkCh(seg[gi])) { gch = seg[gi]; break; } }
           var TANW_RE = /[\u064B-\u064D\u08F0-\u08F2]/;
@@ -1450,8 +1454,8 @@
           if (kcls === 'ikhafa_shafawi' || kcls === 'idgham_shafawi') gov = (gch === '\u0645');
           else if (kcls === 'ghunnah') gov = (gch === '\u0646' || gch === '\u0645');
           else gov = (gch === '\u0646') || hasTanw;
-          html += '<span class="tj tj-' + kcls + '" data-rk="' + rk + '" data-gov="' + (gov ? 1 : 0) + '"' + whyAttr + '>' + esc(w.slice(s, e)) + '</span>';
-          cursor = e;
+          html += '<span class="tj tj-' + kcls + '" data-rk="' + rk + '" data-gov="' + (gov ? 1 : 0) + '"' + whyAttr + '>' + esc(w.slice(s, e + 1)) + '</span>';
+          cursor = e + 1;
         }
         k++;
       }
@@ -7828,7 +7832,7 @@
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
   /* v444: BUILD هو رقم الكود اللي شغال فعلاً على الجهاز — ده اللي بيتعرض في الشريط،
      مش رقم version.json (اللي بيبان دايماً جديد حتى لو الكود قديم). */
-  var BUILD = 458;
+  var BUILD = 459;
   var APP_V = BUILD;
   function checkVersion() {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
