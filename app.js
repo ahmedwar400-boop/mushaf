@@ -21,7 +21,7 @@
   /* v421: مفاتيح الألوان اللي بتتلوّن فعلاً في الصفحة — من غير تسميات بطاقة الكلمة المكرّرة */
   var TJ_LEGEND = ['ghunnah', 'ikhafa', 'ikhafa_shafawi', 'idgham_ghunnah', 'idgham_wo_ghunnah',
     'idgham_shafawi', 'idgham_mutajanisayn', 'idgham_mutaqaribayn', 'izhar_halqi', 'iqlab', 'qalaqah',
-    'madda_normal', 'madda_permissible', 'madda_obligatory', 'madda_necessary',
+    'madda_normal', 'madda_badal', 'madda_permissible', 'madda_obligatory', 'madda_necessary',
     'ham_wasl', 'laam_shamsiyah', 'slnt', 'izhar_mutlaq', 'izhar_fawatih'];
 
   var RULES = {
@@ -1614,15 +1614,22 @@
   }
   function maddWhy(t, s, e, wStart, wEnd, wordIdx, words) {
     var ch = '', q;
-    /* الألف الخنجرية (U+0670) حرف مدّ كالألف، مثل «أُولَٰئِكَ» */
-    for (q = s; q < e; q++) {
+    /* v461: المدى شاملاً آخر حرف (كان q < e فبيقصّ آخر حرف)، ولو المدى علامات بس (مثل «ٰٓ»)
+       بنرجّع لحرف المد اللي قبل العلامة بدل ما نبدأ العدّ من أول الآية. */
+    for (q = s; q <= e; q++) {
       if (t[q] === '\u0670') { ch = '\u0627'; break; }
       if (!isMarkCh(t[q])) { ch = t[q]; break; }
     }
     /* همزة بعد حرف المدّ داخل الشريحة نفسها = متصل، والهمزة السابقة لا تُحسب (بدل) */
     var mpos = -1;
-    for (q = s; q < e; q++) { if (t[q] === '\u0670' || !isMarkCh(t[q])) { mpos = q; break; } }
-    for (q = mpos + 1; q < e; q++) {
+    for (q = s; q <= e; q++) { if (t[q] === '\u0670' || !isMarkCh(t[q])) { mpos = q; break; } }
+    if (mpos < 0) {
+      var pb = s - 1;
+      while (pb >= wStart && isMarkCh(t[pb])) pb--;
+      if (pb >= wStart) { mpos = pb; ch = (t[pb] === '\u0670') ? '\u0627' : t[pb]; }
+    }
+    if (mpos < 0) mpos = s;
+    for (q = mpos + 1; q <= e; q++) {
       if (HAMZAS.indexOf(t[q]) >= 0) {
         /* «يَٰٓأَيُّهَا» و«يَٰٓأَيُّكُم»: هي «يا» + «أيّها» في الرسم موصولة ← منفصل لا متصل */
         if (t[mpos] === '\u0670' && /^\u064A[\u064B-\u0650]?\u0670/.test(t.slice(wStart, wStart + 4))) return 'munfasil';
@@ -1640,7 +1647,7 @@
     if (HAMZAS.indexOf(prev) >= 0) return 'badal';
     var isLin = (ch === 'و' || ch === 'ي') && prevMarks.indexOf('\u064E') >= 0;
     var lastWord = (wordIdx === words.length - 1);
-    var i = e;
+    var i = e + 1;
     while (i < t.length && isMarkCh(t[i])) i++;
     /* «قَالُوٓاْ»: ألف صامتة بعد حرف المد — نتخطاها ونحكم بما بعدها */
     if (t[i] === '\u0627' || t[i] === '\u0670') {
@@ -7833,7 +7840,7 @@
   /* ---------- تحديث ذاتي: نضمن إن أحدث نسخة توصل للجهاز من غير تدخل يدوي ---------- */
   /* v444: BUILD هو رقم الكود اللي شغال فعلاً على الجهاز — ده اللي بيتعرض في الشريط،
      مش رقم version.json (اللي بيبان دايماً جديد حتى لو الكود قديم). */
-  var BUILD = 460;
+  var BUILD = 461;
   var APP_V = BUILD;
   function checkVersion() {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
