@@ -1391,6 +1391,33 @@
     }).catch(function () { SAJDA = { places: [] }; cb(); });
   }
 
+  function rangesWithLazm(t, base) {
+    var add = [];
+    for (var i = 0; i < t.length; i++) {
+      if (t[i] !== '\u0653') continue;
+      var p = i - 1;
+      while (p >= 0 && isMarkCh(t[p]) && t[p] !== '\u0653') p--;
+      if (p < 0 || isMarkCh(t[p])) continue;
+      var j = i + 1;
+      while (j < t.length && isMarkCh(t[j])) j++;
+      if (j >= t.length || t[j] === ' ') continue;
+      var k = j + 1, mk = '';
+      while (k < t.length && isMarkCh(t[k])) { mk += t[k]; k++; }
+      if (mk.indexOf('\u0651') < 0) continue;
+      var hit = false;
+      for (var q = 0; q < base.length; q++) {
+        var r = base[q];
+        if (r[2] >= 11 && r[2] <= 14 && r[0] <= p && p <= r[1]) { hit = true; break; }
+      }
+      if (hit) continue;
+      /* لو المد بألف خنجرية (ٰ) الرسم بيشكّل العلامة مع الحرف اللي تحتها، فلون العلامة لوحدها
+         مش بيظهر — فبنضم الحرف اللي شايل العلامة للمدى عشان المد يبان. */
+      add.push([p, i, 14]);
+    }
+    if (!add.length) return base;
+    return base.concat(add).sort(function (x, y) { return x[0] - y[0]; });
+  }
+
   function buildAyah(a, sn, prevLastWord) {
     var wrap = document.createElement('span');
     wrap.className = 'ayah';
@@ -1408,32 +1435,6 @@
     /* v463: مواضع المد اللازم الكلمي المثقل اللي بيانات التلوين سايباها من غير لون
        (حرف مدّ بعده حرف مشدّد في نفس الكلمة، زي «أَتُحَٰٓجُّوٓنِّي»: الألف بعد الحاء والواو قبل النون).
        بنحسبها من النص وقت الرسم — النص نفسه ما بيتغيّرش، ده مدى تلوين بس. */
-    function rangesWithLazm(t, base) {
-      var add = [];
-      for (var i = 0; i < t.length; i++) {
-        if (t[i] !== '\u0653') continue;
-        var p = i - 1;
-        while (p >= 0 && isMarkCh(t[p]) && t[p] !== '\u0653') p--;
-        if (p < 0 || isMarkCh(t[p])) continue;
-        var j = i + 1;
-        while (j < t.length && isMarkCh(t[j])) j++;
-        if (j >= t.length || t[j] === ' ') continue;
-        var k = j + 1, mk = '';
-        while (k < t.length && isMarkCh(t[k])) { mk += t[k]; k++; }
-        if (mk.indexOf('\u0651') < 0) continue;
-        var hit = false;
-        for (var q = 0; q < base.length; q++) {
-          var r = base[q];
-          if (r[2] >= 11 && r[2] <= 14 && r[0] <= p && p <= r[1]) { hit = true; break; }
-        }
-        if (hit) continue;
-        /* لو المد بألف خنجرية (ٰ) الرسم بيشكّل العلامة مع الحرف اللي تحتها، فلون العلامة لوحدها
-           مش بيظهر — فبنضم الحرف اللي شايل العلامة للمدى عشان المد يبان. */
-        add.push([p, i, 14]);
-      }
-      if (!add.length) return base;
-      return base.concat(add).sort(function (x, y) { return x[0] - y[0]; });
-    }
     var ranges = state.settings.tajweed ? rangesWithLazm(a.t, a.tj || []) : [];
     var ri = 0;
     words.forEach(function (w, i) {
@@ -1970,10 +1971,15 @@
     ws.forEach(function (w) { offs.push(p); p += w.length + 1; });
     if (wordIdx < 0 || wordIdx >= ws.length) return false;
     var wStart = offs[wordIdx], wEnd = wStart + ws[wordIdx].length, hit = false;
-    (tj || []).forEach(function (r) {
+    /* v468: بنحسب على نفس المديات المرسومة (بعد ضمّ المد اللازم المحسوب من النص)،
+       عشان الكلمة اللي الحكم فيها على ألف خنجرية داخل مدى محسوب تعرض التوضيح كمان. */
+    rangesWithLazm(t, tj || []).forEach(function (r) {
       if (r[0] < wStart || r[0] >= wEnd) return;
       var seg = t.slice(r[0], Math.min(r[1], wEnd - 1) + 1);
-      if (seg && !/[^\u064B-\u065F\u0670\u06D6-\u06ED\u08E3-\u08FF\u0653-\u0655]/.test(seg)) hit = true;
+      if (!seg) return;
+      if (!/[^\u064B-\u065F\u0670\u06D6-\u06ED\u08E3-\u08FF\u0653-\u0655]/.test(seg)) { hit = true; return; }
+      /* المدى ممكن يبدأ بحرف حامل لألف خنجرية (زي «حَٰٓ» في أَتُحَٰٓجُّونِّي) — الحكم للعلامة */
+      if (/\u0670/.test(seg)) hit = true;
     });
     return hit;
   }
