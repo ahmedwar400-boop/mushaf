@@ -6501,9 +6501,13 @@
   /* ---------- wiring ---------- */
   function wire() {
     $('#player-stop').addEventListener('click', stopAudio);
-    /* ضغطة طويلة على كلمة ملوّنة = معنى الكلمة (الضغطة العادية = الحكم التجويدى فقط) */
-    (function () {
-      var host = $('#mushaf'), t = null, sx = 0, sy = 0, longDone = false;
+    /* v480: بطاقة الكلمة والأحكام بتشتغل في وضعي القراءة — التمرير (#mushaf) وتقليب الصفحات (#page-body).
+       قبل كده كانت متوصّلة على #mushaf بس، فلمس الكلمة في وضع الصفحات مكانش بيعمل حاجة. */
+    function wireReadTaps(host) {
+      if (!host || host.dataset.tapsWired) return;
+      host.dataset.tapsWired = '1';
+      /* ضغطة طويلة على كلمة ملوّنة = معنى الكلمة (الضغطة العادية = الحكم التجويدى فقط) */
+      var t = null, sx = 0, sy = 0, longDone = false;
       host.addEventListener('pointerdown', function (e) {
         var w = e.target.closest ? e.target.closest('.word') : null;
         if (!w) return;
@@ -6520,35 +6524,35 @@
       var cancel = function () { if (t) { clearTimeout(t); t = null; } };
       host.addEventListener('pointerup', cancel);
       host.addEventListener('pointercancel', cancel);
-    })();
-
-    $('#mushaf').addEventListener('click', function (e) {
-      var num = e.target.closest('.ayah-num');
-      if (num) { var nw = num.closest('.ayah'); openAyahActions(nw && nw.dataset.s ? +nw.dataset.s : null, +num.dataset.a); return; }
-      var rm = e.target.closest('.rub-mark');
-      if (rm && state.qmap) {
-        var qq = state.quarters.filter(function (x) { return x.n === +rm.dataset.rub; })[0];
-        if (qq) { openRubInfo(qq); return; }
-      }
-      var sj = e.target.closest('.sajda-mark');
-      if (sj) {
-        var aw = sj.closest('.word');
-        var ac = sj.closest('.ayah');
-        openSajda(state.surah ? state.surah.n : 0, ac ? +ac.dataset.a : (aw ? +aw.dataset.a : 0));
-        return;
-      }
-      var w = e.target.closest('.word');
-      if (!w) return;
-      /* ضغطة = شاشة الكلمة (معناها + حكمها لو عليها حكم)، ضغطة مطوّلة = شرح الحكم التفصيلي */
-      openWord(+w.dataset.s, +w.dataset.a, +w.dataset.w, (w.dataset.tj || '').split(' ').filter(Boolean), w.dataset.tjn || '');
-    });
-
-    $('#mushaf').addEventListener('click', function (e) {
-      var b = e.target.closest('[data-end]');
-      if (!b) return;
-      if (b.dataset.end === 'dua') openKhatmDua();
-      else openKhatma();
-    });
+      host.addEventListener('click', function (e) {
+        var num = e.target.closest('.ayah-num');
+        if (num) { var nw = num.closest('.ayah'); openAyahActions(nw && nw.dataset.s ? +nw.dataset.s : null, +num.dataset.a); return; }
+        var rm = e.target.closest('.rub-mark');
+        if (rm && state.qmap) {
+          var qq = state.quarters.filter(function (x) { return x.n === +rm.dataset.rub; })[0];
+          if (qq) { openRubInfo(qq); return; }
+        }
+        var sj = e.target.closest('.sajda-mark');
+        if (sj) {
+          var aw = sj.closest('.word');
+          var ac = sj.closest('.ayah');
+          openSajda(state.surah ? state.surah.n : 0, ac ? +ac.dataset.a : (aw ? +aw.dataset.a : 0));
+          return;
+        }
+        var w = e.target.closest('.word');
+        if (!w) return;
+        /* ضغطة = شاشة الكلمة (معناها + حكمها لو عليها حكم)، ضغطة مطوّلة = شرح الحكم التفصيلي */
+        openWord(+w.dataset.s, +w.dataset.a, +w.dataset.w, (w.dataset.tj || '').split(' ').filter(Boolean), w.dataset.tjn || '');
+      });
+      host.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-end]');
+        if (!b) return;
+        if (b.dataset.end === 'dua') openKhatmDua();
+        else openKhatma();
+      });
+    }
+    wireReadTaps($('#mushaf'));
+    wireReadTaps($('#page-body'));
     on('#btn-dua-khatm', openKhatmDua);
     on('#btn-duas', openDuas);
     on('#btn-daily', openDaily);
