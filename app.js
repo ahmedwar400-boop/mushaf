@@ -1418,6 +1418,34 @@
     return base.concat(add).sort(function (x, y) { return x[0] - y[0]; });
   }
 
+  /* v469: فواتح السور — بطلب أحمد «فواتح السور لونها». علامة المدّة (ٓ) اللي في نص المصحف
+     هي اللي بتحدد الحروف الممدودة، فبنلوّن الحرف الشايل العلامة بلون المد اللازم (أحمر)،
+     والحكم في البطاقة مدّ لازم حرفي ٦ حركات. النص نفسه ما بيتغيّرش، ده مدى تلوين بس.
+     لو الحرف أصلاً عليه حكم في البيانات (زي «نٓ» في القلم: إظهار فواتح) بنسيبه بحكمه. */
+  var FAWATIH_AYAHS = { '2:1': 1, '3:1': 1, '7:1': 1, '10:1': 1, '11:1': 1, '12:1': 1, '13:1': 1, '14:1': 1, '15:1': 1, '19:1': 1, '20:1': 1, '26:1': 1, '27:1': 1, '28:1': 1, '29:1': 1, '30:1': 1, '31:1': 1, '32:1': 1, '36:1': 1, '38:1': 1, '40:1': 1, '41:1': 1, '42:1': 1, '43:1': 1, '44:1': 1, '45:1': 1, '46:1': 1, '50:1': 1, '68:1': 1 };
+  function isFawatih(sn, ayahNum) { return !!FAWATIH_AYAHS[sn + ':' + ayahNum]; }
+  function rangesWithFawatih(t, base, sn, ayahNum) {
+    if (!isFawatih(sn, ayahNum)) return base;
+    var wEnd = t.indexOf(' ');
+    if (wEnd < 0) wEnd = t.length;
+    var add = [];
+    for (var i = 0; i < wEnd; i++) {
+      if (t[i] !== '\u0653') continue;
+      var p = i - 1;
+      while (p >= 0 && isMarkCh(t[p]) && t[p] !== '\u0653') p--;
+      if (p < 0 || isMarkCh(t[p])) continue;
+      var hit = false;
+      for (var q = 0; q < base.length; q++) {
+        var r = base[q];
+        if (r[0] <= p && p <= r[1]) { hit = true; break; }
+      }
+      if (hit) continue;
+      add.push([p, i, 14]);
+    }
+    if (!add.length) return base;
+    return base.concat(add).sort(function (x, y) { return x[0] - y[0]; });
+  }
+
   function buildAyah(a, sn, prevLastWord) {
     var wrap = document.createElement('span');
     wrap.className = 'ayah';
@@ -1435,7 +1463,7 @@
     /* v463: مواضع المد اللازم الكلمي المثقل اللي بيانات التلوين سايباها من غير لون
        (حرف مدّ بعده حرف مشدّد في نفس الكلمة، زي «أَتُحَٰٓجُّوٓنِّي»: الألف بعد الحاء والواو قبل النون).
        بنحسبها من النص وقت الرسم — النص نفسه ما بيتغيّرش، ده مدى تلوين بس. */
-    var ranges = state.settings.tajweed ? rangesWithLazm(a.t, a.tj || []) : [];
+    var ranges = state.settings.tajweed ? rangesWithFawatih(a.t, rangesWithLazm(a.t, a.tj || []), sn, a.n) : [];
     var ri = 0;
     words.forEach(function (w, i) {
       var wEl = document.createElement('span');
@@ -2022,6 +2050,9 @@
       /* v431: عنوان البطاقة = الكلمة اللي اتلمست بس، دايمًا. الحكم على الحدّ بين الكلمتين
          بيتشرح في بوكس الحكم تحت («بين الكلمتين: آخر … + أول …») */
       html += '<div class="word-big">' + esc(w) + '</div>';
+      if (isFawatih(sn, ayahNum) && wordIdx === 0) {
+        html += '<div class="rule-mq">حروف فواتح السور تُمدّ مدًّا لازمًا حرفيًّا ستّ حركات، واللون الأحمر على الحرف الشايل علامة المدّة في نص المصحف.</div>';
+      }
       if (wordHasMarkOnly(a.tj, a.t, wordIdx)) {
         html += '<div class="rule-mq">اللون هنا على الحرف اللي شايل العلامة، لأن الخط بيرسم العلامة جزء منه — والحكم للعلامة نفسها (الألف الخنجرية أو التنوين) مش للحرف.</div>';
       }
@@ -2481,9 +2512,12 @@
       '<label class="switch"><input type="checkbox" id="chk-tafkhim-legend"' + (state.settings.tafkhim ? ' checked' : '') + '><span class="track"></span></label></div>' +
       '<div class="legend-row"><span class="legend-swatch tf-legend">■</span>' +
       '<span><b>المفخّم</b> — لون واحد لحروف الاستعلاء والراء المفخمة ولام لفظ الجلالة، والمرقق بلون النص</span></div>';
+    /* v469: الأنواع اللي بقت بلا لون على الصفحة بنقولها صريحة في المفاتيح */
+    var PLAIN_IN_LEGEND = { madda_badal: 'بلا لون على الصفحة، الحكم والمقدار في بطاقة الكلمة' };
     TJ_LEGEND.forEach(function (k) {
       html += '<div class="legend-row"><span class="legend-swatch tj-' + k + '">■</span>' +
-        '<span><b>' + RULES[k][0] + '</b> — ' + RULES[k][1] + (RULES[k][2] ? ' <i class="lg-mq">(' + RULES[k][2] + ')</i>' : '') + '</span></div>';
+        '<span><b>' + RULES[k][0] + '</b> — ' + RULES[k][1] + (RULES[k][2] ? ' <i class="lg-mq">(' + RULES[k][2] + ')</i>' : '') +
+        (PLAIN_IN_LEGEND[k] ? ' <i class="lg-mq">(' + PLAIN_IN_LEGEND[k] + ')</i>' : '') + '</span></div>';
     });
     html += '<div class="tf-why-title">ليه الحرف مفخّم أو مرقّق؟</div>' +
       '<div class="legend-row"><span><b>حرف استعلاء</b> (خ ص ض غ ط ق ظ) — مفخّم دائمًا، والاستعلاء يمنع الترقيق <span class="tf-why-src">(الجزرية، باب اللامات، بيت ٤٤؛ سرحان، ص٩٣؛ الفريد، ص٥٥)</span></span></div>' +
