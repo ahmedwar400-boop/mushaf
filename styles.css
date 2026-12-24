@@ -25,7 +25,7 @@ body[data-theme="sepia"] {
 body[data-theme="greenl"] {
   --bg: #8fc9d8; --paper: #b6dfe8; --ink: #09232a; --muted: #1b4a55;
   --line: #74b6c8; --gold: #4a3a12; --accent: #0d4d5c; --ayah: #09232a; --ayah-fill: #a8d7e2; --rub: #0d4d5c; --card: #c4e7ee;
-  --tj-ghunnah: #14572f; --tj-ikhafa: #5f1d7d; --tj-idgham: #123f70; --tj-iqlab: #7a1149;
+  --tj-ghunnah: #14572f; --tj-ikhafa: #5f1d7d; --tj-idgham: #123f70; --tj-iqlab: #8e1145;
   --tj-qalaqah: #0a5550; --tj-madda: #7d3300; --tj-madda-lazim: #e01b1b; --wq-lazim: #e01b1b; --tj-ham: #4a4a4a; --tj-silent: #6b6b6b;
 }
 body[data-theme="green"] {
@@ -36,7 +36,7 @@ body[data-theme="green"] {
 body[data-theme="greend"] {
   --bg: #63b0c8; --paper: #8fc9d8; --ink: #081e24; --muted: #123c48;
   --line: #4f9db5; --gold: #4a3a12; --accent: #06323d; --ayah: #081e24; --ayah-fill: #4f9db5; --rub: #06323d; --card: #a3d5e2;
-  --tj-ghunnah: #14572f; --tj-ikhafa: #5f1d7d; --tj-idgham: #123f70; --tj-iqlab: #7a1149;
+  --tj-ghunnah: #14572f; --tj-ikhafa: #5f1d7d; --tj-idgham: #123f70; --tj-iqlab: #8e1145;
   --tj-qalaqah: #0a5550; --tj-madda: #7d3300; --tj-madda-lazim: #e01b1b; --wq-lazim: #e01b1b; --tj-ham: #3f3f3f; --tj-silent: #5e5e5e;
 }
 /* v401: «ورق المصحف» كان بياخد نفس ألوان «كريمي» بالظبط (ΔE = 0). بقى ورق أبيض بارد. */
@@ -72,11 +72,11 @@ body[data-theme="blue"] {
   --shadow: 0 6px 20px rgba(0, 0, 0, .5);
 }
 /* tajweed colours */
-body { --tj-ghunnah: #1f7a3d; --tj-ikhafa: #7b2fa0; --tj-idgham: #1a5fa8; --tj-iqlab: #a01d5e;
+body { --tj-ghunnah: #1f7a3d; --tj-ikhafa: #7b2fa0; --tj-idgham: #1a5fa8; --tj-iqlab: #c2185b;
        --tj-qalaqah: #0b5f63; --tj-madda: #a84600; --tj-madda-lazim: #e01b1b; --wq-lazim: #e01b1b; --tj-ham: #8a8a8a; --tj-silent: #b0a89a; }body[data-theme="night"],
 body[data-theme="wine"],
 body[data-theme="blue"] { --tj-ghunnah: #64c98a; --tj-ikhafa: #c08ae8; --tj-idgham: #79b6f2;
-       --tj-iqlab: #f078b4; --tj-qalaqah: #4fc3b8; --tj-madda: #ffb45c; --tj-madda-lazim: #ff6b6b; --wq-lazim: #ff6b6b; --tj-ham: #9aa4a0; --tj-silent: #7d8681; }
+       --tj-iqlab: #ff7ab8; --tj-qalaqah: #4fc3b8; --tj-madda: #ffb45c; --tj-madda-lazim: #ff6b6b; --wq-lazim: #ff6b6b; --tj-ham: #9aa4a0; --tj-silent: #7d8681; }
 
 @font-face {
   font-family: "QuranHafs";
