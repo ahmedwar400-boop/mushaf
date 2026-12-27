@@ -4,7 +4,7 @@
 
   /* v485: كل ملفات البيانات بتتطلب برقم النسخة (?v=) — أي تصحيح في البيانات يوصل فورًا
      بدل ما المتصفح أو CDN يخدموا نسخة قديمة لثواني أو دقايق. */
-  var ASSET_V = '497';
+  var ASSET_V = '498';
   var _fetch = (typeof window !== 'undefined' && window.fetch) ? window.fetch.bind(window) : null;
   function dfetch(u, o) {
     if (typeof u === 'string' && u.indexOf('data/') === 0) u += (u.indexOf('?') >= 0 ? '&' : '?') + 'v=' + ASSET_V;
@@ -535,7 +535,7 @@
     }
     state.view = v;
     document.body.dataset.view = v;
-    ['home', 'tajweed', 'index', 'search', 'read', 'prayer', 'khatma', 'azkar', 'dhikr', 'daily', 'plate', 'mutun', 'makharij', 'anbiya', 'ghazawat', 'futuhat', 'sahaba', 'qurra', 'quiz', 'waqf', 'sources', 'umrah', 'ramadan'].forEach(function (name) {
+    ['home', 'tajweed', 'index', 'search', 'read', 'prayer', 'khatma', 'azkar', 'dhikr', 'daily', 'plate', 'mutun', 'makharij', 'anbiya', 'ghazawat', 'futuhat', 'sahaba', 'qurra', 'quiz', 'waqf', 'sources', 'umrah', 'ramadan', 'ayahart'].forEach(function (name) {
       var el = $('#view-' + name);
       if (el) el.hidden = (name !== v);
     });
@@ -2257,6 +2257,7 @@
     });
     var html = '<h3>سورة ' + esc(state.surah.name) + ' · آية ' + ar(a.n) + '</h3>' +
       '<div class="ayah-text">' + esc(a.t) + '</div>' +
+      '<div class="ayart-row"><button class="ghost-btn" id="btn-ayart" type="button">تصميم الآية ✦</button></div>' +
       '<div class="ayah-tabs" id="ayah-tabs">' +
       '<button class="active" data-tab="words">معاني الكلمات</button>' +
       '<button data-tab="tafsir">التفسير الميسر</button></div>' +
@@ -2276,6 +2277,15 @@
       '<div class="src" id="tf-src"></div></div>' +
       '<button class="btn-line" id="act-play" style="margin-top:12px">استمع للآية — ' + esc(r.name) + '</button>';
     openSheet(html);
+    (function () {
+      var ab = $('#sheet-body #btn-ayart');
+      if (!ab) return;
+      ab.addEventListener('click', function () {
+        var sn = state.surah.n, nm = state.surah.name, tx = a.t, an = a.n;
+        closeSheet();
+        setTimeout(function () { openAyahArt(sn, an, tx, nm); }, 180);
+      });
+    })();
 
     /* تفسير الآية من المصدر المختار، مع إمكانية التبديل بين المصادر */
     (function () {
@@ -3730,6 +3740,232 @@
     if (!c.on || !c.on.length) c.on = ['quran', 'nabawi', 'adhkar'];
     return c;
   }
+  /* ================= v498: تصميم الآية ================= */
+  var AYART = { bg: 'stars', color: 'gold', size: 44, pos: 'center', img: null, sn: 1, an: 1, t: '', name: '' };
+  var AYART_COLORS = { gold: '#e9c86a', cream: '#f7e8c4', white: '#ffffff', ink: '#12233a' };
+  var AYART_W = 1080, AYART_H = 1350;
+
+  function ayartCanvas() { return $('#ayart-canvas'); }
+
+  function ayartStars(ctx, W, H, n, color) {
+    var seed = 7;
+    function rnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
+    for (var i = 0; i < n; i++) {
+      var x = rnd() * W, y = rnd() * H * 0.9, r = 1 + rnd() * 2.6;
+      ctx.globalAlpha = 0.25 + rnd() * 0.6;
+      ctx.fillStyle = color || '#f2dda6';
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function ayartPattern(ctx, W, H, stroke, alpha) {
+    var s = 120;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 1.1;
+    for (var y = -s; y < H + s; y += s) {
+      for (var x = -s; x < W + s; x += s) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.beginPath();
+        for (var k = 0; k < 8; k++) {
+          var a = (Math.PI / 4) * k;
+          var px = Math.cos(a) * s * 0.34, py = Math.sin(a) * s * 0.34;
+          if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, s * 0.13, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+  }
+
+  function ayartBackground(ctx, W, H) {
+    var g;
+    if (AYART.bg === 'img' && AYART.img) {
+      var im = AYART.img;
+      var sc = Math.max(W / im.width, H / im.height);
+      var dw = im.width * sc, dh = im.height * sc;
+      ctx.drawImage(im, (W - dw) / 2, (H - dh) / 2, dw, dh);
+      g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, 'rgba(0,0,0,.30)');
+      g.addColorStop(0.45, 'rgba(0,0,0,.22)');
+      g.addColorStop(1, 'rgba(0,0,0,.55)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      return;
+    }
+    if (AYART.bg === 'sunset') {
+      g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#2b1a4a'); g.addColorStop(0.42, '#8e3b5e');
+      g.addColorStop(0.68, '#d96b4a'); g.addColorStop(1, '#f2b271');
+    } else if (AYART.bg === 'sea') {
+      g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#04293a'); g.addColorStop(0.55, '#0f6f8f'); g.addColorStop(1, '#7fd6d1');
+    } else if (AYART.bg === 'nature') {
+      g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#0d2116'); g.addColorStop(0.55, '#24502f'); g.addColorStop(1, '#5d8b46');
+    } else if (AYART.bg === 'dark1') {
+      g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#1c1c1f'); g.addColorStop(0.55, '#101012'); g.addColorStop(1, '#060607');
+    } else if (AYART.bg === 'dark2') {
+      g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#241a33'); g.addColorStop(0.5, '#140f22'); g.addColorStop(1, '#08060f');
+    } else {
+      g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#1d2746'); g.addColorStop(0.5, '#111a33'); g.addColorStop(1, '#070c1c');
+    }
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    if (AYART.bg === 'stars' || AYART.bg === 'dark2') {
+      ayartStars(ctx, W, H, 150);
+      ayartPattern(ctx, W, H, '#d4af37', 0.10);
+    } else if (AYART.bg === 'dark1') {
+      ayartPattern(ctx, W, H, '#d4af37', 0.10);
+    } else if (AYART.bg === 'sea') {
+      ayartStars(ctx, W, H, 40, '#ffffff');
+    } else {
+      ayartPattern(ctx, W, H, '#ffffff', 0.06);
+    }
+  }
+
+  function ayartDraw() {
+    var cv = ayartCanvas();
+    if (!cv || !AYART.t) return;
+    var W = cv.width, H = cv.height, ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, W, H);
+    ayartBackground(ctx, W, H);
+    /* إطار ذهبي رفيع */
+    ctx.strokeStyle = 'rgba(212,175,55,.55)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(34, 34, W - 68, H - 68);
+    ctx.strokeStyle = 'rgba(212,175,55,.28)';
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(48, 48, W - 96, H - 96);
+
+    var col = AYART_COLORS[AYART.color] || AYART_COLORS.gold;
+    var fs = AYART.size * 2;
+    ctx.font = fs + 'px QuranHafs, "AmiriQuran", serif';
+    ctx.fillStyle = col;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    try { ctx.direction = 'rtl'; } catch (e) { }
+    var maxW = W - 190;
+    var words = String(AYART.t).split(' ');
+    var lines = [], lh = fs * 1.95, blockH = 0, guard = 0;
+    function wrapAt(size) {
+      ctx.font = size + 'px QuranHafs, "AmiriQuran", serif';
+      var out = [], cur = '';
+      words.forEach(function (w) {
+        var t2 = cur ? cur + ' ' + w : w;
+        if (ctx.measureText(t2).width > maxW && cur) { out.push(cur); cur = w; }
+        else cur = t2;
+      });
+      if (cur) out.push(cur);
+      return out;
+    }
+    /* النص لازم يدخل في الإطار مهما كان طوله: نصغّر لحد ما يظبط */
+    var avail = H - 430;
+    while (guard++ < 24) {
+      lines = wrapAt(fs);
+      lh = fs * 1.95;
+      blockH = lines.length * lh;
+      if (blockH <= avail || fs <= 34) break;
+      fs = Math.max(34, Math.round(fs * 0.9));
+    }
+    var y0;
+    if (AYART.pos === 'top') y0 = 200;
+    else if (AYART.pos === 'bottom') y0 = H - 270 - blockH;
+    else y0 = (H - blockH) / 2 - 30;
+    if (y0 < 190) y0 = 190;
+
+    /* خلفية خفيفة تحت النص لو الصورة مزدحمة */
+    if (AYART.bg === 'img') {
+      ctx.save();
+      ctx.fillStyle = 'rgba(8,12,24,.28)';
+      var pad = 44;
+      ctx.fillRect(70, y0 - fs * 1.2 - pad / 2, W - 140, blockH + fs * 1.6 + pad);
+      ctx.restore();
+    }
+    ctx.save();
+    ctx.shadowColor = (AYART.color === 'ink') ? 'rgba(255,255,255,.55)' : 'rgba(6,10,20,.65)';
+    ctx.shadowBlur = 10;
+    ctx.font = fs + 'px QuranHafs, "AmiriQuran", serif';
+    ctx.fillStyle = col;
+    lines.forEach(function (l, i) { ctx.fillText(l, W / 2, y0 + i * lh + fs); });
+    ctx.restore();
+
+    /* اسم السورة ورقم الآية — دايمًا، بظل غامق يضمن التباين على أي خلفية */
+    ctx.save();
+    ctx.shadowColor = 'rgba(6,10,20,.92)';
+    ctx.shadowBlur = 16;
+    ctx.shadowOffsetY = 2;
+    ctx.font = '42px NotoNaskh, "AmiriQuran", serif';
+    ctx.fillStyle = '#f5dfa6';
+    ctx.fillText('سورة ' + AYART.name + ' — الآية ' + ar(AYART.an), W / 2, H - 110);
+    ctx.font = '34px NotoNaskh, serif';
+    ctx.fillStyle = 'rgba(245,223,166,.9)';
+    ctx.fillText('۞', W / 2, H - 162);
+    ctx.restore();
+  }
+
+  function ayartRedraw() {
+    try { ayartDraw(); } catch (e) { }
+  }
+
+  function openAyahArt(sn, an, t, name) {
+    AYART.sn = sn; AYART.an = an; AYART.t = t || ''; AYART.name = name || '';
+    if (!AYART.t) return;
+    setView('ayahart');
+    var cv = ayartCanvas();
+    if (cv) { cv.width = AYART_W; cv.height = AYART_H; }
+    var sync = function () {
+      $$('#ayart-bgs [data-abg]').forEach(function (b) { b.classList.toggle('active', b.dataset.abg === AYART.bg); });
+      $$('#ayart-colors [data-acol]').forEach(function (b) { b.classList.toggle('sel', b.dataset.acol === AYART.color); });
+      $$('#ayart-pos [data-apos]').forEach(function (b) { b.classList.toggle('active', b.dataset.apos === AYART.pos); });
+      var r = $('#ayart-size'); if (r) r.value = AYART.size;
+      var v = $('#ayart-size-v'); if (v) v.textContent = ar(AYART.size);
+    };
+    sync();
+    var draw = function () { ayartRedraw(); };
+    if (document.fonts && document.fonts.load) {
+      Promise.all([
+        document.fonts.load('88px QuranHafs'),
+        document.fonts.load('40px NotoNaskh')
+      ]).then(draw).catch(draw);
+    } else draw();
+    setTimeout(draw, 400);
+  }
+
+  function ayartSave() {
+    var cv = ayartCanvas();
+    if (!cv) return;
+    try {
+      var url = cv.toDataURL('image/png');
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'ayah-' + AYART.sn + '-' + AYART.an + '.png';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    } catch (e) { }
+  }
+
+  function ayartShare() {
+    var cv = ayartCanvas();
+    if (!cv) return;
+    if (!(navigator.canShare && window.File)) { ayartSave(); return; }
+    try {
+      cv.toBlob(function (b) {
+        if (!b) { ayartSave(); return; }
+        var f = new File([b], 'ayah-' + AYART.sn + '-' + AYART.an + '.png', { type: 'image/png' });
+        if (navigator.canShare({ files: [f] })) {
+          navigator.share({ files: [f], title: 'آية' }).catch(function () { });
+        } else ayartSave();
+      }, 'image/png');
+    } catch (e) { ayartSave(); }
+  }
+
   /* ================= v497: رحلة رمضان ================= */
   var RMD = { tab: 'days', data: null };
   var RMD_IMSAK = 10 / 60; /* الإمساك قبل الفجر ١٠ دقائق */
@@ -7055,6 +7291,50 @@
     on('#btn-duas', openDuas);
     on('#btn-daily', openDaily);
     on('#btn-ramadan', openRamadan);
+    on('#btn-ayart-back', function () { setView('home'); });
+    $$('#ayart-bgs [data-abg]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        AYART.bg = b.dataset.abg;
+        $$('#ayart-bgs [data-abg]').forEach(function (x) { x.classList.toggle('active', x === b); });
+        ayartRedraw();
+      });
+    });
+    $$('#ayart-colors [data-acol]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        AYART.color = b.dataset.acol;
+        $$('#ayart-colors [data-acol]').forEach(function (x) { x.classList.toggle('sel', x === b); });
+        ayartRedraw();
+      });
+    });
+    $$('#ayart-pos [data-apos]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        AYART.pos = b.dataset.apos;
+        $$('#ayart-pos [data-apos]').forEach(function (x) { x.classList.toggle('active', x === b); });
+        ayartRedraw();
+      });
+    });
+    (function () {
+      var r = $('#ayart-size');
+      if (r) r.addEventListener('input', function () {
+        AYART.size = +r.value;
+        var v = $('#ayart-size-v'); if (v) v.textContent = ar(AYART.size);
+        ayartRedraw();
+      });
+      var f = $('#ayart-file');
+      if (f) f.addEventListener('change', function () {
+        var file = f.files && f.files[0];
+        if (!file) return;
+        var fr = new FileReader();
+        fr.onload = function () {
+          var im = new Image();
+          im.onload = function () { AYART.img = im; AYART.bg = 'img'; $$('#ayart-bgs [data-abg]').forEach(function (x) { x.classList.toggle('active', x.dataset.abg === 'img'); }); ayartRedraw(); };
+          im.src = fr.result;
+        };
+        fr.readAsDataURL(file);
+      });
+      var sv = $('#ayart-save'); if (sv) sv.addEventListener('click', ayartSave);
+      var sh = $('#ayart-share'); if (sh) sh.addEventListener('click', ayartShare);
+    })();
     on('#btn-rmd-back', function () { setView('home'); });
     $$('#rmd-tabs [data-rtab]').forEach(function (b) { b.addEventListener('click', function () { rmdTab(b.dataset.rtab); }); });
     try { rmdHomeSub(); } catch (e) { }
