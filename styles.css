@@ -2767,3 +2767,17 @@ body[data-cards="navy"] .sheet select{
 }
 body[data-cards="navy"] .sheet input::placeholder,
 body[data-cards="navy"] .sheet textarea::placeholder{color:rgba(246,231,191,.55)}
+
+/* v515: السلايدر والتشيك بوكس على الكحلى يبقوا دهبى بدل الأزرق الافتراضى */
+body[data-cards="navy"] input[type="range"]{accent-color:#d9b85c}
+body[data-cards="navy"] input[type="checkbox"]{accent-color:#d9b85c}
+body[data-cards="navy"] #view-ayahart input[type="checkbox"]{
+  appearance:none;-webkit-appearance:none;width:20px;height:20px;border-radius:6px;
+  border:1.5px solid rgba(233,200,106,.85);background:rgba(255,255,255,.05);position:relative;cursor:pointer}
+body[data-cards="navy"] #view-ayahart input[type="checkbox"]:checked{background:#e9c86a;border-color:#e9c86a}
+body[data-cards="navy"] #view-ayahart input[type="checkbox"]:checked::after{
+  content:"";position:absolute;inset:4px 5px 5px 5px;border-left:2.5px solid #1a1205;border-bottom:2.5px solid #1a1205;transform:rotate(-45deg)}
+/* الأزرار الأساسية: كان نصها أبيض على دهبى فاتح — بقى نص غامق */
+body[data-cards="navy"] .btn-primary,
+body[data-cards="navy"] .btn-accent,
+body[data-cards="navy"] .sheet .btn-primary{color:#1a1205;font-weight:700}
