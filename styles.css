@@ -2660,3 +2660,81 @@ body[data-cards="navy"] .surah-band .sb-pill{color:#1a1205;font-weight:700;
   background:linear-gradient(180deg,#f0d585,#d9b24a);border-color:rgba(255,255,255,.55);
   box-shadow:0 1px 2px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.6)}
 body[data-cards="navy"] .surah-band .sb-side-svg{color:#e9c86a}
+
+/* ===== v507: هوية الكحلى/الذهبى على كل الأقسام وشاشاتها الداخلية والشيتات =====
+   بنعيد تعريف متغيّرات الورق/الكارت/النص جوّه كل شاشة، فأى عنصر جوّاها بيستخدم
+   var(--card)/var(--paper)/var(--ink) بياخد الكحلى والنص الكريمى تلقائيًا. */
+body[data-cards="navy"]{
+  --nv-ink:#f7e8c4; --nv-muted:rgba(246,231,191,.74); --nv-line:rgba(212,175,55,.32);
+  --nv-gold:#e9c86a; --nv-card:#1a2547; --nv-paper:#141d38;
+}
+body[data-cards="navy"] #view-tajweed,
+body[data-cards="navy"] #view-index,
+body[data-cards="navy"] #view-search,
+body[data-cards="navy"] #view-prayer,
+body[data-cards="navy"] #view-khatma,
+body[data-cards="navy"] #view-azkar,
+body[data-cards="navy"] #view-dhikr,
+body[data-cards="navy"] #view-daily,
+body[data-cards="navy"] #view-plate,
+body[data-cards="navy"] #view-mutun,
+body[data-cards="navy"] #view-makharij,
+body[data-cards="navy"] #view-anbiya,
+body[data-cards="navy"] #view-ghazawat,
+body[data-cards="navy"] #view-futuhat,
+body[data-cards="navy"] #view-sahaba,
+body[data-cards="navy"] #view-qurra,
+body[data-cards="navy"] #view-quiz,
+body[data-cards="navy"] #view-waqf,
+body[data-cards="navy"] #view-sources,
+body[data-cards="navy"] #view-umrah,
+body[data-cards="navy"] #view-ramadan,
+body[data-cards="navy"] #view-ayahart{
+  --bg:#0f1730; --paper:var(--nv-paper); --card:var(--nv-card);
+  --ink:var(--nv-ink); --muted:var(--nv-muted); --line:var(--nv-line);
+  --gold:var(--nv-gold); --gold-ink:var(--nv-gold); --accent:#e0c37a;
+  --shadow:0 6px 18px rgba(6,10,24,.45);
+  color:var(--nv-ink);
+  background:var(--rmd-navy-bg);
+  border-radius:18px;
+  min-height:calc(100dvh - 128px);
+  box-shadow:inset 0 0 0 1px rgba(212,175,55,.22);
+}
+/* العناوين الكبيرة دهبية */
+body[data-cards="navy"] .sec-h,
+body[data-cards="navy"] .home-hero h1{color:var(--nv-gold);text-shadow:0 1px 0 rgba(0,0,0,.45)}
+/* الشيبس/التابات النشِطة: ذهبى بنص غامق بدل ما يبقى أبيض على ذهبى */
+body[data-cards="navy"] .chip.active,
+body[data-cards="navy"] .seg.on,
+body[data-cards="navy"] .seg.active,
+body[data-cards="navy"] .kbadge,
+body[data-cards="navy"] .shb-chip.on,
+body[data-cards="navy"] .mode-seg button.active{color:#1a1205;font-weight:700}
+/* الشيتات (تفاصيل قارئ/غزوة/صحابى/حديث…) على نفس الهوية */
+body[data-cards="navy"] .sheet{
+  --paper:var(--nv-paper); --card:var(--nv-card); --ink:var(--nv-ink); --muted:var(--nv-muted);
+  --line:var(--nv-line); --gold:var(--nv-gold); --accent:#e0c37a;
+  background:var(--rmd-navy-bg); color:var(--nv-ink);
+  border-top-color:rgba(212,175,55,.42);
+  box-shadow:0 -10px 34px rgba(6,10,24,.55);
+}
+body[data-cards="navy"] .sheet .drawer-head h3{color:var(--nv-gold)}
+body[data-cards="navy"] .sheet .setting-block{background:rgba(255,255,255,.04);border-color:var(--nv-line)}
+
+/* ===== v508: تفاصيل الهوية — البانرات الدهبية والشرايط وعناصر لسه بألوانها القديمة ===== */
+body[data-cards="navy"] .gold-banner{
+  background:var(--rmd-navy-bg); color:var(--nv-ink);
+  border:1px solid rgba(212,175,55,.5);
+  box-shadow:0 4px 14px rgba(8,13,30,.28);
+}
+body[data-cards="navy"] .gold-banner .gb-text b{color:#f5dfa6;text-shadow:0 1px 0 rgba(0,0,0,.42)}
+body[data-cards="navy"] .gold-banner .gb-text span{color:rgba(246,231,191,.8)}
+body[data-cards="navy"] .gold-banner .gb-orn,
+body[data-cards="navy"] .gold-banner .gb-arrow{color:#e9c86a}
+body[data-cards="navy"] .hub-sec{background:transparent;color:var(--nv-gold);padding-inline-start:4px}
+body[data-cards="navy"] .hub-sec + .hub-sec{margin-top:6px}
+/* الوقف اللازم: أحمر أفتح ينفع على الكحلى */
+body[data-cards="navy"]{--wq-lazim:#ff9a9a}
+body[data-cards="navy"] .wq-ico{background:#ff9a9a;color:#2a0a0a}
+body[data-cards="navy"] .wq-lazim-on .wq-name{background:none;color:#ffb3b3}
+body[data-cards="navy"] .wq-lazim-on .wq-sym{background:rgba(255,154,154,.18);color:#ffb3b3}
