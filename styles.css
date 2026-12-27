@@ -2736,5 +2736,5 @@ body[data-cards="navy"] .hub-sec + .hub-sec{margin-top:6px}
 /* الوقف اللازم: أحمر أفتح ينفع على الكحلى */
 body[data-cards="navy"]{--wq-lazim:#ff9a9a}
 body[data-cards="navy"] .wq-ico{background:#ff9a9a;color:#2a0a0a}
-body[data-cards="navy"] .wq-lazim-on .wq-name{background:none;color:#ffb3b3}
+body[data-cards="navy"] .wq-lazim-on .wq-name{background:none;color:#ffb3b3;text-decoration:none}
 body[data-cards="navy"] .wq-lazim-on .wq-sym{background:rgba(255,154,154,.18);color:#ffb3b3}
