@@ -4,7 +4,7 @@
 
   /* v485: كل ملفات البيانات بتتطلب برقم النسخة (?v=) — أي تصحيح في البيانات يوصل فورًا
      بدل ما المتصفح أو CDN يخدموا نسخة قديمة لثواني أو دقايق. */
-  var ASSET_V = '498';
+  var ASSET_V = '499';
   var _fetch = (typeof window !== 'undefined' && window.fetch) ? window.fetch.bind(window) : null;
   function dfetch(u, o) {
     if (typeof u === 'string' && u.indexOf('data/') === 0) u += (u.indexOf('?') >= 0 ? '&' : '?') + 'v=' + ASSET_V;
@@ -3740,6 +3740,155 @@
     if (!c.on || !c.on.length) c.on = ['quran', 'nabawi', 'adhkar'];
     return c;
   }
+  /* ================= v499: جدولة بطاقات الآية ================= */
+  var AYCARD_DEF = {
+    on: false, mode: 'daily', time: '07:30', hours: 6,
+    scope: 'all', s1: 1, a1: 1, s2: 2, a2: 5,
+    ptr: { s: 1, a: 1 }, last: 0
+  };
+  function aycardCfg() {
+    var o = read('ayahCard', null);
+    if (!o || typeof o !== 'object') o = {};
+    for (var k in AYCARD_DEF) if (!(k in o)) o[k] = AYCARD_DEF[k];
+    if (!o.ptr || typeof o.ptr !== 'object') o.ptr = { s: 1, a: 1 };
+    return o;
+  }
+  function aycardSave(o) { write('ayahCard', o); }
+
+  function aycardNextDate(cfg, from) {
+    var now = from || new Date();
+    if (cfg.mode === 'hours') {
+      var h = Math.max(1, +cfg.hours || 6);
+      return new Date(now.getTime() + h * 3600 * 1000);
+    }
+    var p = String(cfg.time || '07:30').split(':');
+    var t = new Date(now.getTime());
+    t.setHours(+p[0] || 7, +p[1] || 30, 0, 0);
+    if (t.getTime() <= now.getTime()) t = new Date(t.getTime() + 86400000);
+    return t;
+  }
+
+  /* الآية الجاية في النطاق المختار */
+  function aycardStep(cfg) {
+    var ptr = cfg.ptr || { s: 1, a: 1 };
+    var s = +ptr.s || 1, a = +ptr.a || 1;
+    if (cfg.scope === 'surah') {
+      var only = Math.min(114, Math.max(1, +cfg.s1 || 1));
+      if (s !== only) { s = only; a = 1; }
+      return { s: s, a: a };
+    }
+    if (cfg.scope === 'range') {
+      var s1 = Math.min(114, Math.max(1, +cfg.s1 || 1)), a1 = Math.max(1, +cfg.a1 || 1);
+      var s2 = Math.min(114, Math.max(1, +cfg.s2 || 1)), a2 = Math.max(1, +cfg.a2 || 1);
+      if (s < s1 || (s === s1 && a < a1) || s > s2) { s = s1; a = a1; }
+      return { s: s, a: a };
+    }
+    return { s: s, a: a };
+  }
+
+  function aycardAdvance(cfg, s, a, total) {
+    var next;
+    if (cfg.scope === 'surah') {
+      var only = Math.min(114, Math.max(1, +cfg.s1 || 1));
+      next = (a >= total) ? { s: only, a: 1 } : { s: only, a: a + 1 };
+    } else if (cfg.scope === 'range') {
+      var s1 = Math.min(114, Math.max(1, +cfg.s1 || 1)), a1 = Math.max(1, +cfg.a1 || 1);
+      var s2 = Math.min(114, Math.max(1, +cfg.s2 || 1)), a2 = Math.max(1, +cfg.a2 || 1);
+      if (s === s2 && a >= Math.min(a2, total)) next = { s: s1, a: a1 };
+      else if (a >= total) next = { s: Math.min(s2, s + 1), a: 1 };
+      else next = { s: s, a: a + 1 };
+    } else {
+      if (a >= total) next = (s >= 114) ? { s: 1, a: 1 } : { s: s + 1, a: 1 };
+      else next = { s: s, a: a + 1 };
+    }
+    cfg.ptr = next;
+    aycardSave(cfg);
+    return next;
+  }
+
+  function aycardRenderNextLabel() {
+    var el = $('#aycard-next');
+    if (!el) return;
+    var cfg = aycardCfg();
+    if (!cfg.on) { el.textContent = 'الجدولة مقفولة.'; return; }
+    var when = aycardNextDate(cfg, new Date(cfg.last && cfg.last > Date.now() ? new Date(cfg.last) : new Date()));
+    var p = cfg.ptr || { s: 1, a: 1 };
+    var nm = '';
+    try { nm = (state.index && state.index.surahs) ? (state.index.surahs.filter(function (x) { return x.n === p.s; })[0] || {}).name : ''; } catch (e) { }
+    var hh = when.getHours(), mm = when.getMinutes();
+    var h12 = hh % 12 === 0 ? 12 : hh % 12;
+    var whenTxt = h12 + ':' + (mm < 10 ? '0' + mm : mm) + ' ' + (hh < 12 ? 'ص' : 'م');
+    el.textContent = 'البطاقة الجاية: ' + (nm ? 'سورة ' + nm + ' — الآية ' + ar(p.a) : p.s + ':' + p.a) + ' — ' + whenTxt;
+  }
+
+  function aycardNotify(s, a, t, name) {
+    var title = 'بطاقة آية جاهزة';
+    var body = 'سورة ' + name + ' — الآية ' + ar(a);
+    if ('Notification' in window && Notification.permission === 'granted') {
+      try { new Notification(title, { body: body, icon: 'icons/icon-192.png', tag: 'aycard' }); } catch (e) { }
+    }
+    var bar = document.createElement('div');
+    bar.className = 'rem-toast';
+    bar.innerHTML = '<b>' + esc(title) + '</b><span>' + esc(body) + '</span><button type="button">افتح البطاقة</button>';
+    document.body.appendChild(bar);
+    bar.querySelector('button').addEventListener('click', function () {
+      if (bar.parentNode) bar.remove();
+      openAyahArt(s, a, t, name);
+    });
+    setTimeout(function () { if (bar.parentNode) bar.remove(); }, 40000);
+  }
+
+  var aycardTimer = null;
+  function aycardSchedule() {
+    if (aycardTimer) { clearTimeout(aycardTimer); aycardTimer = null; }
+    var cfg = aycardCfg();
+    if (!cfg.on) return;
+    var when = aycardNextDate(cfg, new Date());
+    var delay = Math.max(2000, Math.min(when.getTime() - Date.now(), 2147483000));
+    aycardTimer = setTimeout(function () { aycardFire(); }, delay);
+  }
+
+  function aycardFire() {
+    var cfg = aycardCfg();
+    if (!cfg.on) return;
+    var pick = aycardStep(cfg);
+    surahData(pick.s).then(function (d) {
+      var list = d.ayahs || [];
+      var a = list.filter(function (x) { return x.n === pick.a; })[0] || list[0];
+      if (!a) return;
+      var name = d.name || '';
+      var t = a.t || '';
+      cfg.last = Date.now();
+      aycardAdvance(cfg, pick.s, a.n, list.length);
+      aycardRenderNextLabel();
+      aycardNotify(pick.s, a.n, t, name);
+      /* جهّز البطاقة بنفس إعدادات التصميم الحالية */
+      AYART.sn = pick.s; AYART.an = a.n; AYART.t = t; AYART.name = name;
+      aycardSchedule();
+    }).catch(function () { aycardSchedule(); });
+  }
+
+  function aycardSync() {
+    var cfg = aycardCfg();
+    var on = $('#aycard-on'); if (on) on.checked = !!cfg.on;
+    $$('#aycard-mode [data-cmode]').forEach(function (b) { b.classList.toggle('active', b.dataset.cmode === cfg.mode); });
+    var dbox = $('#aycard-daily'), hbox = $('#aycard-hours');
+    if (dbox) dbox.hidden = cfg.mode !== 'daily';
+    if (hbox) hbox.hidden = cfg.mode !== 'hours';
+    var tm = $('#aycard-time'); if (tm) tm.value = cfg.time || '07:30';
+    $$('#aycard-hours-tabs [data-chours]').forEach(function (b) { b.classList.toggle('active', +b.dataset.chours === +cfg.hours); });
+    $$('#aycard-scope [data-cscope]').forEach(function (b) { b.classList.toggle('active', b.dataset.cscope === cfg.scope); });
+    var sb = $('#aycard-surah'), rb = $('#aycard-range');
+    if (sb) sb.hidden = cfg.scope !== 'surah';
+    if (rb) rb.hidden = cfg.scope !== 'range';
+    var i1 = $('#aycard-s1'); if (i1) i1.value = cfg.s1;
+    var i1b = $('#aycard-s1b'); if (i1b) i1b.value = cfg.s1;
+    var i2 = $('#aycard-s2'); if (i2) i2.value = cfg.s2;
+    var i3 = $('#aycard-a1'); if (i3) i3.value = cfg.a1;
+    var i4 = $('#aycard-a2'); if (i4) i4.value = cfg.a2;
+    aycardRenderNextLabel();
+  }
+
   /* ================= v498: تصميم الآية ================= */
   var AYART = { bg: 'stars', color: 'gold', size: 44, pos: 'center', img: null, sn: 1, an: 1, t: '', name: '' };
   var AYART_COLORS = { gold: '#e9c86a', cream: '#f7e8c4', white: '#ffffff', ink: '#12233a' };
@@ -7333,6 +7482,45 @@
         fr.readAsDataURL(file);
       });
       var sv = $('#ayart-save'); if (sv) sv.addEventListener('click', ayartSave);
+      /* v499: جدولة بطاقات الآية */
+      (function () {
+        var save = function () { aycardSync(); aycardSchedule(); };
+        var on = $('#aycard-on');
+        if (on) on.addEventListener('change', function () {
+          var c = aycardCfg();
+          c.on = !!on.checked;
+          if (c.on && 'Notification' in window && Notification.permission === 'default') {
+            try { Notification.requestPermission(); } catch (e) { }
+          }
+          if (c.on) c.last = 0;
+          aycardSave(c); save();
+        });
+        $$('#aycard-mode [data-cmode]').forEach(function (x) {
+          x.addEventListener('click', function () { var c = aycardCfg(); c.mode = x.dataset.cmode; aycardSave(c); save(); });
+        });
+        $$('#aycard-hours-tabs [data-chours]').forEach(function (x) {
+          x.addEventListener('click', function () { var c = aycardCfg(); c.hours = +x.dataset.chours; aycardSave(c); save(); });
+        });
+        $$('#aycard-scope [data-cscope]').forEach(function (x) {
+          x.addEventListener('click', function () { var c = aycardCfg(); c.scope = x.dataset.cscope; c.ptr = { s: +c.s1 || 1, a: +c.a1 || 1 }; aycardSave(c); save(); });
+        });
+        var tm = $('#aycard-time');
+        if (tm) tm.addEventListener('change', function () { var c = aycardCfg(); c.time = tm.value || '07:30'; aycardSave(c); save(); });
+        [['#aycard-s1', 's1'], ['#aycard-s1b', 's1'], ['#aycard-s2', 's2'], ['#aycard-a1', 'a1'], ['#aycard-a2', 'a2']].forEach(function (pair) {
+          var el = $(pair[0]);
+          if (!el) return;
+          el.addEventListener('change', function () {
+            var c = aycardCfg();
+            c[pair[1]] = Math.max(1, +el.value || 1);
+            if (pair[1] === 's1' || pair[1] === 'a1') c.ptr = { s: +c.s1 || 1, a: +c.a1 || 1 };
+            aycardSave(c); save();
+          });
+        });
+        var pv = $('#aycard-preview');
+        if (pv) pv.addEventListener('click', function () { aycardFire(); });
+        aycardSync();
+        if (aycardCfg().on) aycardSchedule();
+      })();
       var sh = $('#ayart-share'); if (sh) sh.addEventListener('click', ayartShare);
     })();
     on('#btn-rmd-back', function () { setView('home'); });

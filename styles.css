@@ -2559,3 +2559,19 @@ body[data-theme="night"] .rmd-openlink{color:#8fd694}
 .ayart-actions{display:flex;gap:8px;margin:10px 0 4px}
 .ayart-actions .ghost-btn{flex:1}
 #ayart-size{width:100%}
+
+/* ===== v499: جدولة بطاقات الآية ===== */
+.aycard-box{margin-top:14px;padding:12px 12px 10px;border-radius:16px;background:var(--card);
+  border:1px solid color-mix(in srgb,var(--gold) 22%,var(--line))}
+.aycard-h{font-size:14px;font-weight:700;margin-bottom:8px;color:color-mix(in srgb,var(--gold) 70%,var(--ink))}
+.aycard-row{display:flex;align-items:center;gap:8px;font-size:13px;margin:0 0 10px;cursor:pointer}
+.aycard-row input{width:18px;height:18px}
+.aycard-in{display:flex;align-items:center;gap:8px;margin:6px 0}
+.aycard-in label{font-size:12px;color:var(--muted)}
+.aycard-in input{width:72px;padding:6px 8px;border-radius:10px;font-family:inherit;font-size:13px;
+  border:1px solid color-mix(in srgb,var(--gold) 26%,var(--line));background:var(--paper);color:var(--ink)}
+#aycard-time{padding:7px 10px;border-radius:10px;font-family:inherit;font-size:14px;
+  border:1px solid color-mix(in srgb,var(--gold) 26%,var(--line));background:var(--paper);color:var(--ink)}
+.aycard-next{margin:10px 0 6px;font-size:12px;color:var(--muted);line-height:1.8}
+.aycard-actions{display:flex;gap:8px}
+.aycard-actions .ghost-btn{flex:1}

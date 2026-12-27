@@ -14,7 +14,7 @@
 <link rel="preload" href="fonts/UthmanicHafs.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/AmiriQuran.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/NotoNaskhArabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=498">
+<link rel="stylesheet" href="styles.css?v=499">
 <style id="bootcss">
 html{background:#fbf7ee}body{margin:0}
 #boot-skel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#fbf7ee;z-index:9999}
@@ -455,6 +455,40 @@ html{background:#fbf7ee}body{margin:0}
       <button class="ghost-btn" id="ayart-save" type="button">حفظ الصورة</button>
       <button class="ghost-btn" id="ayart-share" type="button">مشاركة</button>
     </div>
+<div class="aycard-box" id="aycard-box">
+  <div class="aycard-h">جدولة بطاقات الآية</div>
+  <label class="aycard-row"><input type="checkbox" id="aycard-on"> توصلك بطاقة آية جاهزة للحفظ والمشاركة</label>
+  <div class="index-tabs" id="aycard-mode">
+    <button class="seg active" data-cmode="daily" type="button">كل يوم في وقت</button>
+    <button class="seg" data-cmode="hours" type="button">كل عدد ساعات</button>
+  </div>
+  <div id="aycard-daily"><input type="time" id="aycard-time" value="07:30"></div>
+  <div id="aycard-hours" hidden>
+    <div class="index-tabs" id="aycard-hours-tabs">
+      <button class="seg" data-chours="1" type="button">كل ساعة</button>
+      <button class="seg" data-chours="2" type="button">كل ساعتين</button>
+      <button class="seg" data-chours="3" type="button">٣ ساعات</button>
+      <button class="seg active" data-chours="6" type="button">٦ ساعات</button>
+      <button class="seg" data-chours="12" type="button">١٢ ساعة</button>
+    </div>
+  </div>
+  <div class="ayart-lbl">البطاقة تيجي من فين</div>
+  <div class="index-tabs" id="aycard-scope">
+    <button class="seg active" data-cscope="all" type="button">المصحف كله</button>
+    <button class="seg" data-cscope="surah" type="button">سورة معيّنة</button>
+    <button class="seg" data-cscope="range" type="button">نطاق آيات</button>
+  </div>
+  <div id="aycard-surah" hidden>
+    <div class="aycard-in"><label>رقم السورة (1–114)</label><input type="number" id="aycard-s1" min="1" max="114" value="1" inputmode="numeric"></div>
+  </div>
+  <div id="aycard-range" hidden>
+    <div class="aycard-in"><label>من سورة</label><input type="number" id="aycard-s1b" min="1" max="114" value="1" inputmode="numeric"><label>آية</label><input type="number" id="aycard-a1" min="1" value="1" inputmode="numeric"></div>
+    <div class="aycard-in"><label>إلى سورة</label><input type="number" id="aycard-s2" min="1" max="114" value="2" inputmode="numeric"><label>آية</label><input type="number" id="aycard-a2" min="1" value="5" inputmode="numeric"></div>
+  </div>
+  <div class="aycard-next" id="aycard-next">الجدولة مقفولة.</div>
+  <div class="aycard-actions"><button class="ghost-btn" id="aycard-preview" type="button">جرّب بطاقة دلوقتي</button></div>
+  <div class="dua-src">البطاقة بتوصل كإشعار (لو سمحت بالإشعارات) وكشريط جوه التطبيق. الجدولة بتشتغل والتطبيق مفتوح — المتصفح مش بيسمح لإشعارات الويب إنها تتنبّه بعد ما التطبيق يتقفل.</div>
+</div>
     <div class="dua-src">النص العثماني بنفس خط المصحف داخل التطبيق، واسم السورة ورقم الآية تحت النص دايمًا. الصورة ١٠٨٠×١٣٥٠.</div>
   </div>
 </main>
@@ -628,6 +662,6 @@ html{background:#fbf7ee}body{margin:0}
 </section>
 
 <script src="prayer.js?v=467"></script>
-<script src="app.js?v=498"></script>
+<script src="app.js?v=499"></script>
 </body>
 </html>
