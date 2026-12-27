@@ -2743,3 +2743,20 @@ body[data-cards="navy"]{--wq-lazim:#ff9a9a}
 body[data-cards="navy"] .wq-ico{background:#ff9a9a;color:#2a0a0a}
 body[data-cards="navy"] .wq-lazim-on .wq-name{background:none;color:#ffb3b3;text-decoration:none}
 body[data-cards="navy"] .wq-lazim-on .wq-sym{background:rgba(255,154,154,.18);color:#ffb3b3}
+
+/* ===== v512: تفاصيل الشيتات على الكحلى — النص المصدر والحقول ===== */
+body[data-cards="navy"] .sheet .dua-src,
+body[data-cards="navy"] .sheet .about,
+body[data-cards="navy"] .sheet .hint,
+body[data-cards="navy"] .sheet .src-note,
+body[data-cards="navy"] .sheet small{color:rgba(246,231,191,.72)}
+body[data-cards="navy"] .sheet input[type="text"],
+body[data-cards="navy"] .sheet input[type="search"],
+body[data-cards="navy"] .sheet input[type="number"],
+body[data-cards="navy"] .sheet textarea,
+body[data-cards="navy"] .sheet select{
+  background:rgba(255,255,255,.07); color:#f7e8c4;
+  border-color:rgba(212,175,55,.35);
+}
+body[data-cards="navy"] .sheet input::placeholder,
+body[data-cards="navy"] .sheet textarea::placeholder{color:rgba(246,231,191,.55)}
