@@ -2587,42 +2587,49 @@ body[data-theme="night"] .rmd-openlink{color:#8fd694}
 .aycard-actions{display:flex;gap:8px}
 .aycard-actions .ghost-btn{flex:1}
 
-/* ===== v501: خلفية الأقسام الكحلى (نجوم + زخرفة + إطار ذهبى) ===== */
+/* ===== v504: خلفية الكروت (كحلى/فاتحة/حسب الوضع) + القوايم الداخلية ===== */
 :root{
   --rmd-navy-bg:
     url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23d4af37' stroke-width='.8' opacity='.13'%3E%3Cpath d='M28 3 35 11 46 8 43 19 51 28 43 37 46 48 35 45 28 53 21 45 10 48 13 37 5 28 13 19 10 8 21 11Z'/%3E%3Ccircle cx='28' cy='28' r='7'/%3E%3C/g%3E%3C/svg%3E"),
     radial-gradient(120% 80% at 50% -10%, rgba(212,175,55,.20) 0%, transparent 62%),
     linear-gradient(165deg,#1d2746 0%,#111a33 46%,#080d1e 100%);
 }
-/* كروت الأقسام */
-.hub-rows .row,
-.section-card,
-.resume-card,
-.vcard,
-.setting-block{
+body[data-cards="navy"] .hub-rows .row,
+body[data-cards="navy"] .section-card,
+body[data-cards="navy"] .resume-card,
+body[data-cards="navy"] .vcard,
+body[data-cards="navy"] .setting-block,
+body[data-cards="navy"] .list .row,
+body[data-cards="navy"] #sheet-body .row,
+body[data-cards="navy"] .my-az-row .row,
+body[data-cards="navy"] .prayer-card,
+body[data-cards="navy"] .dua-item,
+body[data-cards="navy"] .rmd-step,
+body[data-cards="navy"] .dh-cal{
   color:#f7e8c4;
   border-color:rgba(212,175,55,.42);
-  background: var(--rmd-navy-bg);
+  background:var(--rmd-navy-bg);
   box-shadow:0 4px 14px rgba(8,13,30,.22);
 }
-.hub-rows .row .row-t b,
-.section-card .section-title,
-.vcard .vlabel{color:#f5dfa6}
-.hub-rows .row .row-t span,
-.section-card .section-sub,
-.vcard .vlabel{color:rgba(246,231,191,.78)}
-.hub-rows .row > svg{stroke:#e9c86a}
-.hub-rows .row .row-c{color:rgba(233,200,106,.85)}
-/* أزرار التابات فوق الكروت تفضل مقروءة */
-
-/* عناوين الأقسام الفرعية تفضل زي ما هي (فاتحة) */
-.hub-sec{color:var(--ink)}
-/* النصوص جوه كروت الأقسام: ظل خفيف يضمن الوضوح */
-.hub-rows .row .row-t,
-.section-card .section-title,
-.section-card .section-sub{text-shadow:0 1px 0 rgba(0,0,0,.35)}
-/* كروت المحتوى الداخلية تفضل زي ما هي عشان القراءة */
-.dh-card, .ayah-text, .read-body{text-shadow:none}
+body[data-cards="navy"] .hub-rows .row .row-t b,
+body[data-cards="navy"] .section-card .section-title,
+body[data-cards="navy"] .vcard .vlabel,
+body[data-cards="navy"] .list .row .name,
+body[data-cards="navy"] .list .row b{color:#f5dfa6}
+body[data-cards="navy"] .hub-rows .row .row-t span,
+body[data-cards="navy"] .section-card .section-sub,
+body[data-cards="navy"] .list .row .meta,
+body[data-cards="navy"] .list .row span{color:rgba(246,231,191,.78)}
+body[data-cards="navy"] .hub-rows .row > svg{stroke:#e9c86a}
+body[data-cards="navy"] .hub-rows .row .row-c{color:rgba(233,200,106,.85)}
+body[data-cards="navy"] .hub-rows .row .row-t,
+body[data-cards="navy"] .section-card .section-title,
+body[data-cards="navy"] .section-card .section-sub,
+body[data-cards="navy"] .list .row .name,
+body[data-cards="navy"] .list .row .meta{text-shadow:0 1px 0 rgba(0,0,0,.42)}
+body[data-cards="navy"] .hub-sec{color:var(--ink)}
+/* صفحة القراءة وبطاقة الذكر ما بتتغيّرش */
+body[data-cards="navy"] .dh-card,body[data-cards="navy"] .ayah-text,body[data-cards="navy"] .read-body{text-shadow:none}
 
 /* ===== v502: أيام رمضان ملوّنة (تبادل لونين + اليوم الحالى) ===== */
 .rmd-dayrow:nth-child(even){background:color-mix(in srgb,var(--gold) 11%,var(--card));

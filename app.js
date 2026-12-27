@@ -4,7 +4,7 @@
 
   /* v485: كل ملفات البيانات بتتطلب برقم النسخة (?v=) — أي تصحيح في البيانات يوصل فورًا
      بدل ما المتصفح أو CDN يخدموا نسخة قديمة لثواني أو دقايق. */
-  var ASSET_V = '503';
+  var ASSET_V = '504';
   var _fetch = (typeof window !== 'undefined' && window.fetch) ? window.fetch.bind(window) : null;
   function dfetch(u, o) {
     if (typeof u === 'string' && u.indexOf('data/') === 0) u += (u.indexOf('?') >= 0 ? '&' : '?') + 'v=' + ASSET_V;
@@ -484,6 +484,7 @@
     if (m) m.setAttribute('content', '#ff313b');
     renderTjLegend();
     applyDhikrBg();
+    applyCardsBg();
   }
 
   /* ---------- v264: طريقة العرض (نص مع التجويد / صور صفحات المصحف) — من الإعدادات ومن هيدر الفهرس ---------- */
@@ -2781,6 +2782,32 @@
       }).join('') + '</div></div>';
   }
 
+  /* v504: شكل خلفيات الكروت */
+  var CARDS_OPTS = [['navy', 'كحلى دائمًا'], ['light', 'فاتحة دائمًا'], ['auto', 'حسب الوضع']];
+  function cardsBg() {
+    var v = state.settings.cardsBg;
+    return (v === 'light' || v === 'auto' || v === 'navy') ? v : 'navy';
+  }
+  function cardsResolved() {
+    var v = cardsBg();
+    if (v === 'auto') return (state.settings.theme === 'night') ? 'navy' : 'light';
+    return v;
+  }
+  function applyCardsBg() {
+    try { document.body.dataset.cards = cardsResolved(); } catch (e) { }
+  }
+  function cardsBgHtml(s) {
+    var cur = cardsBg();
+    return '<div class="setting-block" id="blk-cards">' +
+      '<h4 class="tj-h4"><span class="tj-ic" style="color:var(--gold)">۞</span>شكل الخلفيات</h4>' +
+      '<div class="index-tabs" id="cards-opts">' +
+      CARDS_OPTS.map(function (o) {
+        return '<button type="button" class="seg' + (cur === o[0] ? ' active' : '') + '" data-cards="' + o[0] + '">' + o[1] + '</button>';
+      }).join('') + '</div>' +
+      '<div class="hint">«كحلى» هى خلفية الكروت الكحلى بالنجوم والزخرفة والإطار الذهبى — على كروت الأقسام والقوايم الداخلية. «حسب الوضع» معناها فاتحة فى النهار وكحلى فى الوضع الليلى.</div>' +
+      '</div>';
+  }
+
   function openSettings() {
     var s = state.settings;
     var html = '<div class="drawer-head"><h3>الإعدادات</h3><button class="drawer-x" id="drawer-x" aria-label="إغلاق">×</button></div>';
@@ -2788,6 +2815,7 @@
     /* v400: لون المصحف بقى أول حاجة في الإعدادات — كانت تحت دليل الألوان فمحدش بيشوفها */
     html += updBlockHtml();
     html += themeCirclesHtml(s);
+    html += cardsBgHtml(s);
     html += '<div id="set-tj"><div class="setting-block" id="blk-tajweed"><h4 class="tj-h4"><span class="tj-ic"><svg viewBox="0 0 24 24"><rect x="3.6" y="5" width="16.8" height="3.4" rx="1.7" fill="var(--tj-ghunnah)" stroke="none"/><rect x="3.6" y="10.3" width="16.8" height="3.4" rx="1.7" fill="var(--tj-iqlab)" stroke="none"/><rect x="3.6" y="15.6" width="16.8" height="3.4" rx="1.7" fill="var(--tj-idgham)" stroke="none"/></svg></span>تلوين التجويد</h4>' +
       '<div class="toggle-row"><span>تلوين أحكام التجويد</span>' +
       '<label class="switch"><input type="checkbox" id="chk-tajweed"' + (s.tajweed ? ' checked' : '') + '><span class="track"></span></label></div>' +
@@ -3012,6 +3040,7 @@
       }).join('') + '</select>' +
       '<div class="hint">التفسير يتحمّل وقت فتح الآية، وبعد أول فتح يفضل محفوظ للاستخدام بدون نت. والنص منقول من المصدر نفسه زي ما هو.</div></div>';
     html += themeCirclesHtml(s);
+    html += cardsBgHtml(s);
     html += '<div class="setting-block"><h4>نوع الخط</h4><select id="sel-font" style="width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:15px">' +
       Object.keys(FONTS).map(function (k) { return '<option value="' + k + '"' + (s.font === k ? ' selected' : '') + '>' + FONTS[k].name + '</option>'; }).join('') +
       '</select><div class="hint" id="font-sample" style="font-family:' + FONTS[s.font].css + ';font-size:22px;line-height:2;text-align:center;margin-top:10px">قُلْ هُوَ ٱللَّهُ أَحَدٌ ۝</div></div>';
@@ -3078,6 +3107,19 @@
       applySettings();
       write('settings', state.settings);
     });
+    /* v504: اختيار شكل الخلفيات */
+    (function () {
+      var box = $('#cards-opts');
+      if (!box) return;
+      $$('#cards-opts [data-cards]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.settings.cardsBg = b.dataset.cards;
+          write('settings', state.settings);
+          applyCardsBg();
+          $$('#cards-opts [data-cards]').forEach(function (x) { x.classList.toggle('active', x === b); });
+        });
+      });
+    })();
     $$('.swatch, .swatch-circle').forEach(function (b) {
       b.addEventListener('click', function () {
         state.settings.theme = b.dataset.theme;
