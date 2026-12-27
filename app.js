@@ -4,7 +4,7 @@
 
   /* v485: كل ملفات البيانات بتتطلب برقم النسخة (?v=) — أي تصحيح في البيانات يوصل فورًا
      بدل ما المتصفح أو CDN يخدموا نسخة قديمة لثواني أو دقايق. */
-  var ASSET_V = '491';
+  var ASSET_V = '492';
   var _fetch = (typeof window !== 'undefined' && window.fetch) ? window.fetch.bind(window) : null;
   function dfetch(u, o) {
     if (typeof u === 'string' && u.indexOf('data/') === 0) u += (u.indexOf('?') >= 0 ? '&' : '?') + 'v=' + ASSET_V;
@@ -3213,6 +3213,45 @@
     return w.greg + (w.hijri ? ' · ' + w.hijri : '');
   }
 
+  /* v492: أجزاء التاريخ للرزنامة (ميلادى + هجرى) — نفس مصدر Intl بتاع صفحة الصلاة */
+  var AR_DIGITS = { '\u0660': '0', '\u0661': '1', '\u0662': '2', '\u0663': '3', '\u0664': '4',
+                    '\u0665': '5', '\u0666': '6', '\u0667': '7', '\u0668': '8', '\u0669': '9' };
+  function latn(s) { return String(s).replace(/[\u0660-\u0669]/g, function (d) { return AR_DIGITS[d]; }); }
+  function dateParts(n) {
+    var days = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    var months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    var out = { weekday: days[n.getUTCDay()],
+                greg: { d: n.getUTCDate(), m: months[n.getUTCMonth()], y: n.getUTCFullYear() },
+                hijri: { d: '', m: '', y: '' } };
+    try {
+      var parts = new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura',
+        { day: 'numeric', month: 'long', year: 'numeric' }).formatToParts(n);
+      parts.forEach(function (p) {
+        if (p.type === 'day') out.hijri.d = latn(p.value);
+        else if (p.type === 'month') out.hijri.m = p.value;
+        else if (p.type === 'year') out.hijri.y = latn(p.value);
+      });
+    } catch (e) { }
+    return out;
+  }
+  /* v492: بلوك التاريخ بشكل رزنامة — خانتين، ميلادى بأزرق/أخضر التطبيق وهجرى بالذهبى */
+  function renderDhikrDate(el) {
+    if (!el) return;
+    var p = dateParts(localNow());
+    var h = p.hijri;
+    var hijri = (h.d && h.m) ? '<div class="dh-cal-tile hijri">' +
+      '<span class="dh-cal-d">' + esc(h.d) + '</span>' +
+      '<span class="dh-cal-m">' + esc(h.m) + '</span>' +
+      '<span class="dh-cal-y">' + esc(h.y) + ' هـ</span></div>' : '';
+    el.innerHTML = '<div class="dh-cal-w">' + esc(p.weekday) + '</div>' +
+      '<div class="dh-cal-row">' +
+      '<div class="dh-cal-tile greg">' +
+      '<span class="dh-cal-d">' + p.greg.d + '</span>' +
+      '<span class="dh-cal-m">' + esc(p.greg.m) + '</span>' +
+      '<span class="dh-cal-y">' + p.greg.y + ' م</span></div>' + hijri +
+      '</div>';
+  }
+
   function renderClock() {
     var n = localNow();
     var h = n.getUTCHours(), m = n.getUTCMinutes(), s = n.getUTCSeconds();
@@ -6001,8 +6040,7 @@
         repEl.innerHTML = '<span class="dh-rep-k">التكرار</span><span class="dh-rep-t">' + esc(repTxt) + '</span>';
       } else { repEl.hidden = true; repEl.innerHTML = ''; }
     }
-    var dEl = $('#dh-date');
-    if (dEl) dEl.textContent = dateLine(localNow());
+    renderDhikrDate($('#dh-date'));
     if (e.mine) {
       $('#dh-ref').innerHTML = '<span class="dh-mine">إضافة شخصية — مش من حصن المسلم</span>' +
         '<span>' + (e.count ? 'العدد: ' + ar(e.count) : 'عدّاد مفتوح') + '</span>';
