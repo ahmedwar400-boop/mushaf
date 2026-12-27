@@ -2599,7 +2599,6 @@ body[data-theme="night"] .rmd-openlink{color:#8fd694}
 .section-card,
 .resume-card,
 .vcard,
-.index-tabs,
 .setting-block{
   color:#f7e8c4;
   border-color:rgba(212,175,55,.42);
@@ -2615,8 +2614,7 @@ body[data-theme="night"] .rmd-openlink{color:#8fd694}
 .hub-rows .row > svg{stroke:#e9c86a}
 .hub-rows .row .row-c{color:rgba(233,200,106,.85)}
 /* أزرار التابات فوق الكروت تفضل مقروءة */
-.index-tabs .seg{color:#f7e8c4;border-color:rgba(212,175,55,.38);background:rgba(255,255,255,.05)}
-.index-tabs .seg.active{background:linear-gradient(160deg,#f2dda6,#e0c274);color:#3a2a06;border-color:rgba(212,175,55,.6)}
+
 /* عناوين الأقسام الفرعية تفضل زي ما هي (فاتحة) */
 .hub-sec{color:var(--ink)}
 /* النصوص جوه كروت الأقسام: ظل خفيف يضمن الوضوح */
@@ -2625,3 +2623,21 @@ body[data-theme="night"] .rmd-openlink{color:#8fd694}
 .section-card .section-sub{text-shadow:0 1px 0 rgba(0,0,0,.35)}
 /* كروت المحتوى الداخلية تفضل زي ما هي عشان القراءة */
 .dh-card, .ayah-text, .read-body{text-shadow:none}
+
+/* ===== v502: أيام رمضان ملوّنة (تبادل لونين + اليوم الحالى) ===== */
+.rmd-dayrow:nth-child(even){background:color-mix(in srgb,var(--gold) 11%,var(--card));
+  border-color:color-mix(in srgb,var(--gold) 24%,var(--line))}
+.rmd-dayrow:nth-child(odd){background:color-mix(in srgb,#2e7d32 6%,var(--card))}
+.rmd-dayrow:nth-child(even) .rmd-dayn{background:linear-gradient(160deg,#cfe8c8,#a9d3a0);color:#1d3a16;
+  border-color:color-mix(in srgb,#2e7d32 40%,transparent)}
+.rmd-dayrow.today{background:linear-gradient(160deg,color-mix(in srgb,var(--gold) 26%,var(--card)),color-mix(in srgb,var(--gold) 14%,var(--card)));
+  border-color:color-mix(in srgb,var(--gold) 70%,var(--line));
+  box-shadow:0 3px 14px color-mix(in srgb,var(--gold) 26%,transparent)}
+.rmd-dayrow.today .rmd-dayn{background:linear-gradient(160deg,#f2dda6,#d9b45a);color:#4a3606}
+.rmd-today-chip{display:inline-block;margin-inline-start:6px;padding:1px 7px;border-radius:999px;font-size:10px;
+  font-style:normal;font-weight:700;vertical-align:middle;
+  background:color-mix(in srgb,var(--gold) 70%,#8a6a12);color:#2a1f04}
+body[data-theme="night"] .rmd-dayrow:nth-child(even){background:color-mix(in srgb,var(--gold) 9%,var(--card))}
+body[data-theme="night"] .rmd-dayrow:nth-child(odd){background:color-mix(in srgb,#2e7d32 12%,var(--card))}
+body[data-theme="night"] .rmd-dayrow:nth-child(even) .rmd-dayn{background:linear-gradient(160deg,#3d6b3a,#2a4d28);color:#e9f5e6;border-color:#4f7f4a}
+body[data-theme="night"] .rmd-today-chip{color:#2a1f04}

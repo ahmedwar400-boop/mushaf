@@ -4,7 +4,7 @@
 
   /* v485: كل ملفات البيانات بتتطلب برقم النسخة (?v=) — أي تصحيح في البيانات يوصل فورًا
      بدل ما المتصفح أو CDN يخدموا نسخة قديمة لثواني أو دقايق. */
-  var ASSET_V = '501';
+  var ASSET_V = '503';
   var _fetch = (typeof window !== 'undefined' && window.fetch) ? window.fetch.bind(window) : null;
   function dfetch(u, o) {
     if (typeof u === 'string' && u.indexOf('data/') === 0) u += (u.indexOf('?') >= 0 ? '&' : '?') + 'v=' + ASSET_V;
@@ -4308,7 +4308,7 @@
       var isToday = date.getTime() === today.getTime();
       html += '<button class="rmd-dayrow' + (isToday ? ' today' : '') + '" type="button" data-day="' + d.d + '">' +
         '<span class="rmd-dayn">' + ar(d.d) + '</span>' +
-        '<span class="rmd-daymain"><b>' + esc(rmdDateLine(date)) + '</b><span>' + esc(d.theme) + '</span></span>' +
+        '<span class="rmd-daymain"><b>' + esc(rmdDateLine(date)) + (isToday ? '<i class="rmd-today-chip">النهاردة</i>' : '') + '</b><span>' + esc(d.theme) + '</span></span>' +
         '<span class="rmd-daytimes"><span>إمساك ' + PrayerTimes.fmt(t.imsak) + '</span><span>إفطار ' + PrayerTimes.fmt(t.maghrib) + '</span></span>' +
         '</button>';
     });
