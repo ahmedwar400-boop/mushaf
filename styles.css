@@ -1918,7 +1918,14 @@ body[data-theme="blue"] .tf-legend { color: #e0bb78; }
 .shb-cat { font-size: 10.5px; color: var(--gold-ink, #8a6a1f); margin-top: 2px; }
 .shb-gzwrap { display: inline-flex; flex-wrap: wrap; gap: 5px; }
 .shb-gz { border: 1px solid var(--gold); background: rgba(180,140,50,.10); color: var(--gold-ink, #7a5c14);
-  border-radius: 8px; padding: 2px 8px; font-size: 12px; font-family: inherit; cursor: pointer; }
+  border-radius: 999px; padding: 4px 12px; font-size: 12.5px; font-family: inherit; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; text-align: center;
+  line-height: 1.55; white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
+/* v514: على الهوية الكحلى الأسماء تبقى بيضاء واضحة جوه دواير بحواف ذهبية */
+body[data-cards="navy"] .shb-gz {
+  color: #ffffff; border-color: rgba(212,175,55,.8);
+  background: rgba(255,255,255,.055); font-weight: 500;
+}
 
 /* ---------- لوحة المخارج الاختيارية (v310) ---------- */
 .mj-mode { margin: 0 0 10px; }
