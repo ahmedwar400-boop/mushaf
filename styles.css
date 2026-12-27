@@ -2586,3 +2586,42 @@ body[data-theme="night"] .rmd-openlink{color:#8fd694}
 .aycard-next{margin:10px 0 6px;font-size:12px;color:var(--muted);line-height:1.8}
 .aycard-actions{display:flex;gap:8px}
 .aycard-actions .ghost-btn{flex:1}
+
+/* ===== v501: خلفية الأقسام الكحلى (نجوم + زخرفة + إطار ذهبى) ===== */
+:root{
+  --rmd-navy-bg:
+    url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23d4af37' stroke-width='.8' opacity='.13'%3E%3Cpath d='M28 3 35 11 46 8 43 19 51 28 43 37 46 48 35 45 28 53 21 45 10 48 13 37 5 28 13 19 10 8 21 11Z'/%3E%3Ccircle cx='28' cy='28' r='7'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(120% 80% at 50% -10%, rgba(212,175,55,.20) 0%, transparent 62%),
+    linear-gradient(165deg,#1d2746 0%,#111a33 46%,#080d1e 100%);
+}
+/* كروت الأقسام */
+.hub-rows .row,
+.section-card,
+.resume-card,
+.vcard,
+.index-tabs,
+.setting-block{
+  color:#f7e8c4;
+  border-color:rgba(212,175,55,.42);
+  background: var(--rmd-navy-bg);
+  box-shadow:0 4px 14px rgba(8,13,30,.22);
+}
+.hub-rows .row .row-t b,
+.section-card .section-title,
+.vcard .vlabel{color:#f5dfa6}
+.hub-rows .row .row-t span,
+.section-card .section-sub,
+.vcard .vlabel{color:rgba(246,231,191,.78)}
+.hub-rows .row > svg{stroke:#e9c86a}
+.hub-rows .row .row-c{color:rgba(233,200,106,.85)}
+/* أزرار التابات فوق الكروت تفضل مقروءة */
+.index-tabs .seg{color:#f7e8c4;border-color:rgba(212,175,55,.38);background:rgba(255,255,255,.05)}
+.index-tabs .seg.active{background:linear-gradient(160deg,#f2dda6,#e0c274);color:#3a2a06;border-color:rgba(212,175,55,.6)}
+/* عناوين الأقسام الفرعية تفضل زي ما هي (فاتحة) */
+.hub-sec{color:var(--ink)}
+/* النصوص جوه كروت الأقسام: ظل خفيف يضمن الوضوح */
+.hub-rows .row .row-t,
+.section-card .section-title,
+.section-card .section-sub{text-shadow:0 1px 0 rgba(0,0,0,.35)}
+/* كروت المحتوى الداخلية تفضل زي ما هي عشان القراءة */
+.dh-card, .ayah-text, .read-body{text-shadow:none}
