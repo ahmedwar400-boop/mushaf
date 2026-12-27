@@ -4,7 +4,7 @@
 
   /* v485: كل ملفات البيانات بتتطلب برقم النسخة (?v=) — أي تصحيح في البيانات يوصل فورًا
      بدل ما المتصفح أو CDN يخدموا نسخة قديمة لثواني أو دقايق. */
-  var ASSET_V = '504';
+  var ASSET_V = '505';
   var _fetch = (typeof window !== 'undefined' && window.fetch) ? window.fetch.bind(window) : null;
   function dfetch(u, o) {
     if (typeof u === 'string' && u.indexOf('data/') === 0) u += (u.indexOf('?') >= 0 ? '&' : '?') + 'v=' + ASSET_V;
@@ -7378,7 +7378,14 @@
   function openDuas() {
     var d = state.duas;
     if (!d) {
-      openSheet('<h3>أدعية القرآن</h3><p class="about">محتاجة إنترنت أول مرة.</p>');
+      /* v513: الشيت كان بيقول «محتاجة إنترنت» وهو لسه ما حمّلش البيانات أصلًا */
+      openSheet('<h3>أدعية القرآن</h3><p class="about">بيت حمّل الأدعية…</p>');
+      dfetch('data/duas.json').then(function (r) { return r.json(); }).then(function (x) {
+        state.duas = x; openDuas();
+      }).catch(function () {
+        var b = $('#sheet-body');
+        if (b) b.innerHTML = '<h3>أدعية القرآن</h3><p class="about">محتاجة إنترنت أول مرة.</p>';
+      });
       return;
     }
     var html = '<h3>أدعية القرآن</h3><div class="section-sub">' + d.items.length + ' دعاءً · ' +
