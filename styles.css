@@ -2389,3 +2389,67 @@ body[data-dhbg="ink"] .dh-card::after{
   content:'';position:absolute;top:6px;inset-inline-start:8px;width:58px;height:44px;pointer-events:none;opacity:.55;
   background:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 44'%3E%3Cg fill='%23d4af37'%3E%3Cpath d='M22 6a13 13 0 1 0 0 26 10.5 10.5 0 1 1 0-26z'/%3E%3Ccircle cx='40' cy='10' r='1.7'/%3E%3Ccircle cx='47' cy='20' r='1.2'/%3E%3Ccircle cx='38' cy='30' r='1'/%3E%3Ccircle cx='50' cy='33' r='1.5'/%3E%3C/g%3E%3C/svg%3E") no-repeat center/contain;
 }
+
+/* ===== v496: الخلفية الغامقة تغطّي صفحة الذكر كلها (مش الكارت لوحده) ===== */
+body[data-dhbg="navy"] #view-dhikr,
+body[data-dhbg="emerald"] #view-dhikr,
+body[data-dhbg="ink"] #view-dhikr{
+  --ink:#f6e7bf; --muted:rgba(246,231,191,.74); --card:rgba(255,255,255,.055);
+  --line:rgba(212,175,55,.34); color:#f6e7bf;
+  min-height:calc(100vh - 62px); border-radius:0 0 18px 18px;
+  padding-bottom:30px;
+}
+body[data-dhbg="navy"] #view-dhikr{
+  background:
+    radial-gradient(120% 60% at 50% -6%, rgba(212,175,55,.16) 0%, transparent 60%),
+    linear-gradient(170deg,#1b2545 0%,#111a33 46%,#070c1c 100%);
+}
+body[data-dhbg="emerald"] #view-dhikr{
+  background:
+    radial-gradient(120% 60% at 50% -6%, rgba(212,175,55,.14) 0%, transparent 58%),
+    linear-gradient(170deg,#0f3b33 0%,#0a2a25 50%,#04130f 100%);
+}
+body[data-dhbg="ink"] #view-dhikr{
+  background:
+    radial-gradient(120% 60% at 50% -6%, rgba(212,175,55,.10) 0%, transparent 56%),
+    linear-gradient(170deg,#1b1b1e 0%,#101012 55%,#060607 100%);
+}
+body[data-dhbg="navy"] #view-dhikr .dh-cal,
+body[data-dhbg="emerald"] #view-dhikr .dh-cal,
+body[data-dhbg="ink"] #view-dhikr .dh-cal{
+  background:rgba(255,255,255,.05); border-color:rgba(212,175,55,.30);
+  box-shadow:none;
+}
+body[data-dhbg="navy"] #view-dhikr .dh-cal-w,
+body[data-dhbg="emerald"] #view-dhikr .dh-cal-w,
+body[data-dhbg="ink"] #view-dhikr .dh-cal-w{
+  background:rgba(255,255,255,.045); border-color:rgba(212,175,55,.26); color:#f6e7bf;
+}
+body[data-dhbg="navy"] #view-dhikr .dh-cal-w b,
+body[data-dhbg="emerald"] #view-dhikr .dh-cal-w b,
+body[data-dhbg="ink"] #view-dhikr .dh-cal-w b{color:#f0d79a}
+body[data-dhbg="navy"] #view-dhikr .ghost-btn,
+body[data-dhbg="emerald"] #view-dhikr .ghost-btn,
+body[data-dhbg="ink"] #view-dhikr .ghost-btn,
+body[data-dhbg="navy"] #view-dhikr .aa-btn,
+body[data-dhbg="emerald"] #view-dhikr .aa-btn,
+body[data-dhbg="ink"] #view-dhikr .aa-btn,
+body[data-dhbg="navy"] #view-dhikr .star-btn,
+body[data-dhbg="emerald"] #view-dhikr .star-btn,
+body[data-dhbg="ink"] #view-dhikr .star-btn{
+  background:rgba(255,255,255,.07); border-color:rgba(212,175,55,.38); color:#f0d79a;
+}
+body[data-dhbg="navy"] #view-dhikr .dh-bgs,
+body[data-dhbg="emerald"] #view-dhikr .dh-bgs,
+body[data-dhbg="ink"] #view-dhikr .dh-bgs{
+  background:rgba(255,255,255,.06); border-color:rgba(212,175,55,.34);
+}
+body[data-dhbg="navy"] #view-dhikr .dh-bgs-l,
+body[data-dhbg="emerald"] #view-dhikr .dh-bgs-l,
+body[data-dhbg="ink"] #view-dhikr .dh-bgs-l{color:rgba(246,231,191,.76)}
+body[data-dhbg="navy"] #view-dhikr #dh-src,
+body[data-dhbg="emerald"] #view-dhikr #dh-src,
+body[data-dhbg="ink"] #view-dhikr #dh-src{color:rgba(246,231,191,.62)}
+body[data-dhbg="navy"] #view-dhikr .dh-pos,
+body[data-dhbg="emerald"] #view-dhikr .dh-pos,
+body[data-dhbg="ink"] #view-dhikr .dh-pos{color:rgba(246,231,191,.85)}
