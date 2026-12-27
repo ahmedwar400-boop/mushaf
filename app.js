@@ -4,7 +4,7 @@
 
   /* v485: كل ملفات البيانات بتتطلب برقم النسخة (?v=) — أي تصحيح في البيانات يوصل فورًا
      بدل ما المتصفح أو CDN يخدموا نسخة قديمة لثواني أو دقايق. */
-  var ASSET_V = '490';
+  var ASSET_V = '491';
   var _fetch = (typeof window !== 'undefined' && window.fetch) ? window.fetch.bind(window) : null;
   function dfetch(u, o) {
     if (typeof u === 'string' && u.indexOf('data/') === 0) u += (u.indexOf('?') >= 0 ? '&' : '?') + 'v=' + ASSET_V;
@@ -3195,23 +3195,35 @@
     return new Date(Date.now() + off * 3600 * 1000);
   }
 
+  /* v491: مصدر واحد للتاريخ (ميلادي + هجري) — صفحة الصلاة وصفحة الذكر بيستخدموا نفس الدالة
+     عشان التاريخين ما يختلفوش أبدًا. */
+  function dateWords(n) {
+    var days = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    var months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    var greg = days[n.getUTCDay()] + ' ' + n.getUTCDate() + ' ' + months[n.getUTCMonth()] + ' ' + n.getUTCFullYear();
+    var hijri = '';
+    try {
+      hijri = new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura',
+        { day: 'numeric', month: 'long', year: 'numeric' }).format(n);
+    } catch (e) { hijri = ''; }
+    return { greg: greg, hijri: hijri };
+  }
+  function dateLine(n) {
+    var w = dateWords(n);
+    return w.greg + (w.hijri ? ' · ' + w.hijri : '');
+  }
+
   function renderClock() {
     var n = localNow();
     var h = n.getUTCHours(), m = n.getUTCMinutes(), s = n.getUTCSeconds();
     var t12 = h % 12 === 0 ? 12 : h % 12;
     var ampm = h < 12 ? 'ص' : 'م';
     $('#clock-time').textContent = t12 + ':' + PrayerTimes.pad(m) + ' ' + ampm;
-    var days = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
-    var months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
-    $('#clock-date').textContent = days[n.getUTCDay()] + ' ' + n.getUTCDate() + ' ' + months[n.getUTCMonth()] + ' ' + n.getUTCFullYear();
-    var hijri = '';
-    try {
-      hijri = new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura',
-        { day: 'numeric', month: 'long', year: 'numeric' }).format(n);
-    } catch (e) { hijri = ''; }
-    $('#clock-hijri').textContent = hijri;
+    var w = dateWords(n);
+    $('#clock-date').textContent = w.greg;
+    $('#clock-hijri').textContent = w.hijri;
     var dl = $('#prayer-date');
-    if (dl) dl.textContent = days[n.getUTCDay()] + ' ' + n.getUTCDate() + ' ' + months[n.getUTCMonth()] + ' ' + n.getUTCFullYear() + (hijri ? ' · ' + hijri : '');
+    if (dl) dl.textContent = w.greg + (w.hijri ? ' · ' + w.hijri : '');
     updatePrayerState(n, h + m / 60 + s / 3600);
   }
 
@@ -5923,6 +5935,14 @@
     var lab = $('#dh-fs-val'); if (lab) lab.textContent = fs;
   }
 
+  /* v491: صياغة عدد المرات بالعربي: مرة واحدة / مرتان / 7 مرات / 100 مرة */
+  function timesWord(n) {
+    if (n === 1) return 'مرة واحدة';
+    if (n === 2) return 'مرتان';
+    if (n >= 3 && n <= 10) return ar(n) + ' مرات';
+    return ar(n) + ' مرة';
+  }
+
   function dhikrEntry() {
     var d = state.dhikr;
     if (!d) return null;
@@ -5972,12 +5992,33 @@
         dtEl.textContent = e.text;
       }
     }
+    /* v491: سطر العدد منفصل عن نص الذكر، والتاريخ فوق الصفحة */
+    var repEl = $('#dh-rep');
+    if (repEl) {
+      var repTxt = (e.item && e.item.rep) ? e.item.rep : '';
+      if (repTxt) {
+        repEl.hidden = false;
+        repEl.innerHTML = '<span class="dh-rep-k">التكرار</span><span class="dh-rep-t">' + esc(repTxt) + '</span>';
+      } else { repEl.hidden = true; repEl.innerHTML = ''; }
+    }
+    var dEl = $('#dh-date');
+    if (dEl) dEl.textContent = dateLine(localNow());
     if (e.mine) {
       $('#dh-ref').innerHTML = '<span class="dh-mine">إضافة شخصية — مش من حصن المسلم</span>' +
-        '<span>' + (e.count ? 'العدد: ' + e.count : 'عدّاد مفتوح') + (done ? ' · تم ' + done : '') + '</span>';
+        '<span>' + (e.count ? 'العدد: ' + ar(e.count) : 'عدّاد مفتوح') + '</span>';
     } else {
-      $('#dh-ref').innerHTML = '<span>التكرار: ' + e.count + (done ? ' · تم ' + done : '') + '</span>' +
-        '<span>' + esc(e.title) + '</span>';
+      $('#dh-ref').innerHTML = '<span class="dh-ref-cat">' + esc(e.title) + '</span>' +
+        '<span class="dh-ref-n">' + (e.count ? '' : 'عدّاد مفتوح') + '</span>';
+    }
+    /* v491: شريط تقدّم رفيع — باين من غير ما يزعّق */
+    var prog = $('#dh-prog');
+    if (prog) {
+      if (e.count) {
+        prog.hidden = false;
+        var pct = Math.max(0, Math.min(100, (done / e.count) * 100));
+        prog.firstChild.style.width = pct + '%';
+        prog.classList.toggle('done', done >= e.count);
+      } else { prog.hidden = true; }
     }
     var src = $('#dh-src'); if (src) src.hidden = e.mine;
     var box = $('#dh-counter');
@@ -5986,14 +6027,14 @@
       box.hidden = false;
       var btn = $('#dh-count');
       if (!e.count) {
-        btn.textContent = done; btn.classList.toggle('on', done > 0);
+        btn.textContent = ar(done); btn.classList.toggle('on', done > 0);
         $('#dh-count-cap').textContent = 'عدّاد مفتوح — دوس في أي مكان على الصفحة';
       } else if (done >= e.count) {
         btn.textContent = '✓'; btn.classList.add('on');
-        $('#dh-count-cap').textContent = 'تم';
+        $('#dh-count-cap').textContent = 'تم ✓';
       } else {
-        btn.textContent = e.count - done; btn.classList.remove('on');
-        $('#dh-count-cap').textContent = 'باقي من ' + e.count;
+        btn.textContent = ar(e.count - done); btn.classList.remove('on');
+        $('#dh-count-cap').textContent = 'باقي ' + ar(e.count - done);
       }
     }
     var sb = $('#dh-star');
@@ -6029,6 +6070,8 @@
     renderDhikr();
     var btn = $('#dh-count');
     if (btn) { btn.classList.remove('pulse'); void btn.offsetWidth; btn.classList.add('pulse'); }
+    var card = $('#dh-card');
+    if (card) { card.classList.remove('tapped'); void card.offsetWidth; card.classList.add('tapped'); }
     /* خلص الذكر؟ نقلب على اللي بعده — إلا لو العدّاد مفتوح أو إحنا في آخر ذكر */
     if (e.count && done + 1 >= e.count && state.dhikr.idx < e.total - 1) {
       if (autoAdvanceTimer) clearTimeout(autoAdvanceTimer);
@@ -6647,6 +6690,20 @@
     on('#btn-go-khatma', openKhatma);
     on('#btn-go-azkar', openAzkar);
     on('#dh-count', function () { bumpDhikr(); });
+    /* v491: الصفحة كلها تعدّ — إلا الشريط العلوي وأزرار الخط والنجمة والروابط */
+    (function () {
+      var vd = $('#view-dhikr');
+      if (!vd) return;
+      vd.addEventListener('click', function (ev) {
+        var t = ev.target;
+        if (!t || !t.closest) return;
+        if (t.closest('button, a, input, textarea, select, .dh-head, #dh-fs-pop, #dh-src')) return;
+        if (state.settings.counter === false) return;
+        var sel = window.getSelection && window.getSelection();
+        if (sel && String(sel).length) return;
+        bumpDhikr();
+      });
+    })();
     on('#dh-prev', function () { dhikrStep(-1); });
     /* v418: شريط الخط بقى أيقونة Aa — بيفتح popover ويقفل بالضغط برّه */
     (function () {
