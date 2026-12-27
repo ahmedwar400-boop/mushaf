@@ -4,7 +4,7 @@
 
   /* v485: كل ملفات البيانات بتتطلب برقم النسخة (?v=) — أي تصحيح في البيانات يوصل فورًا
      بدل ما المتصفح أو CDN يخدموا نسخة قديمة لثواني أو دقايق. */
-  var ASSET_V = '496';
+  var ASSET_V = '497';
   var _fetch = (typeof window !== 'undefined' && window.fetch) ? window.fetch.bind(window) : null;
   function dfetch(u, o) {
     if (typeof u === 'string' && u.indexOf('data/') === 0) u += (u.indexOf('?') >= 0 ? '&' : '?') + 'v=' + ASSET_V;
@@ -535,7 +535,7 @@
     }
     state.view = v;
     document.body.dataset.view = v;
-    ['home', 'tajweed', 'index', 'search', 'read', 'prayer', 'khatma', 'azkar', 'dhikr', 'daily', 'plate', 'mutun', 'makharij', 'anbiya', 'ghazawat', 'futuhat', 'sahaba', 'qurra', 'quiz', 'waqf', 'sources', 'umrah'].forEach(function (name) {
+    ['home', 'tajweed', 'index', 'search', 'read', 'prayer', 'khatma', 'azkar', 'dhikr', 'daily', 'plate', 'mutun', 'makharij', 'anbiya', 'ghazawat', 'futuhat', 'sahaba', 'qurra', 'quiz', 'waqf', 'sources', 'umrah', 'ramadan'].forEach(function (name) {
       var el = $('#view-' + name);
       if (el) el.hidden = (name !== v);
     });
@@ -3730,6 +3730,339 @@
     if (!c.on || !c.on.length) c.on = ['quran', 'nabawi', 'adhkar'];
     return c;
   }
+  /* ================= v497: رحلة رمضان ================= */
+  var RMD = { tab: 'days', data: null };
+  var RMD_IMSAK = 10 / 60; /* الإمساك قبل الفجر ١٠ دقائق */
+
+  function rmdStartDate() {
+    var year = 1448;
+    var key = 'ramadanStart.' + year;
+    var cached = read(key, 0);
+    if (cached) { var c = new Date(cached); if (!isNaN(c.getTime())) return c; }
+    var d = new Date(Date.UTC(2024, 0, 1));
+    for (var i = 0; i < 3650; i++) {
+      var p = dateParts(d);
+      var dd = parseInt(toLatin(p.hijri.d), 10);
+      var yy = parseInt(toLatin(p.hijri.y), 10);
+      if (yy === year && dd === 1 && String(p.hijri.m).indexOf('رمضان') >= 0) {
+        write(key, d.getTime());
+        return d;
+      }
+      d = new Date(d.getTime() + 86400000);
+    }
+    return new Date(Date.UTC(2027, 1, 8));
+  }
+
+  function rmdDateAt(start, i) { return new Date(start.getTime() + i * 86400000); }
+
+  function rmdDayTimes(dateObj) {
+    var d = new Date(Date.UTC(dateObj.getUTCFullYear(), dateObj.getUTCMonth(), dateObj.getUTCDate()));
+    var list = PrayerTimes.compute(d, {
+      lat: state.loc.lat, lng: state.loc.lng, tz: offsetHours(), method: state.settings.method
+    });
+    var o = {};
+    list.forEach(function (x) { o[x.key] = x.hours; });
+    o.imsak = o.fajr - RMD_IMSAK;
+    return o;
+  }
+
+  function rmdDateLine(dateObj) {
+    var p = dateParts(dateObj);
+    return p.weekday + ' ' + p.greg.d + ' ' + p.greg.m + ' ' + p.greg.y;
+  }
+
+  function rmdToday() {
+    var n = localNow();
+    return new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate()));
+  }
+
+  function rmdDiffDays(a, b) { return Math.round((b.getTime() - a.getTime()) / 86400000); }
+
+  function rmdProgressAll() {
+    var o = read('ramadanProgress', {});
+    if (!o || typeof o !== 'object') o = {};
+    if (!o.journey || typeof o.journey !== 'object') o.journey = {};
+    if (!o.program || typeof o.program !== 'object') o.program = {};
+    return o;
+  }
+  function rmdSaveProgress(o) { write('ramadanProgress', o); }
+  function rmdTodayKey() {
+    var t = rmdToday();
+    return t.getUTCFullYear() + '-' + (t.getUTCMonth() + 1) + '-' + t.getUTCDate();
+  }
+
+  function rmdOpenSection(o) {
+    if (!o) { setView('home'); return; }
+    if (o.v === 'prayer') { openPrayer(); return; }
+    if (o.v === 'khatma') { openKhatma(); return; }
+    if (o.v === 'read') { openSurah(o.s || 1, o.a || 1); return; }
+    if (o.v === 'azkar') { rmdOpenAzkar(o.cat); return; }
+    setView('home');
+  }
+
+  function rmdOpenAzkar(catName) {
+    openAzkar();
+    var tries = 0;
+    (function waitCat() {
+      if (state.azkar && state.azkar.categories) {
+        var idx = state.azkar.categories.findIndex(function (c) { return c.name === catName; });
+        if (idx >= 0) openAzkarCat(idx);
+        return;
+      }
+      if (tries++ > 25) return;
+      setTimeout(waitCat, 100);
+    })();
+  }
+
+  function rmdSrcHtml(src) {
+    if (!src) return '';
+    var head = src.kind === 'hadith'
+      ? '<div class="rmd-src-h">' + esc(src.book) + (src.kitab ? ' — ' + esc(src.kitab) : '') + ' — حديث ' + ar(src.no) + '</div>'
+      : '<div class="rmd-src-h">سورة ' + esc(src.surah) + ' — الآية ' + ar(src.a) + '</div>';
+    var body = src.kind === 'hadith'
+      ? '<div class="rmd-hadith">«' + esc(src.t) + '»</div>'
+      : '<div class="rmd-ayah">' + esc(src.t) + '</div>';
+    return '<div class="rmd-srcbox">' + body + head + '</div>';
+  }
+
+  function rmdOpenDay(d) {
+    var start = rmdStartDate();
+    var date = rmdDateAt(start, d.d - 1);
+    var t = rmdDayTimes(date);
+    var prog = rmdProgressAll();
+    var done = !!prog.journey[d.d];
+    var html = '<div class="rmd-sh-day">اليوم ' + ar(d.d) + ' من رمضان</div>' +
+      '<h3 class="rmd-sh-title">' + esc(d.theme) + '</h3>' +
+      '<div class="rmd-sh-date">' + esc(rmdDateLine(date)) + '</div>' +
+      '<div class="rmd-sh-times">' +
+      '<span><b>الإمساك</b> ' + PrayerTimes.fmt(t.imsak) + '</span>' +
+      '<span><b>الإفطار</b> ' + PrayerTimes.fmt(t.maghrib) + '</span>' +
+      '</div>' +
+      '<div class="rmd-sh-line">' + esc(d.line) + '</div>' +
+      rmdSrcHtml(d.src) +
+      '<div class="rmd-task"><b>مهمة اليوم</b><span>' + esc(d.task) + '</span></div>' +
+      '<div class="rmd-sh-btns">' +
+      '<button class="ghost-btn" data-rmdopen="1" type="button">افتح القسم</button>' +
+      (d.src && d.src.kind === 'ayah' ? '<button class="ghost-btn" data-rmdayah="1" type="button">افتح الآية في المصحف</button>' : '') +
+      '<button class="ghost-btn rmd-done-btn' + (done ? ' on' : '') + '" data-rmddone="' + d.d + '" type="button">' + (done ? 'تم ✓' : 'علّم كمنجز') + '</button>' +
+      '</div>';
+    openSheet(html);
+    var b = $('#sheet-body [data-rmdopen]');
+    if (b) b.addEventListener('click', function () { closeSheet(); setTimeout(function () { rmdOpenSection(d.open); }, 180); });
+    var ba = $('#sheet-body [data-rmdayah]');
+    if (ba) ba.addEventListener('click', function () { closeSheet(); setTimeout(function () { openSurah(d.src.s, d.src.a); }, 180); });
+    var bd = $('#sheet-body [data-rmddone]');
+    if (bd) bd.addEventListener('click', function () {
+      var pr = rmdProgressAll();
+      if (pr.journey[d.d]) delete pr.journey[d.d]; else pr.journey[d.d] = 1;
+      rmdSaveProgress(pr);
+      bd.classList.toggle('on', !!pr.journey[d.d]);
+      bd.textContent = pr.journey[d.d] ? 'تم ✓' : 'علّم كمنجز';
+      renderRmdJourney();
+      renderRmdHero();
+    });
+  }
+
+  function renderRmdHero() {
+    var box = $('#rmd-hero');
+    if (!box) return;
+    var start = rmdStartDate();
+    var today = rmdToday();
+    var diff = rmdDiffDays(today, start);
+    var end = rmdDateAt(start, 30);
+    var html = '';
+    if (diff > 0) {
+      html = '<div class="rmd-h-orn">۞</div>' +
+        '<div class="rmd-h-num">' + ar(diff) + '</div>' +
+        '<div class="rmd-h-lbl">' + (diff === 1 ? 'يوم على رمضان' : 'يومًا على رمضان') + ' ١٤٤٨</div>' +
+        '<div class="rmd-h-date">١ رمضان ١٤٤٨ = ' + esc(rmdDateLine(start)) + '</div>';
+    } else if (today.getTime() >= start.getTime() && today.getTime() < end.getTime()) {
+      var idx = rmdDiffDays(start, today) + 1;
+      var t = rmdDayTimes(today);
+      var n = localNow();
+      var nowH = n.getUTCHours() + n.getUTCMinutes() / 60;
+      var left = t.maghrib - nowH;
+      var cd;
+      if (left > 0) {
+        var hh = Math.floor(left), mm = Math.round((left - hh) * 60);
+        if (mm === 60) { hh += 1; mm = 0; }
+        cd = 'باقي على الإفطار ' + hh + ' ساعة' + (mm ? ' و' + mm + ' دقيقة' : '');
+      } else {
+        cd = 'الإفطار كان ' + PrayerTimes.fmt(t.maghrib);
+      }
+      html = '<div class="rmd-h-orn">۞</div>' +
+        '<div class="rmd-h-num">' + ar(idx) + '</div>' +
+        '<div class="rmd-h-lbl">من رمضان ١٤٤٨ — ' + esc(rmdDateLine(today)) + '</div>' +
+        '<div class="rmd-h-date">الإمساك ' + PrayerTimes.fmt(t.imsak) + ' · الإفطار ' + PrayerTimes.fmt(t.maghrib) + '</div>' +
+        '<div class="rmd-h-cd">' + esc(cd) + '</div>';
+    } else {
+      html = '<div class="rmd-h-orn">۞</div>' +
+        '<div class="rmd-h-lbl">رمضان ١٤٤٨ كان من ' + esc(rmdDateLine(start)) + ' إلى ' + esc(rmdDateLine(rmdDateAt(start, 29))) + '</div>' +
+        '<div class="rmd-h-date">تقبّل الله — ولسه في العمر فرصة</div>';
+    }
+    var prog = rmdProgressAll();
+    var jd = Object.keys(prog.journey).length;
+    var pk = rmdTodayKey();
+    var pd = (prog.program[pk] || []).length;
+    html += '<div class="rmd-h-chips">' +
+      '<span>الرحلة ' + ar(jd) + '/30</span>' +
+      '<span>برنامج اليوم ' + ar(pd) + '/' + ar(RMD.data ? RMD.data.program.length : 8) + '</span>' +
+      '</div>';
+    box.innerHTML = html;
+  }
+
+  function renderRmdDays() {
+    var box = $('#rmd-days');
+    if (!box || !RMD.data) return;
+    var start = rmdStartDate();
+    var today = rmdToday();
+    var html = '';
+    RMD.data.days.forEach(function (d) {
+      var date = rmdDateAt(start, d.d - 1);
+      var t = rmdDayTimes(date);
+      var isToday = date.getTime() === today.getTime();
+      html += '<button class="rmd-dayrow' + (isToday ? ' today' : '') + '" type="button" data-day="' + d.d + '">' +
+        '<span class="rmd-dayn">' + ar(d.d) + '</span>' +
+        '<span class="rmd-daymain"><b>' + esc(rmdDateLine(date)) + '</b><span>' + esc(d.theme) + '</span></span>' +
+        '<span class="rmd-daytimes"><span>إمساك ' + PrayerTimes.fmt(t.imsak) + '</span><span>إفطار ' + PrayerTimes.fmt(t.maghrib) + '</span></span>' +
+        '</button>';
+    });
+    box.innerHTML = html;
+    $$('#rmd-days [data-day]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var d = RMD.data.days[+b.dataset.day - 1];
+        if (d) rmdOpenDay(d);
+      });
+    });
+  }
+
+  function renderRmdJourney() {
+    var box = $('#rmd-journey');
+    if (!box || !RMD.data) return;
+    var prog = rmdProgressAll();
+    var done = Object.keys(prog.journey).length;
+    var pct = Math.round(done / RMD.data.days.length * 100);
+    var html = '<div class="rmd-progwrap"><div class="rmd-progbar"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="rmd-progtxt">' + ar(done) + ' من ' + ar(RMD.data.days.length) + ' — ' + (done >= RMD.data.days.length ? 'خلصت الرحلة، تقبّل الله' : 'كمّل') + '</div></div>';
+    RMD.data.days.forEach(function (d) {
+      var on = !!prog.journey[d.d];
+      html += '<div class="rmd-step' + (on ? ' on' : '') + '">' +
+        '<button class="rmd-check" type="button" data-jcheck="' + d.d + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="تم">' + (on ? '✓' : '') + '</button>' +
+        '<button class="rmd-stepmain" type="button" data-jopen="' + d.d + '"><b>اليوم ' + ar(d.d) + ' — ' + esc(d.theme) + '</b><span>' + esc(d.line) + '</span></button>' +
+        '</div>';
+    });
+    box.innerHTML = html;
+    $$('#rmd-journey [data-jcheck]').forEach(function (b) {
+      b.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        var n = +b.dataset.jcheck;
+        var pr = rmdProgressAll();
+        if (pr.journey[n]) delete pr.journey[n]; else pr.journey[n] = 1;
+        rmdSaveProgress(pr);
+        renderRmdJourney();
+        renderRmdHero();
+      });
+    });
+    $$('#rmd-journey [data-jopen]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var d = RMD.data.days[+b.dataset.jopen - 1];
+        if (d) rmdOpenDay(d);
+      });
+    });
+  }
+
+  function renderRmdProgram() {
+    var box = $('#rmd-program');
+    if (!box || !RMD.data) return;
+    var key = rmdTodayKey();
+    var prog = rmdProgressAll();
+    var doneIds = prog.program[key] || [];
+    var steps = RMD.data.program;
+    var pct = Math.round(doneIds.length / steps.length * 100);
+    var html = '<div class="rmd-progwrap"><div class="rmd-progbar"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="rmd-progtxt">' + ar(doneIds.length) + ' من ' + ar(steps.length) + ' خطوة النهارده</div></div>';
+    steps.forEach(function (s) {
+      var on = doneIds.indexOf(s.id) >= 0;
+      html += '<div class="rmd-step' + (on ? ' on' : '') + '">' +
+        '<button class="rmd-check" type="button" data-pcheck="' + esc(s.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="تم">' + (on ? '✓' : '') + '</button>' +
+        '<div class="rmd-stepbody">' +
+        '<button class="rmd-stepmain" type="button" data-popen="' + esc(s.id) + '"><b>' + esc(s.title) + '</b><span>' + esc(s.sub) + '</span></button>' +
+        (s.src ? rmdSrcHtml(s.src) : '') +
+        '<button class="rmd-openlink" type="button" data-pgo="' + esc(s.id) + '">افتح القسم ‹</button>' +
+        '</div>' +
+        '</div>';
+    });
+    box.innerHTML = html;
+    $$('#rmd-program [data-pcheck]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var id = b.dataset.pcheck;
+        var pr = rmdProgressAll();
+        var arr = pr.program[key] || [];
+        var i = arr.indexOf(id);
+        if (i >= 0) arr.splice(i, 1); else arr.push(id);
+        pr.program[key] = arr;
+        rmdSaveProgress(pr);
+        renderRmdProgram();
+        renderRmdHero();
+      });
+    });
+    $$('#rmd-program [data-popen]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var s = steps.filter(function (x) { return x.id === b.dataset.popen; })[0];
+        if (s) rmdOpenSection(s.open);
+      });
+    });
+    $$('#rmd-program [data-pgo]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var s = steps.filter(function (x) { return x.id === b.dataset.pgo; })[0];
+        if (s) rmdOpenSection(s.open);
+      });
+    });
+  }
+
+  function rmdTab(t) {
+    RMD.tab = t;
+    $$('#rmd-tabs [data-rtab]').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.rtab === t);
+    });
+    ['days', 'journey', 'program'].forEach(function (n) {
+      var el = $('#rmd-' + n);
+      if (el) el.hidden = (n !== t);
+    });
+  }
+
+  function renderRmd() {
+    renderRmdHero();
+    renderRmdDays();
+    renderRmdJourney();
+    renderRmdProgram();
+    rmdTab(RMD.tab);
+  }
+
+  function openRamadan() {
+    setView('ramadan');
+    if (RMD.data) { renderRmd(); return; }
+    $('#rmd-days').innerHTML = '<div class="about">جارٍ التحميل…</div>';
+    dfetch('data/ramadan.json').then(function (r) { return r.json(); }).then(function (d) {
+      RMD.data = d;
+      renderRmd();
+    }).catch(function () {
+      $('#rmd-days').innerHTML = '<div class="about">محتاج إنترنت أول مرة.</div>';
+    });
+  }
+
+  function rmdHomeSub() {
+    var el = $('#rmd-sub');
+    if (!el) return;
+    try {
+      var start = rmdStartDate();
+      var diff = rmdDiffDays(rmdToday(), start);
+      if (diff > 0) el.textContent = ar(diff) + ' يومًا على رمضان ١٤٤٨';
+      else if (diff > -30) el.textContent = 'اليوم ' + ar(diff + 31) + ' من رمضان';
+      else el.textContent = 'عدّاد وإمساكية وبرنامج يومي';
+    } catch (e) { }
+  }
+
   function openDaily() {
     setView('daily');
     if (state.daily) { renderDaily(); return; }
@@ -6721,6 +7054,10 @@
     on('#btn-dua-khatm', openKhatmDua);
     on('#btn-duas', openDuas);
     on('#btn-daily', openDaily);
+    on('#btn-ramadan', openRamadan);
+    on('#btn-rmd-back', function () { setView('home'); });
+    $$('#rmd-tabs [data-rtab]').forEach(function (b) { b.addEventListener('click', function () { rmdTab(b.dataset.rtab); }); });
+    try { rmdHomeSub(); } catch (e) { }
     on('#btn-hadith', openHadith);
     on('#btn-mutun', function () { openMutun(); });
     on('#btn-waqf', openWaqf);

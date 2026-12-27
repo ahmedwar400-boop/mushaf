@@ -2453,3 +2453,89 @@ body[data-dhbg="ink"] #view-dhikr #dh-src{color:rgba(246,231,191,.62)}
 body[data-dhbg="navy"] #view-dhikr .dh-pos,
 body[data-dhbg="emerald"] #view-dhikr .dh-pos,
 body[data-dhbg="ink"] #view-dhikr .dh-pos{color:rgba(246,231,191,.85)}
+
+/* ===== v497: رحلة رمضان ===== */
+.rmd-hero{
+  position:relative;overflow:hidden;margin:2px 0 12px;padding:16px 16px 14px;border-radius:20px;text-align:center;
+  color:#f7e8c4;border:1px solid rgba(212,175,55,.42);
+  background:
+    url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23d4af37' stroke-width='.8' opacity='.12'%3E%3Cpath d='M28 3 35 11 46 8 43 19 51 28 43 37 46 48 35 45 28 53 21 45 10 48 13 37 5 28 13 19 10 8 21 11Z'/%3E%3Ccircle cx='28' cy='28' r='7'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(120% 70% at 50% -10%, rgba(212,175,55,.22) 0%, transparent 62%),
+    linear-gradient(165deg,#1d2746 0%,#111a33 46%,#080d1e 100%);
+  box-shadow:0 6px 18px rgba(8,13,30,.28);
+}
+.rmd-h-orn{font-size:20px;color:#e9c86a;opacity:.9;line-height:1}
+.rmd-h-num{font-size:52px;line-height:1.05;font-weight:700;color:#f0d79a;margin:2px 0 2px;letter-spacing:.5px}
+.rmd-h-lbl{font-size:14px;color:rgba(247,232,196,.92)}
+.rmd-h-date{margin-top:6px;font-size:12.5px;color:rgba(247,232,196,.78)}
+.rmd-h-cd{margin-top:8px;display:inline-block;padding:4px 12px;border-radius:999px;font-size:12.5px;
+  background:rgba(212,175,55,.16);border:1px solid rgba(212,175,55,.45);color:#f0d79a}
+.rmd-h-chips{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.rmd-h-chips span{font-size:11.5px;padding:3px 10px;border-radius:999px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(212,175,55,.30);color:rgba(247,232,196,.9)}
+.rmd-tabs{margin:0 0 10px}
+.rmd-panel{display:block}
+.rmd-panel[hidden]{display:none}
+
+/* أيام رمضان */
+.rmd-dayrow{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:9px;width:100%;
+  padding:9px 10px;margin:0 0 7px;border-radius:14px;cursor:pointer;text-align:start;font-family:inherit;
+  background:var(--card);border:1px solid color-mix(in srgb,var(--gold) 18%,var(--line));color:var(--ink)}
+.rmd-dayrow.today{border-color:color-mix(in srgb,var(--gold) 62%,var(--line));
+  background:color-mix(in srgb,var(--gold) 10%,var(--card));box-shadow:0 2px 10px color-mix(in srgb,var(--gold) 18%,transparent)}
+.rmd-dayn{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;
+  font-size:13px;font-weight:700;color:#5a4308;background:linear-gradient(160deg,#f2dda6,#e0c274);
+  border:1px solid color-mix(in srgb,var(--gold) 55%,transparent)}
+.rmd-daymain{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rmd-daymain b{font-size:13px;font-weight:600}
+.rmd-daymain span{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rmd-daytimes{display:flex;flex-direction:column;gap:1px;font-size:11px;color:var(--muted);text-align:end;white-space:nowrap}
+.rmd-daytimes span:first-child{color:color-mix(in srgb,var(--ink) 78%,var(--muted))}
+
+/* شريط التقدم */
+.rmd-progwrap{margin:0 0 10px}
+.rmd-progbar{height:8px;border-radius:999px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}
+.rmd-progbar i{display:block;height:100%;border-radius:999px;
+  background:linear-gradient(90deg,#c9a227,#f0d79a);transition:width .25s ease}
+.rmd-progtxt{margin-top:5px;font-size:11.5px;color:var(--muted);text-align:center}
+
+/* خطوات الرحلة والبرنامج */
+.rmd-step{display:flex;gap:9px;align-items:flex-start;padding:9px 10px;margin:0 0 7px;border-radius:14px;
+  background:var(--card);border:1px solid color-mix(in srgb,var(--gold) 16%,var(--line))}
+.rmd-step.on{border-color:color-mix(in srgb,#2e7d32 40%,var(--line));
+  background:color-mix(in srgb,#2e7d32 7%,var(--card))}
+.rmd-check{flex:0 0 auto;width:28px;height:28px;border-radius:9px;cursor:pointer;font-family:inherit;
+  font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center;
+  background:transparent;border:1.6px solid color-mix(in srgb,var(--gold) 45%,var(--line));color:#2e7d32}
+.rmd-step.on .rmd-check{background:#2e7d32;border-color:#2e7d32;color:#fff}
+.rmd-stepbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.rmd-stepmain{flex:1;min-width:0;text-align:start;background:none;border:none;padding:0;cursor:pointer;
+  font-family:inherit;color:var(--ink);display:flex;flex-direction:column;gap:2px}
+.rmd-stepmain b{font-size:13px;font-weight:600}
+.rmd-stepmain span{font-size:11.5px;color:var(--muted);line-height:1.6}
+.rmd-openlink{align-self:flex-start;background:none;border:none;padding:0;cursor:pointer;
+  font-family:inherit;font-size:11.5px;color:color-mix(in srgb,var(--gold) 82%,var(--ink))}
+
+/* صندوق المصدر */
+.rmd-srcbox{border-radius:12px;padding:9px 11px;background:color-mix(in srgb,var(--gold) 7%,var(--card));
+  border:1px solid color-mix(in srgb,var(--gold) 24%,var(--line));display:flex;flex-direction:column;gap:6px}
+.rmd-ayah{font-family:var(--qfont),serif;font-size:18px;line-height:2.05;color:var(--ink);direction:rtl}
+.rmd-hadith{font-size:14px;line-height:1.95;color:var(--ink)}
+.rmd-src-h{font-size:10.5px;color:color-mix(in srgb,var(--gold) 75%,var(--muted));letter-spacing:.2px}
+
+/* الشيت */
+.rmd-sh-day{font-size:11.5px;color:color-mix(in srgb,var(--gold) 80%,var(--ink))}
+.rmd-sh-title{margin:2px 0 2px;font-size:19px}
+.rmd-sh-date{font-size:12px;color:var(--muted);margin-bottom:8px}
+.rmd-sh-times{display:flex;gap:10px;margin:0 0 10px}
+.rmd-sh-times span{flex:1;text-align:center;padding:8px 6px;border-radius:12px;font-size:14px;
+  background:color-mix(in srgb,var(--gold) 9%,var(--card));border:1px solid color-mix(in srgb,var(--gold) 26%,var(--line))}
+.rmd-sh-times b{display:block;font-size:10.5px;color:var(--muted);font-weight:600;margin-bottom:2px}
+.rmd-sh-line{font-size:13.5px;line-height:1.85;margin:0 0 10px}
+.rmd-task{margin:10px 0 0;padding:9px 11px;border-radius:12px;font-size:13px;line-height:1.8;
+  background:color-mix(in srgb,#2e7d32 6%,var(--card));border:1px solid color-mix(in srgb,#2e7d32 22%,var(--line))}
+.rmd-task b{display:block;font-size:11px;color:#2e7d32;margin-bottom:2px}
+.rmd-sh-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.rmd-done-btn.on{background:#2e7d32;color:#fff;border-color:#2e7d32}
+body[data-theme="night"] .rmd-task b,
+body[data-theme="night"] .rmd-openlink{color:#8fd694}

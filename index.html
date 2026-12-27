@@ -14,7 +14,7 @@
 <link rel="preload" href="fonts/UthmanicHafs.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/AmiriQuran.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/NotoNaskhArabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=496">
+<link rel="stylesheet" href="styles.css?v=497">
 <style id="bootcss">
 html{background:#fbf7ee}body{margin:0}
 #boot-skel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#fbf7ee;z-index:9999}
@@ -147,6 +147,11 @@ html{background:#fbf7ee}body{margin:0}
     <button class="row" id="btn-quiz">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .9-1 1.6v.4"/><circle cx="12" cy="16.8" r=".6"/></svg>
       <span class="row-t"><b>اختبار الحفظ</b><span>الكلمة الناقصة</span></span>
+      <span class="row-c">‹</span>
+    </button>
+    <button class="row" id="btn-ramadan">
+      <svg viewBox="0 0 24 24"><path d="M15.6 4.4a7.6 7.6 0 1 0 4 12.9A8.4 8.4 0 0 1 15.6 4.4z"/><path d="M19.5 4.6l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6z"/></svg>
+      <span class="row-t"><b>رحلة رمضان</b><span id="rmd-sub">عدّاد وإمساكية وبرنامج يومي</span></span>
       <span class="row-c">‹</span>
     </button>
     <button class="row" id="btn-daily">
@@ -412,6 +417,25 @@ html{background:#fbf7ee}body{margin:0}
   <div id="quiz-body"></div>
 </main>
 
+<main id="view-ramadan" class="view" hidden>
+  <div class="home-top">
+    <button class="ht-ico" id="btn-rmd-back" aria-label="رجوع">
+      <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+    <div class="ht-title">رحلة رمضان</div>
+  </div>
+  <div class="rmd-hero" id="rmd-hero"></div>
+  <div class="index-tabs rmd-tabs" id="rmd-tabs">
+    <button class="seg active" data-rtab="days" type="button">أيام رمضان</button>
+    <button class="seg" data-rtab="journey" type="button">رحلة الـ٣٠</button>
+    <button class="seg" data-rtab="program" type="button">برنامج اليوم</button>
+  </div>
+  <div id="rmd-days" class="rmd-panel"></div>
+  <div id="rmd-journey" class="rmd-panel" hidden></div>
+  <div id="rmd-program" class="rmd-panel" hidden></div>
+  <div class="dua-src" id="rmd-src">الإمساكية محسوبة بنفس طريقة مواقيت الصلاة في التطبيق وبنفس المدينة والإعدادات — الإمساك قبل الفجر بـ١٠ دقائق. المحتوى الديني: آيات من نص المصحف داخل التطبيق، وأحاديث من الصحيحين وسنن الترمذي بالنص ورقم الحديث.</div>
+</main>
+
 <main id="view-daily" class="view" hidden>
   <div class="home-hero" style="padding:6px 0 8px">
     <h1 style="font-size:19px">رسائل الأدعية اليومية</h1>
@@ -562,6 +586,6 @@ html{background:#fbf7ee}body{margin:0}
 </section>
 
 <script src="prayer.js?v=467"></script>
-<script src="app.js?v=496"></script>
+<script src="app.js?v=497"></script>
 </body>
 </html>
