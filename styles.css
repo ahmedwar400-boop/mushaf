@@ -2710,6 +2710,10 @@ body[data-cards="navy"] .seg.active,
 body[data-cards="navy"] .kbadge,
 body[data-cards="navy"] .shb-chip.on,
 body[data-cards="navy"] .mode-seg button.active{color:#1a1205;font-weight:700}
+body[data-cards="navy"] .seg.on,
+body[data-cards="navy"] .seg.active,
+body[data-cards="navy"] .chip.active,
+body[data-cards="navy"] .shb-chip.on{background:#e9c86a;border-color:#e9c86a;color:#1a1205}
 /* الشيتات (تفاصيل قارئ/غزوة/صحابى/حديث…) على نفس الهوية */
 body[data-cards="navy"] .sheet{
   --paper:var(--nv-paper); --card:var(--nv-card); --ink:var(--nv-ink); --muted:var(--nv-muted);
