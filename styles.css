@@ -2735,7 +2735,8 @@ body[data-cards="navy"] .gold-banner .gb-text b{color:#f5dfa6;text-shadow:0 1px 
 body[data-cards="navy"] .gold-banner .gb-text span{color:rgba(246,231,191,.8)}
 body[data-cards="navy"] .gold-banner .gb-orn,
 body[data-cards="navy"] .gold-banner .gb-arrow{color:#e9c86a}
-body[data-cards="navy"] .hub-sec{background:transparent;color:var(--nv-gold);padding-inline-start:4px}
+body[data-cards="navy"] .hub-sec{background:transparent;color:var(--ink);padding-inline-start:4px}
+body[data-cards="navy"] :is(#view-tajweed,#view-sahaba,#view-qurra,#view-anbiya,#view-ghazawat,#view-futuhat,#view-mutun,#view-makharij,#view-waqf,#view-quiz,#view-umrah,#view-sources,#view-plate,#view-daily,#view-dhikr,#view-khatma,#view-azkar,#view-prayer,#view-index,#view-search,#view-ramadan) .hub-sec{color:var(--nv-gold)}
 body[data-cards="navy"] .hub-sec + .hub-sec{margin-top:6px}
 /* الوقف اللازم: أحمر أفتح ينفع على الكحلى */
 body[data-cards="navy"]{--wq-lazim:#ff9a9a}
