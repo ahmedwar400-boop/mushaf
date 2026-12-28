@@ -480,8 +480,7 @@
     var TV = THEME_VARS[s.theme] || THEME_VARS.cream;
     for (var tv in TV) { if (TV.hasOwnProperty(tv)) document.documentElement.style.setProperty(tv, TV[tv]); }
     document.body.dataset.layout = s.layout || 'calm';
-    var m = document.querySelector('meta[name=theme-color]');
-    if (m) m.setAttribute('content', '#ff313b');
+    applyThemeColor();
     renderTjLegend();
     applyDhikrBg();
     applyCardsBg();
@@ -545,7 +544,8 @@
       t.classList.toggle('active',
         v === 'index' ? t.dataset.go === 'fihris'
           : v === 'read' ? t.dataset.go === 'index'
-            : t.dataset.go === v);
+            : v === 'dhikr' ? t.dataset.go === 'azkar'
+              : t.dataset.go === v);
     });
     $('#btn-back').hidden = (v !== 'read');
     /* صور الصفحات: نبدّل بين نص المصحف وصفحاته */
@@ -2795,6 +2795,21 @@
   }
   function applyCardsBg() {
     try { document.body.dataset.cards = cardsResolved(); } catch (e) { }
+    applyThemeColor();
+  }
+  /* v516: لون شريط الحالة (theme-color) = لون خلفية الصفحة الحالى */
+  function applyThemeColor() {
+    var m = document.querySelector('meta[name=theme-color]');
+    if (!m) return;
+    var navy = true;
+    try { navy = cardsResolved() === 'navy'; } catch (e) { }
+    var c = '#0f1730';
+    if (!navy) {
+      var paper = '';
+      try { paper = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim(); } catch (e) { }
+      c = paper || '#f3ecdc';
+    }
+    m.setAttribute('content', c);
   }
   function cardsBgHtml(s) {
     var cur = cardsBg();
@@ -6889,6 +6904,10 @@
   function bumpDhikr() {
     var e = dhikrEntry();
     if (!e) return;
+    /* v516: حماية من أى مسار مكرر — الضغطة الواحدة ما تزيدش أكتر من واحد */
+    var tnow = Date.now();
+    if (state._lastBump && tnow - state._lastBump < 70) return;
+    state._lastBump = tnow;
     var done = dhikrDone(e);
     if (e.count && done >= e.count) return;
     dhikrSetDone(e, done + 1);
@@ -7609,20 +7628,7 @@
     on('#btn-go-khatma', openKhatma);
     on('#btn-go-azkar', openAzkar);
     on('#dh-count', function () { bumpDhikr(); });
-    /* v491: الصفحة كلها تعدّ — إلا الشريط العلوي وأزرار الخط والنجمة والروابط */
-    (function () {
-      var vd = $('#view-dhikr');
-      if (!vd) return;
-      vd.addEventListener('click', function (ev) {
-        var t = ev.target;
-        if (!t || !t.closest) return;
-        if (t.closest('button, a, input, textarea, select, .dh-head, #dh-fs-pop, #dh-bgs, #dh-src')) return;
-        if (state.settings.counter === false) return;
-        var sel = window.getSelection && window.getSelection();
-        if (sel && String(sel).length) return;
-        bumpDhikr();
-      });
-    })();
+    /* v516: اتشال هاندلر click بتاع v491 — كان بيعدّ مع pointerup في الضغطة الواحدة (عدّ ٢) */
     on('#dh-prev', function () { dhikrStep(-1); });
     /* v418: شريط الخط بقى أيقونة Aa — بيفتح popover ويقفل بالضغط برّه */
     (function () {

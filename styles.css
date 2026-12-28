@@ -2781,3 +2781,59 @@ body[data-cards="navy"] #view-ayahart input[type="checkbox"]:checked::after{
 body[data-cards="navy"] .btn-primary,
 body[data-cards="navy"] .btn-accent,
 body[data-cards="navy"] .sheet .btn-primary{color:#1a1205;font-weight:700}
+
+/* ===== v516: مفيش قطع فوق ولا تحت فى شاشة الأذكار ===== */
+/* مساحة أسفل كل شاشة فوق شريط التنقل + مساحة الجهاز */
+main.view{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+/* صف الفلاتر يفضل كامل تحت الهيدر وما يتقطعش، ويلف لو المساحة ضاقت */
+#view-dhikr{padding:0 12px calc(84px + env(safe-area-inset-bottom,0px))}
+#view-dhikr .dh-head{
+  position:sticky; top:calc(env(safe-area-inset-top,0px) + 50px); z-index:32;
+  flex-wrap:wrap; row-gap:8px; gap:8px;
+  padding:7px 9px; margin:0 0 10px;
+  border-radius:14px; border:1px solid var(--line);
+  background:color-mix(in srgb, var(--paper) 95%, transparent);
+  backdrop-filter:blur(8px);
+}
+#view-dhikr .dh-head .ghost-btn{max-width:100%; flex:1 1 auto; min-width:0}
+#view-dhikr .dh-head-actions{flex:0 0 auto; flex-wrap:nowrap}
+#view-dhikr .dh-poswrap{flex:0 0 auto}
+
+/* ===== v516: الهيدر + صف الفلاتر + شريط التنقل = لون الصفحة الحالية نفسها ===== */
+body[data-cards="navy"][data-view="azkar"],
+body[data-cards="navy"][data-view="index"],
+body[data-cards="navy"][data-view="search"],
+body[data-cards="navy"][data-view="prayer"],
+body[data-cards="navy"][data-view="khatma"],
+body[data-cards="navy"][data-view="daily"],
+body[data-cards="navy"][data-view="plate"],
+body[data-cards="navy"][data-view="mutun"],
+body[data-cards="navy"][data-view="makharij"],
+body[data-cards="navy"][data-view="anbiya"],
+body[data-cards="navy"][data-view="ghazawat"],
+body[data-cards="navy"][data-view="futuhat"],
+body[data-cards="navy"][data-view="sahaba"],
+body[data-cards="navy"][data-view="qurra"],
+body[data-cards="navy"][data-view="quiz"],
+body[data-cards="navy"][data-view="waqf"],
+body[data-cards="navy"][data-view="sources"],
+body[data-cards="navy"][data-view="umrah"],
+body[data-cards="navy"][data-view="ramadan"],
+body[data-cards="navy"][data-view="ayahart"],
+body[data-cards="navy"][data-view="tajweed"],
+body[data-cards="navy"][data-view="dhikr"] {
+  --page-chrome:var(--nv-paper);
+  --page-chrome-line:rgba(212,175,55,.30);
+  --page-chrome-ink:var(--nv-ink);
+  --page-chrome-muted:rgba(246,231,191,.72);
+  --page-chrome-accent:var(--nv-gold);
+}
+/* صفحة الذكر تتبع خلفيتها المختارة (كحلى/زمردى/ليل/ورق) */
+#topbar, #tabbar{
+  background:color-mix(in srgb, var(--page-chrome, var(--paper)) 96%, transparent);
+  border-color:var(--page-chrome-line, var(--line));
+}
+#topbar-title{color:var(--page-chrome-ink, var(--ink))}
+#topbar .icon-btn{color:var(--page-chrome-muted, var(--ink))}
+#tabbar .tab{color:var(--page-chrome-muted, var(--muted))}
+#tabbar .tab.active{color:var(--page-chrome-accent, var(--accent))}
