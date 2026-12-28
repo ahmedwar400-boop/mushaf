@@ -9043,6 +9043,7 @@
     wireViewCards();
     wire();
     setView('home');
+    window.__mushafBooted = true;
     var _sk = document.getElementById('boot-skel'); if (_sk && _sk.parentNode) _sk.parentNode.removeChild(_sk);
     try { history.replaceState({ v: 'home' }, ''); } catch (e) { }
     renderBmkSub();
@@ -9119,7 +9120,10 @@
     // hidden shortcut: ?s=2&a=255&mode=hpage (handled after the index loads)
   }
 
-  document.addEventListener('DOMContentLoaded', function () { boot(); try { watchDigits(); } catch (e) { } });
+  document.addEventListener('DOMContentLoaded', function () {
+    try { boot(); } catch (e) { try { if (window.__mushafRecover) window.__mushafRecover(); } catch (x) { } }
+    try { watchDigits(); } catch (e) { }
+  });
   document.addEventListener('click', function (ev) {
     var sk = ev.target && ev.target.closest ? ev.target.closest('.sakt-mark, .sakt-badge') : null;
     if (sk) {

@@ -14,7 +14,7 @@
 <link rel="preload" href="fonts/UthmanicHafs.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/AmiriQuran.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/NotoNaskhArabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=516">
+<link rel="stylesheet" href="styles.css?v=517">
 <style id="bootcss">
 html{background:#fbf7ee}body{margin:0}
 #boot-skel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#fbf7ee;z-index:9999}
@@ -662,6 +662,55 @@ html{background:#fbf7ee}body{margin:0}
 </section>
 
 <script src="prayer.js?v=467"></script>
-<script src="app.js?v=516"></script>
+<script>
+/* v517: حماية الفتحة — لو الكود ما اشتغلش (ملف ناقص من كاش قديم أو خطأ) الشاشة ما تفضلش
+   على السكلتون للأبد، وبنشيل أي سيرفس وركر قديم لسه بيخدم نسخة محفوظة. */
+(function () {
+  window.__mushafBooted = false;
+  window.__mushafRecover = function () {
+    var sk = document.getElementById('boot-skel');
+    if (!sk || sk.dataset.failed) return;
+    sk.dataset.failed = '1';
+    sk.innerHTML = '<div style="max-width:340px;text-align:center;padding:0 18px">'
+      + '<div style="font-size:20px;font-weight:700;margin-bottom:8px">التطبيق محتاج تحديث</div>'
+      + '<div style="font-size:13.5px;color:#7a6a4f;line-height:1.9;margin-bottom:14px">فيه نسخة قديمة من ملفات التطبيق محفوظة على الجهاز. اضغط الزرار وهيتنضّف ويفتح على أحدث نسخة — الختمات والأذكار والمفضلة وموضع القراءة والإعدادات مش هتتمسح.</div>'
+      + '<button id="boot-fix" type="button" style="width:100%;font:inherit;font-size:16px;font-weight:700;padding:13px;border-radius:14px;border:0;background:#0f1730;color:#f3dfae">تحديث وإعادة الفتح</button>'
+      + '<div id="boot-st" style="margin-top:10px;font-size:12.5px;color:#7a6a4f"></div></div>';
+    var b = document.getElementById('boot-fix'), st = document.getElementById('boot-st');
+    b.addEventListener('click', function () {
+      b.disabled = true; b.textContent = 'بننضّف…';
+      var unreg = (navigator.serviceWorker && navigator.serviceWorker.getRegistrations)
+        ? navigator.serviceWorker.getRegistrations().then(function (rs) {
+          return Promise.all(rs.map(function (r) { return r.unregister().catch(function () { }); }));
+        }).catch(function () { })
+        : Promise.resolve();
+      var wipe = function () {
+        if (!window.caches || !caches.keys) return Promise.resolve();
+        return caches.keys().then(function (ks) {
+          return Promise.all(ks.map(function (k) {
+            /* كاشات النسخ القديمة بس — كاش التفسير وصور الصفحات بيفضل */
+            if (/^mushaf-(shell|data|audio)/.test(k)) return caches.delete(k).catch(function () { });
+          }));
+        }).catch(function () { });
+      };
+      unreg.then(wipe).then(wipe).then(function () {
+        st.textContent = 'تم — بنفتح من جديد…';
+        setTimeout(function () { location.replace('./?fresh=' + Date.now()); }, 200);
+      });
+    });
+  };
+  /* سيرفس وركر قديم شغال؟ بنشيله فورًا — التطبيق بيقرأ من الشبكة */
+  try {
+    if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+      navigator.serviceWorker.getRegistrations().then(function (rs) {
+        if (!rs || !rs.length) return;
+        rs.forEach(function (r) { try { r.unregister(); } catch (e) { } });
+      }).catch(function () { });
+    }
+  } catch (e) { }
+  setTimeout(function () { if (!window.__mushafBooted) window.__mushafRecover(); }, 8000);
+})();
+</script>
+<script src="app.js?v=517"></script>
 </body>
 </html>
