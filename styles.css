@@ -2876,6 +2876,14 @@ body[data-cards="navy"] .sheet{
   border-top-color:rgba(212,175,55,.42);
   box-shadow:0 -10px 34px rgba(6,10,24,.55);
 }
+/* v526: زخرفة النجوم كانت بتعدّي ورا النص فالكلام مش بيبان — طبقة أغمق وهادية فوق الزخرفة
+   جوه الشيت (كارت الكلمة وغيره) والنص فضل فاتح */
+body[data-cards="navy"] .sheet{
+  background:
+    linear-gradient(rgba(7,11,26,.62), rgba(7,11,26,.62)),
+    var(--rmd-navy-bg);
+}
+body[data-cards="navy"] .sheet .word-card .rule-mq{color:#f7ecd2}
 body[data-cards="navy"] .sheet .drawer-head h3{color:var(--nv-gold)}
 body[data-cards="navy"] .sheet .setting-block{background:rgba(255,255,255,.04);border-color:var(--nv-line)}
 
