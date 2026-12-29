@@ -7942,6 +7942,7 @@
     on('#btn-fav', openFavList);
     /* v522: خانة التاريخ — ضغطة تفتح الرزنامة جوه نفس الخانة، وأزرار التنقّل بتغيّر الشهر */
     on('#dh-date', function (ev) {
+      if (state.calSwiped) { state.calSwiped = false; return; }
       var nb = ev.target && ev.target.closest ? ev.target.closest('[data-cal-nav]') : null;
       if (nb) {
         ev.preventDefault(); ev.stopPropagation();
@@ -8000,9 +8001,29 @@
       sb.textContent = on ? '★' : '☆';
       sb.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+    /* v524: سحب يمين/شمال جوه الرزنامة يغيّر الشهر — بنفس اتجاه سحب الأذكار */
+    (function () {
+      var cal = $('#dh-date');
+      if (!cal) return;
+      var sx = 0, sy = 0, tracking = false;
+      cal.addEventListener('touchstart', function (e) {
+        if (!state.dhCalOpen || !e.touches || e.touches.length !== 1) { tracking = false; return; }
+        tracking = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+      }, { passive: true });
+      cal.addEventListener('touchend', function (e) {
+        if (!tracking || !state.dhCalOpen || !e.changedTouches || !e.changedTouches.length) return;
+        tracking = false;
+        var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) < 55 || Math.abs(dy) > Math.abs(dx)) return;
+        state.calSwiped = true;
+        setTimeout(function () { state.calSwiped = false; }, 400);
+        state.dhCalMonth = (state.dhCalMonth || 0) + (dx > 0 ? 1 : -1);
+        renderDhikrDate($('#dh-date'));
+      }, { passive: true });
+    })();
     (function () {
       var host = $('#view-dhikr');
-      var px = 0, py = 0, pt = 0, moved = false, scrolled = false;
+      var px = 0, py = 0, pt = 0, moved = false, scrolled = false, startInCal = false;
       window.addEventListener('scroll', function () {
         scrolled = true;
         setTimeout(function () { scrolled = false; }, 450);
@@ -8023,10 +8044,11 @@
       }, true);
       host.addEventListener('touchstart', function (e) {
         if (!e.touches || e.touches.length !== 1) return;
+        startInCal = !!(e.target && e.target.closest && e.target.closest('.dh-cal'));
         px = e.touches[0].clientX; py = e.touches[0].clientY; moved = false;
       }, { passive: true });
       host.addEventListener('touchend', function (e) {
-        if (dhikrPinching) return;
+        if (dhikrPinching || startInCal) return;
         if (!e.changedTouches || !e.changedTouches.length) return;
         var dx = e.changedTouches[0].clientX - px, dy = e.changedTouches[0].clientY - py;
         if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx)) return;
