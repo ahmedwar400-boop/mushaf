@@ -14,7 +14,7 @@
 <link rel="preload" href="fonts/UthmanicHafs.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/AmiriQuran.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/NotoNaskhArabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=531">
+<link rel="stylesheet" href="styles.css?v=532">
 <style id="bootcss">
 html{background:#fbf7ee}body{margin:0}
 #boot-skel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#fbf7ee;z-index:9999}
@@ -602,6 +602,7 @@ html{background:#fbf7ee}body{margin:0}
 <main id="view-calendar" class="view" hidden>
   <div class="dh-cal" id="cal-date"></div>
   <div class="home-foot" id="cal-hint" style="margin-top:10px">اضغط على أي يوم تضيف مناسبة · اسحب يمين أو شمال تغيّر الشهر</div>
+  <div id="cal-type" style="margin-top:12px"></div>
   <div id="cal-hshift" style="margin-top:12px"></div>
   <div class="home-foot" style="margin-top:12px">التقويم الهجري (أم القرى) والميلادي · المناسبات وتصحيح الهجري بيتحفظوا على جهازك</div>
 </main>
@@ -724,6 +725,6 @@ html{background:#fbf7ee}body{margin:0}
   setTimeout(function () { if (!window.__mushafBooted) window.__mushafRecover(); }, 8000);
 })();
 </script>
-<script src="app.js?v=531"></script>
+<script src="app.js?v=532"></script>
 </body>
 </html>

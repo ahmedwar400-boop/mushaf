@@ -2943,6 +2943,30 @@
       });
     });
   }
+  /* v532: اختيار خط كارت التاريخ وحجمه — بيتفتح جوه قسم التقويم */
+  function bindDateTypography(scope) {
+    var root = scope || document;
+    Array.prototype.forEach.call(root.querySelectorAll('[data-datefont]'), function (b) {
+      if (b.dataset.dtBound) return;
+      b.dataset.dtBound = '1';
+      b.addEventListener('click', function () {
+        state.settings.dateFont = b.getAttribute('data-datefont');
+        write('settings', state.settings);
+        Array.prototype.forEach.call(root.querySelectorAll('[data-datefont]'), function (x) { x.classList.toggle('active', x === b); });
+        renderDateHosts();
+      });
+    });
+    Array.prototype.forEach.call(root.querySelectorAll('[data-datesize]'), function (b) {
+      if (b.dataset.dsBound) return;
+      b.dataset.dsBound = '1';
+      b.addEventListener('click', function () {
+        state.settings.dateSize = b.getAttribute('data-datesize');
+        write('settings', state.settings);
+        Array.prototype.forEach.call(root.querySelectorAll('[data-datesize]'), function (x) { x.classList.toggle('active', x === b); });
+        renderDateHosts();
+      });
+    });
+  }
   function dateFontHtml() {
     var cur = dateFont();
     return '<div class="setting-block" id="blk-datefont">' +
@@ -2951,7 +2975,7 @@
       DATE_FONTS.map(function (o) {
         return '<button type="button" class="seg' + (cur === o[0] ? ' active' : '') + '" data-datefont="' + o[0] + '">' + o[1] + '</button>';
       }).join('') + '</div>' +
-      '<div class="hint">ده خط اليوم والتاريخ الهجرى والميلادى فى صفحة الأذكار. «ديواني» هو الافتراضى، وباقى الخيارات لو حبيت خط أوضح للقراية.</div>' +
+      '<div class="hint">ده خط اليوم والتاريخ الهجري والميلادي في كارت التاريخ (قسم التقويم وصفحة الأذكار). «ديواني» هو الافتراضي، وباقي الخيارات لو حبيت خط أوضح للقراية.</div>' +
       '</div>';
   }
 
@@ -3004,8 +3028,7 @@
     html += updBlockHtml();
     html += themeCirclesHtml(s);
     html += cardsBgHtml(s);
-    html += dateFontHtml(s);
-    html += dateSizeHtml();
+    /* v532: اختيار خط وحجم كارت التاريخ اتنقل لقسم التقويم نفسه */
     html += hijriShiftHtml();
     html += '<div id="set-tj"><div class="setting-block" id="blk-tajweed"><h4 class="tj-h4"><span class="tj-ic"><svg viewBox="0 0 24 24"><rect x="3.6" y="5" width="16.8" height="3.4" rx="1.7" fill="var(--tj-ghunnah)" stroke="none"/><rect x="3.6" y="10.3" width="16.8" height="3.4" rx="1.7" fill="var(--tj-iqlab)" stroke="none"/><rect x="3.6" y="15.6" width="16.8" height="3.4" rx="1.7" fill="var(--tj-idgham)" stroke="none"/></svg></span>تلوين التجويد</h4>' +
       '<div class="toggle-row"><span>تلوين أحكام التجويد</span>' +
@@ -3313,26 +3336,6 @@
     })();
     /* v528: تصحيح الهجري بيتبنى في الإعدادات وفي قسم التقويم بنفس الدالة */
     bindHshiftButtons(document.getElementById('sheet-body') || document);
-    (function () {
-      $$('#datesize-opts [data-datesize]').forEach(function (b) {
-        b.addEventListener('click', function () {
-          state.settings.dateSize = b.getAttribute('data-datesize');
-          write('settings', state.settings);
-          $$('#datesize-opts [data-datesize]').forEach(function (x) { x.classList.toggle('active', x === b); });
-          renderDateHosts();
-        });
-      });
-    })();
-    (function () {
-      $$('#datefont-opts [data-datefont]').forEach(function (b) {
-        b.addEventListener('click', function () {
-          state.settings.dateFont = b.getAttribute('data-datefont');
-          write('settings', state.settings);
-          $$('#datefont-opts [data-datefont]').forEach(function (x) { x.classList.toggle('active', x === b); });
-          renderDateHosts();
-        });
-      });
-    })();
     $$('.swatch, .swatch-circle').forEach(function (b) {
       b.addEventListener('click', function () {
         state.settings.theme = b.dataset.theme;
@@ -3764,6 +3767,8 @@
     state.dhCalOpen = true;
     state.dhCalMonth = state.dhCalMonth || 0;
     setView('calendar');
+    var tp = $('#cal-type');
+    if (tp && !tp.firstChild) { tp.innerHTML = dateFontHtml() + dateSizeHtml(); bindDateTypography(tp); }
     var hs = $('#cal-hshift');
     if (hs && !hs.firstChild) { hs.innerHTML = hijriShiftHtml('blk-hshift-cal'); bindHshiftButtons(hs); }
     renderDateHosts();
