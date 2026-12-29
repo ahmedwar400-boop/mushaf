@@ -2398,10 +2398,10 @@ body[data-cards="navy"] .word-card .meaning{color:#f7ecd2}
 }
 .dh-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; direction: rtl; }
 .dh-cal-wd {
-  text-align: center; font-size: 9.6px; font-weight: 700; padding-bottom: 5px;
+  text-align: center; font-size: 13px; font-weight: 800; padding-bottom: 7px;
   font-family: "NotoNaskh", "Segoe UI", Tahoma, Arial, sans-serif;
-  color: color-mix(in srgb, var(--gold) 58%, var(--ink)); opacity: .95;
-  white-space: nowrap; letter-spacing: -.2px;
+  color: color-mix(in srgb, var(--gold) 58%, var(--ink)); opacity: 1;
+  white-space: nowrap; letter-spacing: -.3px;
 }
 .dh-cal-c {
   border-radius: 9px; padding: 4px 2px 3px; text-align: center;
@@ -2896,7 +2896,7 @@ body[data-cards="navy"] .dh-cal{
 }
 body[data-cards="navy"] .dh-cal .dh-cal-cg{color:#f9eed2;text-shadow:0 1px 2px rgba(0,0,0,.55)}
 body[data-cards="navy"] .dh-cal .dh-cal-ch{color:rgba(246,231,191,.78)}
-body[data-cards="navy"] .dh-cal .dh-cal-wd{color:rgba(233,200,106,.95);opacity:1}
+body[data-cards="navy"] .dh-cal .dh-cal-wd{color:#e9c86a;opacity:1}
 body[data-cards="navy"] .dh-cal .dh-cal-pj{color:rgba(246,231,191,.8)}
 body[data-cards="navy"] .dh-cal .dh-cal-pm{color:#f5dfa6}
 body[data-cards="navy"] .dh-cal .dh-cal-c{background:rgba(255,255,255,.045)}
@@ -3047,7 +3047,7 @@ body.hub-drag-on { cursor: grabbing; -webkit-user-select: none; user-select: non
 .dh-cal[data-size="sm"] .dh-cal-pj { font-size: 12.5px; }
 .dh-cal[data-size="sm"] .dh-cal-c .dh-cal-cg { font-size: 16px; }
 .dh-cal[data-size="sm"] .dh-cal-c .dh-cal-ch { font-size: 10px; }
-.dh-cal[data-size="sm"] .dh-cal-wd { font-size: 8.6px; }
+.dh-cal[data-size="sm"] .dh-cal-wd { font-size: 11.4px; }
 
 .dh-cal[data-size="lg"] .dh-cal-w { font-size: 21px; }
 .dh-cal[data-size="lg"] .dh-cal-big { font-size: 56px; }
@@ -3058,4 +3058,4 @@ body.hub-drag-on { cursor: grabbing; -webkit-user-select: none; user-select: non
 .dh-cal[data-size="lg"] .dh-cal-pj { font-size: 17px; }
 .dh-cal[data-size="lg"] .dh-cal-c .dh-cal-cg { font-size: 22px; }
 .dh-cal[data-size="lg"] .dh-cal-c .dh-cal-ch { font-size: 13px; }
-.dh-cal[data-size="lg"] .dh-cal-wd { font-size: 10.4px; }
+.dh-cal[data-size="lg"] .dh-cal-wd { font-size: 15px; }
