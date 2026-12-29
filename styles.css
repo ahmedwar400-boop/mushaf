@@ -2398,9 +2398,10 @@ body[data-cards="navy"] .word-card .meaning{color:#f7ecd2}
 }
 .dh-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; direction: rtl; }
 .dh-cal-wd {
-  text-align: center; font-size: 13.5px; font-weight: 600; padding-bottom: 4px;
+  text-align: center; font-size: 9.6px; font-weight: 700; padding-bottom: 5px;
   font-family: "NotoNaskh", "Segoe UI", Tahoma, Arial, sans-serif;
-  color: color-mix(in srgb, var(--gold) 58%, var(--ink)); opacity: .9;
+  color: color-mix(in srgb, var(--gold) 58%, var(--ink)); opacity: .95;
+  white-space: nowrap; letter-spacing: -.2px;
 }
 .dh-cal-c {
   border-radius: 9px; padding: 4px 2px 3px; text-align: center;
@@ -2409,11 +2410,14 @@ body[data-cards="navy"] .word-card .meaning{color:#f7ecd2}
 .dh-cal-c .dh-cal-cg { display: block; font-size: 19px; line-height: 1.15; color: var(--ink); }
 .dh-cal-c .dh-cal-ch { display: block; font-size: 11.5px; line-height: 1.2; color: color-mix(in srgb, var(--gold) 66%, var(--muted)); }
 .dh-cal-c.out { opacity: .3; background: transparent; }
+/* v535: خانة النهارده أكبر وأبرز من باقي الأيام */
 .dh-cal-c.today {
-  background: color-mix(in srgb, var(--gold) 22%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 62%, transparent);
+  background: linear-gradient(160deg, #f0d488, #d9b85c);
+  box-shadow: inset 0 0 0 2px #e9c86a, 0 4px 12px rgba(0,0,0,.28);
+  transform: scale(1.07); z-index: 2;
 }
-.dh-cal-c.today .dh-cal-cg { color: color-mix(in srgb, var(--gold) 90%, var(--ink)); }
+.dh-cal-c.today .dh-cal-cg { color: #1a1205; font-size: 1.18em; font-weight: 800; }
+.dh-cal-c.today .dh-cal-ch { color: rgba(26,18,5,.82); font-weight: 700; }
 
 .dh-card {
   position: relative;
@@ -2896,7 +2900,9 @@ body[data-cards="navy"] .dh-cal .dh-cal-wd{color:rgba(233,200,106,.95);opacity:1
 body[data-cards="navy"] .dh-cal .dh-cal-pj{color:rgba(246,231,191,.8)}
 body[data-cards="navy"] .dh-cal .dh-cal-pm{color:#f5dfa6}
 body[data-cards="navy"] .dh-cal .dh-cal-c{background:rgba(255,255,255,.045)}
-body[data-cards="navy"] .dh-cal .dh-cal-c.today{background:rgba(233,200,106,.22);box-shadow:inset 0 0 0 1.5px rgba(233,200,106,.8)}
+body[data-cards="navy"] .dh-cal .dh-cal-c.today{background:linear-gradient(160deg,#f0d488,#d9b85c);box-shadow:inset 0 0 0 2px #e9c86a,0 4px 12px rgba(0,0,0,.3)}
+body[data-cards="navy"] .dh-cal .dh-cal-c.today .dh-cal-cg{color:#1a1205;font-weight:800}
+body[data-cards="navy"] .dh-cal .dh-cal-c.today .dh-cal-ch{color:rgba(26,18,5,.82)}
 body[data-cards="navy"] .dh-cal .dh-cal-c.sel{background:rgba(233,200,106,.3);box-shadow:inset 0 0 0 1.5px #e9c86a}
 /* v528: خانة اسم المناسبة كانت كريمى على كريمى (--card لسه فاتح في الوضع الكحلي) فالنص مش بيبان */
 body[data-cards="navy"] .dh-cal .dh-cal-in{background:#0b1430;color:#f7ecd2;border-color:rgba(233,200,106,.45)}
@@ -3041,7 +3047,7 @@ body.hub-drag-on { cursor: grabbing; -webkit-user-select: none; user-select: non
 .dh-cal[data-size="sm"] .dh-cal-pj { font-size: 12.5px; }
 .dh-cal[data-size="sm"] .dh-cal-c .dh-cal-cg { font-size: 16px; }
 .dh-cal[data-size="sm"] .dh-cal-c .dh-cal-ch { font-size: 10px; }
-.dh-cal[data-size="sm"] .dh-cal-wd { font-size: 12px; }
+.dh-cal[data-size="sm"] .dh-cal-wd { font-size: 8.6px; }
 
 .dh-cal[data-size="lg"] .dh-cal-w { font-size: 21px; }
 .dh-cal[data-size="lg"] .dh-cal-big { font-size: 56px; }
@@ -3052,4 +3058,4 @@ body.hub-drag-on { cursor: grabbing; -webkit-user-select: none; user-select: non
 .dh-cal[data-size="lg"] .dh-cal-pj { font-size: 17px; }
 .dh-cal[data-size="lg"] .dh-cal-c .dh-cal-cg { font-size: 22px; }
 .dh-cal[data-size="lg"] .dh-cal-c .dh-cal-ch { font-size: 13px; }
-.dh-cal[data-size="lg"] .dh-cal-wd { font-size: 15px; }
+.dh-cal[data-size="lg"] .dh-cal-wd { font-size: 10.4px; }
