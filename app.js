@@ -3553,7 +3553,7 @@
     var daysIn = new Date(Date.UTC(fy, fm + 1, 0)).getUTCDate();
     var pad = (first.getUTCDay() + 1) % 7;   /* الأسبوع يبدأ بالسبت */
     /* v535: أسماء أيام الأسبوع كاملة بدل الحروف المختصرة */
-    var WD = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
+    var WD = ['س', 'ح', 'ن', 'ث', 'ر', 'خ', 'ج'];
     var cells = '';
     WD.forEach(function (w) { cells += '<div class="dh-cal-wd">' + w + '</div>'; });
     for (var i = 0; i < pad; i++) cells += '<div class="dh-cal-c out"></div>';
