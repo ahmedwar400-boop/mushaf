@@ -2892,6 +2892,24 @@
     for (var i = 0; i < DATE_FONTS.length; i++) { if (DATE_FONTS[i][0] === v) return v; }
     return 'diwani';
   }
+  /* v531: حجم خط كارت التاريخ — مستقل عن نوع الخط وعن حجم نص المصحف */
+  var DATE_SIZES = [['sm', 'صغير'], ['md', 'متوسط'], ['lg', 'كبير']];
+  function dateSize() {
+    var v = state.settings.dateSize;
+    for (var i = 0; i < DATE_SIZES.length; i++) { if (DATE_SIZES[i][0] === v) return v; }
+    return 'md';
+  }
+  function dateSizeHtml() {
+    var cur = dateSize();
+    return '<div class="setting-block" id="blk-datesize">' +
+      '<h4 class="tj-h4"><span class="tj-ic" style="color:var(--gold)">Aa</span>حجم خط كارت التاريخ</h4>' +
+      '<div class="index-tabs" id="datesize-opts">' +
+      DATE_SIZES.map(function (o) {
+        return '<button type="button" class="seg' + (cur === o[0] ? ' active' : '') + '" data-datesize="' + o[0] + '">' + o[1] + '</button>';
+      }).join('') + '</div>' +
+      '<div class="hint">حجم خط اليوم والتاريخ الهجري والميلادي في كارت التاريخ — مستقل عن نوع الخط وعن حجم نص المصحف.</div>' +
+      '</div>';
+  }
   function hijriShiftHtml(blkId) {
     var v = hijriShift();
     var lbl = v === 0 ? 'مطابق للحساب' : (v > 0 ? 'متقدّم ' + ar(Math.abs(v)) + ' يوم' : 'متأخّر ' + ar(Math.abs(v)) + ' يوم');
@@ -2987,6 +3005,7 @@
     html += themeCirclesHtml(s);
     html += cardsBgHtml(s);
     html += dateFontHtml(s);
+    html += dateSizeHtml();
     html += hijriShiftHtml();
     html += '<div id="set-tj"><div class="setting-block" id="blk-tajweed"><h4 class="tj-h4"><span class="tj-ic"><svg viewBox="0 0 24 24"><rect x="3.6" y="5" width="16.8" height="3.4" rx="1.7" fill="var(--tj-ghunnah)" stroke="none"/><rect x="3.6" y="10.3" width="16.8" height="3.4" rx="1.7" fill="var(--tj-iqlab)" stroke="none"/><rect x="3.6" y="15.6" width="16.8" height="3.4" rx="1.7" fill="var(--tj-idgham)" stroke="none"/></svg></span>تلوين التجويد</h4>' +
       '<div class="toggle-row"><span>تلوين أحكام التجويد</span>' +
@@ -3294,6 +3313,16 @@
     })();
     /* v528: تصحيح الهجري بيتبنى في الإعدادات وفي قسم التقويم بنفس الدالة */
     bindHshiftButtons(document.getElementById('sheet-body') || document);
+    (function () {
+      $$('#datesize-opts [data-datesize]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.settings.dateSize = b.getAttribute('data-datesize');
+          write('settings', state.settings);
+          $$('#datesize-opts [data-datesize]').forEach(function (x) { x.classList.toggle('active', x === b); });
+          renderDateHosts();
+        });
+      });
+    })();
     (function () {
       $$('#datefont-opts [data-datefont]').forEach(function (b) {
         b.addEventListener('click', function () {
@@ -3608,6 +3637,7 @@
       }
     }
     el.dataset.font = dateFont();
+    el.dataset.size = dateSize();
     el.classList.toggle('open', isOpen);
     el.setAttribute('role', 'button');
     el.setAttribute('tabindex', '0');

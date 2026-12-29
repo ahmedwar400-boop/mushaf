@@ -3036,3 +3036,26 @@ body[data-theme="blue"] .hub-hint { color: #f7e8c4; background: rgba(233,200,106
   font-size: 13px; line-height: 1; color: var(--gold); opacity: .9; pointer-events: none;
 }
 body.hub-drag-on { cursor: grabbing; -webkit-user-select: none; user-select: none; }
+
+/* ===== v531: حجم خط كارت التاريخ (مستقل عن نوع الخط) ===== */
+.dh-cal[data-size="sm"] .dh-cal-w { font-size: 15px; }
+.dh-cal[data-size="sm"] .dh-cal-big { font-size: 34px; }
+.dh-cal[data-size="sm"] .dh-cal-d { font-size: 15px; }
+.dh-cal[data-size="sm"] .dh-cal-m { font-size: 14px; }
+.dh-cal[data-size="sm"] .dh-cal-y { font-size: 11px; }
+.dh-cal[data-size="sm"] .dh-cal-pm { font-size: 19px; }
+.dh-cal[data-size="sm"] .dh-cal-pj { font-size: 12.5px; }
+.dh-cal[data-size="sm"] .dh-cal-c .dh-cal-cg { font-size: 16px; }
+.dh-cal[data-size="sm"] .dh-cal-c .dh-cal-ch { font-size: 10px; }
+.dh-cal[data-size="sm"] .dh-cal-wd { font-size: 12px; }
+
+.dh-cal[data-size="lg"] .dh-cal-w { font-size: 21px; }
+.dh-cal[data-size="lg"] .dh-cal-big { font-size: 56px; }
+.dh-cal[data-size="lg"] .dh-cal-d { font-size: 21px; }
+.dh-cal[data-size="lg"] .dh-cal-m { font-size: 19px; }
+.dh-cal[data-size="lg"] .dh-cal-y { font-size: 14px; }
+.dh-cal[data-size="lg"] .dh-cal-pm { font-size: 30px; }
+.dh-cal[data-size="lg"] .dh-cal-pj { font-size: 17px; }
+.dh-cal[data-size="lg"] .dh-cal-c .dh-cal-cg { font-size: 22px; }
+.dh-cal[data-size="lg"] .dh-cal-c .dh-cal-ch { font-size: 13px; }
+.dh-cal[data-size="lg"] .dh-cal-wd { font-size: 15px; }
