@@ -2839,6 +2839,25 @@
       }).join('') + '</div></div>';
   }
 
+  /* v522: خط كارت التاريخ — ديوانى (الافتراضى) أو نسخ أو أميرى أو حديث */
+  var DATE_FONTS = [['diwani', 'ديواني'], ['kufi', 'كوفي'], ['naskh', 'نسخ']];
+  function dateFont() {
+    var v = state.settings.dateFont;
+    for (var i = 0; i < DATE_FONTS.length; i++) { if (DATE_FONTS[i][0] === v) return v; }
+    return 'diwani';
+  }
+  function dateFontHtml() {
+    var cur = dateFont();
+    return '<div class="setting-block" id="blk-datefont">' +
+      '<h4 class="tj-h4"><span class="tj-ic" style="color:var(--gold)">ﷺ</span>خط كارت التاريخ</h4>' +
+      '<div class="index-tabs" id="datefont-opts">' +
+      DATE_FONTS.map(function (o) {
+        return '<button type="button" class="seg' + (cur === o[0] ? ' active' : '') + '" data-datefont="' + o[0] + '">' + o[1] + '</button>';
+      }).join('') + '</div>' +
+      '<div class="hint">ده خط اليوم والتاريخ الهجرى والميلادى فى صفحة الأذكار. «ديواني» هو الافتراضى، وباقى الخيارات لو حبيت خط أوضح للقراية.</div>' +
+      '</div>';
+  }
+
   /* v504: شكل خلفيات الكروت */
   var CARDS_OPTS = [['navy', 'كحلى دائمًا'], ['light', 'فاتحة دائمًا'], ['auto', 'حسب الوضع']];
   function cardsBg() {
@@ -2888,6 +2907,7 @@
     html += updBlockHtml();
     html += themeCirclesHtml(s);
     html += cardsBgHtml(s);
+    html += dateFontHtml(s);
     html += '<div id="set-tj"><div class="setting-block" id="blk-tajweed"><h4 class="tj-h4"><span class="tj-ic"><svg viewBox="0 0 24 24"><rect x="3.6" y="5" width="16.8" height="3.4" rx="1.7" fill="var(--tj-ghunnah)" stroke="none"/><rect x="3.6" y="10.3" width="16.8" height="3.4" rx="1.7" fill="var(--tj-iqlab)" stroke="none"/><rect x="3.6" y="15.6" width="16.8" height="3.4" rx="1.7" fill="var(--tj-idgham)" stroke="none"/></svg></span>تلوين التجويد</h4>' +
       '<div class="toggle-row"><span>تلوين أحكام التجويد</span>' +
       '<label class="switch"><input type="checkbox" id="chk-tajweed"' + (s.tajweed ? ' checked' : '') + '><span class="track"></span></label></div>' +
@@ -3192,6 +3212,16 @@
         });
       });
     })();
+    (function () {
+      $$('#datefont-opts [data-datefont]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.settings.dateFont = b.getAttribute('data-datefont');
+          write('settings', state.settings);
+          $$('#datefont-opts [data-datefont]').forEach(function (x) { x.classList.toggle('active', x === b); });
+          renderDhikrDate($('#dh-date'));
+        });
+      });
+    })();
     $$('.swatch, .swatch-circle').forEach(function (b) {
       b.addEventListener('click', function () {
         state.settings.theme = b.dataset.theme;
@@ -3360,21 +3390,76 @@
     return out;
   }
   /* v492: بلوك التاريخ بشكل رزنامة — خانتين، ميلادى بأزرق/أخضر التطبيق وهجرى بالذهبى */
+  /* v522: رزنامة جوه نفس الخانة — التقويم الهجري والميلادي مع بعض */
+  var CAL_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  function hijriParts(dt) {
+    var out = { d: '', m: '', y: '' };
+    try {
+      var parts = new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura',
+        { day: 'numeric', month: 'long', year: 'numeric' }).formatToParts(dt);
+      parts.forEach(function (p) {
+        if (p.type === 'day') out.d = latn(p.value);
+        else if (p.type === 'month') out.m = p.value;
+        else if (p.type === 'year') out.y = latn(p.value);
+      });
+    } catch (e) { }
+    return out;
+  }
+  function dhCalendarHtml(offset) {
+    var today = localNow();
+    var ty = today.getUTCFullYear(), tm = today.getUTCMonth();
+    var first = new Date(Date.UTC(ty, tm + (offset || 0), 1));
+    var fy = first.getUTCFullYear(), fm = first.getUTCMonth();
+    var daysIn = new Date(Date.UTC(fy, fm + 1, 0)).getUTCDate();
+    var pad = (first.getUTCDay() + 1) % 7;   /* الأسبوع يبدأ بالسبت */
+    var WD = ['س', 'ح', 'ن', 'ث', 'ر', 'خ', 'ج'];
+    var cells = '';
+    WD.forEach(function (w) { cells += '<div class="dh-cal-wd">' + w + '</div>'; });
+    for (var i = 0; i < pad; i++) cells += '<div class="dh-cal-c out"></div>';
+    var hFirst = '', hLast = '';
+    for (var d = 1; d <= daysIn; d++) {
+      var dt = new Date(Date.UTC(fy, fm, d));
+      var hp = hijriParts(dt);
+      if (!hFirst) hFirst = hp.m + ' ' + hp.y;
+      hLast = hp.m + ' ' + hp.y;
+      var isToday = (d === today.getUTCDate() && fm === tm && fy === ty);
+      cells += '<div class="dh-cal-c' + (isToday ? ' today' : '') + '">' +
+        '<span class="dh-cal-cg">' + d + '</span>' +
+        '<span class="dh-cal-ch">' + esc(hp.d) + '</span></div>';
+    }
+    var range = (hFirst === hLast) ? hFirst : (hFirst.replace(/\s+\d+$/, '') + ' – ' + hLast);
+    return '<div class="dh-cal-panel">' +
+      '<div class="dh-cal-ph">' +
+      '<div class="dh-cal-pt"><div class="dh-cal-pm">' + CAL_MONTHS[fm] + ' ' + fy + '</div>' +
+      '<div class="dh-cal-pj">' + esc(range) + ' هـ</div></div>' +
+      '<div class="dh-cal-nav"><button type="button" class="dh-cal-nb" data-cal-nav="-1" aria-label="الشهر السابق">\u2039</button>' +
+      '<button type="button" class="dh-cal-nb" data-cal-nav="1" aria-label="الشهر التالي">\u203A</button></div>' +
+      '</div>' +
+      '<div class="dh-cal-grid">' + cells + '</div></div>';
+  }
+
   function renderDhikrDate(el) {
     if (!el) return;
     var p = dateParts(localNow());
     var h = p.hijri;
-    var hijri = (h.d && h.m) ? '<div class="dh-cal-tile hijri">' +
+    /* v522: خانة واحدة — رقم اليوم كبير فى النص، والهجرى والميلادى حواليه، وكله بخط ديوانى */
+    var hijriSide = (h.d && h.m) ? '<div class="dh-cal-side hijri">' +
       '<span class="dh-cal-d">' + esc(h.d) + '</span>' +
       '<span class="dh-cal-m">' + esc(h.m) + '</span>' +
       '<span class="dh-cal-y">' + esc(h.y) + ' هـ</span></div>' : '';
     el.innerHTML = '<div class="dh-cal-w">' + esc(p.weekday) + '</div>' +
-      '<div class="dh-cal-row">' +
-      '<div class="dh-cal-tile greg">' +
-      '<span class="dh-cal-d">' + p.greg.d + '</span>' +
+      '<div class="dh-cal-dates">' + hijriSide +
+      '<div class="dh-cal-big">' + p.greg.d + '</div>' +
+      '<div class="dh-cal-side greg">' +
       '<span class="dh-cal-m">' + esc(p.greg.m) + '</span>' +
-      '<span class="dh-cal-y">' + p.greg.y + ' م</span></div>' + hijri +
-      '</div>';
+      '<span class="dh-cal-y">' + p.greg.y + ' م</span></div>' +
+      '</div>' + (state.dhCalOpen ? dhCalendarHtml(state.dhCalMonth || 0) : '');
+    el.dataset.font = dateFont();
+    el.classList.toggle('open', !!state.dhCalOpen);
+    el.setAttribute('role', 'button');
+    el.setAttribute('tabindex', '0');
+    el.setAttribute('aria-expanded', state.dhCalOpen ? 'true' : 'false');
+    el.setAttribute('aria-label', 'التاريخ — اضغط لعرض الرزنامة');
   }
 
   function renderClock() {
@@ -7756,6 +7841,25 @@
     })();
     on('#btn-add-dhikr', function () { openMyForm(-1); });
     on('#btn-fav', openFavList);
+    /* v522: خانة التاريخ — ضغطة تفتح الرزنامة جوه نفس الخانة، وأزرار التنقّل بتغيّر الشهر */
+    on('#dh-date', function (ev) {
+      var nb = ev.target && ev.target.closest ? ev.target.closest('[data-cal-nav]') : null;
+      if (nb) {
+        ev.preventDefault(); ev.stopPropagation();
+        state.dhCalMonth = (state.dhCalMonth || 0) + parseInt(nb.getAttribute('data-cal-nav'), 10);
+        renderDhikrDate($('#dh-date'));
+        return;
+      }
+      state.dhCalOpen = !state.dhCalOpen;
+      if (!state.dhCalOpen) state.dhCalMonth = 0;
+      renderDhikrDate($('#dh-date'));
+    });
+    document.addEventListener('keydown', function (ev) {
+      var el = $('#dh-date');
+      if (!el || !el.classList.contains('open')) return;
+      if (document.activeElement !== el) return;
+      if (ev.key === 'Escape') { state.dhCalOpen = false; state.dhCalMonth = 0; renderDhikrDate(el); }
+    });
     on('#dh-star', function () {
       var e = dhikrEntry();
       if (!e) return;
@@ -7780,7 +7884,7 @@
       host.addEventListener('pointerup', function (e) {
         if (moved || scrolled || (Date.now() - pt) > 600) return;           // سحب أو تمرير أو ضغطة طويلة
         var t = e.target;
-        if (t && t.closest && t.closest('button, a, input, select, textarea, label')) return;  // أزرار وروابط
+        if (t && t.closest && t.closest('button, a, input, select, textarea, label, .dh-cal')) return;  // أزرار وروابط وخانة التاريخ
         var sel = window.getSelection ? window.getSelection() : null;
         if (sel && !sel.isCollapsed && String(sel).trim()) return;          // تحديد نص
         bumpDhikr();

@@ -80,6 +80,20 @@ body[data-theme="blue"] { --tj-ghunnah: #64c98a; --tj-ikhafa: #c08ae8; --tj-idgh
        --tj-iqlab: #ff9ecb; --tj-qalaqah: #c2cf80; --tj-madda: #ffb45c; --tj-madda-lazim: #ff6b6b; --wq-lazim: #ff6b6b; --tj-ham: #9aa4a0; --tj-silent: #7d8681; }
 
 @font-face {
+  font-family: "LaylaDiwani";
+  src: url("fonts/LaylaDiwani.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "NotoKufi";
+  src: url("fonts/NotoKufiArabic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
   font-family: "QuranHafs";
   src: url("fonts/UthmanicHafs.woff2") format("woff2");
   /* v369: block بدل swap — النص مايتبدّلش بعد الرسم (مصدر اهتزاز الصفحة) */
@@ -2229,45 +2243,98 @@ body[data-theme="night"] .lg-mq{color:#c9b98f}
 #view-dhikr { padding: 0 12px 26px; }
 /* v492: بلوك التاريخ بشكل رزنامة — خانتين ملوّنتين (ميلادى + هجرى) */
 .dh-cal {
-  margin: 4px 0 12px; padding: 10px 12px 12px;
+  margin: 4px 0 12px; padding: 12px 14px 14px;
   border-radius: 16px;
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--gold) 7%, transparent), transparent 72%),
     color-mix(in srgb, var(--card) 72%, transparent);
   border: 1px solid color-mix(in srgb, var(--gold) 22%, var(--line));
   box-shadow: 0 2px 10px color-mix(in srgb, var(--ink) 7%, transparent);
+  font-family: "LaylaDiwani", "NotoNaskh", "Segoe UI", Tahoma, Arial, sans-serif;
 }
 .dh-cal:empty { display: none; }
 .dh-cal-w {
-  text-align: center; font-size: 12.5px; font-weight: 600;
-  color: color-mix(in srgb, var(--gold) 70%, var(--ink));
-  letter-spacing: .3px; margin: 0 0 8px; padding-bottom: 7px;
+  text-align: center; font-size: 21px; font-weight: 400; line-height: 1.5;
+  color: color-mix(in srgb, var(--gold) 74%, var(--ink));
+  margin: 0 0 6px; padding-bottom: 6px;
   position: relative;
 }
 .dh-cal-w::after {
-  content: ''; position: absolute; inset-inline: 32%; bottom: 0; height: 1px;
-  background: color-mix(in srgb, var(--gold) 32%, transparent);
+  content: ''; position: absolute; inset-inline: 24%; bottom: 0; height: 1px;
+  background: color-mix(in srgb, var(--gold) 30%, transparent);
 }
-.dh-cal-row { display: flex; gap: 10px; }
-.dh-cal-tile {
-  flex: 1 1 0; min-width: 0; border-radius: 13px;
-  padding: 8px 6px 9px; text-align: center;
-  display: flex; flex-direction: column; align-items: center; gap: 1px;
-  border: 1px solid transparent;
+.dh-cal-dates {
+  display: grid; grid-template-columns: 1fr auto 1fr;
+  align-items: center; gap: 10px;
 }
-.dh-cal-tile.greg {
-  background: color-mix(in srgb, var(--accent) 11%, transparent);
-  border-color: color-mix(in srgb, var(--accent) 26%, transparent);
+.dh-cal-side {
+  display: flex; align-items: baseline; gap: 5px; min-width: 0;
+  white-space: nowrap; flex-wrap: wrap; justify-content: center;
 }
-.dh-cal-tile.hijri {
-  background: color-mix(in srgb, var(--gold) 16%, transparent);
-  border-color: color-mix(in srgb, var(--gold) 34%, transparent);
+.dh-cal-side.hijri { justify-content: flex-end; }
+.dh-cal-side.greg { justify-content: flex-start; }
+.dh-cal-big {
+  font-size: 46px; line-height: 1; font-weight: 400;
+  color: color-mix(in srgb, var(--gold) 82%, var(--ink));
+  padding: 0 4px; text-align: center; font-variant-numeric: tabular-nums;
 }
-.dh-cal-d { font-size: 27px; font-weight: 700; line-height: 1.14; font-variant-numeric: tabular-nums; }
-.dh-cal-tile.greg .dh-cal-d { color: color-mix(in srgb, var(--accent) 86%, var(--ink)); }
-.dh-cal-tile.hijri .dh-cal-d { color: color-mix(in srgb, var(--gold) 76%, var(--ink)); }
-.dh-cal-m { font-size: 12.5px; font-weight: 600; color: var(--ink); opacity: .92; }
-.dh-cal-y { font-size: 10.5px; color: var(--muted); letter-spacing: .2px; }
+.dh-cal-d { font-size: 19px; color: color-mix(in srgb, var(--gold) 74%, var(--ink)); }
+.dh-cal-m { font-size: 17px; color: var(--ink); opacity: .95; }
+.dh-cal-y { font-size: 14px; color: var(--muted); }
+@media (max-width: 359px) {
+  .dh-cal-big { font-size: 38px; }
+  .dh-cal-w { font-size: 18px; }
+  .dh-cal-d { font-size: 17px; }
+  .dh-cal-m { font-size: 15px; }
+  .dh-cal-y { font-size: 12.5px; }
+  .dh-cal-dates { gap: 7px; }
+}
+.dh-cal[data-font="naskh"] { font-family: "NotoNaskh", "Segoe UI", Tahoma, Arial, sans-serif; }
+.dh-cal[data-font="kufi"] { font-family: "NotoKufi", "NotoNaskh", "Segoe UI", Tahoma, Arial, sans-serif; }
+.dh-cal[data-font="naskh"] .dh-cal-big, .dh-cal[data-font="kufi"] .dh-cal-big { font-size: 40px; }
+.dh-cal[data-font="naskh"] .dh-cal-w, .dh-cal[data-font="kufi"] .dh-cal-w { font-size: 18px; font-weight: 700; }
+.dh-cal[data-font="naskh"] .dh-cal-d, .dh-cal[data-font="kufi"] .dh-cal-d { font-size: 17px; }
+.dh-cal[data-font="naskh"] .dh-cal-m, .dh-cal[data-font="kufi"] .dh-cal-m { font-size: 16px; }
+.dh-cal[data-font="naskh"] .dh-cal-y, .dh-cal[data-font="kufi"] .dh-cal-y { font-size: 12.5px; }
+.dh-cal[data-font="naskh"] .dh-cal-pm, .dh-cal[data-font="kufi"] .dh-cal-pm { font-size: 20px; }
+.dh-cal { cursor: pointer; }
+.dh-cal.open { padding-bottom: 12px; }
+.dh-cal-panel {
+  margin-top: 11px; padding-top: 11px;
+  border-top: 1px solid color-mix(in srgb, var(--gold) 28%, transparent);
+}
+.dh-cal-ph { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.dh-cal-pt { line-height: 1.3; text-align: start; min-width: 0; }
+.dh-cal-pm { font-size: 25px; color: color-mix(in srgb, var(--gold) 82%, var(--ink)); }
+.dh-cal-pj { font-size: 15.5px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dh-cal-nav { display: flex; gap: 6px; flex: 0 0 auto; }
+.dh-cal-nb {
+  width: 27px; height: 27px; border-radius: 50%; padding: 0 0 2px;
+  display: flex; align-items: center; justify-content: center;
+  background: transparent; cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  color: color-mix(in srgb, var(--gold) 78%, var(--ink));
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif; font-size: 16px; line-height: 1;
+}
+.dh-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; direction: rtl; }
+.dh-cal-wd {
+  text-align: center; font-size: 13.5px; font-weight: 600; padding-bottom: 4px;
+  font-family: "NotoNaskh", "Segoe UI", Tahoma, Arial, sans-serif;
+  color: color-mix(in srgb, var(--gold) 58%, var(--ink)); opacity: .9;
+}
+.dh-cal-c {
+  border-radius: 9px; padding: 4px 2px 3px; text-align: center;
+  background: color-mix(in srgb, var(--gold) 5%, transparent);
+}
+.dh-cal-c .dh-cal-cg { display: block; font-size: 19px; line-height: 1.15; color: var(--ink); }
+.dh-cal-c .dh-cal-ch { display: block; font-size: 11.5px; line-height: 1.2; color: color-mix(in srgb, var(--gold) 66%, var(--muted)); }
+.dh-cal-c.out { opacity: .3; background: transparent; }
+.dh-cal-c.today {
+  background: color-mix(in srgb, var(--gold) 22%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 62%, transparent);
+}
+.dh-cal-c.today .dh-cal-cg { color: color-mix(in srgb, var(--gold) 90%, var(--ink)); }
+
 .dh-card {
   position: relative;
   background:
