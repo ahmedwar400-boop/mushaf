@@ -2846,6 +2846,19 @@
     for (var i = 0; i < DATE_FONTS.length; i++) { if (DATE_FONTS[i][0] === v) return v; }
     return 'diwani';
   }
+  function hijriShiftHtml() {
+    var v = hijriShift();
+    var lbl = v === 0 ? 'مطابق للحساب' : (v > 0 ? 'متقدّم ' + ar(Math.abs(v)) + ' يوم' : 'متأخّر ' + ar(Math.abs(v)) + ' يوم');
+    return '<div class="setting-block" id="blk-hshift">' +
+      '<h4 class="tj-h4"><span class="tj-ic" style="color:var(--gold)">☾</span>تصحيح التاريخ الهجري</h4>' +
+      '<div class="hshift-row">' +
+      '<button type="button" class="hshift-b" data-hshift="-1" aria-label="يوم أقل">−</button>' +
+      '<span class="hshift-v">' + esc(lbl) + '</span>' +
+      '<button type="button" class="hshift-b" data-hshift="1" aria-label="يوم أكثر">+</button>' +
+      '</div>' +
+      '<div class="hint">لو الهجري عندك بيفرق يوم عن الرؤية، قدّمه أو أخّره من هنا — التعديل بيتحفظ وبيتطبّق على كارت التاريخ والرزنامة مع بعض.</div>' +
+      '</div>';
+  }
   function dateFontHtml() {
     var cur = dateFont();
     return '<div class="setting-block" id="blk-datefont">' +
@@ -2908,6 +2921,7 @@
     html += themeCirclesHtml(s);
     html += cardsBgHtml(s);
     html += dateFontHtml(s);
+    html += hijriShiftHtml();
     html += '<div id="set-tj"><div class="setting-block" id="blk-tajweed"><h4 class="tj-h4"><span class="tj-ic"><svg viewBox="0 0 24 24"><rect x="3.6" y="5" width="16.8" height="3.4" rx="1.7" fill="var(--tj-ghunnah)" stroke="none"/><rect x="3.6" y="10.3" width="16.8" height="3.4" rx="1.7" fill="var(--tj-iqlab)" stroke="none"/><rect x="3.6" y="15.6" width="16.8" height="3.4" rx="1.7" fill="var(--tj-idgham)" stroke="none"/></svg></span>تلوين التجويد</h4>' +
       '<div class="toggle-row"><span>تلوين أحكام التجويد</span>' +
       '<label class="switch"><input type="checkbox" id="chk-tajweed"' + (s.tajweed ? ' checked' : '') + '><span class="track"></span></label></div>' +
@@ -3213,6 +3227,22 @@
       });
     })();
     (function () {
+      $$('#blk-hshift [data-hshift]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var d = parseInt(b.getAttribute('data-hshift'), 10) || 0;
+          var v = Math.max(-5, Math.min(5, hijriShift() + d));
+          state.settings.hijriShift = v;
+          write('settings', state.settings);
+          var blk = $('#blk-hshift');
+          if (blk) {
+            var lbl = v === 0 ? 'مطابق للحساب' : (v > 0 ? 'متقدّم ' + ar(Math.abs(v)) + ' يوم' : 'متأخّر ' + ar(Math.abs(v)) + ' يوم');
+            var sp = blk.querySelector('.hshift-v'); if (sp) sp.textContent = lbl;
+          }
+          renderDhikrDate($('#dh-date'));
+        });
+      });
+    })();
+    (function () {
       $$('#datefont-opts [data-datefont]').forEach(function (b) {
         b.addEventListener('click', function () {
           state.settings.dateFont = b.getAttribute('data-datefont');
@@ -3372,6 +3402,12 @@
   var AR_DIGITS = { '\u0660': '0', '\u0661': '1', '\u0662': '2', '\u0663': '3', '\u0664': '4',
                     '\u0665': '5', '\u0666': '6', '\u0667': '7', '\u0668': '8', '\u0669': '9' };
   function latn(s) { return String(s).replace(/[\u0660-\u0669]/g, function (d) { return AR_DIGITS[d]; }); }
+  /* v523: تصحيح الهجري يدويًا (± أيام) — بيتطبّق على الكارت والرزنامة مع بعض */
+  function hijriShift() {
+    var v = parseInt(state.settings.hijriShift, 10);
+    if (isNaN(v)) v = 0;
+    return Math.max(-5, Math.min(5, v));
+  }
   function dateParts(n) {
     var days = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
     var months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
@@ -3379,8 +3415,9 @@
                 greg: { d: n.getUTCDate(), m: months[n.getUTCMonth()], y: n.getUTCFullYear() },
                 hijri: { d: '', m: '', y: '' } };
     try {
+      var hn = new Date(n.getTime() + hijriShift() * 86400000);
       var parts = new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura',
-        { day: 'numeric', month: 'long', year: 'numeric' }).formatToParts(n);
+        { day: 'numeric', month: 'long', year: 'numeric' }).formatToParts(hn);
       parts.forEach(function (p) {
         if (p.type === 'day') out.hijri.d = latn(p.value);
         else if (p.type === 'month') out.hijri.m = p.value;
@@ -3394,6 +3431,7 @@
   var CAL_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
   function hijriParts(dt) {
     var out = { d: '', m: '', y: '' };
+    dt = new Date(dt.getTime() + hijriShift() * 86400000);
     try {
       var parts = new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura',
         { day: 'numeric', month: 'long', year: 'numeric' }).formatToParts(dt);
@@ -3405,6 +3443,24 @@
     } catch (e) { }
     return out;
   }
+  /* v523: مناسبات على الرزنامة — اسم + تاريخ، تتخزن على الجهاز، وتتعلم على اليوم فى التقويمين */
+  function calKey(dt) {
+    return dt.getUTCFullYear() + '-' + ('0' + (dt.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + dt.getUTCDate()).slice(-2);
+  }
+  function calEvents() {
+    var a = read('calEvents', []);
+    if (!Array.isArray(a)) a = [];
+    return a.filter(function (e) { return e && typeof e.t === 'string' && e.t && /^\d{4}-\d{2}-\d{2}$/.test(e.d); });
+  }
+  function calEventsOn(k) { return calEvents().filter(function (e) { return e.d === k; }); }
+  function calSaveList(a) { write('calEvents', a); }
+  function calDayLabel(k) {
+    var p = k.split('-');
+    var dt = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+    var hp = hijriParts(dt);
+    return { greg: +p[2] + ' ' + CAL_MONTHS[+p[1] - 1] + ' ' + p[0], hijri: hp.d + ' ' + hp.m + ' ' + hp.y + ' هـ' };
+  }
+
   function dhCalendarHtml(offset) {
     var today = localNow();
     var ty = today.getUTCFullYear(), tm = today.getUTCMonth();
@@ -3423,19 +3479,55 @@
       if (!hFirst) hFirst = hp.m + ' ' + hp.y;
       hLast = hp.m + ' ' + hp.y;
       var isToday = (d === today.getUTCDate() && fm === tm && fy === ty);
-      cells += '<div class="dh-cal-c' + (isToday ? ' today' : '') + '">' +
+      var dk = calKey(dt);
+      var hasEv = calEventsOn(dk).length > 0;
+      cells += '<div class="dh-cal-c' + (isToday ? ' today' : '') + (hasEv ? ' has-ev' : '') +
+        (state.calSel === dk ? ' sel' : '') + '" data-cal-day="' + dk + '" role="button" tabindex="0">' +
         '<span class="dh-cal-cg">' + d + '</span>' +
-        '<span class="dh-cal-ch">' + esc(hp.d) + '</span></div>';
+        '<span class="dh-cal-ch">' + esc(hp.d) + '</span>' +
+        (hasEv ? '<span class="dh-cal-dot" aria-hidden="true"></span>' : '') + '</div>';
     }
     var range = (hFirst === hLast) ? hFirst : (hFirst.replace(/\s+\d+$/, '') + ' – ' + hLast);
     return '<div class="dh-cal-panel">' +
       '<div class="dh-cal-ph">' +
       '<div class="dh-cal-pt"><div class="dh-cal-pm">' + CAL_MONTHS[fm] + ' ' + fy + '</div>' +
       '<div class="dh-cal-pj">' + esc(range) + ' هـ</div></div>' +
-      '<div class="dh-cal-nav"><button type="button" class="dh-cal-nb" data-cal-nav="-1" aria-label="الشهر السابق">\u2039</button>' +
+      '<div class="dh-cal-nav">' +
+      '<button type="button" class="dh-cal-nb dh-cal-addb" data-cal-add="1" aria-label="إضافة مناسبة">+</button>' +
+      '<button type="button" class="dh-cal-nb" data-cal-nav="-1" aria-label="الشهر السابق">\u2039</button>' +
       '<button type="button" class="dh-cal-nb" data-cal-nav="1" aria-label="الشهر التالي">\u203A</button></div>' +
       '</div>' +
-      '<div class="dh-cal-grid">' + cells + '</div></div>';
+      '<div class="dh-cal-grid">' + cells + '</div>' + calSelHtml() + '</div>';
+  }
+
+  function calSelHtml() {
+    var sel = state.calSel;
+    var form = '';
+    if (state.calForm) {
+      var k = sel || calKey(localNow());
+      var lb = calDayLabel(k);
+      form = '<div class="dh-cal-form">' +
+        '<input type="text" id="cal-title" class="dh-cal-in" maxlength="60" placeholder="اسم المناسبة" autocomplete="off">' +
+        '<div class="dh-cal-fd">' + esc(lb.greg) + ' · ' + esc(lb.hijri) + '</div>' +
+        '<div class="dh-cal-frow">' +
+        '<button type="button" class="dh-cal-save" data-cal-save="1">حفظ</button>' +
+        '<button type="button" class="dh-cal-cancel" data-cal-cancel="1">إلغاء</button>' +
+        '</div></div>';
+    }
+    var list = '';
+    if (sel && !state.calForm) {
+      var evs = calEventsOn(sel);
+      var lb2 = calDayLabel(sel);
+      list = '<div class="dh-cal-sel">' +
+        '<div class="dh-cal-selh">' + esc(lb2.greg) + ' · ' + esc(lb2.hijri) + '</div>' +
+        (evs.length ? evs.map(function (e) {
+          return '<div class="dh-cal-ev"><span>' + esc(e.t) + '</span>' +
+            '<button type="button" class="dh-cal-del" data-cal-del="' + esc(e.id) + '" aria-label="حذف">×</button></div>';
+        }).join('') : '<div class="dh-cal-none">مفيش مناسبات في اليوم ده.</div>') +
+        '<button type="button" class="dh-cal-add2" data-cal-add="1">+ إضافة مناسبة</button>' +
+        '</div>';
+    }
+    return list + form;
   }
 
   function renderDhikrDate(el) {
@@ -3446,14 +3538,21 @@
     var hijriSide = (h.d && h.m) ? '<div class="dh-cal-side hijri">' +
       '<span class="dh-cal-d">' + esc(h.d) + '</span>' +
       '<span class="dh-cal-m">' + esc(h.m) + '</span>' +
-      '<span class="dh-cal-y">' + esc(h.y) + ' هـ</span></div>' : '';
+      '<span class="dh-cal-y">' + esc(h.y) + '</span><span class="dh-cal-badge">هـ</span></div>' : '';
     el.innerHTML = '<div class="dh-cal-w">' + esc(p.weekday) + '</div>' +
       '<div class="dh-cal-dates">' + hijriSide +
       '<div class="dh-cal-big">' + p.greg.d + '</div>' +
       '<div class="dh-cal-side greg">' +
       '<span class="dh-cal-m">' + esc(p.greg.m) + '</span>' +
-      '<span class="dh-cal-y">' + p.greg.y + ' م</span></div>' +
+      '<span class="dh-cal-y">' + p.greg.y + '</span><span class="dh-cal-badge">م</span></div>' +
       '</div>' + (state.dhCalOpen ? dhCalendarHtml(state.dhCalMonth || 0) : '');
+    if (!state.dhCalOpen) {
+      var tk = calKey(localNow());
+      var tev = calEventsOn(tk);
+      if (tev.length) {
+        el.innerHTML += '<div class="dh-cal-today-ev">• ' + esc(tev[0].t) + (tev.length > 1 ? ' (+' + (tev.length - 1) + ')' : '') + '</div>';
+      }
+    }
     el.dataset.font = dateFont();
     el.classList.toggle('open', !!state.dhCalOpen);
     el.setAttribute('role', 'button');
@@ -7850,8 +7949,41 @@
         renderDhikrDate($('#dh-date'));
         return;
       }
+      var day = ev.target && ev.target.closest ? ev.target.closest('[data-cal-day]') : null;
+      if (day) {
+        state.calSel = day.getAttribute('data-cal-day');
+        state.calForm = false;
+        renderDhikrDate($('#dh-date'));
+        return;
+      }
+      if (ev.target.closest('[data-cal-add]')) {
+        state.calForm = true;
+        renderDhikrDate($('#dh-date'));
+        var inp = $('#cal-title'); if (inp) { try { inp.focus(); } catch (e) { } }
+        return;
+      }
+      if (ev.target.closest('[data-cal-cancel]')) { state.calForm = false; renderDhikrDate($('#dh-date')); return; }
+      if (ev.target.closest('[data-cal-save]')) {
+        var t = $('#cal-title');
+        var title = t ? String(t.value || '').trim() : '';
+        if (!title) { if (t) { try { t.focus(); } catch (e) { } } return; }
+        var key = state.calSel || calKey(localNow());
+        var arr = calEvents();
+        arr.push({ id: 'ev' + Date.now().toString(36), t: title, d: key });
+        calSaveList(arr);
+        state.calForm = false;
+        renderDhikrDate($('#dh-date'));
+        return;
+      }
+      var del = ev.target.closest('[data-cal-del]');
+      if (del) {
+        var id = del.getAttribute('data-cal-del');
+        calSaveList(calEvents().filter(function (e) { return e.id !== id; }));
+        renderDhikrDate($('#dh-date'));
+        return;
+      }
       state.dhCalOpen = !state.dhCalOpen;
-      if (!state.dhCalOpen) state.dhCalMonth = 0;
+      if (!state.dhCalOpen) { state.dhCalMonth = 0; state.calSel = null; state.calForm = false; }
       renderDhikrDate($('#dh-date'));
     });
     document.addEventListener('keydown', function (ev) {
