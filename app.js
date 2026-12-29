@@ -553,7 +553,7 @@
     }
     state.view = v;
     document.body.dataset.view = v;
-    ['home', 'tajweed', 'index', 'search', 'read', 'prayer', 'khatma', 'azkar', 'dhikr', 'daily', 'plate', 'mutun', 'makharij', 'anbiya', 'ghazawat', 'futuhat', 'sahaba', 'qurra', 'quiz', 'waqf', 'sources', 'umrah', 'ramadan', 'ayahart'].forEach(function (name) {
+    ['home', 'tajweed', 'index', 'search', 'read', 'prayer', 'khatma', 'azkar', 'dhikr', 'daily', 'plate', 'mutun', 'makharij', 'anbiya', 'ghazawat', 'futuhat', 'sahaba', 'qurra', 'quiz', 'waqf', 'sources', 'umrah', 'ramadan', 'ayahart', 'calendar'].forEach(function (name) {
       var el = $('#view-' + name);
       if (el) el.hidden = (name !== v);
     });
@@ -581,7 +581,7 @@
     var bi = $('#btn-index'), bt = $('#btn-tj');
     if (bi) bi.hidden = true;
     if (bt) bt.hidden = cleanIndex;
-    var TITLES = { tajweed: 'علم التجويد', dhikr: 'الأذكار', index: 'فهرس المصحف', search: 'بحث', prayer: 'مواقيت الصلاة', khatma: 'الورد والختمة', azkar: 'الأذكار', daily: 'رسائل الأدعية', plate: 'لوحة المخارج', waqf: 'الوقف والابتداء', mutun: 'متون التجويد', makharij: 'مخارج الحروف وصفاتها', ghazawat: 'غزوات الرسول ﷺ', futuhat: 'الفتوحات الإسلامية', qurra: 'القرّاء والرواة', anbiya: 'الأنبياء عليهم السلام', sahaba: 'الصحابة والتابعون رضوان الله عليهم', quiz: 'اختبار الحفظ', sources: 'المصادر والتراخيص', umrah: 'العمرة' };
+    var TITLES = { tajweed: 'علم التجويد', dhikr: 'الأذكار', index: 'فهرس المصحف', search: 'بحث', prayer: 'مواقيت الصلاة', khatma: 'الورد والختمة', azkar: 'الأذكار', daily: 'رسائل الأدعية', plate: 'لوحة المخارج', calendar: 'التقويم', waqf: 'الوقف والابتداء', mutun: 'متون التجويد', makharij: 'مخارج الحروف وصفاتها', ghazawat: 'غزوات الرسول ﷺ', futuhat: 'الفتوحات الإسلامية', qurra: 'القرّاء والرواة', anbiya: 'الأنبياء عليهم السلام', sahaba: 'الصحابة والتابعون رضوان الله عليهم', quiz: 'اختبار الحفظ', sources: 'المصادر والتراخيص', umrah: 'العمرة' };
     var tbT = $('#topbar-title');
     if (v === 'read') {
       /* v217: الشريط العلوي في وضع قراءة النص يحمل الجزء/السورة/الصفحة زي وضع صور الصفحات */
@@ -2892,10 +2892,10 @@
     for (var i = 0; i < DATE_FONTS.length; i++) { if (DATE_FONTS[i][0] === v) return v; }
     return 'diwani';
   }
-  function hijriShiftHtml() {
+  function hijriShiftHtml(blkId) {
     var v = hijriShift();
     var lbl = v === 0 ? 'مطابق للحساب' : (v > 0 ? 'متقدّم ' + ar(Math.abs(v)) + ' يوم' : 'متأخّر ' + ar(Math.abs(v)) + ' يوم');
-    return '<div class="setting-block" id="blk-hshift">' +
+    return '<div class="setting-block" id="' + (blkId || 'blk-hshift') + '">' +
       '<h4 class="tj-h4"><span class="tj-ic" style="color:var(--gold)">☾</span>تصحيح التاريخ الهجري</h4>' +
       '<div class="hshift-row">' +
       '<button type="button" class="hshift-b" data-hshift="-1" aria-label="يوم أقل">−</button>' +
@@ -2904,6 +2904,26 @@
       '</div>' +
       '<div class="hint">لو الهجري عندك بيفرق يوم عن الرؤية، قدّمه أو أخّره من هنا — التعديل بيتحفظ وبيتطبّق على كارت التاريخ والرزنامة مع بعض.</div>' +
       '</div>';
+  }
+  /* v528: أزرار تصحيح الهجري (±) — بتشتغل في الإعدادات وفي قسم التقويم */
+  function bindHshiftButtons(scope) {
+    var root = scope || document;
+    Array.prototype.forEach.call(root.querySelectorAll('[data-hshift]'), function (b) {
+      if (b.dataset.hshiftBound) return;
+      b.dataset.hshiftBound = '1';
+      b.addEventListener('click', function () {
+        var d = parseInt(b.getAttribute('data-hshift'), 10) || 0;
+        var v = Math.max(-5, Math.min(5, hijriShift() + d));
+        state.settings.hijriShift = v;
+        write('settings', state.settings);
+        var blk = b.closest ? b.closest('.setting-block') : null;
+        if (blk) {
+          var lbl = v === 0 ? 'مطابق للحساب' : (v > 0 ? 'متقدّم ' + ar(Math.abs(v)) + ' يوم' : 'متأخّر ' + ar(Math.abs(v)) + ' يوم');
+          var sp = blk.querySelector('.hshift-v'); if (sp) sp.textContent = lbl;
+        }
+        renderDateHosts();
+      });
+    });
   }
   function dateFontHtml() {
     var cur = dateFont();
@@ -3272,29 +3292,15 @@
         });
       });
     })();
-    (function () {
-      $$('#blk-hshift [data-hshift]').forEach(function (b) {
-        b.addEventListener('click', function () {
-          var d = parseInt(b.getAttribute('data-hshift'), 10) || 0;
-          var v = Math.max(-5, Math.min(5, hijriShift() + d));
-          state.settings.hijriShift = v;
-          write('settings', state.settings);
-          var blk = $('#blk-hshift');
-          if (blk) {
-            var lbl = v === 0 ? 'مطابق للحساب' : (v > 0 ? 'متقدّم ' + ar(Math.abs(v)) + ' يوم' : 'متأخّر ' + ar(Math.abs(v)) + ' يوم');
-            var sp = blk.querySelector('.hshift-v'); if (sp) sp.textContent = lbl;
-          }
-          renderDhikrDate($('#dh-date'));
-        });
-      });
-    })();
+    /* v528: تصحيح الهجري بيتبنى في الإعدادات وفي قسم التقويم بنفس الدالة */
+    bindHshiftButtons(document.getElementById('sheet-body') || document);
     (function () {
       $$('#datefont-opts [data-datefont]').forEach(function (b) {
         b.addEventListener('click', function () {
           state.settings.dateFont = b.getAttribute('data-datefont');
           write('settings', state.settings);
           $$('#datefont-opts [data-datefont]').forEach(function (x) { x.classList.toggle('active', x === b); });
-          renderDhikrDate($('#dh-date'));
+          renderDateHosts();
         });
       });
     })();
@@ -3576,8 +3582,10 @@
     return list + form;
   }
 
-  function renderDhikrDate(el) {
+  function renderDhikrDate(el, forceOpen) {
     if (!el) return;
+    /* v528: قسم التقويم المنفصل بيعرض الرزنامة مفتوحة دايمًا */
+    var isOpen = (forceOpen === true) ? true : !!state.dhCalOpen;
     var p = dateParts(localNow());
     var h = p.hijri;
     /* v522: خانة واحدة — رقم اليوم كبير فى النص، والهجرى والميلادى حواليه، وكله بخط ديوانى */
@@ -3591,8 +3599,8 @@
       '<div class="dh-cal-side greg">' +
       '<span class="dh-cal-m">' + esc(p.greg.m) + '</span>' +
       '<span class="dh-cal-y">' + p.greg.y + '</span><span class="dh-cal-badge">م</span></div>' +
-      '</div>' + (state.dhCalOpen ? dhCalendarHtml(state.dhCalMonth || 0) : '');
-    if (!state.dhCalOpen) {
+      '</div>' + (isOpen ? dhCalendarHtml(state.dhCalMonth || 0) : '');
+    if (!isOpen) {
       var tk = calKey(localNow());
       var tev = calEventsOn(tk);
       if (tev.length) {
@@ -3600,11 +3608,26 @@
       }
     }
     el.dataset.font = dateFont();
-    el.classList.toggle('open', !!state.dhCalOpen);
+    el.classList.toggle('open', isOpen);
     el.setAttribute('role', 'button');
     el.setAttribute('tabindex', '0');
-    el.setAttribute('aria-expanded', state.dhCalOpen ? 'true' : 'false');
+    el.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
     el.setAttribute('aria-label', 'التاريخ — اضغط لعرض الرزنامة');
+  }
+  /* v528: كارت التاريخ موجود في صفحة الأذكار وفي قسم التقويم — نرسم الاتنين مع بعض */
+  function renderDateHosts() {
+    renderDhikrDate($('#dh-date'));
+    renderDhikrDate($('#cal-date'), true);
+  }
+  /* v528: قسم التقويم — صفحة مستقلة فيها كارت التاريخ والرزنامة بالتقويمين والمناسبات وتصحيح الهجري */
+  function openCalendar() {
+    state.dhCalOpen = true;
+    state.dhCalMonth = state.dhCalMonth || 0;
+    setView('calendar');
+    var hs = $('#cal-hshift');
+    if (hs && !hs.firstChild) { hs.innerHTML = hijriShiftHtml('blk-hshift-cal'); bindHshiftButtons(hs); }
+    renderDateHosts();
+    window.scrollTo(0, 0);
   }
 
   function renderClock() {
@@ -7128,7 +7151,7 @@
         repEl.innerHTML = '<span class="dh-rep-k">التكرار</span><span class="dh-rep-t">' + esc(repTxt) + '</span>';
       } else { repEl.hidden = true; repEl.innerHTML = ''; }
     }
-    renderDhikrDate($('#dh-date'));
+    renderDateHosts();
     if (e.mine) {
       $('#dh-ref').innerHTML = '<span class="dh-mine">إضافة شخصية — مش من حصن المسلم</span>' +
         '<span>' + (e.count ? 'العدد: ' + ar(e.count) : 'عدّاد مفتوح') + '</span>';
@@ -7987,29 +8010,29 @@
     on('#btn-add-dhikr', function () { openMyForm(-1); });
     on('#btn-fav', openFavList);
     /* v522: خانة التاريخ — ضغطة تفتح الرزنامة جوه نفس الخانة، وأزرار التنقّل بتغيّر الشهر */
-    on('#dh-date', function (ev) {
+    function calCardTap(ev, inCal) {
       if (state.calSwiped) { state.calSwiped = false; return; }
       var nb = ev.target && ev.target.closest ? ev.target.closest('[data-cal-nav]') : null;
       if (nb) {
         ev.preventDefault(); ev.stopPropagation();
         state.dhCalMonth = (state.dhCalMonth || 0) + parseInt(nb.getAttribute('data-cal-nav'), 10);
-        renderDhikrDate($('#dh-date'));
+        renderDateHosts();
         return;
       }
       var day = ev.target && ev.target.closest ? ev.target.closest('[data-cal-day]') : null;
       if (day) {
         state.calSel = day.getAttribute('data-cal-day');
         state.calForm = false;
-        renderDhikrDate($('#dh-date'));
+        renderDateHosts();
         return;
       }
       if (ev.target.closest('[data-cal-add]')) {
         state.calForm = true;
-        renderDhikrDate($('#dh-date'));
+        renderDateHosts();
         var inp = $('#cal-title'); if (inp) { try { inp.focus(); } catch (e) { } }
         return;
       }
-      if (ev.target.closest('[data-cal-cancel]')) { state.calForm = false; renderDhikrDate($('#dh-date')); return; }
+      if (ev.target.closest('[data-cal-cancel]')) { state.calForm = false; renderDateHosts(); return; }
       if (ev.target.closest('[data-cal-save]')) {
         var t = $('#cal-title');
         var title = t ? String(t.value || '').trim() : '';
@@ -8019,19 +8042,26 @@
         arr.push({ id: 'ev' + Date.now().toString(36), t: title, d: key });
         calSaveList(arr);
         state.calForm = false;
-        renderDhikrDate($('#dh-date'));
+        renderDateHosts();
         return;
       }
       var del = ev.target.closest('[data-cal-del]');
       if (del) {
         var id = del.getAttribute('data-cal-del');
         calSaveList(calEvents().filter(function (e) { return e.id !== id; }));
-        renderDhikrDate($('#dh-date'));
+        renderDateHosts();
         return;
       }
+      if (inCal) return;                 /* v528: قسم التقويم بيفضل مفتوح على طول */
       state.dhCalOpen = !state.dhCalOpen;
       if (!state.dhCalOpen) { state.dhCalMonth = 0; state.calSel = null; state.calForm = false; }
-      renderDhikrDate($('#dh-date'));
+      renderDateHosts();
+    }
+    ['#dh-date', '#cal-date'].forEach(function (sel) {
+      var cel = $(sel);
+      if (!cel) return;
+      var inCal = (sel === '#cal-date');
+      cel.addEventListener('click', function (ev) { calCardTap(ev, inCal); });
     });
     document.addEventListener('keydown', function (ev) {
       var el = $('#dh-date');
@@ -8049,23 +8079,27 @@
     });
     /* v524: سحب يمين/شمال جوه الرزنامة يغيّر الشهر — بنفس اتجاه سحب الأذكار */
     (function () {
-      var cal = $('#dh-date');
-      if (!cal) return;
-      var sx = 0, sy = 0, tracking = false;
-      cal.addEventListener('touchstart', function (e) {
-        if (!state.dhCalOpen || !e.touches || e.touches.length !== 1) { tracking = false; return; }
-        tracking = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY;
-      }, { passive: true });
-      cal.addEventListener('touchend', function (e) {
-        if (!tracking || !state.dhCalOpen || !e.changedTouches || !e.changedTouches.length) return;
-        tracking = false;
-        var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
-        if (Math.abs(dx) < 55 || Math.abs(dy) > Math.abs(dx)) return;
-        state.calSwiped = true;
-        setTimeout(function () { state.calSwiped = false; }, 400);
-        state.dhCalMonth = (state.dhCalMonth || 0) + (dx > 0 ? 1 : -1);
-        renderDhikrDate($('#dh-date'));
-      }, { passive: true });
+      ['#dh-date', '#cal-date'].forEach(function (sel) {
+        var cal = $(sel);
+        if (!cal) return;
+        var inCal = (sel === '#cal-date');
+        var openNow = function () { return inCal || state.dhCalOpen; };
+        var sx = 0, sy = 0, tracking = false;
+        cal.addEventListener('touchstart', function (e) {
+          if (!openNow() || !e.touches || e.touches.length !== 1) { tracking = false; return; }
+          tracking = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+        }, { passive: true });
+        cal.addEventListener('touchend', function (e) {
+          if (!tracking || !openNow() || !e.changedTouches || !e.changedTouches.length) return;
+          tracking = false;
+          var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+          if (Math.abs(dx) < 55 || Math.abs(dy) > Math.abs(dx)) return;
+          state.calSwiped = true;
+          setTimeout(function () { state.calSwiped = false; }, 400);
+          state.dhCalMonth = (state.dhCalMonth || 0) + (dx > 0 ? 1 : -1);
+          renderDateHosts();
+        }, { passive: true });
+      });
     })();
     (function () {
       var host = $('#view-dhikr');
@@ -8102,6 +8136,7 @@
       }, { passive: true });
     })();
     on('#btn-go-prayer', openPrayer);
+    on('#btn-go-calendar', openCalendar);
     on('#btn-go-search', openSearch);
     $('#un-search').addEventListener('input', function (e) {
       unState.q = e.target.value;
