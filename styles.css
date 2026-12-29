@@ -1108,7 +1108,9 @@ html, body { overflow-anchor: none; }
   padding: 8px 11px; border: 1px solid var(--line); border-radius: 14px;
   background: color-mix(in srgb, var(--paper) 96%, transparent); backdrop-filter: blur(6px);
   font-size: 11px; color: var(--muted); box-shadow: 0 6px 22px rgba(0,0,0,.10); }
-body.tj-legend-on #view-read { padding-bottom: 108px; }
+/* v526: المسافة تحت آخر آية كانت ١٠٨px ومفاتيح الألوان بتحتل ~١٦٢px فوق الشريط،
+   فآخر آية في السورة كانت بتختفي تحتها لما القارئ ينزل لآخر السورة */
+body.tj-legend-on #view-read { padding-bottom: 176px; }
 .tj-legend[hidden] { display: none; }
 .tj-legend-t { color: var(--gold); font-weight: 600; }
 .tj-legend-i { display: inline-flex; align-items: center; gap: 4px; }
@@ -2238,6 +2240,11 @@ body.tj-legend-on .player { bottom: calc(148px + env(safe-area-inset-bottom)); }
 body[data-theme="night"] .rule-mq{color:#e8dcc0}
 .lg-mq{font-style:normal;color:#6b5a33}
 body[data-theme="night"] .lg-mq{color:#c9b98f}
+/* v526: النصوص الصغيرة في كارت الكلمة على الخلفية الكحلية — كانت #3d2f14 (بنّى غامق) فمش بتتقرأ */
+body[data-cards="navy"] .rule-mq{color:#f2e4c0;font-size:.97em;line-height:1.75}
+body[data-cards="navy"] .lg-mq{color:rgba(233,200,106,.95)}
+body[data-cards="navy"] .word-card .ref{color:rgba(246,231,191,.8)}
+body[data-cards="navy"] .word-card .meaning{color:#f7ecd2}
 
 /* ===== v491: صفحة الذكر — ألوان وخلفيات على بالِت المصحف + عدّاد الصفحة كلها ===== */
 #view-dhikr { padding: 0 12px 26px; }

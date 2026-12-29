@@ -881,7 +881,9 @@
       openPageAt(n, ayah || 1);
       return;
     }
-    var cached = state.surah && state.surah.n === n ? state.surah : null;
+    /* v526: نستخدم السورة المحمّلة مسبقًا (prefetch) عشان الانتقال يبقى فوري */
+    var cached = (state.surah && state.surah.n === n) ? state.surah
+      : ((state.surahCache && state.surahCache[n]) || null);
     var p = cached ? Promise.resolve(cached) : dfetch('data/s/' + n + '.json').then(function (r) {
       if (!r.ok) throw new Error('fail');
       return r.json();
@@ -896,6 +898,11 @@
     Promise.all([p, fontsReady]).then(function (res) {
       var data = res[0];
       state.surah = data;
+      /* v526: بنخفي النص قبل الرسم لو رايحين لآخر السورة، عشان مفيش لمحة لأول السورة */
+      if (state.landAtEnd) {
+        var _bx = $('#mushaf');
+        if (_bx) { _bx.style.transition = 'none'; _bx.style.opacity = '0'; }
+      }
       renderMushaf(data, ayah);
       state.skipScrollReset = true;
       /* v399: بنثبّت بيانات رأس المصحف (الجزء/الصفحة) قبل ما الشاشة تتبدّل، عشان أول
@@ -909,11 +916,13 @@
       setView('read');
       var _after = function () {
         syncReadHead();
+        if (state.landAtEnd) { state.landAtEnd = false; landAtSurahEnd(); return; }
         if (ayah) scrollToAyah(ayah, true);
         else window.scrollTo(0, 0);
       };
       (window.requestAnimationFrame || function (f) { setTimeout(f, 16); })(_after);
     }).catch(function () {
+      state.landAtEnd = false;
       try { if (document.body.getAttribute('data-view') === 'read') showFail('مش قادر أحمّل بيانات السورة. اتأكد من النت أو نزّل المصحف كامل من الإعدادات، وجرّب تاني.'); } catch (e) { }
       openSheet('<h3>مش قادر أحمّل السورة</h3><p class="about">اتأكد إن فيه إنترنت، أو نزّل المصحف كامل من الإعدادات للاستخدام بدون نت.</p>');
     });
@@ -1226,6 +1235,14 @@
     nextSurahPrefetched = n + 1;
     surahData(n + 1).catch(function () { nextSurahPrefetched = 0; });
   }
+  /* v526: تحميل السورة السابقة مسبقًا لما القارئ يبقى في أول السورة — الرجوع يبقى فوري */
+  var prevSurahPrefetched = 0;
+  function prefetchPrevSurah() {
+    var n = state.surah ? state.surah.n : 0;
+    if (!n || n <= 1 || prevSurahPrefetched === n - 1) return;
+    prevSurahPrefetched = n - 1;
+    surahData(n - 1).catch(function () { prevSurahPrefetched = 0; });
+  }
   function nearSurahEnd(px) {
     return (window.scrollY + window.innerHeight) >= (document.documentElement.scrollHeight - (px || 160));
   }
@@ -1240,22 +1257,41 @@
     setTimeout(function () { if (box) { box.style.opacity = '1'; } }, 220);
     return true;
   }
+  /* v526: النزول على آخر السورة السابقة — مرة واحدة، والشاشة مخفية.
+     قبل كده كنا بنعمل scrollTo للآخر ٧ مرات بمؤقت ١٤٠مث ولسه السورة القديمة معروضة،
+     فالقارئ كان بيشوف: نطة لآخر السورة الحالية → لمحة من أول السورة اللي قبلها → نطة تانية للآخر. */
+  function landAtSurahEnd() {
+    var box = $('#mushaf');
+    var done = false, ro = null, settleTimer = null, maxTimer = null;
+    function snap() { window.scrollTo(0, document.documentElement.scrollHeight); }
+    function finish() {
+      if (done) return; done = true;
+      snap();
+      clearTimeout(settleTimer); clearTimeout(maxTimer);
+      if (ro) { try { ro.disconnect(); } catch (e) { } }
+      if (box) { box.style.transition = 'opacity .16s ease'; box.style.opacity = '1'; }
+      syncReadHead();
+    }
+    /* طول الصفحة بيكبر بعد الرسم (خطوط/علامات/شريط السورة)، فبنفضل ملزوقين في الآخر
+       والشاشة لسه مخفية، ولما الطول يهدى بنكشف النص مرة واحدة على آخر السورة بالظبط */
+    if (window.ResizeObserver) {
+      ro = new ResizeObserver(function () {
+        if (done) return;
+        snap();
+        clearTimeout(settleTimer);
+        settleTimer = setTimeout(finish, 170);
+      });
+      try { ro.observe(document.body); } catch (e) { ro = null; }
+    }
+    snap();
+    maxTimer = setTimeout(finish, 900);
+  }
   /* v425: الرجوع للسورة اللي قبلها — كان مستحيل في وضع التمرير (السحب لتحت مكانش بيعمل حاجة) */
   function goPrevSurah() {
     var n = state.surah ? state.surah.n : 0;
     if (!n || n <= 1) return false;
-    var box = $('#mushaf');
-    if (box) { box.style.transition = 'opacity .12s ease'; box.style.opacity = '.35'; }
+    state.landAtEnd = true;          /* v526: النزول على الآخر يحصل بعد الرسم، مش قبله */
     openSurah(n - 1, null);
-    /* v427: ننزل على آخر السورة بعد ما النص يترسم فعلاً (قبل كده كان scrollTo واحد بعد 120ms
-       والسورة الطويلة ممكن تكون لسه بترسم فينزل في نصها) */
-    var tries = 0, lastH = -1;
-    (function land() {
-      var h = document.documentElement.scrollHeight;
-      window.scrollTo(0, h);
-      if (++tries < 7 && (h !== lastH || tries < 2)) { lastH = h; setTimeout(land, 140); }
-      else if (box) box.style.opacity = '1';
-    })();
     return true;
   }
   function bindSurahContinue() {
@@ -1281,6 +1317,7 @@
       /* v425: نقرر من وضع الصفحة قبل ما السحب يبدأ */
       atEnd0 = nearSurahEnd(4);
       atTop0 = window.scrollY <= 24;   /* v427: كان 4px فكان لازم يكون ملزوق في أول السورة بالظبط */
+      if (atTop0) prefetchPrevSurah();   /* v526 */
     }, { passive: true });
     surface.addEventListener('touchmove', function (e) {
       if (sy !== null && e.touches && e.touches.length === 1 && Math.abs(e.touches[0].clientY - sy) > 12) sMoved = true;
