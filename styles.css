@@ -3017,13 +3017,7 @@ body[data-cards="navy"][data-view="dhikr"] {
 #tabbar .tab.active{color:var(--page-chrome-accent, var(--accent))}
 
 /* ===== v529: سحب كروت «الأدوات والخصائص» وإعادة ترتيبها ===== */
-/* v530: سطر التلميح كان كريمي على كريمي (لأن --ink بيقلب كريمي في وضع الكروت الكحلي) —
-   بقى كبسولة ذهبية بنص غامق في الوضع الفاتح، ونص فاتح في الوضع الليلي */
-.hub-hint { font-size: 12px; line-height: 1.75; margin: -2px 4px 10px; padding: 7px 12px; border-radius: 12px;
-  color: #4a3a10; background: rgba(233,200,106,.20); border: 1px solid rgba(212,175,55,.42); }
-body[data-theme="night"] .hub-hint,
-body[data-theme="wine"] .hub-hint,
-body[data-theme="blue"] .hub-hint { color: #f7e8c4; background: rgba(233,200,106,.14); border-color: rgba(212,175,55,.38); }
+/* v533: شريط التلميح اتشال من الرئيسية بطلب أحمد */
 #hub-tools .row { transition: transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .18s ease, opacity .18s ease; touch-action: pan-y; }
 #hub-tools .row.hub-drag {
   position: relative; z-index: 70; cursor: grabbing;
