@@ -3765,7 +3765,10 @@
   /* v528: قسم التقويم — صفحة مستقلة فيها كارت التاريخ والرزنامة بالتقويمين والمناسبات وتصحيح الهجري */
   function openCalendar() {
     state.dhCalOpen = true;
-    state.dhCalMonth = state.dhCalMonth || 0;
+    /* v534: كل مرة يفتح قسم التقويم يرجع لشهر النهارده — مش يفضل على آخر شهر اتصفحه */
+    state.dhCalMonth = 0;
+    state.calSel = null;
+    state.calForm = false;
     setView('calendar');
     var tp = $('#cal-type');
     if (tp && !tp.firstChild) { tp.innerHTML = dateFontHtml() + dateSizeHtml(); bindDateTypography(tp); }
