@@ -3619,6 +3619,116 @@
     renderDhikrDate($('#dh-date'));
     renderDhikrDate($('#cal-date'), true);
   }
+  /* v529: إعادة ترتيب كروت «الأدوات والخصائص» — ضغط مطوّل يبدأ السحب، والكارت بيتحرك مع الصباع،
+     والترتيب الجديد بيتحفظ في الجهاز ويفضل بعد ما التطبيق يتقفل. */
+  function initHubOrder() {
+    var box = document.getElementById('hub-tools');
+    if (!box) return;
+    var KEY = 'hubOrder';
+    function rows() { return Array.prototype.slice.call(box.querySelectorAll('.row')); }
+    function applyOrder(order) {
+      if (!order || !order.length) return;
+      var map = {};
+      rows().forEach(function (r) { if (r.id) map[r.id] = r; });
+      order.forEach(function (id) { if (map[id]) { box.appendChild(map[id]); delete map[id]; } });
+    }
+    function saveOrder() {
+      var ids = rows().map(function (r) { return r.id; }).filter(Boolean);
+      write(KEY, ids);
+    }
+    applyOrder(read(KEY, []));
+
+    var drag = null, lastEnd = 0;
+    var LONG_PRESS = 320;
+
+    function begin(row, y) {
+      row.style.transform = 'none';
+      var baseTop = row.getBoundingClientRect().top;
+      drag = { el: row, baseTop: baseTop, offY: Math.max(0, Math.min(row.offsetHeight, y - baseTop)), active: true };
+      row.classList.add('hub-drag');
+      box.classList.add('hub-dragging');
+      document.body.classList.add('hub-drag-on');
+      try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) { }
+    }
+    function moveTo(y, x) {
+      if (!drag || !drag.active) return;
+      var el = drag.el;
+      el.style.transform = 'translateY(' + Math.round(y - drag.offY - drag.baseTop) + 'px)';
+      var over = document.elementFromPoint(x, y);
+      var row = over && over.closest ? over.closest('.hub-rows > .row') : null;
+      if (row && row !== el && row.parentNode === box) {
+        var r = row.getBoundingClientRect();
+        var before = y < r.top + r.height / 2;
+        el.style.transform = 'none';
+        box.insertBefore(el, before ? row : row.nextSibling);
+        drag.baseTop = el.getBoundingClientRect().top;
+        el.style.transform = 'translateY(' + Math.round(y - drag.offY - drag.baseTop) + 'px)';
+      }
+    }
+    function endDrag() {
+      if (!drag) return;
+      var el = drag.el, wasActive = drag.active;
+      clearTimeout(drag.timer);
+      drag = null;
+      if (!wasActive) return;
+      lastEnd = Date.now();
+      el.style.transform = '';
+      el.classList.remove('hub-drag');
+      box.classList.remove('hub-dragging');
+      document.body.classList.remove('hub-drag-on');
+      saveOrder();
+    }
+
+    function down(row, y) {
+      var d = { el: row, y0: y, moved: false, active: false, timer: null };
+      drag = d;
+      d.timer = setTimeout(function () {
+        if (drag === d && !d.moved) { drag = null; begin(row, y); }
+      }, LONG_PRESS);
+    }
+
+    /* لمس */
+    box.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) return;
+      var row = e.target && e.target.closest ? e.target.closest('.row') : null;
+      if (!row || !box.contains(row)) return;
+      down(row, e.touches[0].clientY);
+    }, { passive: true });
+    box.addEventListener('touchmove', function (e) {
+      if (!drag) return;
+      var y = e.touches[0].clientY;
+      if (!drag.active) {
+        if (Math.abs(y - drag.y0) > 10) { clearTimeout(drag.timer); drag = null; }
+        return;
+      }
+      e.preventDefault();
+      moveTo(y, e.touches[0].clientX);
+    }, { passive: false });
+    box.addEventListener('touchend', endDrag);
+    box.addEventListener('touchcancel', endDrag);
+    /* ماوس (للتجربة على الكمبيوتر) */
+    box.addEventListener('mousedown', function (e) {
+      if (e.button !== 0) return;
+      var row = e.target && e.target.closest ? e.target.closest('.row') : null;
+      if (!row || !box.contains(row)) return;
+      down(row, e.clientY);
+    });
+    document.addEventListener('mousemove', function (e) {
+      if (!drag) return;
+      if (!drag.active) {
+        if (Math.abs(e.clientY - drag.y0) > 10) { clearTimeout(drag.timer); drag = null; }
+        return;
+      }
+      e.preventDefault();
+      moveTo(e.clientY, e.clientX);
+    });
+    document.addEventListener('mouseup', endDrag);
+    /* بعد السحب ممنوع الكارت يتفتح */
+    box.addEventListener('click', function (e) {
+      if (Date.now() - lastEnd < 400) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+  }
+
   /* v528: قسم التقويم — صفحة مستقلة فيها كارت التاريخ والرزنامة بالتقويمين والمناسبات وتصحيح الهجري */
   function openCalendar() {
     state.dhCalOpen = true;
@@ -8137,6 +8247,7 @@
     })();
     on('#btn-go-prayer', openPrayer);
     on('#btn-go-calendar', openCalendar);
+    initHubOrder();
     on('#btn-go-search', openSearch);
     $('#un-search').addEventListener('input', function (e) {
       unState.q = e.target.value;
