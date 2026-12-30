@@ -1180,6 +1180,26 @@ body[data-theme="wine"] .qir-who,
 body[data-theme="blue"] .qir-who { color: #7fd2bb; }
 
 /* مواضع السجدة */
+/* v539: علامات الوقف (م · لا · ج · قلى · صلى · ∴) — لون مختلف عن النص وحجم أكبر،
+   من غير أي تغيير في النص نفسه ولا في ارتفاع السطر (line-height:0 + vertical-align) */
+body[data-wqmark-color="gold"] { --wq-c: #8a5a00; --wq-c-night: #ffd479; }
+body[data-wqmark-color="green"] { --wq-c: #146b3a; --wq-c-night: #7fe3a6; }
+body[data-wqmark-color="blue"] { --wq-c: #1b4f9c; --wq-c-night: #8ec5ff; }
+.wq-mark {
+  color: var(--wq-c, #8a5a00);
+  display: inline-block;
+  transform-origin: 50% 50%;
+  line-height: 1;
+  vertical-align: baseline;
+}
+/* الحجم بالتكبير البصري (transform) مش بتغيير font-size — عشان العلامة تفضل في مكانها
+   اللي رسمها الخط بالظبط وما تتزحلقش فوق السطر */
+body[data-wqmark-size="sm"] .wq-mark { transform: translateY(.07em) scale(1.25); }
+body[data-wqmark-size="md"] .wq-mark { transform: translateY(.07em) scale(1.55); }
+body[data-wqmark-size="lg"] .wq-mark { transform: translateY(.07em) scale(1.95); }
+body[data-theme="night"] .wq-mark,
+body[data-theme="wine"] .wq-mark,
+body[data-theme="blue"] .wq-mark { color: var(--wq-c-night, #ffd479); }
 .sajda-mark { color: var(--rub); cursor: pointer; padding: 0 .06em; border-radius: 4px; }
 .sajda-mark:active { background: color-mix(in srgb, var(--rub) 16%, transparent); }
 .sajda-card { display: flex; align-items: center; gap: 14px; padding: 14px; margin-top: 10px;

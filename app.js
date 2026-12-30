@@ -502,6 +502,7 @@
     renderTjLegend();
     applyDhikrBg();
     applyCardsBg();
+    applyWaqf();
   }
 
   /* ---------- v264: طريقة العرض (نص مع التجويد / صور صفحات المصحف) — من الإعدادات ومن هيدر الفهرس ---------- */
@@ -1696,7 +1697,9 @@
         html = html.replace(/(\u0647[\u064B-\u0650\u0652]?[\u06E5\u06E6])/g, '<span class="silah silah-' + silahKind + '">$1</span>');
       }
       wEl.innerHTML = (html || esc(w)).replace(/\u06E9/g, '<span class="sajda-mark" role="button" tabindex="0">\u06E9</span>')
-        .replace(/\u06D8/g, '<span class="wq-lazim">\u06D8</span>')
+        /* v539: علامات الوقف (م · لا · ج · قلى · صلى · ∴) بقت في سبان لوحدها عشان تتلوّن وتتكبّر
+           من غير ما يتغيّر حرف واحد من النص */
+        .replace(/[\u06D6-\u06DB]/g, function (wm) { return '<span class="wq-mark">' + wm + '</span>'; })
         /* v434: علامة السكت ۜ نفسها بتبقى قابلة للمس وتفتح شرحها — بس في مواضع السكت المعروفة،
            مش في «وَيَبْصُۜطُ» و«بَصْۜطَةً» اللي السين الصغيرة فيهما لبيان قراءة الصاد سينًا */
         .replace(/\u06DC/g, function (m) { return saktTextMark(sn, a.n) ? '<span class="sakt-mark" role="button" tabindex="0">\u06DC</span>' : m; });
@@ -2979,6 +2982,61 @@
       '</div>';
   }
 
+  /* v539: علامات الوقف — حجم ولون مستقلين عن نص المصحف */
+  var WAQF_SIZES = [['sm', 'عادي'], ['md', 'كبير'], ['lg', 'كبير جدًا']];
+  var WAQF_COLORS = [['gold', 'ذهبي'], ['green', 'أخضر'], ['blue', 'أزرق']];
+  function waqfSize() {
+    var v = state.settings.waqfSize;
+    for (var i = 0; i < WAQF_SIZES.length; i++) { if (WAQF_SIZES[i][0] === v) return v; }
+    return 'md';
+  }
+  function waqfColor() {
+    var v = state.settings.waqfColor;
+    for (var i = 0; i < WAQF_COLORS.length; i++) { if (WAQF_COLORS[i][0] === v) return v; }
+    return 'gold';
+  }
+  function applyWaqf() {
+    try {
+      /* أسماء مستقلة عن أزرار الإعدادات — لو البودي شال نفس الاسم، أي كليك في الصفحة
+         كان هيعدّي على بودي نفسه ويغيّر الإعداد بالغلط */
+      document.body.dataset.wqmarkSize = waqfSize();
+      document.body.dataset.wqmarkColor = waqfColor();
+    } catch (e) { }
+  }
+  function waqfOptsHtml(withId) {
+    var sz = waqfSize(), cl = waqfColor();
+    return '<div class="setting-block"' + (withId ? ' id="blk-waqf"' : '') + '><h4 class="tj-h4"><span class="tj-ic" style="color:var(--gold)">ۗ</span>علامات الوقف</h4>' +
+      '<div class="mj-label">الحجم</div><div class="index-tabs" id="wqsize-opts">' +
+      WAQF_SIZES.map(function (o) {
+        return '<button type="button" class="seg' + (sz === o[0] ? ' active' : '') + '" data-wqsize="' + o[0] + '">' + o[1] + '</button>';
+      }).join('') + '</div>' +
+      '<div class="mj-label">اللون</div><div class="index-tabs" id="wqcolor-opts">' +
+      WAQF_COLORS.map(function (o) {
+        return '<button type="button" class="seg' + (cl === o[0] ? ' active' : '') + '" data-wqcolor="' + o[0] + '">' + o[1] + '</button>';
+      }).join('') + '</div>' +
+      '<div class="hint">علامات الوقف (م · لا · ج · قلى · صلى · ∴) في صفحة المصحف — كبّرها أو غيّر لونها من غير ما تتغيّر كلمة من النص.</div>' +
+      '</div>';
+  }
+  /* v539: أزرار الإعدادات — تفويض واحد على مستوى الصفحة (البلوك بيتعاد رسمه مع الإعدادات) */
+  function bindWaqfOpts() {
+    if (bindWaqfOpts.done) return;
+    bindWaqfOpts.done = true;
+    document.addEventListener('click', function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest('button[data-wqsize],button[data-wqcolor]') : null;
+      if (!b) return;
+      if (b.hasAttribute('data-wqsize')) {
+        state.settings.waqfSize = b.getAttribute('data-wqsize');
+        write('settings', state.settings);
+        $$('button[data-wqsize]').forEach(function (x) { x.classList.toggle('active', x === b); });
+      } else {
+        state.settings.waqfColor = b.getAttribute('data-wqcolor');
+        write('settings', state.settings);
+        $$('button[data-wqcolor]').forEach(function (x) { x.classList.toggle('active', x === b); });
+      }
+      applyWaqf();
+    });
+  }
+
   /* v504: شكل خلفيات الكروت */
   var CARDS_OPTS = [['navy', 'كحلى دائمًا'], ['light', 'فاتحة دائمًا'], ['auto', 'حسب الوضع']];
   function cardsBg() {
@@ -3028,6 +3086,8 @@
     html += updBlockHtml();
     html += themeCirclesHtml(s);
     html += cardsBgHtml(s);
+    /* v539: حجم ولون علامات الوقف */
+    html += waqfOptsHtml(true);
     /* v532: اختيار خط وحجم كارت التاريخ اتنقل لقسم التقويم نفسه */
     html += hijriShiftHtml();
     html += '<div id="set-tj"><div class="setting-block" id="blk-tajweed"><h4 class="tj-h4"><span class="tj-ic"><svg viewBox="0 0 24 24"><rect x="3.6" y="5" width="16.8" height="3.4" rx="1.7" fill="var(--tj-ghunnah)" stroke="none"/><rect x="3.6" y="10.3" width="16.8" height="3.4" rx="1.7" fill="var(--tj-iqlab)" stroke="none"/><rect x="3.6" y="15.6" width="16.8" height="3.4" rx="1.7" fill="var(--tj-idgham)" stroke="none"/></svg></span>تلوين التجويد</h4>' +
@@ -3266,6 +3326,7 @@
         return '<button class="chip' + ((s.viewer || 'text') === x[0] ? ' active' : '') + '" data-viewer="' + x[0] + '">' + x[1] + '</button>';
       }).join('') +
       '</div></div>';
+    html += waqfOptsHtml();
     html += '<div class="setting-block"><h4>القارئ</h4><div class="toggle-row"><span>تشغيل متتابع (يقرأ الآية اللي بعدها لوحده)</span>' +
       '<label class="switch"><input type="checkbox" id="chk-cont"' + (s.cont !== false ? ' checked' : '') + '><span class="track"></span></label></div><select id="sel-reciter" style="width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:15px">' +
       RECITERS.map(function (r) { return '<option value="' + r.id + '"' + (s.reciter === r.id ? ' selected' : '') + '>' + r.name + '</option>'; }).join('') +
@@ -9589,6 +9650,7 @@
     wireViewCards();
     wire();
     setView('home');
+    bindWaqfOpts();
     window.__mushafBooted = true;
     var _sk = document.getElementById('boot-skel'); if (_sk && _sk.parentNode) _sk.parentNode.removeChild(_sk);
     try { history.replaceState({ v: 'home' }, ''); } catch (e) { }
