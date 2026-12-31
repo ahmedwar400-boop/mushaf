@@ -322,6 +322,8 @@ body[data-theme="blue"] .seg.active { color: #0c1113; }
 /* المدود: طبيعي/بدل/عوض/صلة صغرى ذهبي — منفصل/متصل/عارض/لين/صلة كبرى أحمر — اللازم أحمر غامق */
 .tj-madda_normal, .tj-madda_badal { color: var(--tj-madda); }
 .tj-madda_permissible, .tj-madda_obligatory { color: var(--tj-madda-far); }
+/* v542: بطلب أحمد — العارض للسكون من غير لون على الصفحة (زي ما اتفقنا)، ويظهر في البطاقة بس */
+.tj[data-why="arid"] { color: inherit; }
 .tj-madda_necessary { color: var(--tj-madda-lazim); }
 /* v423: علامة الوقف اللازم (ۘ / مـ) بأحمر غامق مختلف عن أحمر المدّ — لون بس من غير تغيير شكل */
 .wq-lazim { color: var(--wq-lazim); }
