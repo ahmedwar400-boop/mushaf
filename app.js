@@ -23,7 +23,7 @@
     return /^(ghunnah|ikhafa|idgham|iqlab|izhar)/.test(c) && c !== 'izhar_mutlaq' && c !== 'izhar_fawatih';
   }
   var MADD_CLASS = {
-    tabiei: 'madda_normal', badal: 'madda_badal',
+    tabiei: 'madda_none', badal: 'madda_badal',
     munfasil: 'madda_permissible', arid: 'madda_permissible', lin: 'madda_permissible',
     muttasil: 'madda_obligatory', lazim: 'madda_necessary', farq: 'madda_necessary'
   };
@@ -289,7 +289,6 @@
     ['idgham_mutamathilayn', 'المتماثلين', 'tj-idgham_mutamathilayn'],
     ['idgham_mutajanisayn', 'المتجانسين', 'tj-idgham_mutajanisayn'],
     ['idgham_mutaqaribayn', 'المتقاربين', 'tj-idgham_mutaqaribayn'],
-    ['madda_normal', 'مد طبيعي', 'tj-madda_normal'],
     ['madda_badal', 'مد البدل', 'tj-madda_badal'],
     ['madda_ewad', 'مد العوض', 'tj-madda_ewad'],
     ['silah_sughra', 'مد الصلة الصغرى', 'tj-silah_sughra'],
@@ -373,10 +372,11 @@
     }
     return false;
   }
-  /* v551: المدّ الطبيعي بيتلوّن ذهبي زي tajweed4u — كان بيتساب أسود في أغلب المواضع
-     لأن بيانات التلوين بترمّز مواضع قليلة. بنحسبه من النص: حرف مدّ ساكن بحركة مناسبة،
-     وليس بعده همزة في نفس الكلمة (متصل) ولا سكون/شدّة (لازم)، وما هوش متلوّن أصلًا. */
-  function tjNaturalMadd(wEl, w, nextWord, isLastWord) {
+  /* v555: المدّ الطبيعي بلا لون (قرار أحمد)، لكن المتصل والمنفصل والعارض على آخر الآية
+     بيتحسبوا من النص ويتلوّنوا أحمر — عشان المواضع اللي بيانات التلوين سايباها من غير لون
+     زي «إِنَّآ إِلَىٰ» (منفصل) ما تفضلش سودة. */
+  function tjMaddRule(wEl, w, nextWord, isLastWord) {
+    var HZ = '\u0621\u0623\u0625\u0624\u0626\u0622';
     var idxs = [];
     for (var i = 0; i < w.length; i++) {
       var c = w[i];
@@ -395,15 +395,14 @@
       if (/[\u064E\u064F\u0650\u064B-\u064D]/.test(m)) continue;
       if (/[\u0651\u0652]/.test(m)) continue;
       var nx = k2 < w.length ? w[k2] : '';
-      var HZ2 = '\u0621\u0623\u0625\u0624\u0626\u0622';
-      if (nx && HZ2.indexOf(nx) >= 0) { idxs.push([i, 'tj-madda_obligatory']); continue; }   /* متصل: أحمر */
-      if (!nx) {
-        /* آخر الكلمة: وقف على آخر الآية = عارض، وبعده همزة = منفصل — الاتنين أحمر */
+      var cls = '';
+      if (nx && HZ.indexOf(nx) >= 0) cls = 'tj-madda_obligatory';            /* متصل */
+      else if (!nx) {
         var nf = '';
         if (nextWord) { for (var nq = 0; nq < nextWord.length; nq++) { if (!isMarkCh(nextWord[nq])) { nf = nextWord[nq]; break; } } }
-        if (isLastWord || (nf && HZ2.indexOf(nf) >= 0)) { idxs.push([i, 'tj-madda_permissible']); continue; }
+        if (isLastWord || (nf && HZ.indexOf(nf) >= 0)) cls = 'tj-madda_permissible';   /* عارض وقفًا / منفصل */
       }
-      idxs.push([i, 'tj-madda_normal']);
+      if (cls) idxs.push([i, cls]);
     }
     if (!idxs.length) return;
     var nodes = [], tw = document.createTreeWalker(wEl, NodeFilter.SHOW_TEXT, null), n;
@@ -421,8 +420,7 @@
       if (!hits.length) return;
       var frag = document.createDocumentFragment(), cur = 0;
       hits.forEach(function (hit) {
-        var li = hit[0];
-        var end = li + 1;
+        var li = hit[0], end = li + 1;
         while (end < t.length && isMarkCh(t[end])) end++;
         if (li > cur) frag.appendChild(document.createTextNode(t.slice(cur, li)));
         var sp = document.createElement('span');
@@ -2008,37 +2006,10 @@
           });
         })(dWords[dw], dWords[dw - 1]);
       }
-      /* v551: المدّ الطبيعي بعد شيل الألوان المزدوجة، عشان الحرف اللي كان متلوّن
-         بحكم متأثر واتشال لونه ياخد لون المد الطبيعي بدل ما يفضل أسود */
       var mWords = wrap.querySelectorAll('.word');
       Array.prototype.forEach.call(mWords, function (mEl, mi) {
         var nw = mWords[mi + 1] ? mWords[mi + 1].textContent : '';
-        tjNaturalMadd(mEl, mEl.textContent, nw, mi === mWords.length - 1);
-      });
-      /* v552: حرف مدّ في آخر الكلمة والكلمة اللي بعدها بادئة بهمزة = مدّ منفصل (أحمر)
-         حتى لو البيانات أو الحساب سمّوه طبيعي — ده حكم المنفصل عند حفص */
-      var HZW = '\u0621\u0623\u0625\u0624\u0626\u0622';
-      Array.prototype.forEach.call(mWords, function (mEl, mi) {
-        var nx2 = mWords[mi + 1] ? (mWords[mi + 1].textContent || '') : '';
-        var nf2 = '';
-        for (var q2 = 0; q2 < nx2.length; q2++) { if (!isMarkCh(nx2[q2])) { nf2 = nx2[q2]; break; } }
-        if (!nf2 || HZW.indexOf(nf2) < 0) return;
-        var lastSpan = null;
-        Array.prototype.forEach.call(mEl.querySelectorAll('.tj-madda_normal'), function (sp) {
-          var rest = (sp.textContent || '').replace(/[\u064B-\u0655\u0670\u06D6-\u06ED]/g, '');
-          if (!/[\u0627\u0622\u0649\u0648\u064A]$/.test(rest)) return;
-          /* لازم يكون آخر شيء في الكلمة — نقيس من نهاية السبان لآخر الكلمة */
-          var after = '';
-          try {
-            var rr = document.createRange();
-            rr.setStartAfter(sp);
-            rr.setEnd(mEl, mEl.childNodes.length);
-            after = rr.toString();
-          } catch (e) { after = ''; }
-          if (after.replace(/[\u06D6-\u06ED\s]/g, '').length) return;
-          lastSpan = sp;
-        });
-        if (lastSpan) { lastSpan.className = 'tj tj-madda_permissible'; lastSpan.dataset.why = 'munfasil'; }
+        tjMaddRule(mEl, mEl.textContent, nw, mi === mWords.length - 1);
       });
     }
     var num = document.createElement('span');

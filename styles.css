@@ -320,7 +320,9 @@ body[data-theme="blue"] .seg.active { color: #0c1113; }
 .tj-idgham_mutajanisayn, .tj-idgham_mutaqaribayn, .tj-idgham_mutamathilayn { color: var(--tj-idgham); }
 .tj-iqlab { color: var(--tj-iqlab); }
 .tj-qalaqah { color: var(--tj-qalaqah); }
-/* المدود: طبيعي/بدل/عوض/صلة صغرى ذهبي — منفصل/متصل/عارض/لين/صلة كبرى أحمر — اللازم أحمر غامق */
+/* v555: المدّ الطبيعي بلا لون على الصفحة (قرار أحمد) — باقي المدود زي ما هي */
+.tj-madda_normal { color: inherit; }
+/* المدود: بدل/عوض/صلة صغرى ذهبي — منفصل/متصل/عارض/لين/صلة كبرى أحمر — اللازم أحمر غامق */
 .tj-madda_normal, .tj-madda_badal, .tj-madda_ewad { color: var(--tj-madda); }
 .tj-madda_permissible, .tj-madda_obligatory { color: var(--tj-madda-far); }
 /* v548: العارض للسكون بقى أحمر زي كتالوج tajweed4u (كان متساب بلا لون من v542) */
