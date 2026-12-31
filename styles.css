@@ -3089,3 +3089,8 @@ body.hub-drag-on { cursor: grabbing; -webkit-user-select: none; user-select: non
 .dh-cal[data-size="lg"] .dh-cal-c .dh-cal-cg { font-size: 22px; }
 .dh-cal[data-size="lg"] .dh-cal-c .dh-cal-ch { font-size: 13px; }
 .dh-cal[data-size="lg"] .dh-cal-wd { font-size: 10.4px; }
+
+/* v549: حكم حفص أولًا في بطاقة الحكم، وبعده تفصيل باقي القراءات */
+.rule-hafs { font-size: 13.5px; line-height: 1.9; color: var(--ink); margin: 2px 0 3px; }
+.rule-hafs b { color: var(--gold); }
+.rule-more { font-size: 12.5px; line-height: 1.8; color: var(--muted); }
