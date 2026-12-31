@@ -17,6 +17,11 @@
   /* التلوين للمدود الفرعية بس: بدل/متصل/منفصل/لازم. الطبيعي واللين والعارض في البطاقة بس */
   /* v545: ألوان المدود زي كتالوج tajweed4u بالظبط — الأصلي كله ذهبي (طبيعي/بدل/عوض/صلة صغرى)،
      والفرعي أحمر (متصل/منفصل/صلة كبرى/عارض للسكون/لين)، واللازم أحمر غامق */
+  /* هل الحكم ده من أحكام النون والميم (بتتأثر بالتنوين) */
+  function kcls0(id) {
+    var c = CLS[id] || '';
+    return /^(ghunnah|ikhafa|idgham|iqlab|izhar)/.test(c) && c !== 'izhar_mutlaq' && c !== 'izhar_fawatih';
+  }
   var MADD_CLASS = {
     tabiei: 'madda_normal', badal: 'madda_badal',
     munfasil: 'madda_permissible', arid: 'madda_permissible', lin: 'madda_permissible',
@@ -355,6 +360,18 @@
       return tjWrapRangeNode(n, idx, 1, 'tj-idgham_mutamathilayn');
     }
     return false;
+  }
+  /* يلفّ آخر حرف في الكلمة (مع علاماته) بلون حكم معيّن */
+  function tjWrapLastLetterIn(wEl, cls) {
+    var tw = document.createTreeWalker(wEl, NodeFilter.SHOW_TEXT, null), n, best = null, bestIdx = -1;
+    while ((n = tw.nextNode())) {
+      for (var i = n.nodeValue.length - 1; i >= 0; i--) {
+        if (!isMarkCh(n.nodeValue[i])) { best = n; bestIdx = i; break; }
+      }
+    }
+    if (!best) return false;
+    var len = best.nodeValue.length - bestIdx;
+    return tjWrapRangeNode(best, bestIdx, len, cls);
   }
   function tjWrapLastTanween(wEl) {
     var tw = document.createTreeWalker(wEl, NodeFilter.SHOW_TEXT, null), n, best = null, bestIdx = -1;
@@ -1697,6 +1714,18 @@
         if (ranges[k][0] < wStart) { k++; continue; }
         var s = Math.max(ranges[k][0], wStart) - wStart;
         var e = Math.min(ranges[k][1], wEnd) - wStart;   /* نهاية المدى شاملة آخر حرف */
+        /* v548: ترحيل معروف في البيانات — مدى حكم النون/الميم بيبدأ بألف أو ى بعد تنوين
+           («مَثَلࣰا مَّا»)، فيبان اللون على الألف بدل التنوين. نرجّعه لحرف التنوين نفسه. */
+        if ((w[s] === '\u0627' || w[s] === '\u0649') && kcls0(ranges[k][2])) {
+          var qb = s - 1;
+          while (qb >= 0 && isMarkCh(w[qb])) qb--;
+          if (qb >= 0 && qb + 1 < s && /[\u064B-\u064D\u08F0-\u08F2]/.test(w.slice(qb + 1, s))) {
+            var origS = s;
+            s = qb;
+            if (e >= origS) e = origS - 1;
+            while (e > s && isMarkCh(w[e]) === false) e--;
+          }
+        }
         /* v464: المديات في البيانات ممكن تتراكب (زي «ٱل» همزة وصل + «لر» لام شمسية)، فكان الحرف
            المشترك بيتكرر في الرسم والنص المعروض يختلف عن نص المصحف. بنقصّ المدى عند بداية المدى
            اللي بعده، والحرف المشترك يبقى للحكم الأخص (المدى اللي بعده). */
@@ -1860,6 +1889,26 @@
       wrap.appendChild(wEl);
       wrap.appendChild(document.createTextNode(' '));
     });
+    /* v548: منع الترحيل — لو الحرف المتأثر (اللي في أول الكلمة) متلوّن بنفس حكم الحرف
+       الصاحب اللي في آخر الكلمة اللي قبله، نشيل لون المتأثر عشان اللون يبقى على حرف الحكم بس.
+       ولو مفيش لون على الحرف الصاحب (زي ما البيانات بتعمل في بعض المواضع) بيفضل اللون مكانه. */
+    if (state.settings.tajweed) {
+      var dWords = wrap.querySelectorAll('.word');
+      for (var dw = 1; dw < dWords.length; dw++) {
+        (function (cur, prev) {
+          Array.prototype.slice.call(cur.querySelectorAll('.tj[data-gov="0"]')).forEach(function (sp) {
+            var dcls = (sp.className || '').split(/\s+/).filter(function (x) { return x.indexOf('tj-') === 0; })[0];
+            if (!dcls) return;
+            if (prev.querySelector('.' + dcls)) {
+              /* الحرف الصاحب متلوّن بالفعل — نشيل لون المتأثر */
+              sp.parentNode.replaceChild(document.createTextNode(sp.textContent), sp);
+              return;
+            }
+
+          });
+        })(dWords[dw], dWords[dw - 1]);
+      }
+    }
     var num = document.createElement('span');
     num.className = 'ayah-num';
     num.dataset.a = a.n;
