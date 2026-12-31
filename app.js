@@ -2025,8 +2025,8 @@
         if (!nf2 || HZW.indexOf(nf2) < 0) return;
         var lastSpan = null;
         Array.prototype.forEach.call(mEl.querySelectorAll('.tj-madda_normal'), function (sp) {
-          var rest = (sp.textContent || '');
-          if (!/[\u0627\u0622\u0649\u0648\u064A]$/.test(rest.trim())) return;
+          var rest = (sp.textContent || '').replace(/[\u064B-\u0655\u0670\u06D6-\u06ED]/g, '');
+          if (!/[\u0627\u0622\u0649\u0648\u064A]$/.test(rest)) return;
           /* لازم يكون آخر شيء في الكلمة — نقيس من نهاية السبان لآخر الكلمة */
           var after = '';
           try {
