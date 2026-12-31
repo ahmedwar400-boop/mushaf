@@ -373,6 +373,61 @@
     }
     return false;
   }
+  /* v551: المدّ الطبيعي بيتلوّن ذهبي زي tajweed4u — كان بيتساب أسود في أغلب المواضع
+     لأن بيانات التلوين بترمّز مواضع قليلة. بنحسبه من النص: حرف مدّ ساكن بحركة مناسبة،
+     وليس بعده همزة في نفس الكلمة (متصل) ولا سكون/شدّة (لازم)، وما هوش متلوّن أصلًا. */
+  function tjNaturalMadd(wEl, w) {
+    var idxs = [];
+    for (var i = 0; i < w.length; i++) {
+      var c = w[i];
+      if (c !== '\u0627' && c !== '\u0622' && c !== '\u0649' && c !== '\u0648' && c !== '\u064A') continue;
+      var p = i - 1;
+      if (p < 0 || !isMarkCh(w[p])) continue;
+      var pm = '', q = p;
+      while (q >= 0 && isMarkCh(w[q])) { pm = w[q] + pm; q--; }
+      var ok = false;
+      if (c === '\u0627' || c === '\u0622' || c === '\u0649') ok = /[\u064E\u064B]/.test(pm);
+      else if (c === '\u0648') ok = /[\u064F\u064C]/.test(pm);
+      else ok = /[\u0650\u064D]/.test(pm);
+      if (!ok) continue;
+      var m = '', k2 = i + 1;
+      while (k2 < w.length && isMarkCh(w[k2])) { m += w[k2]; k2++; }
+      if (/[\u064E\u064F\u0650\u064B-\u064D]/.test(m)) continue;
+      if (/[\u0651\u0652]/.test(m)) continue;
+      var nx = k2 < w.length ? w[k2] : '';
+      if (nx && '\u0621\u0623\u0625\u0624\u0626\u0622'.indexOf(nx) >= 0) continue;
+      idxs.push(i);
+    }
+    if (!idxs.length) return;
+    var nodes = [], tw = document.createTreeWalker(wEl, NodeFilter.SHOW_TEXT, null), n;
+    while ((n = tw.nextNode())) nodes.push(n);
+    var pos = 0;
+    nodes.forEach(function (node) {
+      var t = node.nodeValue, start = pos;
+      pos += t.length;
+      if (node.parentNode && node.parentNode.closest && node.parentNode.closest('.tj')) return;
+      var hits = [];
+      for (var ti = 0; ti < idxs.length; ti++) {
+        var gi = idxs[ti];
+        if (gi >= start && gi < start + t.length) hits.push(gi - start);
+      }
+      if (!hits.length) return;
+      var frag = document.createDocumentFragment(), cur = 0;
+      hits.forEach(function (li) {
+        var end = li + 1;
+        while (end < t.length && isMarkCh(t[end])) end++;
+        if (li > cur) frag.appendChild(document.createTextNode(t.slice(cur, li)));
+        var sp = document.createElement('span');
+        sp.className = 'tj tj-madda_normal';
+        sp.textContent = t.slice(li, end);
+        frag.appendChild(sp);
+        cur = end;
+      });
+      if (cur < t.length) frag.appendChild(document.createTextNode(t.slice(cur)));
+      node.parentNode.replaceChild(frag, node);
+    });
+  }
+
   /* v545: تلوين حرف أو علامة جوه كلمة مرسومة، من غير أي تغيير في النص */
   function tjWrapRangeNode(node, idx, len, cls) {
     var r = document.createRange();
@@ -1945,6 +2000,11 @@
           });
         })(dWords[dw], dWords[dw - 1]);
       }
+      /* v551: المدّ الطبيعي بعد شيل الألوان المزدوجة، عشان الحرف اللي كان متلوّن
+         بحكم متأثر واتشال لونه ياخد لون المد الطبيعي بدل ما يفضل أسود */
+      Array.prototype.forEach.call(wrap.querySelectorAll('.word'), function (mEl) {
+        if (!mEl.querySelector('.tj-madda_normal') && mEl.textContent) tjNaturalMadd(mEl, mEl.textContent);
+      });
     }
     var num = document.createElement('span');
     num.className = 'ayah-num';
