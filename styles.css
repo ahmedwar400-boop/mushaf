@@ -1565,9 +1565,7 @@ body[data-theme="blue"] .wq-ex .btn-line { color: var(--ink); border-color: var(
 .wq-sm-desc { color: var(--muted); font-size: 12.5px; }
 
 /* التفخيم: لون واحد هادي للمفخم فقط */
-.tf { color: #8a5a1a; }body[data-theme="night"] .tf,
-body[data-theme="wine"] .tf,
-body[data-theme="blue"] .tf { color: #e0bb78; }
+.tf { color: var(--tj-izhar); }
 
 /* زر الرجوع داخل الاختبار */
 .qz-head-row { display: flex; align-items: center; gap: 8px; }
@@ -1899,9 +1897,10 @@ body[data-theme="blue"] .qz-goto { color: #d9b45a; }
 }
 
 /* ---------- v291: مفتاح التفخيم والترقيق داخل قسم ألوان التجويد ---------- */
-.tf-legend { color: #8a5a1a; }body[data-theme="night"] .tf-legend,
-body[data-theme="wine"] .tf-legend,
-body[data-theme="blue"] .tf-legend { color: #e0bb78; }
+/* v544: لون التفخيم بقى أزرق زي مخطط tajweed4u (كان بنّي) */
+.tf-legend { color: var(--tj-izhar); }
+.legend-swatch.tj-silah_sughra, .tj-silah_sughra { color: var(--tj-madda); }
+.legend-swatch.tj-silah_kubra, .tj-silah_kubra { color: var(--tj-madda-far); }
 .tf-opt-row { margin: 4px 0 10px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
 
 /* ---------- v293: صفحة المصادر والتراخيص ---------- */

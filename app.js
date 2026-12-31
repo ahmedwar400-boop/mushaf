@@ -222,7 +222,12 @@
   };
 
   /* مفاتيح ألوان التجويد تحت الصفحة — اختيارية ومحفوظة */
-  var TJ_KEYS = ['ghunnah', 'ikhafa', 'idgham_ghunnah', 'iqlab', 'qalaqah', 'madda_normal', 'madda_necessary', 'ham_wasl', 'laam_shamsiyah'];
+  /* v544: المفتاح بقى مطابق لمخطط tajweed4u — إدغام الشفوي/المتجانسين/المتقاربين، والإظهار،
+     والصلة الصغرى والكبرى، ومدّ البدل زي ما هو في كتالوجهم */
+  var TJ_KEYS = ['ghunnah', 'ikhafa', 'ikhafa_shafawi', 'idgham_ghunnah', 'idgham_wo_ghunnah',
+    'idgham_shafawi', 'idgham_mutajanisayn', 'idgham_mutaqaribayn', 'izhar_halqi', 'izhar_shafawi',
+    'iqlab', 'qalaqah', 'madda_normal', 'silah_sughra', 'silah_kubra', 'madda_obligatory',
+    'madda_permissible', 'madda_necessary', 'ham_wasl', 'laam_shamsiyah'];
 
 
   /* ===== التفخيم والترقيق: لون واحد للمفخم فقط، والمرقق بلون النص ===== */
