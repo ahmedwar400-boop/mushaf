@@ -1205,9 +1205,9 @@ body[data-wqmark-color="blue"] { --wq-c: #1b4f9c; --wq-c-night: #8ec5ff; }
 }
 /* الحجم بالتكبير البصري (transform) مش بتغيير font-size — عشان العلامة تفضل في مكانها
    اللي رسمها الخط بالظبط وما تتزحلقش فوق السطر */
-body[data-wqmark-size="sm"] .wq-mark { transform: translateY(.07em) scale(1.25); }
-body[data-wqmark-size="md"] .wq-mark { transform: translateY(.07em) scale(1.55); }
-body[data-wqmark-size="lg"] .wq-mark { transform: translateY(.07em) scale(1.95); }
+body[data-wqmark-size="sm"] .wq-mark { transform: translateY(.07em) scale(.62); }
+body[data-wqmark-size="md"] .wq-mark { transform: translateY(.07em) scale(.77); }
+body[data-wqmark-size="lg"] .wq-mark { transform: translateY(.07em) scale(.98); }
 body[data-theme="night"] .wq-mark,
 body[data-theme="wine"] .wq-mark,
 body[data-theme="blue"] .wq-mark { color: var(--wq-c-night, #ffd479); }
