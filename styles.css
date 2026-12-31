@@ -77,9 +77,10 @@ body[data-theme="blue"] {
    إظهار/تفخيم أزرق · إدغام أخضر · إدغام بغنة أخضر فاتح · إخفاء رمادي · إقلاب ذهبي ·
    قلقلة أزرق فاتح · مدّ طبيعي/بدل/عوض/صلة صغرى ذهبي · المدود الفرعية أحمر · اللازم أحمر غامق.
    الدرجات اتغمّقت شوية عن الأصل عشان تبان على الورق الفاتح (تباين 4.5:1 على الأقل). */
-body { --tj-izhar: #2f66b3; --tj-ghunnah: #3d7a2f; --tj-ghunnah2: #12a03a; --tj-ikhafa: #6f6f6c;
-       --tj-idgham: #3d7a2f; --tj-iqlab: #9a7b12; --tj-qalaqah: #1f7fc4;
-       --tj-madda: #9a7b12; --tj-madda-far: #d01f1f; --tj-madda-lazim: #a40707;
+body { /* v545: ألوان tajweed4u بالظبط (مرجع ملزم) */
+       --tj-izhar: #3f7dd3; --tj-ghunnah: #54a040; --tj-ghunnah2: #00ff00; --tj-ikhafa: #a7a7a6;
+       --tj-idgham: #54a040; --tj-iqlab: #d4af37; --tj-qalaqah: #2ea3f2;
+       --tj-madda: #d4af37; --tj-madda-far: #ff0000; --tj-madda-lazim: #a40707;
        --wq-lazim: #e01b1b; --tj-ham: #8a8a8a; --tj-silent: #b0a89a; }body[data-theme="night"],
 body[data-theme="wine"],
 body[data-theme="blue"] { --tj-izhar: #79b6f2; --tj-ghunnah: #7fd48a; --tj-ghunnah2: #6fe08a; --tj-ikhafa: #b9b9b6;
@@ -312,15 +313,15 @@ body[data-theme="blue"] .seg.active { color: #0c1113; }
 
 /* v540: كل عائلة بلونها زي مخطط tajweed4u */
 .tj-ghunnah { color: var(--tj-ghunnah); }
-.tj-izhar, .tj-izhar_halqi, .tj-izhar_shafawi, .tj-izhar_mutlaq, .tj-izhar_fawatih { color: var(--tj-izhar); }
+.tj-izhar, .tj-izhar_halqi, .tj-izhar_shafawi { color: var(--tj-izhar); }
 .tj-ikhafa, .tj-ikhafa_shafawi { color: var(--tj-ikhafa); }
 .tj-idgham_ghunnah { color: var(--tj-ghunnah2); }
 .tj-idgham_wo_ghunnah, .tj-idgham_shafawi,
-.tj-idgham_mutajanisayn, .tj-idgham_mutaqaribayn { color: var(--tj-idgham); }
+.tj-idgham_mutajanisayn, .tj-idgham_mutaqaribayn, .tj-idgham_mutamathilayn { color: var(--tj-idgham); }
 .tj-iqlab { color: var(--tj-iqlab); }
 .tj-qalaqah { color: var(--tj-qalaqah); }
 /* المدود: طبيعي/بدل/عوض/صلة صغرى ذهبي — منفصل/متصل/عارض/لين/صلة كبرى أحمر — اللازم أحمر غامق */
-.tj-madda_normal, .tj-madda_badal { color: var(--tj-madda); }
+.tj-madda_normal, .tj-madda_badal, .tj-madda_ewad { color: var(--tj-madda); }
 .tj-madda_permissible, .tj-madda_obligatory { color: var(--tj-madda-far); }
 /* v542: بطلب أحمد — العارض للسكون من غير لون على الصفحة (زي ما اتفقنا)، ويظهر في البطاقة بس */
 .tj[data-why="arid"] { color: inherit; }
@@ -345,9 +346,8 @@ body[data-theme="night"] .wq-lazim-on .wq-sym, body[data-theme="wine"] .wq-lazim
 .lg-wq-lazim { color: #e01b1b; }
 body[data-theme="night"] .lg-wq-lazim, body[data-theme="wine"] .lg-wq-lazim, body[data-theme="blue"] .lg-wq-lazim { color: #ff6b6b; }
 .wq-lazim-on .wq-sym, .wq-lazim-on .wq-name { color: var(--wq-lazim); }
-.tj-ham_wasl { color: var(--tj-ham); }
-.tj-laam_shamsiyah { color: var(--tj-silent); }
-.tj-slnt { color: var(--tj-silent); opacity: .55; }
+/* v545: همزة الوصل واللام الشمسية والحرف الساكن مش في كتالوج tajweed4u — بلا لون على الصفحة */
+.tj-ham_wasl, .tj-laam_shamsiyah, .tj-slnt { color: inherit; }
 
 .read-nav { display: flex; gap: 10px; margin: 16px 0 8px; }
 .read-nav button {
@@ -2089,10 +2089,7 @@ body.silah-on .silah-kubra { background: rgba(216, 67, 21, .18); box-shadow: ins
 .tj-madda_none { color: inherit; }
 /* v479: بطلب أحمد «شيل تلوين مد البدل» — البدل رجع بلا لون على الصفحة في كل الثيمات،
    والحكم والمقدار في بطاقة الكلمة (تصحيح قاعدة البدل في v478 فضل زي ما هو) */
-.tj-madda_badal { color: inherit; }
-body[data-theme="night"] .tj-madda_badal,
-body[data-theme="wine"] .tj-madda_badal,
-body[data-theme="blue"] .tj-madda_badal { color: inherit; }
+/* v545: مدّ البدل بيتلوّن ذهبي زي tajweed4u */
 .legend-swatch.tj-madda_badal { color: currentColor; opacity: .4; }
 
 /* الإظهار الحلقي — لون خاص بيه (كان من غير لون) */
@@ -2226,12 +2223,12 @@ body[data-theme="wine"] .tj-izhar_fawatih { color: #9fe3ff; background: rgba(159
 
 
 /* v434: علامة السكت — شكل هادي زي علامات الوقف */
-.sakt-mark { cursor: pointer; color: var(--sakt, #3f3a8f); }
+.sakt-mark { cursor: pointer; color: inherit; }
 .sakt-badge { display: inline-block; font-size: .42em; line-height: 1; padding: 1px 3px 2px; margin: 0 1px;
   border: 1px solid currentColor; border-radius: 50%; color: var(--sakt, #3f3a8f); vertical-align: super;
   font-family: "Segoe UI", Tahoma, sans-serif; cursor: pointer; }
 body[data-theme="night"] .sakt-badge, body[data-theme="night"] .sakt-mark { color: #b9b4ff; }
-.sakt-legend { color: #3f3a8f; } body[data-theme="night"] .sakt-legend { color: #b9b4ff; }
+.sakt-legend { color: inherit; }
 
 /* v440: بيت تحفة الأطفال داخل بطاقة الحكم — شطران في سطر واحد، في الوسط، بخط المصحف */
 .card-bayt { display: block; width: 100%; margin: 10px 0 4px; padding: 12px 10px 9px; background: rgba(176,141,63,.08);

@@ -15,9 +15,11 @@
 
   /* حكم المد المحسوب من الموضع ← اسم قاعدة العرض */
   /* التلوين للمدود الفرعية بس: بدل/متصل/منفصل/لازم. الطبيعي واللين والعارض في البطاقة بس */
+  /* v545: ألوان المدود زي كتالوج tajweed4u بالظبط — الأصلي كله ذهبي (طبيعي/بدل/عوض/صلة صغرى)،
+     والفرعي أحمر (متصل/منفصل/صلة كبرى/عارض للسكون/لين)، واللازم أحمر غامق */
   var MADD_CLASS = {
-    tabiei: 'madda_none', badal: 'madda_badal',
-    munfasil: 'madda_permissible', arid: 'madda_none', lin: 'madda_none',
+    tabiei: 'madda_normal', badal: 'madda_badal',
+    munfasil: 'madda_permissible', arid: 'madda_permissible', lin: 'madda_permissible',
     muttasil: 'madda_obligatory', lazim: 'madda_necessary', farq: 'madda_necessary'
   };
   /* v518: مدّ الفرق — همزة استفهام دخلت على همزة وصل في «ال» فأُبدلت همزة الوصل ألفًا ممدودة
@@ -71,6 +73,8 @@
     madda_normal: ['مدّ طبيعي', 'مدّ أصلي حركتان، لا يتوقف على همز ولا سكون.', 'حركتان، وصلاً ووقفًا، لا يزيد ولا ينقص.'],
     madda_permissible: ['مدّ جائز', 'مدّ منفصل (٤ أو ٥ حركات) أو عارض للسكون واللين وقفًا (٢ أو ٤ أو ٦) — الحكم واحد في التلوين، والتفصيل في بطاقة الكلمة.', 'المنفصل: ٤ أو ٥ حركات جوازًا، والقصر حركتان وجه من طريق طيبة النشر. والعارض للسكون واللين وقفًا: ٢ أو ٤ أو ٦ حركات.'],
     madda_obligatory: ['مدّ متصل', 'مدّ متصل بمقدار ٤ أو ٥ حركات، ولا يجوز قصره.', '٤ أو ٥ حركات وجوبًا، ويجوز ٦ إذا وقف على الهمزة (حفص من الشاطبية).'],
+    madda_lazim_kalimi: ['المد اللازم الكلمي', 'حرف مدّ بعده سكون لازم أو حرف مشدّد في كلمة واحدة: مثقل إذا أُدغم الحرف المشدّد (أَتُحَٰٓجُّوٓنِّي · وَلَا ٱلضَّآلِّينَ)، ومخفف إذا كان السكون أصليًا بغير إدغام (ءَآلۡآنَ).', '٦ حركات وجوبًا، وصلاً ووقفًا.'],
+    madda_lazim_harfi: ['المد اللازم الحرفي', 'حرف مدّ في حرف هجاء مقطوع من فواتح السور: مثقل إذا أُدغم آخر حرف الهجاء فيما بعده (الٓمٓ · المصٓ)، ومخفف إذا لم يُدغم (يسٓ · نٓ · حمٓ).', '٦ حركات وجوبًا، وصلاً ووقفًا.'],
     madda_necessary: ['مدّ لازم (ومنه مدّ الفرق)', 'مدّ لازم بمقدار ٦ حركات، ومدّ الفرق مثله ست حركات (ءَآلذَّكَرَيۡنِ · ءَآللَّهُ · ءَآلۡآنَ).', '٦ حركات وجوبًا، وصلاً ووقفًا.'],
     madda_none: ['مدّ طبيعي ولين وعارض', 'تُذكر في بطاقة الكلمة فقط من غير تلوين في الصفحة.', 'الطبيعي حركتان، والعارض للسكون واللين وقفًا ٢ أو ٤ أو ٦ حركات.'],
     madda_badal: ['مدّ بدل', 'همزة قبل حرف المد في الكلمة نفسها، حركتان عند حفص.', 'حركتان، ومنه مدّ العوض: حركتان وقفًا.'],
@@ -224,10 +228,40 @@
   /* مفاتيح ألوان التجويد تحت الصفحة — اختيارية ومحفوظة */
   /* v544: المفتاح بقى مطابق لمخطط tajweed4u — إدغام الشفوي/المتجانسين/المتقاربين، والإظهار،
      والصلة الصغرى والكبرى، ومدّ البدل زي ما هو في كتالوجهم */
-  var TJ_KEYS = ['ghunnah', 'ikhafa', 'ikhafa_shafawi', 'idgham_ghunnah', 'idgham_wo_ghunnah',
-    'idgham_shafawi', 'idgham_mutajanisayn', 'idgham_mutaqaribayn', 'izhar_halqi', 'izhar_shafawi',
-    'iqlab', 'qalaqah', 'madda_normal', 'silah_sughra', 'silah_kubra', 'madda_obligatory',
-    'madda_permissible', 'madda_necessary', 'ham_wasl', 'laam_shamsiyah'];
+  /* v545: المفتاح = كتالوج tajweed4u حرفيًا (٢٨ بندًا بترتيبهم وتسمياتهم وألوانهم) */
+  var TJ_CATALOG = [
+    ['izhar_halqi', 'إظهار النون', 'tj-izhar_halqi'],
+    ['idgham_ghunnah', 'إدغام بغنة', 'tj-idgham_ghunnah'],
+    ['idgham_wo_ghunnah', 'إدغام بدون غنة', 'tj-idgham_wo_ghunnah'],
+    ['iqlab', 'إقلاب النون', 'tj-iqlab'],
+    ['ikhafa', 'إخفاء النون', 'tj-ikhafa'],
+    ['ikhafa_shafawi', 'إخفاء شفوي', 'tj-ikhafa_shafawi'],
+    ['idgham_shafawi', 'إدغام شفوي', 'tj-idgham_shafawi'],
+    ['izhar_shafawi', 'إظهار شفوي', 'tj-izhar_shafawi'],
+    ['ghunnah', 'النون والميم المشددتان', 'tj-ghunnah'],
+    ['qalaqah', 'القلقلة', 'tj-qalaqah'],
+    ['tf_always', 'الحروف المفخمة دائمًا', 'tf-legend'],
+    ['tf_alef', 'الألف المفخمة', 'tf-legend'],
+    ['tf_ra', 'الراء المفخمة', 'tf-legend'],
+    ['tf_ghalala', 'لام لفظ الجلالة', 'tf-legend'],
+    ['idgham_mutamathilayn', 'المتماثلين', 'tj-idgham_mutamathilayn'],
+    ['idgham_mutajanisayn', 'المتجانسين', 'tj-idgham_mutajanisayn'],
+    ['idgham_mutaqaribayn', 'المتقاربين', 'tj-idgham_mutaqaribayn'],
+    ['madda_normal', 'مد طبيعي', 'tj-madda_normal'],
+    ['madda_badal', 'مد البدل', 'tj-madda_badal'],
+    ['madda_ewad', 'مد العوض', 'tj-madda_ewad'],
+    ['silah_sughra', 'مد الصلة الصغرى', 'tj-silah_sughra'],
+    ['madda_obligatory', 'مد واجب متصل', 'tj-madda_obligatory'],
+    ['madda_permissible', 'مد جائز منفصل', 'tj-madda_permissible'],
+    ['silah_kubra', 'مد الصلة الكبرى', 'tj-silah_kubra'],
+    ['madda_lazim_kalimi', 'المد اللازم الكلمي', 'tj-madda_necessary'],
+    ['madda_lazim_harfi', 'المد اللازم الحرفي', 'tj-madda_necessary'],
+    ['arid', 'المد العارض للسكون', 'tj-madda_permissible'],
+    ['lin', 'مد اللين', 'tj-madda_permissible']
+  ];
+  /* v545: أحكام عندنا ومش في كتالوج tajweed4u — بتتشال من المفتاح ومن التلوين، وشرحها يفضل في البطاقة */
+  var TJ_NOCOLOR = { ham_wasl: 1, laam_shamsiyah: 1, slnt: 1, izhar_mutlaq: 1, izhar_fawatih: 1 };
+  var TJ_KEYS = TJ_CATALOG.map(function (it) { return it[0]; });
 
 
   /* ===== التفخيم والترقيق: لون واحد للمفخم فقط، والمرقق بلون النص ===== */
@@ -296,6 +330,44 @@
       return false;
     }
     return false;
+  }
+  /* v545: تلوين حرف أو علامة جوه كلمة مرسومة، من غير أي تغيير في النص */
+  function tjWrapRangeNode(node, idx, len, cls) {
+    var r = document.createRange();
+    try { r.setStart(node, idx); r.setEnd(node, idx + len); } catch (e) { return false; }
+    var sp = document.createElement('span');
+    sp.className = 'tj ' + cls;
+    try { r.surroundContents(sp); } catch (e) { return false; }
+    return true;
+  }
+  function tjWrapFirstLetter(wEl, letter) {
+    var tw = document.createTreeWalker(wEl, NodeFilter.SHOW_TEXT, null), n;
+    while ((n = tw.nextNode())) {
+      var idx = n.nodeValue.indexOf(letter);
+      if (idx < 0) continue;
+      /* الحرف لو متلوّن بحكم تاني (إدغام بغنة/إخفاء/إقلاب) ما نضيفش عليه لون تاني */
+      var pa = n.parentNode, busy = false;
+      while (pa && pa !== wEl) {
+        if (pa.className && /(^|\s)tj(-|\s|$)/.test(pa.className)) { busy = true; break; }
+        pa = pa.parentNode;
+      }
+      if (busy) continue;
+      return tjWrapRangeNode(n, idx, 1, 'tj-idgham_mutamathilayn');
+    }
+    return false;
+  }
+  function tjWrapLastTanween(wEl) {
+    var tw = document.createTreeWalker(wEl, NodeFilter.SHOW_TEXT, null), n, best = null, bestIdx = -1;
+    while ((n = tw.nextNode())) {
+      for (var q = n.nodeValue.length - 1; q >= 0; q--) {
+        var c = n.nodeValue[q];
+        if (c === '\u064B' || c === '\u08F0') { best = n; bestIdx = q; break; }
+        if (!isMarkCh(c)) break;
+      }
+      if (best) break;
+    }
+    if (!best) return false;
+    return tjWrapRangeNode(best, bestIdx, 1, 'tj-madda_ewad');
   }
   function tfWrap(wEl, word, prevWord, nextWord) {
     if (!state.settings || !state.settings.tafkhim) return;
@@ -457,17 +529,11 @@
       return;
     }
     document.body.classList.add('tj-legend-on');
+    /* v545: المفتاح = كتالوج tajweed4u بالظبط، بنفس الترتيب والتسميات والألوان */
     var html = '<span class="tj-legend-t">مفاتيح الألوان</span>';
-    TJ_KEYS.forEach(function (k) {
-      if (!RULES[k]) return;
-      html += '<span class="tj-legend-i"><i class="tj-' + k + '">■</i>' + RULES[k][0] + '</span>';
-    });
-    if (s.tafkhim) html += '<span class="tj-legend-i"><i class="tf-legend">■</i>المفخّم</span>';
-    /* v434: صف مستقل لعلامة السكت */
-    html += '<span class="tj-legend-i"><i class="sakt-legend">■</i>سكتة ۜ</span>';
-    /* v436: الإظهار المطلق وإظهار الفواتح في مفاتيح الألوان */
-    ['izhar_mutlaq', 'izhar_fawatih'].forEach(function (k) {
-      if (RULES[k]) html += '<span class="tj-legend-i"><i class="lg-' + k + '">■</i>' + RULES[k][0] + '</span>';
+    TJ_CATALOG.forEach(function (it) {
+      if (it[0].indexOf('tf_') === 0 && !s.tafkhim) return;
+      html += '<span class="tj-legend-i"><i class="' + it[2] + '">■</i>' + it[1] + '</span>';
     });
     html += '<button class="tj-legend-x" id="tj-legend-hide">إخفاء</button>';
     el.innerHTML = html;
@@ -1625,7 +1691,7 @@
       }
       var wStart = offsets[i], wEnd = wStart + w.length;
       while (ri < ranges.length && ranges[ri][1] <= wStart) ri++;
-      var html = '', cursor = 0, k = ri;
+      var html = '', cursor = 0, k = ri, noColor = [];
       while (k < ranges.length && ranges[k][0] < wEnd) {
         /* الحكم بيتسند للكلمة اللي فيها الحرف صاحب الحكم (بداية المدى)، مش للكلمة اللي بعدها */
         if (ranges[k][0] < wStart) { k++; continue; }
@@ -1691,7 +1757,13 @@
           if (kcls === 'ikhafa_shafawi' || kcls === 'idgham_shafawi') gov = (gch === '\u0645');
           else if (kcls === 'ghunnah') gov = (gch === '\u0646' || gch === '\u0645');
           else gov = (gch === '\u0646') || hasTanw;
-          html += '<span class="tj tj-' + kcls + '" data-rk="' + rk + '" data-gov="' + (gov ? 1 : 0) + '"' + whyAttr + '>' + esc(w.slice(s, e + 1)) + '</span>';
+          if (TJ_NOCOLOR[kcls]) {
+            /* v545: حكم مش في كتالوج tajweed4u — بلا لون على الصفحة، وشرحه يفضل في البطاقة */
+            html += esc(w.slice(s, e + 1));
+            noColor.push(kcls);
+          } else {
+            html += '<span class="tj tj-' + kcls + '" data-rk="' + rk + '" data-gov="' + (gov ? 1 : 0) + '"' + whyAttr + '>' + esc(w.slice(s, e + 1)) + '</span>';
+          }
           cursor = e + 1;
         }
         k++;
@@ -1724,6 +1796,29 @@
       }
       tfWrap(wEl, w, i > 0 ? words[i - 1] : (prevLastWord || ''), words[i + 1]);
       var ruleSet = [];
+      /* v545: المتماثلين ومدّ العوض بيتلوّنوا على الصفحة زي tajweed4u */
+      if (state.settings.tajweed) {
+        if (i > 0) {
+          /* المتماثلان الصغير: الحرف الأول ساكن والثاني متحرك — ده موضع الإدغام اللي بيلوّنه الموقع.
+             الحروف المتلوّنة بحكم تاني (إدغام بغنة/إخفاء) ما بنضيفش عليها لون. */
+          var pv2 = words[i - 1], lastL = '', lastMk = '', firstL = '';
+          for (var b1 = pv2.length - 1; b1 >= 0; b1--) {
+            if (!isMarkCh(pv2[b1])) {
+              lastL = pv2[b1];
+              for (var b3 = b1 + 1; b3 < pv2.length && isMarkCh(pv2[b3]); b3++) lastMk += pv2[b3];
+              break;
+            }
+          }
+          for (var b2 = 0; b2 < w.length; b2++) { if (!isMarkCh(w[b2])) { firstL = w[b2]; break; } }
+          /* الألف لا تبدأ كلمة إلا همزة وصل، فمالهاش متماثلان مع آخر الكلمة اللي قبلها */
+          var ALF = '\u0627\u0671\u0649\u0670';
+          /* النون والميم عندها أحكامها الخاصة (إدغام بغنة/إدغام شفوي) — ما نضيفش عليها متماثلين */
+          var NM = '\u0646\u0645';
+          if (lastL && firstL && ALF.indexOf(lastL) < 0 && ALF.indexOf(firstL) < 0 && NM.indexOf(firstL) < 0 &&
+              iqNorm(lastL) === iqNorm(firstL) && !iqMoving(lastMk)) tjWrapFirstLetter(wEl, firstL);
+        }
+        if (/[\u064B\u08F0]$/.test(w)) tjWrapLastTanween(wEl);
+      }
       Array.prototype.forEach.call(wEl.querySelectorAll('.tj'), function (sp) {
         var cls = (sp.className || '').split(/\s+/).filter(function (x) { return x.indexOf('tj-') === 0; })[0];
         if (!cls) return;
@@ -1737,6 +1832,7 @@
       var fk = state.settings.faceyn === false ? '' : faceynOf(sn, a.n, i);
       if (fk) { wEl.classList.add('tj-faceyn'); ruleSet.push('faceyn'); wEl.dataset.fk = fk; }
       if (silahKind) ruleSet.push(silahKind === 'kubra' ? 'silah_kubra' : 'silah_sughra');
+      noColor.forEach(function (nk) { if (ruleSet.indexOf(nk) < 0) ruleSet.push(nk); });
       if (ruleSet.length) wEl.dataset.tj = ruleSet.join(' ');
       /* الحكم واقع على حدود كلمتين؟ نذكر الكلمة التالية في وصف الشريحة */
       if (words[i + 1]) {
@@ -2727,11 +2823,11 @@
       '<div class="legend-row"><span class="legend-swatch tf-legend">■</span>' +
       '<span><b>المفخّم</b> — لون واحد لحروف الاستعلاء والراء المفخمة ولام لفظ الجلالة، والمرقق بلون النص</span></div>';
     /* v469: الأنواع اللي بقت بلا لون على الصفحة بنقولها صريحة في المفاتيح */
-    var PLAIN_IN_LEGEND = { madda_badal: 'بلا لون على الصفحة، الحكم والمقدار في بطاقة الكلمة', madda_normal: 'بلا لون على الصفحة، الحكم في بطاقة الكلمة' };  /* v479: البدل رجع بلا لون */
-    TJ_LEGEND.forEach(function (k) {
-      html += '<div class="legend-row"><span class="legend-swatch tj-' + k + '">■</span>' +
-        '<span><b>' + RULES[k][0] + '</b> — ' + RULES[k][1] + (RULES[k][2] ? ' <i class="lg-mq">(' + RULES[k][2] + ')</i>' : '') +
-        (PLAIN_IN_LEGEND[k] ? ' <i class="lg-mq">(' + PLAIN_IN_LEGEND[k] + ')</i>' : '') + '</span></div>';
+    /* v545: الدليل بقى كتالوج tajweed4u نفسه — كل بند بلونه وشرحه */
+    TJ_CATALOG.forEach(function (it) {
+      var k = it[0], r = RULES[k];
+      html += '<div class="legend-row"><span class="legend-swatch ' + it[2] + '">■</span>' +
+        '<span><b>' + it[1] + '</b>' + (r && r[1] ? ' — ' + r[1] : '') + (r && r[2] ? ' <i class="lg-mq">(' + r[2] + ')</i>' : '') + '</span></div>';
     });
     html += '<div class="tf-why-title">ليه الحرف مفخّم أو مرقّق؟</div>' +
       '<div class="legend-row"><span><b>حرف استعلاء</b> (خ ص ض غ ط ق ظ) — مفخّم دائمًا، والاستعلاء يمنع الترقيق <span class="tf-why-src">(الجزرية، باب اللامات، بيت ٤٤؛ سرحان، ص٩٣؛ الفريد، ص٥٥)</span></span></div>' +
@@ -3129,8 +3225,8 @@
     html += '<div id="set-tj"><div class="setting-block" id="blk-tajweed"><h4 class="tj-h4"><span class="tj-ic"><svg viewBox="0 0 24 24"><rect x="3.6" y="5" width="16.8" height="3.4" rx="1.7" fill="var(--tj-ghunnah)" stroke="none"/><rect x="3.6" y="10.3" width="16.8" height="3.4" rx="1.7" fill="var(--tj-iqlab)" stroke="none"/><rect x="3.6" y="15.6" width="16.8" height="3.4" rx="1.7" fill="var(--tj-idgham)" stroke="none"/></svg></span>تلوين التجويد</h4>' +
       '<div class="toggle-row"><span>تلوين أحكام التجويد</span>' +
       '<label class="switch"><input type="checkbox" id="chk-tajweed"' + (s.tajweed ? ' checked' : '') + '><span class="track"></span></label></div>' +
-      '<div class="tj-key">' + TJ_LEGEND.map(function (k) {
-        return '<span class="tj-legend-i"><i class="tj-' + k + '">■</i>' + RULES[k][0] + '</span>';
+      '<div class="tj-key">' + TJ_CATALOG.map(function (it) {
+        return '<span class="tj-legend-i"><i class="' + it[2] + '">■</i>' + it[1] + '</span>';
       }).join('') + '</div>' +
       '<div class="toggle-row" style="margin-top:10px"><span>تلوين التفخيم والترقيق (حروف الاستعلاء والراء ولام لفظ الجلالة)</span>' +
       '<label class="switch"><input type="checkbox" id="chk-tafkhim"' + (s.tafkhim ? ' checked' : '') + '><span class="track"></span></label></div>' +
