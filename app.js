@@ -2027,10 +2027,14 @@
         Array.prototype.forEach.call(mEl.querySelectorAll('.tj-madda_normal'), function (sp) {
           var rest = (sp.textContent || '');
           if (!/[\u0627\u0622\u0649\u0648\u064A]$/.test(rest.trim())) return;
-          /* لازم يكون آخر شيء في الكلمة */
+          /* لازم يكون آخر شيء في الكلمة — نقيس من نهاية السبان لآخر الكلمة */
           var after = '';
-          var node = sp.nextSibling;
-          while (node) { after += (node.textContent || ''); node = node.nextSibling; }
+          try {
+            var rr = document.createRange();
+            rr.setStartAfter(sp);
+            rr.setEnd(mEl, mEl.childNodes.length);
+            after = rr.toString();
+          } catch (e) { after = ''; }
           if (after.replace(/[\u06D6-\u06ED\s]/g, '').length) return;
           lastSpan = sp;
         });
